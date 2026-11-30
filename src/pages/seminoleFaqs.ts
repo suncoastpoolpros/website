@@ -21,7 +21,7 @@ export const seminoleFaqs = [
     a: "Yes, and most Seminole pools are screened — so this is bread-and-butter for us. We clear the waterline and skimmers of the fine debris that blows through the cage (oak pollen in spring, leaf litter near Lake Seminole), brush the surfaces, and keep an eye on the screen-trapped humidity that can feed algae. If we spot a torn panel or a door that's letting debris in, we'll flag it in your report.",
   },
   {
-    q: 'Who actually shows up each week?',
+    q: 'Who shows up each week?',
     a: "A familiar face on a set day. Every tech is vetted and background-checked, and routes stay consistent, so the people at your gate learn your equipment, your screen and how your water behaves. Every visit is documented, so even a fill-in tech isn't starting from zero.",
   },
   {

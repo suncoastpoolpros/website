@@ -115,7 +115,7 @@ export const Footer = () => {
 
           {/* Services */}
           <nav aria-label="Services">
-            <h3 className={colHeading}>Services</h3>
+            <p className={colHeading}>Services</p>
             <ul className={list}>
               {pagedServices.map((s) => (
                 <li key={s.slug}>
@@ -134,7 +134,7 @@ export const Footer = () => {
 
           {/* Service Areas */}
           <nav aria-label="Service areas">
-            <h3 className={colHeading}>Service Areas</h3>
+            <p className={colHeading}>Service Areas</p>
             <ul className={list}>
               {footerCities.map((city) => (
                 <li key={city.slug}>
@@ -157,7 +157,7 @@ export const Footer = () => {
 
           {/* Company */}
           <nav aria-label="Company">
-            <h3 className={colHeading}>Company</h3>
+            <p className={colHeading}>Company</p>
             <ul className={list}>
               {companyLinks.map(({ label, to }) => (
                 <li key={label}>
@@ -173,7 +173,7 @@ export const Footer = () => {
               own grid item, and Contact moves to the end. */}
           <div className="contents lg:flex lg:flex-col lg:gap-8">
             <div className="col-span-2 max-lg:order-last lg:col-span-1">
-              <h3 className={colHeading}>Contact</h3>
+              <p className={colHeading}>Contact</p>
               <ul className={`${list} gap-3`}>
                 <li>
                   <a href={PHONE_HREF} className="inline-flex items-center gap-2.5 text-[15px] font-semibold text-white">
@@ -198,7 +198,7 @@ export const Footer = () => {
               </ul>
             </div>
             <div>
-              <h3 className={colHeading}>Hours</h3>
+              <p className={colHeading}>Hours</p>
               <ul className={list}>
                 <li className="whitespace-nowrap">{HOURS_SHORT}</li>
                 <li>Sunday: Closed</li>

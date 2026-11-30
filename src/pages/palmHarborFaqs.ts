@@ -17,7 +17,7 @@ export const palmHarborFaqs = [
     a: "Yes. We schedule your first visit, usually within a week, and pick up right where the old company left off. If the water needs rescuing first, we'll tell you exactly what it needs before we start.",
   },
   {
-    q: 'Who actually shows up each week?',
+    q: 'Who shows up each week?',
     a: "A familiar face. Every tech is vetted and background-checked, and routes stay consistent, so your tech learns your pool. Every visit is documented, so even a fill-in tech isn't starting from zero.",
   },
   {

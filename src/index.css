@@ -610,64 +610,20 @@ input[type="date"]::-webkit-date-and-time-value {
   filter: saturate(1.15) brightness(0.55) contrast(1.05) hue-rotate(-2deg);
 }
 
-/* ===== LARGO city page hero + interlude =====
-   PLACEHOLDER (the shared homepage residential-pool image) until a dedicated
-   Largo photo (an established-neighborhood backyard pool) is uploaded. When it
-   is, only these url()s + the page's heroPreload need to change. Scrim is tuned
-   for the page's two-column hero (text left, glance card right): a strong left
-   wash for the headline plus a light overall darken so the right card's edge
-   reads. Slightly warmer/punchier filter than Seminole so the two inland pages
-   don't render identically. ===== */
-.hero-bg-largo-desktop {
-  background-image: image-set(
-    url('/pool-service-st-petersburg-hero.webp') type('image/webp') 1x,
-    url('/pool-service-st-petersburg-hero-1920.webp') type('image/webp') 2x,
-    url('/pool-service-st-petersburg-hero.jpg') type('image/jpeg') 1x
-  );
-  filter: saturate(1.16) contrast(1.08);
-}
-.hero-bg-largo-mobile {
-  background-image: image-set(
-    url('/pool-service-st-petersburg-hero-mobile.webp') type('image/webp'),
-    url('/pool-service-st-petersburg-hero-mobile.jpg') type('image/jpeg')
-  );
-  filter: saturate(1.16) contrast(1.08);
-  -webkit-mask-image: linear-gradient(to bottom, black 72%, transparent 98%);
-  mask-image: linear-gradient(to bottom, black 72%, transparent 98%);
-}
-.hero-largo-scrim {
-  /* mobile: overall darken + top-down darken for the stacked text + edge vignette */
-  background-image:
-    linear-gradient(rgba(2,6,12,0.48), rgba(2,6,12,0.48)),
-    linear-gradient(to bottom, rgba(2,6,12,0.34) 0%, rgba(4,9,15,0.40) 55%, rgba(7,17,28,0.30) 100%),
-    radial-gradient(ellipse 85% 65% at center, transparent 58%, rgba(5,11,20,0.5) 100%);
+/* Largo hero (LargoPage): the page's own tint over IMG_4481, darkest behind
+   the centered text, deepening toward the neighborhood bar. Largo only; the
+   other city heroes keep .cw-hero-tint. */
+.largo-hero-tint {
+  background:
+    radial-gradient(95% 42% at 50% 40%, rgba(10, 22, 40, 0.66), rgba(10, 22, 40, 0.4) 60%, rgba(10, 22, 40, 0)),
+    linear-gradient(rgba(18, 46, 90, 0.42), rgba(18, 46, 90, 0.18) 30%, rgba(12, 24, 42, 0) 70%, rgba(12, 24, 42, 0.8));
 }
 @media (min-width: 768px) {
-  .hero-largo-scrim {
-    /* desktop: centered composition — an even darken, a soft pool of shade
-       behind the centered headline (radial, darker toward the middle), and a
-       gentle bottom fade into the next #07111c section. */
-    background-image:
-      linear-gradient(rgba(2,6,12,0.46), rgba(2,6,12,0.46)),
-      radial-gradient(ellipse 78% 72% at 50% 42%, rgba(2,6,12,0.46) 0%, transparent 70%),
-      linear-gradient(to bottom, transparent 60%, rgba(7,17,28,0.5) 100%);
+  .largo-hero-tint {
+    background:
+      radial-gradient(58% 50% at 50% 45%, rgba(10, 22, 40, 0.6), rgba(10, 22, 40, 0.34) 55%, rgba(10, 22, 40, 0)),
+      linear-gradient(rgba(18, 46, 90, 0.4), rgba(18, 46, 90, 0.1) 34%, rgba(12, 24, 42, 0) 66%, rgba(12, 24, 42, 0.8));
   }
-}
-.interlude-tint-largo { background-color: #0a2540; mix-blend-mode: overlay; opacity: 0.45; }
-.interlude-bg-largo-desktop {
-  background-image: image-set(
-    url('/pool-service-st-petersburg-hero.webp') type('image/webp') 1x,
-    url('/pool-service-st-petersburg-hero-1920.webp') type('image/webp') 2x,
-    url('/pool-service-st-petersburg-hero.jpg') type('image/jpeg') 1x
-  );
-  filter: saturate(1.1) brightness(0.5) contrast(1.06);
-}
-.interlude-bg-largo-mobile {
-  background-image: image-set(
-    url('/pool-service-st-petersburg-hero-mobile.webp') type('image/webp'),
-    url('/pool-service-st-petersburg-hero-mobile.jpg') type('image/jpeg')
-  );
-  filter: saturate(1.1) brightness(0.5) contrast(1.06);
 }
 
 /* Clearwater hero (ClearwaterPage): the tint is darkest behind the centered
@@ -1350,8 +1306,8 @@ input[type="date"]::-webkit-date-and-time-value {
 }
 
 /* ── Clearwater standard (ClearwaterStandard.tsx): six steps around the
-   sample report phone. Three a side from 1000px; below that the phone, then
-   one list. */
+   sample report phone. Three a side from 1000px; below that the steps, then
+   the phone, cropped and faded. */
 .cs-section {
   background: linear-gradient(#fff, #f5f9fd);
   padding-block: 72px;
@@ -1424,30 +1380,29 @@ input[type="date"]::-webkit-date-and-time-value {
 }
 .cs-phone {
   position: relative;
-  order: -1;
-  margin-bottom: 16px;
 }
-.cs-step-btn {
+/* Below the three-column layout: the phone after both lists, cropped to its
+   top 400px and faded out. 4px + the stage's 24px gap = 28px above it. The
+   glow follows it. */
+@media (max-width: 999px) {
+  .cs-phone {
+    order: 1;
+    margin-top: 4px;
+    max-height: 400px;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(#000 78%, transparent);
+    mask-image: linear-gradient(#000 78%, transparent);
+  }
+  .cs-glow {
+    top: auto;
+    bottom: -60px;
+    transform: translateX(-50%);
+  }
+}
+.cs-step {
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  margin: -8px -10px;
-  padding: 8px 10px;
-  border: 0;
-  border-radius: 12px;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition: background-color 0.2s ease;
-}
-.cs-step-btn:hover {
-  background: rgba(38, 118, 182, 0.06);
-}
-.cs-step-btn:focus-visible {
-  outline: 2px solid #2676b6;
-  outline-offset: 0;
 }
 .cs-step-title {
   display: block;
@@ -1455,10 +1410,6 @@ input[type="date"]::-webkit-date-and-time-value {
   font-weight: 600;
   letter-spacing: -0.015em;
   color: #243a55;
-  transition: color 0.2s ease;
-}
-.cs-step-btn:hover .cs-step-title {
-  color: #2676b6;
 }
 .cs-step-line {
   display: block;
@@ -1469,17 +1420,6 @@ input[type="date"]::-webkit-date-and-time-value {
 }
 .cs-phone ::-webkit-scrollbar {
   display: none;
-}
-.cs-pulse {
-  position: absolute;
-  border-radius: 10px;
-  pointer-events: none;
-  animation: cs-pulse 1.6s ease-out forwards;
-}
-@keyframes cs-pulse {
-  0% { box-shadow: 0 0 0 0 rgba(38, 118, 182, 0.55); }
-  30% { box-shadow: 0 0 0 3px rgba(38, 118, 182, 0.55); }
-  100% { box-shadow: 0 0 0 12px rgba(38, 118, 182, 0); }
 }
 .cs-footer {
   margin-top: 64px;
@@ -1514,11 +1454,7 @@ input[type="date"]::-webkit-date-and-time-value {
   .cs-col {
     gap: 44px;
   }
-  .cs-phone {
-    order: 0;
-    margin-bottom: 0;
-  }
-  .cs-col--l .cs-step-btn {
+  .cs-col--l .cs-step {
     flex-direction: row-reverse;
     text-align: right;
   }
@@ -1584,45 +1520,18 @@ input[type="date"]::-webkit-date-and-time-value {
     display: none;
   }
 }
-/* Opt-in (ClearwaterStandard `phoneLast`): below the three-column layout,
-   the six steps first, then the phone, cropped to its top 400px and faded
-   out. 4px + the stage's 24px gap = 28px above it. The glow follows it. */
-@media (max-width: 999px) {
-  .cs-stage--phone-last .cs-phone {
-    order: 1;
-    margin: 4px 0 0;
-    max-height: 400px;
-    overflow: hidden;
-    -webkit-mask-image: linear-gradient(#000 78%, transparent);
-    mask-image: linear-gradient(#000 78%, transparent);
-  }
-  .cs-stage--phone-last .cs-glow {
-    top: auto;
-    bottom: -60px;
-    transform: translateX(-50%);
-  }
-}
-/* Opt-in (`stillReport`): one fixed frame of the report, the pool photo
-   moved up over the water chemistry (its "Photos" label dropped), and steps
-   that are text, not buttons. */
-.cs-still .sr-card {
+/* PhoneReport `still` (homepage, Palm Harbor): one fixed frame of the
+   report, the pool photo moved up over the water chemistry (its "Photos"
+   label dropped). */
+.report-still .sr-card {
   display: flex;
   flex-direction: column;
 }
-.cs-still .sr-header { order: -3; }
-.cs-still .sr-hero { order: -2; }
-.cs-still .sr-photo-wrap { order: -1; }
-.cs-still .sr-section:has(+ .sr-photo-wrap) {
+.report-still .sr-header { order: -3; }
+.report-still .sr-hero { order: -2; }
+.report-still .sr-photo-wrap { order: -1; }
+.report-still .sr-section:has(+ .sr-photo-wrap) {
   display: none;
-}
-.cs-step-btn--still {
-  cursor: default;
-}
-.cs-step-btn--still:hover {
-  background: none;
-}
-.cs-step-btn--still:hover .cs-step-title {
-  color: #243a55;
 }
 /* Steps fade up as the stage comes on screen, in alternating order (L1, R1,
    L2, ...). Hidden only once the script has armed the stage. */

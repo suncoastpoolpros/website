@@ -12,7 +12,7 @@ import { usePageMeta, FONTS } from '@/lib/usePageMeta';
 import { breadcrumbSchema } from '@/lib/breadcrumbSchema';
 
 // Keyword + city first, the brand after the pipe (the homepage's pattern).
-const PAGE_TITLE = 'Pool Service in Clearwater, FL | Suncoast Pool Pros';
+const PAGE_TITLE = 'Pool Service & Cleaning in Clearwater, FL | Suncoast Pool Pros';
 // Leads with the local keyword, spans the beach and the mainland with real
 // place names, then the click-drivers.
 const PAGE_DESC =
@@ -86,23 +86,15 @@ const ClearwaterHero = () => {
       {/* z-20: above the neighborhood bar (z-10), so open suggestions paint
           over it. */}
       <div className="page-container relative z-20 mx-auto w-full max-w-[50rem] px-5 pb-14 pt-10 sm:px-8 md:pb-[110px]">
-        {/* The page's one h1, set as a label; the big line below is a <p>. */}
-        <h1
-          className={`flex items-center justify-center gap-3 text-[12px] font-semibold uppercase tracking-[0.12em] text-[#FFC94D] sm:text-[13px] sm:tracking-[0.16em] ${shadowSoft}`}
-        >
-          <span aria-hidden="true" className="hidden h-px w-7 shrink-0 bg-[rgba(255,194,38,0.6)] sm:block" />
-          Pool service in Clearwater, FL
-          <span aria-hidden="true" className="hidden h-px w-7 shrink-0 bg-[rgba(255,194,38,0.6)] sm:block" />
+        {/* The page's one h1. */}
+        <h1 className="text-[40px] font-bold leading-[1.03] tracking-[-0.04em] text-white [text-shadow:0_2px_30px_rgba(8,16,28,0.35)] sm:text-[54px] lg:text-[66px]">
+          Weekly pool service{' '}
+          <br />
+          <span className="whitespace-nowrap text-[#9AD0F0]">in Clearwater, FL</span>
         </h1>
 
-        <p className="mt-[18px] text-[40px] font-bold leading-[1.03] tracking-[-0.04em] text-white [text-shadow:0_2px_30px_rgba(8,16,28,0.35)] sm:text-[54px] lg:text-[66px]">
-          Clearwater deserves{' '}
-          <br />
-          <span className="text-[#9AD0F0]">clear water.</span>
-        </p>
-
         <p className="mx-auto mt-[18px] max-w-[34rem] text-pretty text-[16.5px] leading-[1.55] text-white [text-shadow:0_1px_12px_rgba(8,16,28,0.55)] sm:text-[19px]">
-          Weekly pool service from Sand Key to Countryside. One flat rate, every chemical included, no contracts.
+          Clearwater deserves clear water. One flat monthly rate, every chemical included, no contracts.
         </p>
 
         {/* Opens the 3-option quote popup: no address to type first. The phone

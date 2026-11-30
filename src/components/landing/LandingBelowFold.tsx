@@ -12,7 +12,6 @@ import {
 import { SmartLink as Link } from '@/components/SmartLink';
 import { useLandingQuoteSheet } from '@/components/landing/LandingQuoteSheet';
 import { PhoneReport } from '@/components/landing/PhoneReport';
-import { ReportScroller } from '@/components/landing/ReportScroller';
 import { cities } from '@/lib/cities';
 import {
   HOURS_SHORT,
@@ -77,8 +76,29 @@ const QuoteButton = ({ className = 'h-12 px-6 text-base' }: { className?: string
 // Below 768px the tiles are not tappable: no pointer events, out of the tab
 // order. They stay real links in the markup, so the homepage still carries
 // crawlable links to every service page (Google indexes the phone layout).
+//
+// Each tile carries a one-line description under its name (the Palm Harbor
+// service cards' description style), so tiles grow to their text and every
+// tile in a row stretches to the tallest. The copy is the homepage's own:
+// SERVICE_TILES is shared with the service pages' "other services" row.
 const tileClass =
-  'flex h-[72px] items-center gap-2.5 rounded-[12px] border border-[rgba(36,58,85,0.1)] bg-white px-4 lg:max-xl:px-[14px] shadow-[0_1px_2px_rgba(16,24,40,0.03)] max-[560px]:h-auto max-[560px]:min-h-[94px] max-[560px]:flex-col max-[560px]:items-start max-[560px]:justify-center max-[560px]:p-4';
+  'flex min-h-[72px] items-start gap-2.5 rounded-[12px] border border-[rgba(36,58,85,0.1)] bg-white px-4 py-4 lg:max-xl:px-[14px] shadow-[0_1px_2px_rgba(16,24,40,0.03)] max-[560px]:min-h-[94px] max-[560px]:flex-col max-[560px]:p-4';
+
+const TILE_COPY: Record<string, { name?: string; line: string }> = {
+  '/services/weekly-pool-service/': { line: 'Cleaning, water testing and every standard chemical, on a set day.' },
+  '/services/saltwater-pool-service/': {
+    line: 'Salt cell cleaning and salt included, with the generator checked every visit.',
+  },
+  '/services/green-pool-cleanup/': { line: 'Algae vacuumed out without draining, at a flat quote from photos.' },
+  '/services/storm-cleanup/': { line: 'Hurricane and storm debris cleared, most pools in two visits.' },
+  '/services/pool-repair/': { line: 'Pumps, filters, heaters and automation, quoted before any work starts.' },
+  '/services/commercial-pool-service/': { line: 'Hotels, apartments and gyms, with visits up to daily.' },
+  '/services/hoa-pool-service/': { line: 'A set schedule and a report for your board after every visit.' },
+  '/services/recreation-therapy-pools/': {
+    name: 'Recreation and therapy pools',
+    line: 'Warm, indoor and heavy-use pools, with visits up to daily.',
+  },
+};
 
 const ServicesSection = () => {
   const phone = useMediaQuery('(max-width: 767px)');
@@ -90,17 +110,26 @@ const ServicesSection = () => {
           Pool cleaning and service in <span className="whitespace-nowrap">St. Petersburg</span>, from one local team.
         </h2>
         <p className={`${sub} mx-auto max-w-[38rem]`}>
-          Weekly service at one flat rate, plus recovery, repairs and commercial work when you need it.
+          Weekly pool cleaning at one flat rate, plus recovery, repairs and commercial work when you need it.
         </p>
       </div>
 
       <ul className="mt-9 grid grid-cols-2 gap-3 lg:mt-12 lg:grid-cols-4">
-        {SERVICE_TILES.map(({ icon: Icon, name, to }) => {
+        {SERVICE_TILES.map(({ icon: Icon, name: tileName, to }) => {
+          const copy = to ? TILE_COPY[to] : undefined;
+          const name = copy?.name ?? tileName;
           const inner = (
             <>
               <Icon aria-hidden="true" className="h-5 w-5 shrink-0 text-[#1f7fdb]" strokeWidth={1.6} />
-              <span className="min-w-0 text-[15px] font-semibold leading-tight tracking-[-0.012em] text-[#243a55] max-[560px]:text-[14.5px] lg:max-xl:text-[14.5px]">
-                {name}
+              <span className="min-w-0">
+                <span className="block text-[15px] font-semibold leading-tight tracking-[-0.012em] text-[#243a55] max-[560px]:text-[14.5px] lg:max-xl:text-[14.5px]">
+                  {name}
+                </span>
+                {copy && (
+                  <span className="mt-1.5 block text-[13.5px] leading-[1.5] text-sc-muted sm:text-[14.5px]">
+                    {copy.line}
+                  </span>
+                )}
               </span>
             </>
           );
@@ -128,7 +157,12 @@ const ServicesSection = () => {
 
 // ── 2. Reviews ──────────────────────────────────────────────────────────────
 
-// Three equal tiles (ReviewCard, shared with the Clearwater page).
+// Three equal tiles (ReviewCard, shared with the Clearwater page). The
+// shortest review sits in the middle, between the two longer ones.
+const HOME_REVIEWS = ['Michelle M.', 'Praxitelis', 'Jack K.']
+  .map((name) => REVIEWS.find((r) => r.name === name))
+  .filter((r): r is (typeof REVIEWS)[number] => !!r);
+
 const Reviews = () => (
   <section aria-labelledby="reviews-title" className={`bg-[#f7f9fc] ${sectionY}`}>
     <Container>
@@ -137,7 +171,7 @@ const Reviews = () => (
           <h2 id="reviews-title" className={`${h2} text-sc-navy`}>
             What St. Petersburg pool owners say about us.
           </h2>
-          <p className={sub}>What our customers say on Google, where we’re rated 5.0.</p>
+          <p className={sub}>Rated 5.0 on Google.</p>
         </div>
         <a
           href={GOOGLE_REVIEWS_URL}
@@ -152,7 +186,7 @@ const Reviews = () => (
       </div>
 
       <ul className="mt-9 grid gap-3 lg:mt-12 min-[900px]:grid-cols-3">
-        {REVIEWS.slice(0, 3).map(reviewCard)}
+        {HOME_REVIEWS.map(reviewCard)}
       </ul>
     </Container>
   </section>
@@ -165,7 +199,7 @@ const REPORT_POINTS = [
   {
     icon: MapPin,
     title: 'GPS-verified',
-    body: 'Time-stamped at your address, so every visit is proven, not promised.',
+    body: 'Time-stamped at your address, so you can see we were there.',
   },
   {
     icon: Gauge,
@@ -175,7 +209,7 @@ const REPORT_POINTS = [
   {
     icon: FlaskConical,
     title: 'Every chemical, logged',
-    body: 'What we added and how much, every standard chemical covered by your flat rate.',
+    body: 'What we added and how much. Standard chemicals are covered by your flat rate.',
   },
   {
     icon: Camera,
@@ -184,34 +218,6 @@ const REPORT_POINTS = [
   },
 ];
 
-// Where each point lives in the sample email (ServiceReport.tsx), same order
-// as REPORT_POINTS: the elements whose combined box the phone scrolls to.
-const sectionTitled = (body: HTMLElement, title: string) =>
-  [...body.querySelectorAll('.sr-section')].find((el) => el.textContent?.trim() === title) ?? null;
-const REPORT_TARGETS: ((body: HTMLElement) => (Element | null)[])[] = [
-  (body) => [body.querySelector('.sr-header__datebadge'), body.querySelector('.sr-hero')],
-  (body) => [sectionTitled(body, 'Water Chemistry'), body.querySelector('.sr-lsi')],
-  (body) => [sectionTitled(body, 'Chemicals Added'), sectionTitled(body, 'Chemicals Added')?.nextElementSibling ?? null],
-  (body) => [sectionTitled(body, 'Photos'), body.querySelector('.sr-photo-wrap')],
-];
-
-const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-
-// Glides an element's scrollTop to `to`, eased. Returns a cancel function.
-const glideScroll = (el: HTMLElement, to: number, ms: number) => {
-  const from = el.scrollTop;
-  const t0 = performance.now();
-  let raf = 0;
-  const tick = (now: number) => {
-    const t = Math.min(1, (now - t0) / ms);
-    el.scrollTop = from + (to - from) * easeInOutCubic(t);
-    if (t < 1) raf = requestAnimationFrame(tick);
-  };
-  raf = requestAnimationFrame(tick);
-  return () => cancelAnimationFrame(raf);
-};
-
-const REPORT_GLIDE_MS = 500;
 const AUTOPLAY_MS = 3600;
 const MANUAL_PAUSE_MS = 9000;
 
@@ -228,44 +234,16 @@ const useMediaQuery = (query: string) => {
   return matches;
 };
 
-// The phone scrolls (inside its own screen) to the active point's part of the
-// report, centred as far as the email allows. Instant with reduced motion. Off
-// on phones, where the visitor scrolls it with ReportScroller.
-const usePhoneScroll = (
-  bodyRef: React.RefObject<HTMLDivElement | null>,
-  step: number,
-  instant: boolean,
-  enabled: boolean,
-) => {
-  useEffect(() => {
-    const body = bodyRef.current;
-    if (!body || !enabled) return;
-    const els = REPORT_TARGETS[step](body).filter((el): el is Element => !!el);
-    if (!els.length) return;
-    // The phone may be scaled; work in the email's own CSS pixels.
-    const box = body.getBoundingClientRect();
-    const scale = box.height / body.offsetHeight || 1;
-    const rects = els.map((el) => el.getBoundingClientRect());
-    const top = (Math.min(...rects.map((r) => r.top)) - box.top) / scale + body.scrollTop;
-    const bottom = (Math.max(...rects.map((r) => r.bottom)) - box.top) / scale + body.scrollTop;
-    const max = body.scrollHeight - body.clientHeight;
-    const target = step === 0 ? 0 : Math.max(0, Math.min(max, top - Math.max(12, (body.clientHeight - (bottom - top)) / 2)));
-    if (instant) {
-      body.scrollTop = target;
-      return;
-    }
-    return glideScroll(body, target, REPORT_GLIDE_MS);
-  }, [bodyRef, step, instant, enabled]);
-};
-
-// From 768px up, the four points are tabs: click, Enter or Space picks one, and
-// the phone scrolls to it. While at least 35% of the section is on screen they
+// The phone holds one still frame of the report (PhoneReport `still`: the pool
+// photo above the water chemistry) at every width; nothing in it scrolls.
+//
+// From 768px up, the four points are tabs: click, Enter or Space picks one and
+// opens its description. While at least 35% of the section is on screen they
 // advance on their own every 3.6s, looping; hovering the list or focusing a tab
 // holds them, and a pick holds them for 9s. No autoplay with reduced motion.
 // The section scrolls past like any other: nothing pins.
 //
-// Below 768px it's a plain list, every description showing, and the phone
-// stays put until the visitor drags the scroller beside it (ReportScroller).
+// Below 768px it's a plain list, every description showing.
 // The prerendered HTML is the tab version (no window at build time), so the
 // max-width:767px rules on .rp-* in index.css make it LOOK like the list until
 // hydration swaps the markup.
@@ -279,9 +257,6 @@ const Report = () => {
   const reduced = useMediaQuery('(prefers-reduced-motion: reduce)');
   const phone = useMediaQuery('(max-width: 767px)');
   const sectionRef = useRef<HTMLElement>(null);
-  const bodyRef = useRef<HTMLDivElement>(null);
-
-  usePhoneScroll(bodyRef, step, reduced, !phone);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -312,7 +287,7 @@ const Report = () => {
       <Container className="grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)] lg:gap-20">
         <div>
           <h2 id="report-title" className={`${h2} text-white`}>
-            Know exactly what happened at your pool, every week.
+            A pool service report after every weekly visit.
           </h2>
           <p className={subDark}>
             Most pool services don’t send a report. Yours arrives before we leave the driveway, and anything that needs
@@ -386,16 +361,11 @@ const Report = () => {
             </>
           )}
         </div>
-        {/* Phones: the phone and its scroller are centred as one group. The
-            phone's 300px box carries 15px of empty side room each side; the
-            -15px margin takes the left one out of the centring, so what's
-            centred is what you see (frame, gap, handle). The scroller is a
-            sibling of the phone, never inside it: the phone is inert. */}
+        {/* Phones: the phone in a 300px box, centred. */}
         <div className="mx-auto w-full max-w-[440px] max-md:flex max-md:items-center max-md:justify-center">
-          <div className="max-md:-ml-[15px] max-md:w-[300px] max-md:shrink-0">
-            <PhoneReport scrollRef={bodyRef} address="Your address, St. Petersburg, FL" />
+          <div className="max-md:w-[300px] max-md:shrink-0">
+            <PhoneReport still address="Your address, St. Petersburg, FL" />
           </div>
-          <ReportScroller bodyRef={bodyRef} className="md:hidden" />
         </div>
       </Container>
     </section>
@@ -411,11 +381,11 @@ const STEPS = [
   },
   {
     title: 'Get your flat monthly rate',
-    body: 'A clear number, often without a site visit. No pressure and no obligation.',
+    body: 'One monthly number, often without a site visit, and no obligation to take it.',
   },
   {
     title: 'We take it from here',
-    body: 'We handle the switch from your current company and usually start within days. You don’t need to be home.',
+    body: 'We handle the switch from your current company and usually start within days.',
   },
 ];
 
@@ -425,10 +395,10 @@ const HowItWorks = () => (
     <Container className="grid gap-12 lg:grid-cols-[5fr_7fr] lg:gap-24">
       <div className="lg:self-center">
         <h2 id="how-title" className={`${h2} text-sc-navy`}>
-          Getting started takes about a minute.
+          Starting pool service takes about a minute.
         </h2>
         <p className={`${sub} max-w-[420px]`}>
-          Three simple steps. No contract to sign, and no need to be home for any of them.
+          Three steps. No contract to sign, and you don't need to be home for any of them.
         </p>
         <div className="mt-8 flex flex-col items-start gap-4 sm:flex-row sm:items-center">
           <QuoteButton />
@@ -469,7 +439,7 @@ const Guarantees = () => (
     <Container>
       <div className="text-center">
         <h2 id="guarantees-title" className={`${h2} text-sc-navy`}>
-          Our promises, in writing.
+          Our pool service guarantees, in writing.
         </h2>
         <p className={`${sub} mx-auto`}>
           Every term below is written into our{' '}
@@ -589,6 +559,10 @@ export const LANDING_FAQS: FaqItem[] = [
   {
     q: 'How soon can you start?',
     a: 'Usually within days. Our routes are concentrated around Pinellas and the beaches, so once your price is confirmed we can slot you onto a nearby route quickly.',
+  },
+  {
+    q: "What's included in weekly pool cleaning?",
+    a: 'Every weekly visit covers skimming, brushing the walls and waterline, vacuuming, emptying the skimmer and pump baskets, a full water test and balance, and a filter and equipment check. Standard chemicals are included in your flat rate, and you get a photo report before we leave.',
   },
 ];
 

@@ -27,7 +27,7 @@ export const treasureIslandFaqs = [
     a: "Absolutely. If you've got a property manager, an Airbnb co-host, or a cleaning company handling the rest of the house, just give us their contact and we'll loop them in on the weekly report and any time-sensitive issues. We'd rather everyone be in the loop than have a guest discover something we already knew about.",
   },
   {
-    q: 'Who actually shows up each week?',
+    q: 'Who shows up each week?',
     a: "A familiar face on a set day. Every tech is vetted and background-checked, and routes stay consistent, so the people at your property learn the pool, its equipment and how to get in. Each visit runs off a documented checklist, so even a fill-in tech isn't starting from zero, and nobody needs the gate code re-explained.",
   },
 ];

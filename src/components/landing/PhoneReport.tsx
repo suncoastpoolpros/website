@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { HomeHeroPhone, useLiveClock } from '@/components/Hero';
 
 /*
@@ -15,6 +15,10 @@ import { HomeHeroPhone, useLiveClock } from '@/components/Hero';
  * `interactive`: the phone takes the pointer (its owner can let the visitor
  * scroll the email) and is announced as one image. Its footer links stay
  * unfocusable (inert), since an image holds nothing to tab to.
+ *
+ * `still`: no scrolling at all. The email holds one frame, the pool photo
+ * moved up above the water chemistry (CSS: .report-still in index.css), and
+ * is scrolled to it and kept there. Used by the homepage and Palm Harbor.
  *
  * The handwritten note is off (these pages don't load that script font), and
  * the report shows the homepage's waterfront pool photo. No mobile `.jpg`
@@ -45,6 +49,36 @@ type PhoneReportProps = {
   /** The phone itself, for measuring it on screen. */
   phoneRef?: React.RefObject<HTMLDivElement | null>;
   reportPhoto?: React.ComponentProps<typeof HomeHeroPhone>['reportPhoto'];
+  /** One fixed frame: the pool photo above the water chemistry. */
+  still?: boolean;
+};
+
+const useBeforePaint = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+
+// `still`: scroll the email to just above the photo and keep it there.
+// Re-measured once fonts load and on resize, since text above it can reflow.
+const STILL_ABOVE_PHOTO = 12;
+const useStillFrame = (bodyRef: React.RefObject<HTMLDivElement | null>, enabled: boolean) => {
+  useBeforePaint(() => {
+    const body = bodyRef.current;
+    if (!enabled || !body) return;
+    const pin = () => {
+      const photo = body.querySelector('.sr-photo-wrap');
+      if (!photo) return;
+      const box = body.getBoundingClientRect();
+      const scale = box.height / body.offsetHeight || 1;
+      const y = (photo.getBoundingClientRect().top - box.top) / scale + body.scrollTop;
+      body.scrollTop = Math.max(0, y - STILL_ABOVE_PHOTO);
+    };
+    pin();
+    let live = true;
+    document.fonts?.ready.then(() => live && pin());
+    window.addEventListener('resize', pin);
+    return () => {
+      live = false;
+      window.removeEventListener('resize', pin);
+    };
+  }, [bodyRef, enabled]);
 };
 
 export const PhoneReport = ({
@@ -56,10 +90,15 @@ export const PhoneReport = ({
   scrollRef,
   phoneRef,
   reportPhoto = WATERFRONT_REPORT_PHOTO,
+  still = false,
 }: PhoneReportProps) => {
   const clock = useLiveClock();
   const [gmailScrolled, setGmailScrolled] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  const ownBodyRef = useRef<HTMLDivElement>(null);
+  const bodyRef = scrollRef ?? ownBodyRef;
+  useStillFrame(bodyRef, still);
+  const stillClass = still ? ' report-still' : '';
 
   useEffect(() => {
     if (!interactive) return;
@@ -73,7 +112,7 @@ export const PhoneReport = ({
         gmailScrolled={gmailScrolled}
         setGmailScrolled={setGmailScrolled}
         interactive={false}
-        scrollBodyRef={scrollRef}
+        scrollBodyRef={bodyRef}
         annotation={false}
         reportPhoto={reportPhoto}
         address={address}
@@ -89,7 +128,7 @@ export const PhoneReport = ({
         ref={rootRef}
         role="img"
         aria-label="Sample Suncoast Pool Pros service report email"
-        className={`phone-drop relative flex justify-center${shadow === 'light' ? ' phone-drop--light' : ''}`}
+        className={`phone-drop relative flex justify-center${shadow === 'light' ? ' phone-drop--light' : ''}${stillClass}`}
         data-nosnippet=""
       >
         {phone}
@@ -99,7 +138,7 @@ export const PhoneReport = ({
   return (
     <div
       ref={rootRef}
-      className={`phone-drop pointer-events-none relative flex justify-center${shadow === 'light' ? ' phone-drop--light' : ''}`}
+      className={`phone-drop pointer-events-none relative flex justify-center${shadow === 'light' ? ' phone-drop--light' : ''}${stillClass}`}
       aria-hidden="true"
       inert
       data-nosnippet=""

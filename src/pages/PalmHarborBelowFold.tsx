@@ -851,8 +851,6 @@ const PalmHarborBelowFold = () => (
       lead="Six things, every visit. A photo report hits your inbox before we leave the driveway."
       address="Lansbrook · Palm Harbor, FL 34685"
       titleId="ph-standard-title"
-      phoneLast
-      stillReport
     />
     <GulfAndLake />
     <Services />

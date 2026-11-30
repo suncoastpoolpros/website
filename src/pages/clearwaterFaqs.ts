@@ -22,12 +22,12 @@ export const clearwaterFaqs = [
     a: "Yes. We schedule your first visit, usually within a week, and pick up right where the old company left off. If the water needs rescuing first, we'll tell you exactly what it needs before we start.",
   },
   {
-    q: 'Who actually shows up each week?',
+    q: 'Who shows up each week?',
     a: "A familiar face. Every tech is vetted and background-checked, and routes stay consistent, so your tech learns your pool. Every visit is documented, so even a fill-in tech isn't starting from zero.",
   },
   {
     q: 'Do you cover both Clearwater Beach and the mainland?',
-    a: "Both, every week. On the island we cover Clearwater Beach, Sand Key and Island Estates. On the mainland we cover Countryside, Morningside, Del Oro, Skycrest, Harbor Oaks, Sunset Point and Feather Sound. If your street isn't listed, ask anyway.",
+    a: "Both, every week. On the island we cover Clearwater Beach, Sand Key and Island Estates. On the mainland we cover Countryside, Morningside, Del Oro, Skycrest, Harbor Oaks, Coachman, Sunset Point, Eastwood and Feather Sound. If your street isn't listed, ask anyway.",
   },
   {
     q: 'My pool is a salt system right on the beach. Is that a problem?',

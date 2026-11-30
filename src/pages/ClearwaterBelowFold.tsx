@@ -11,11 +11,10 @@ import {
   Grid3x3,
   KeyRound,
   Leaf,
+  LockOpen,
   Phone,
   Plus,
-  Repeat,
   Sun,
-  UserRound,
   WavesLadder,
   Wind,
 } from 'lucide-react';
@@ -62,10 +61,11 @@ const focusRing = 'rounded-sm focus-visible:outline-2 focus-visible:outline-offs
 
 const REVIEW = REVIEWS.find((r) => r.name === 'Praxitelis') ?? REVIEWS[0];
 
+// Title only: each icon sits centered on its single line.
 const TRUST_POINTS = [
-  { icon: UserRound, title: 'Familiar faces, locked-in day', line: 'A familiar face who knows your pool.' },
-  { icon: Camera, title: 'Photo report every visit', line: "Proof it's done, even when you're away." },
-  { icon: Repeat, title: 'We handle the switch', line: 'Usually starting within days.' },
+  { icon: Droplet, title: 'Every chemical included' },
+  { icon: LockOpen, title: 'No contracts' },
+  { icon: Camera, title: 'Photo report every visit' },
 ];
 
 const TrustBand = () => (
@@ -96,19 +96,16 @@ const TrustBand = () => (
           </div>
         </figure>
 
-        <ul className="grid gap-3.5 border-t border-sc-navy/10 pt-5 md:border-l md:border-t-0 md:pl-10 md:pt-0">
-          {TRUST_POINTS.map(({ icon: Icon, title, line }) => (
-            <li key={title} className="flex items-start gap-3">
+        <ul className="grid gap-3.5 self-center border-t border-sc-navy/10 pt-5 md:border-l md:border-t-0 md:pl-10 md:pt-0">
+          {TRUST_POINTS.map(({ icon: Icon, title }) => (
+            <li key={title} className="flex items-center gap-3">
               <span
                 aria-hidden="true"
                 className="grid h-8 w-8 shrink-0 place-items-center rounded-[9px] bg-white shadow-[0_0_0_1px_rgba(36,58,85,0.08)]"
               >
                 <Icon className="h-4 w-4 text-sc-blue" strokeWidth={2.25} />
               </span>
-              <span>
-                <span className="block text-[15px] font-semibold leading-snug text-sc-navy">{title}</span>
-                <span className={`block text-[13px] leading-snug ${muted}`}>{line}</span>
-              </span>
+              <span className="text-[15px] font-semibold leading-snug text-sc-navy">{title}</span>
             </li>
           ))}
         </ul>
@@ -147,7 +144,7 @@ const TOWN_ROWS: { label: string; beach: TownPoint; mainland: TownPoint; phoneHi
     },
     mainland: {
       icon: Grid3x3,
-      title: 'Screened cages, our everyday',
+      title: 'Screened cages, checked for tears',
       body: 'We work around your cage every week and flag tears or drainage issues before a season of debris gets in.',
     },
   },
@@ -160,7 +157,7 @@ const TOWN_ROWS: { label: string; beach: TownPoint; mainland: TownPoint; phoneHi
     },
     mainland: {
       icon: Cog,
-      title: 'Established equipment, real eyes',
+      title: 'Older equipment, checked every visit',
       body: 'Pump, filter and heater checked every visit. Repair or replace, told straight, with no commission behind it.',
     },
   },
@@ -213,7 +210,7 @@ const TwoTowns = () => (
         </h2>
         <p className={`${lead} mx-auto max-w-[36rem]`}>
           Clearwater is split right down the Intracoastal. Each side has its own challenges, and we built our weekly
-          service to handle both, held to the same clear-water standard.
+          service to handle both, held to the same standard.
         </p>
       </div>
 
@@ -275,7 +272,7 @@ const TwoTowns = () => (
           <h3 className="text-[24px] font-[650] leading-[1.15] tracking-[-0.03em] text-white sm:text-[28px]">
             Two very different pools. One clear-water standard.
           </h3>
-          <p className="mt-2.5 text-[16px] text-white/75">The town is named for clear water. We just keep the promise.</p>
+          <p className="mt-2.5 text-[16px] text-white/75">Beach or mainland, your pool gets the same six checks every week.</p>
         </div>
         {/* Phones: the sticky bar covers this. */}
         <QuoteButton className="relative justify-self-start max-md:hidden min-[860px]:justify-self-end" />
@@ -294,10 +291,10 @@ const Reviews = () => (
     <Container>
       <div className="mx-auto max-w-[44rem] text-center">
         <h2 id="cw-reviews-title" className={`${h2} text-sc-navy`}>
-          Neighbors who stopped worrying about their pool.
+          What our customers say on Google
         </h2>
         <p className={`${lead} mx-auto max-w-[36rem]`}>
-          What our customers say on Google, where we&rsquo;re rated 5.0.
+          Rated 5.0 on Google.
         </p>
       </div>
       <ul className="mx-auto mt-10 grid max-w-[60rem] gap-3 md:grid-cols-2 lg:mt-12">
@@ -403,7 +400,7 @@ const GettingStarted = () => (
     <div aria-hidden="true" className="cw-dark-glow absolute inset-0" />
     <Container className="relative">
       <h2 id="cw-start-title" className={`${h2} text-white`}>
-        Switching takes one conversation.
+        Switching pool companies takes one conversation.
       </h2>
       <p className={`${leadOnDark} max-w-[36rem]`}>
         Buying on the island, settling into the mainland, or done doing it yourself? From first call to first visit is
@@ -496,7 +493,7 @@ const ServiceArea = () => (
     <Container className="grid items-start gap-12 min-[960px]:grid-cols-[0.9fr_1.1fr] min-[960px]:gap-16">
       <div>
         <h2 id="cw-area-title" className={`${h2} text-sc-navy`}>
-          From the sand to the suburbs, on a set day.
+          Clearwater neighborhoods we serve, on a set day.
         </h2>
         <p className={lead}>
           Our trucks cross the Memorial Causeway and work the mainland every week, from Belcher out to the beach and
@@ -611,13 +608,13 @@ const Faq = () => {
 
 // ── H. Promises ───────────────────────────────────────────────────────────
 
-// The homepage's "Our promises, in writing." (GuaranteeCards holds the terms).
+// The homepage's guarantees section (GuaranteeCards holds the terms).
 const Promises = () => (
   <section aria-labelledby="cw-promises-title" className={`bg-sc-mist ${sectionY}`}>
     <Container>
       <div className="mx-auto max-w-[44rem] text-center">
         <h2 id="cw-promises-title" className={`${h2} text-sc-navy`}>
-          Our promises, in writing.
+          Our pool service guarantees, in writing.
         </h2>
         <p className={`${lead} mx-auto max-w-[36rem]`}>
           Every term below is written into our{' '}
@@ -643,6 +640,7 @@ const AREA_OPTIONS = [
   { value: 'island-estates', label: 'Island Estates' },
   { value: 'mainland', label: 'Mainland Clearwater' },
   { value: 'countryside', label: 'Countryside' },
+  { value: 'other', label: 'Other / not sure' },
 ];
 const SANITIZER_OPTIONS = [
   { value: 'salt', label: 'Salt system' },
@@ -665,7 +663,7 @@ const QuoteSection = () => {
       <Container className="grid items-center gap-12 min-[960px]:grid-cols-2 min-[960px]:gap-14">
         <div>
           <h2 id="cw-quote-title" className={`${h2} text-white`}>
-            From the sand to the suburbs, one flat rate.
+            Clearwater pool service at one flat rate.
           </h2>
           <p className={`${leadOnDark} max-w-[36rem]`}>
             Tell us where your pool is and what it runs on. We&rsquo;ll send one flat monthly price the same day.
@@ -859,7 +857,7 @@ const Guides = () => (
   <section aria-labelledby="cw-guides-title" className="bg-white py-[72px]">
     <Container>
       <h2 id="cw-guides-title" className="text-[24px] font-[650] leading-tight tracking-[-0.03em] text-sc-navy">
-        Clear answers, free to keep.
+        Pool care guides, free to keep.
       </h2>
       <ul className="mt-7 grid gap-4 min-[960px]:grid-cols-4">
         {GUIDES.map((g) => (
@@ -882,14 +880,8 @@ const ClearwaterBelowFold = () => (
   <>
     <TrustBand />
     <ClearwaterStandard
-      title={
-        <>
-          &ldquo;Clear&rdquo; isn&rsquo;t a vibe.
-          <br />
-          It&rsquo;s a checklist.
-        </>
-      }
-      lead="Six steps every week, beach or mainland. Every one of them lands in your inbox before we leave the driveway."
+      title="Weekly pool cleaning in Clearwater: what's included"
+      lead="Six things, every visit, beach or mainland. A photo report hits your inbox before we leave the driveway."
       address="Sand Key · Clearwater Beach, FL 33767"
       splitOnTablet
       footerFromTablet
