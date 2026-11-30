@@ -21,6 +21,13 @@ import { QuoteButton } from '@/components/landing/sectionKit';
  * as two lists of three side by side under the phone from 768 to 999px, and
  * `footerFromTablet` drops the closing button and its line on phones, where
  * the page's sticky bar already offers it.
+ *
+ * Two more (Palm Harbor uses both): `phoneLast` puts the six steps first
+ * below 1000px, with the phone under them, cropped and faded at the bottom;
+ * `stillReport` stops the email's scroll loop and pins it to one frame, the
+ * pool photo above the water chemistry, and makes the steps plain text (with
+ * nothing to jump to, they are no longer buttons). CSS: .cs-stage--phone-last
+ * and .cs-still in index.css.
  */
 
 type Target = { anchor: Element | null; offset: number; pulse: Element | null };
@@ -149,8 +156,10 @@ const useReportLoop = (
   phoneWrapRef: React.RefObject<HTMLDivElement | null>,
   bodyRef: React.RefObject<HTMLDivElement | null>,
   controls: React.RefObject<Controls | null>,
+  enabled: boolean,
 ) => {
   useEffect(() => {
+    if (!enabled) return;
     const section = sectionRef.current;
     const stage = stageRef.current;
     const wrap = phoneWrapRef.current;
@@ -345,7 +354,34 @@ const useReportLoop = (
       body.style.position = '';
       body.style.overflowY = '';
     };
-  }, [sectionRef, stageRef, phoneWrapRef, bodyRef, controls]);
+  }, [sectionRef, stageRef, phoneWrapRef, bodyRef, controls, enabled]);
+};
+
+// stillReport: scroll the email to just above the photo (moved over the water
+// chemistry by .cs-still) and keep it there. Re-measured once fonts load and
+// on resize, since text above the photo can reflow.
+const STILL_ABOVE_PHOTO = 12;
+const useStillFrame = (bodyRef: React.RefObject<HTMLDivElement | null>, enabled: boolean) => {
+  useBeforePaint(() => {
+    const body = bodyRef.current;
+    if (!enabled || !body) return;
+    const pin = () => {
+      const photo = body.querySelector('.sr-photo-wrap');
+      if (!photo) return;
+      const box = body.getBoundingClientRect();
+      const scale = box.height / body.offsetHeight || 1;
+      const y = (photo.getBoundingClientRect().top - box.top) / scale + body.scrollTop;
+      body.scrollTop = Math.max(0, y - STILL_ABOVE_PHOTO);
+    };
+    pin();
+    let live = true;
+    document.fonts?.ready.then(() => live && pin());
+    window.addEventListener('resize', pin);
+    return () => {
+      live = false;
+      window.removeEventListener('resize', pin);
+    };
+  }, [bodyRef, enabled]);
 };
 
 const CheckBadge = () => (
@@ -354,24 +390,45 @@ const CheckBadge = () => (
   </span>
 );
 
-const StepList = ({ steps, side, onPick }: { steps: Step[]; side: 'l' | 'r'; onPick: (step: Step) => void }) => (
+const StepList = ({
+  steps,
+  side,
+  onPick,
+  still,
+}: {
+  steps: Step[];
+  side: 'l' | 'r';
+  onPick: (step: Step) => void;
+  still: boolean;
+}) => (
   <ul className={`cs-col cs-col--${side}`}>
-    {steps.map((step) => (
-      <li key={step.title} className="cs-step">
-        <button
-          type="button"
-          aria-label={`${step.title}: show in the sample report`}
-          onClick={() => onPick(step)}
-          className="cs-step-btn"
-        >
+    {steps.map((step) => {
+      const inner = (
+        <>
           <CheckBadge />
           <span>
             <span className="cs-step-title">{step.title}</span>
             <span className="cs-step-line">{step.line}</span>
           </span>
-        </button>
-      </li>
-    ))}
+        </>
+      );
+      return (
+        <li key={step.title} className="cs-step">
+          {still ? (
+            <div className="cs-step-btn cs-step-btn--still">{inner}</div>
+          ) : (
+            <button
+              type="button"
+              aria-label={`${step.title}: show in the sample report`}
+              onClick={() => onPick(step)}
+              className="cs-step-btn"
+            >
+              {inner}
+            </button>
+          )}
+        </li>
+      );
+    })}
   </ul>
 );
 
@@ -388,6 +445,10 @@ type StandardProps = {
   splitOnTablet?: boolean;
   /** Hide the closing "Get my price" and its line below 768px. */
   footerFromTablet?: boolean;
+  /** Below 1000px: the six steps first, then the phone, cropped to 400px. */
+  phoneLast?: boolean;
+  /** No scroll loop: the email holds one frame (photo + water chemistry). */
+  stillReport?: boolean;
 };
 
 export const ClearwaterStandard = ({
@@ -398,6 +459,8 @@ export const ClearwaterStandard = ({
   titleId = 'cw-standard-title',
   splitOnTablet = false,
   footerFromTablet = false,
+  phoneLast = false,
+  stillReport = false,
 }: StandardProps) => {
   const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -405,7 +468,8 @@ export const ClearwaterStandard = ({
   const bodyRef = useRef<HTMLDivElement>(null);
   const controls = useRef<Controls | null>(null);
   useStepReveal(stageRef);
-  useReportLoop(sectionRef, stageRef, phoneWrapRef, bodyRef, controls);
+  useReportLoop(sectionRef, stageRef, phoneWrapRef, bodyRef, controls, !stillReport);
+  useStillFrame(bodyRef, stillReport);
   const pick = (step: Step) => controls.current?.jump(step);
 
   return (
@@ -419,10 +483,13 @@ export const ClearwaterStandard = ({
           <p className="cs-lead">{lead}</p>
         </div>
 
-        <div ref={stageRef} className={`cs-stage${splitOnTablet ? ' cs-stage--split' : ''}`}>
+        <div
+          ref={stageRef}
+          className={`cs-stage${splitOnTablet ? ' cs-stage--split' : ''}${phoneLast ? ' cs-stage--phone-last' : ''}`}
+        >
           <div aria-hidden="true" className="cs-glow" />
-          <StepList steps={LEFT} side="l" onPick={pick} />
-          <div ref={phoneWrapRef} className="cs-phone">
+          <StepList steps={LEFT} side="l" onPick={pick} still={stillReport} />
+          <div ref={phoneWrapRef} className={`cs-phone${stillReport ? ' cs-still' : ''}`}>
             <PhoneReport
               interactive
               shadow="light"
@@ -432,7 +499,7 @@ export const ClearwaterStandard = ({
               scrollRef={bodyRef}
             />
           </div>
-          <StepList steps={RIGHT} side="r" onPick={pick} />
+          <StepList steps={RIGHT} side="r" onPick={pick} still={stillReport} />
         </div>
 
         <div className={`cs-footer${footerFromTablet ? ' cs-footer--from-tablet' : ''}`}>

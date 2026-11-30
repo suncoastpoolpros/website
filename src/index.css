@@ -1584,6 +1584,46 @@ input[type="date"]::-webkit-date-and-time-value {
     display: none;
   }
 }
+/* Opt-in (ClearwaterStandard `phoneLast`): below the three-column layout,
+   the six steps first, then the phone, cropped to its top 400px and faded
+   out. 4px + the stage's 24px gap = 28px above it. The glow follows it. */
+@media (max-width: 999px) {
+  .cs-stage--phone-last .cs-phone {
+    order: 1;
+    margin: 4px 0 0;
+    max-height: 400px;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(#000 78%, transparent);
+    mask-image: linear-gradient(#000 78%, transparent);
+  }
+  .cs-stage--phone-last .cs-glow {
+    top: auto;
+    bottom: -60px;
+    transform: translateX(-50%);
+  }
+}
+/* Opt-in (`stillReport`): one fixed frame of the report, the pool photo
+   moved up over the water chemistry (its "Photos" label dropped), and steps
+   that are text, not buttons. */
+.cs-still .sr-card {
+  display: flex;
+  flex-direction: column;
+}
+.cs-still .sr-header { order: -3; }
+.cs-still .sr-hero { order: -2; }
+.cs-still .sr-photo-wrap { order: -1; }
+.cs-still .sr-section:has(+ .sr-photo-wrap) {
+  display: none;
+}
+.cs-step-btn--still {
+  cursor: default;
+}
+.cs-step-btn--still:hover {
+  background: none;
+}
+.cs-step-btn--still:hover .cs-step-title {
+  color: #243a55;
+}
 /* Steps fade up as the stage comes on screen, in alternating order (L1, R1,
    L2, ...). Hidden only once the script has armed the stage. */
 @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {

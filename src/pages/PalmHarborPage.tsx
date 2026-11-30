@@ -14,9 +14,10 @@ import { breadcrumbSchema } from '@/lib/breadcrumbSchema';
 // Built from the Clearwater page (ClearwaterPage.tsx): same hero, sections
 // and form, with Palm Harbor's copy, a different section order, no section
 // eyebrows, and the homepage's sticky Call / Get my price bar on phones.
-const PAGE_TITLE = 'Pool Service in Palm Harbor, FL | Suncoast Pool Pros';
+// usePageMeta writes og:/twitter: title and description from these two.
+const PAGE_TITLE = 'Weekly Pool Service in Palm Harbor, FL | Suncoast Pool Pros';
 const PAGE_DESC =
-  'Weekly pool service in Palm Harbor, FL, from Ozona and Crystal Beach to Lansbrook and East Lake. Flat monthly rate, every chemical included, photo report every visit, no contract.';
+  'Palm Harbor pool cleaning from Ozona and Crystal Beach to Lansbrook and East Lake. One flat monthly rate, a set service day and a photo report every visit.';
 const PAGE_URL = 'https://suncoastpoolpros.com/palm-harbor-fl/';
 
 // The hero photo: Treasure Island's, as a placeholder until a Palm Harbor one
@@ -87,23 +88,15 @@ const PalmHarborHero = () => {
       {/* z-20: above the neighborhood bar (z-10), so open suggestions paint
           over it. */}
       <div className="page-container relative z-20 mx-auto w-full max-w-[50rem] px-5 pb-14 pt-10 sm:px-8 md:pb-[110px]">
-        {/* The page's one h1, set as a label; the big line below is a <p>. */}
-        <h1
-          className={`flex items-center justify-center gap-3 text-[12px] font-semibold uppercase tracking-[0.12em] text-[#FFC94D] sm:text-[13px] sm:tracking-[0.16em] ${shadowSoft}`}
-        >
-          <span aria-hidden="true" className="hidden h-px w-7 shrink-0 bg-[rgba(255,194,38,0.6)] sm:block" />
-          Pool service in Palm Harbor, FL
-          <span aria-hidden="true" className="hidden h-px w-7 shrink-0 bg-[rgba(255,194,38,0.6)] sm:block" />
+        {/* The page's one h1. */}
+        <h1 className="text-[40px] max-[389px]:text-[36px] font-bold leading-[1.03] tracking-[-0.04em] text-white [text-shadow:0_2px_30px_rgba(8,16,28,0.35)] sm:text-[54px] lg:text-[66px]">
+          Weekly pool service{' '}
+          <br />
+          <span className="whitespace-nowrap text-[#9AD0F0]">in Palm Harbor, FL</span>
         </h1>
 
-        <p className="mt-[18px] text-[40px] max-[389px]:text-[36px] font-bold leading-[1.03] tracking-[-0.04em] text-white [text-shadow:0_2px_30px_rgba(8,16,28,0.35)] sm:text-[54px] lg:text-[66px]">
-          Palm Harbor pools,{' '}
-          <br />
-          <span className="text-[#9AD0F0]">properly cared for.</span>
-        </p>
-
         <p className="mx-auto mt-[18px] max-w-[34rem] text-pretty text-[16.5px] leading-[1.55] text-white [text-shadow:0_1px_12px_rgba(8,16,28,0.55)] sm:text-[19px]">
-          Weekly pool service from Crystal Beach to Lake Tarpon. One flat rate, every chemical included, no contracts.
+          One flat monthly rate, with a reliable pool technician every week.
         </p>
 
         {/* Opens the 3-option quote popup: no address to type first. */}

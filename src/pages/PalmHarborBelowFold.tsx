@@ -6,15 +6,15 @@ import {
   Check,
   CheckCircle,
   ChevronDown,
+  Droplet,
   Flame,
   Gauge,
   Leaf,
+  LockOpen,
   Phone,
   Plane,
   Plus,
-  Repeat,
   Sun,
-  UserRound,
   Users,
   Wind,
   Wrench,
@@ -42,7 +42,7 @@ import { REVIEWS } from '@/lib/reviews';
  * form, with Palm Harbor's own copy and order: trust band, the weekly standard
  * (ClearwaterStandard, shared), Gulf side / lake side, services, getting
  * started, coverage, FAQ, quote, guides. No section eyebrows on this page; the
- * hero's label is its h1.
+ * hero's headline is its h1.
  *
  * Copy follows the Service Agreement, the FAQ and the homepage guarantees.
  * Techs alternate, so nothing here promises one permanent person: the fixed
@@ -56,10 +56,11 @@ const focusRing = 'rounded-sm focus-visible:outline-2 focus-visible:outline-offs
 
 const REVIEW = REVIEWS.find((r) => r.name === 'Praxitelis') ?? REVIEWS[0];
 
+// Title only: each icon sits centered on its single line.
 const TRUST_POINTS = [
-  { icon: UserRound, title: 'Familiar faces, locked-in day', line: 'A familiar face who knows your pool.' },
-  { icon: Camera, title: 'Photo report every visit', line: "Proof it's done, even when you're away." },
-  { icon: Repeat, title: 'We handle the switch', line: 'Usually starting within days.' },
+  { icon: Droplet, title: 'Every chemical included' },
+  { icon: LockOpen, title: 'No contracts' },
+  { icon: Camera, title: 'Photo report every visit' },
 ];
 
 const TrustBand = () => (
@@ -90,19 +91,16 @@ const TrustBand = () => (
           </div>
         </figure>
 
-        <ul className="grid gap-3.5 border-t border-sc-navy/10 pt-5 min-[960px]:border-l min-[960px]:border-t-0 min-[960px]:pl-10 min-[960px]:pt-0">
-          {TRUST_POINTS.map(({ icon: Icon, title, line }) => (
-            <li key={title} className="flex items-start gap-3">
+        <ul className="grid gap-3.5 self-center border-t border-sc-navy/10 pt-5 min-[960px]:border-l min-[960px]:border-t-0 min-[960px]:pl-10 min-[960px]:pt-0">
+          {TRUST_POINTS.map(({ icon: Icon, title }) => (
+            <li key={title} className="flex items-center gap-3">
               <span
                 aria-hidden="true"
                 className="grid h-8 w-8 shrink-0 place-items-center rounded-[9px] bg-white shadow-[0_0_0_1px_rgba(36,58,85,0.08)]"
               >
                 <Icon className="h-4 w-4 text-sc-blue" strokeWidth={2.25} />
               </span>
-              <span>
-                <span className="block text-[15px] font-semibold leading-snug text-sc-navy">{title}</span>
-                <span className={`block text-[13px] leading-snug ${muted}`}>{line}</span>
-              </span>
+              <span className="text-[15px] font-semibold leading-snug text-sc-navy">{title}</span>
             </li>
           ))}
         </ul>
@@ -573,6 +571,14 @@ const AREA_OPTIONS = [
   { value: 'downtown', label: 'Downtown Palm Harbor' },
   { value: 'highland-lakes', label: 'Highland Lakes' },
   { value: 'lansbrook', label: 'Lansbrook' },
+  { value: 'ridgemoor', label: 'Ridgemoor' },
+  { value: 'east-lake', label: 'East Lake' },
+  { value: 'tarpon-woods', label: 'Tarpon Woods' },
+  { value: 'lake-st-george', label: 'Lake St. George' },
+  { value: 'innisbrook', label: 'Innisbrook area' },
+  { value: 'westlake-village', label: 'Westlake Village' },
+  { value: 'boot-ranch', label: 'Boot Ranch' },
+  { value: 'other', label: 'Other / not sure' },
 ];
 const SANITIZER_OPTIONS = [
   { value: 'salt', label: 'Salt system' },
@@ -841,16 +847,12 @@ const PalmHarborBelowFold = () => (
   <>
     <TrustBand />
     <ClearwaterStandard
-      title={
-        <>
-          More pool, more to check.
-          <br />
-          We check all of it.
-        </>
-      }
-      lead="Six steps every week, Gulf side or lake side. Every one of them lands in your inbox before we leave the driveway."
+      title="What you get every week"
+      lead="Six things, every visit. A photo report hits your inbox before we leave the driveway."
       address="Lansbrook · Palm Harbor, FL 34685"
       titleId="ph-standard-title"
+      phoneLast
+      stillReport
     />
     <GulfAndLake />
     <Services />
