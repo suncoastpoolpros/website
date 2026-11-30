@@ -241,6 +241,13 @@ if (localBusiness) {
     JSON.stringify(localBusiness.areaServed) === JSON.stringify(schemaMod.HOME_AREA_SERVED),
     "index.html LocalBusiness areaServed doesn't match HOME_AREA_SERVED in src/lib/businessSchema.ts",
   );
+  // The Google Business Profile link: the on-page "reviews on Google" links
+  // read it from contact.ts; the schema's sameAs and hasMap hand-copy it.
+  const gbp = literal(contact, 'GOOGLE_PROFILE_URL');
+  check(
+    !!gbp && (localBusiness.sameAs || []).includes(gbp) && localBusiness.hasMap === gbp,
+    `index.html LocalBusiness sameAs/hasMap don't carry GOOGLE_PROFILE_URL from contact.ts ("${gbp}")`,
+  );
 }
 
 await rm(OUT, { recursive: true, force: true });

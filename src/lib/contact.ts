@@ -18,9 +18,11 @@ export const ADDRESS_CITY_STATE_ZIP = 'St. Petersburg, FL 33713';
 export const HOURS_DISPLAY = 'Mon–Sat: 8:00 AM – 6:00 PM';
 export const HOURS_SHORT = 'Mon–Sat, 8 AM–6 PM';
 
-// The Google Business Profile's own share link (it opens the business's
-// listing, reviews included). Also in index.html's LocalBusiness sameAs.
-export const GOOGLE_PROFILE_URL = 'https://share.google/6iulYZMJRGefq9Sw7';
+// The Google Business Profile's Maps share link (it opens the business's
+// listing, reviews included; same place as cid 12137895450408901160). Also in
+// index.html's LocalBusiness sameAs and hasMap — scripts/check-mirrors.mjs
+// fails the build if they drift.
+export const GOOGLE_PROFILE_URL = 'https://maps.app.goo.gl/yQv6KGcQp16rZyoW8';
 // Confirmed by the owner (Nov 2026). Also in index.html's sameAs.
 export const YELP_URL = 'https://www.yelp.com/biz/suncoast-pool-pros-st-petersburg';
 
