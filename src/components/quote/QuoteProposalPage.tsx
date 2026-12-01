@@ -2,6 +2,7 @@ import { useState, type Key, type ReactNode } from "react";
 import { ArrowRight, Check, ChevronDown, Info } from "lucide-react";
 import { EMAIL_HREF, PHONE_DISPLAY, PHONE_HREF, SMS_HREF } from "@/lib/contact";
 import { DownloadProposalButton, QUOTE_COLUMN, QUOTE_FOCUS } from "@/components/quote/QuoteHeader";
+import { AskQuestion, type AskResult } from "@/components/quote/AskQuestion";
 import { jobAssurances, jobKindOf, showsExtrasTable } from "@/components/admin/jobKinds";
 import { benefitsFootnote, GUARANTEE_BENEFIT, includedBenefits } from "@/components/admin/proposalBenefits";
 import {
@@ -96,6 +97,8 @@ type Props = {
   declinedNote: ReactNode | null;
   onDownload: () => void;
   pdfState: "idle" | "working" | "error";
+  /** Send a question from the box at the foot of the page. */
+  onAsk: (question: string, replyTo: string) => Promise<AskResult>;
 };
 
 const str = (v: unknown): string => (v === null || v === undefined ? "" : plainDashes(String(v).trim()));
@@ -209,6 +212,7 @@ export const QuoteProposalPage = ({
   declinedNote,
   onDownload,
   pdfState,
+  onAsk,
 }: Props) => {
   const { pool, proposal } = quote;
   const kind = jobKindOf(proposal.jobKind);
@@ -532,6 +536,22 @@ export const QuoteProposalPage = ({
           )}
         </div>
         {declinedNote && <div className="mt-4 text-center sm:text-right">{declinedNote}</div>}
+      {/* For the customer who is nearly there but has one question: straight
+          to the box at the foot of the page. */}
+      <p className="mt-3 text-center text-[14px] text-[#5b6472] sm:text-right">
+        Have a question first?{" "}
+        <a
+          href="#qp-ask"
+          onClick={(e) => {
+            e.preventDefault();
+            document.getElementById("qp-ask")?.scrollIntoView({ behavior: "smooth", block: "start" });
+            window.setTimeout(() => document.querySelector<HTMLTextAreaElement>("#qp-ask textarea")?.focus({ preventScroll: true }), 450);
+          }}
+          className={INLINE_LINK}
+        >
+          Ask us here
+        </a>
+      </p>
       </section>
 
       {/* 5. The detail, behind two disclosures */}
@@ -586,9 +606,10 @@ export const QuoteProposalPage = ({
         </div>
       )}
 
-      {/* 6. Closing line */}
-      <p className={`mt-10 text-center text-[15px] ${MUTED} sm:mt-12`}>
-        Questions before you decide?{" "}
+      {/* 6. A question, asked here; or a call, text or email */}
+      <AskQuestion defaultReplyTo={str(quote.customerPhone) || str(quote.customerEmail)} onAsk={onAsk} />
+      <p className={`mt-6 text-center text-[15px] ${MUTED}`}>
+        Prefer to talk?{" "}
         <a href={PHONE_HREF} className={INLINE_LINK}>
           Call
         </a>{" "}

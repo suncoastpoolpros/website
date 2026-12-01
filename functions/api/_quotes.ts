@@ -35,6 +35,7 @@ export type D1Like = {
     bind: (...values: unknown[]) => {
       run: () => Promise<unknown>;
       first: <T = Record<string, unknown>>() => Promise<T | null>;
+      all: <T = Record<string, unknown>>() => Promise<{ results?: T[] }>;
     };
     all: <T = Record<string, unknown>>() => Promise<{ results?: T[] }>;
   };
@@ -447,6 +448,66 @@ export async function recordDecline(
   } catch (err) {
     console.log('[quotes] decline_failed:', String(err).slice(0, 300));
     return false;
+  }
+}
+
+/**
+ * Questions a customer sends from the quote page (migrations/0010).
+ *
+ * Best-effort like everything else here: the question is EMAILED to the owner
+ * whatever happens, so a missing table (the migration not yet applied) or a
+ * write that fails costs the record, never the question.
+ */
+export type QuoteQuestion = { askedAt: string; question: string; replyTo: string | null };
+
+export const QUESTION_LIMIT_PER_HOUR = 5;
+
+/** Questions sent on this quote in the last hour; 0 when there is no table yet. */
+export async function recentQuestionCount(db: unknown, quoteId: string): Promise<number> {
+  if (!isQuoteStorageAvailable(db)) return 0;
+  try {
+    const since = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+    const row = await db
+      .prepare('SELECT COUNT(*) AS n FROM quote_questions WHERE quote_id = ? AND asked_at > ?')
+      .bind(quoteId, since)
+      .first<{ n?: number }>();
+    return Number(row?.n ?? 0);
+  } catch {
+    return 0;
+  }
+}
+
+export async function recordQuestion(
+  db: unknown,
+  quoteId: string,
+  question: string,
+  replyTo: string,
+  ip: string,
+): Promise<boolean> {
+  if (!isQuoteStorageAvailable(db)) return false;
+  try {
+    await db
+      .prepare('INSERT INTO quote_questions (quote_id, asked_at, question, reply_to, ip) VALUES (?, ?, ?, ?, ?)')
+      .bind(quoteId, new Date().toISOString(), question.slice(0, 2000), replyTo.slice(0, 200) || null, ip.slice(0, 60) || null)
+      .run();
+    return true;
+  } catch (err) {
+    console.log('[quotes] question_record_failed:', String(err).slice(0, 300));
+    return false;
+  }
+}
+
+/** Every question on a quote, oldest first; [] when there is no table yet. */
+export async function listQuestions(db: unknown, quoteId: string): Promise<QuoteQuestion[]> {
+  if (!isQuoteStorageAvailable(db)) return [];
+  try {
+    const res = await db
+      .prepare('SELECT asked_at, question, reply_to FROM quote_questions WHERE quote_id = ? ORDER BY asked_at')
+      .bind(quoteId)
+      .all<{ asked_at: string; question: string; reply_to: string | null }>();
+    return (res.results ?? []).map((r) => ({ askedAt: r.asked_at, question: r.question, replyTo: r.reply_to }));
+  } catch {
+    return [];
   }
 }
 

@@ -24,6 +24,7 @@ import {
 import { PHONE_DISPLAY, PHONE_HREF } from "@/lib/contact";
 import { QuoteProposalPage, type QuoteView } from "@/components/quote/QuoteProposalPage";
 import { DeclineSheet } from "@/components/quote/DeclineSheet";
+import type { AskResult } from "@/components/quote/AskQuestion";
 import {
   DownloadProposalButton,
   QUOTE_COLUMN,
@@ -570,6 +571,27 @@ export const ApprovePage = () => {
     contactEmail,
   ]);
 
+  /** A question from the box at the foot of the quote (see AskQuestion). */
+  const askQuestion = useCallback(
+    async (question: string, replyTo: string): Promise<AskResult> => {
+      try {
+        const res = await fetch("/api/quote/question", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ token, question, replyTo }),
+        });
+        const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+        if (res.ok && data.ok) return "ok";
+        if (data.error === "too_many") return "too_many";
+        if (data.error === "reply_to") return "reply_to";
+        return "error";
+      } catch {
+        return "error";
+      }
+    },
+    [token],
+  );
+
   /** The reason sheet behind Decline (see DeclineSheet). */
   const closeDecline = useCallback(() => setDeclineOpen(false), []);
   const declineSheet = declineOpen ? (
@@ -678,6 +700,7 @@ export const ApprovePage = () => {
           }
           onDownload={downloadPdf}
           pdfState={pdfState}
+          onAsk={askQuestion}
         />
       )}
 

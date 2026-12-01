@@ -62,6 +62,8 @@ type Detail = {
   proposal: Proposal;
   /** Activity — see openSummary. Absent on quotes sent before opens were tracked. */
   opened?: { first: string | null; last: string | null; count: number; adminCount?: number };
+  /** Sent from the quote page's "Have a question?" box, oldest first. */
+  questions?: Array<{ askedAt: string; question: string; replyTo: string | null }>;
   accepted: {
     at: string;
     plan: string | null;
@@ -395,6 +397,22 @@ export const QuoteDetail = ({ id, onBack }: { id: string; onBack: () => void }) 
               );
             })()}
           </Card>
+
+          {(quote.questions?.length ?? 0) > 0 && (
+            <Card title="Questions">
+              <ul className="space-y-3">
+                {quote.questions!.map((q, i) => (
+                  <li key={i} className="rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2.5">
+                    <p className="whitespace-pre-wrap text-sm text-gray-100">{q.question}</p>
+                    <p className="mt-1.5 text-xs text-gray-500">
+                      {onDateTime(q.askedAt)}
+                      {q.replyTo ? ` · reply to ${q.replyTo}` : ''}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
 
           {contactRows.length > 0 && (
             <Card title="Customer">

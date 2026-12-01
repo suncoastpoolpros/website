@@ -13,7 +13,7 @@
  * Path is /api/admin/quote (singular) rather than a child of /api/admin/quotes
  * so there's no ambiguity between the collection file and a dynamic child route.
  */
-import { deleteQuote, getQuote } from '../../_quotes';
+import { deleteQuote, getQuote, listQuestions } from '../../_quotes';
 import { type AdminContext, json, isAllowedOrigin, requireSession } from '../_shared';
 
 type Ctx = AdminContext & { params: { id?: string | string[] } };
@@ -62,6 +62,8 @@ export const onRequestGet = async (ctx: Ctx): Promise<Response> => {
           },
           pool: parse(row.pool_json) ?? {},
           proposal: parse(row.proposal_json) ?? {},
+          // Asked from the quote page; [] until migrations/0010 is applied.
+          questions: await listQuestions((env as unknown as { DB?: unknown }).DB, row.id),
           opened: {
             first: row.first_opened_at ?? null,
             last: row.last_opened_at ?? null,

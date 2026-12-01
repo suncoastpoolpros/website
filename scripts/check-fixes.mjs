@@ -61,6 +61,14 @@ const CHECKS = [
   // Decline is a proper dialog: Escape, focus kept inside, focus returned.
   ['src/components/quote/DeclineSheet.tsx', /e\.key === "Escape"/,
    'the decline sheet must close on Escape'],
+  // "Have a question?": the customer is told it was received only after the
+  // owner email went out, and the private inbox comes from a setting, never code.
+  ['functions/api/quote/question.ts', /return json\(\{ ok: false, error: 'send_failed' \}, 502\)/,
+   'a question whose email fails must be reported to the customer as not sent'],
+  ['functions/api/quote/question.ts', /const to = env\.CONTACT_TO_EMAIL \|\|/,
+   'questions must go to the CONTACT_TO_EMAIL setting (the private inbox stays out of the public repo)'],
+  ['src/components/quote/QuoteProposalPage.tsx', /<AskQuestion /,
+   'the quote page must carry the question box'],
   // Other audit fixes worth pinning.
   ['src/lib/proposalPdf.tsx', /jobKind: str\(p\.jobKind\)/,
    're-downloaded PDF must keep jobKind'],
