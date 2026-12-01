@@ -11,7 +11,8 @@ import {
   ChevronLeft,
   X,
 } from 'lucide-react';
-import { FieldShell, fieldClass, selectClass, textareaClass } from '@/components/FormField';
+import { FieldShell, fieldClass, selectClass, textareaClass } from './adminFields';
+import { ADMIN_ROW_INPUT } from './adminTheme';
 import { useInspectionDraft } from '@/lib/useAdminDraft';
 import {
   sendInspection,
@@ -45,8 +46,7 @@ import {
 } from './inspectionPresets';
 
 // Plain input (no floating label) for the compact finding rows.
-const rowInput =
-  'h-12 w-full rounded-xl border border-stone-300 bg-stone-100 px-4 text-stone-900 placeholder-stone-400 focus:outline-none focus:border-brand-blue focus:ring-1 focus:ring-brand-blue/50';
+const rowInput = ADMIN_ROW_INPUT;
 const rowSelect = `${rowInput} cursor-pointer appearance-none pr-9 bg-no-repeat bg-[right_0.85rem_center] bg-[length:0.7rem_0.7rem] bg-[image:url("data:image/svg+xml;utf8,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 12 12%27 fill=%27none%27 stroke=%27%23737373%27 stroke-width=%271.75%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27><polyline points=%273 4.5 6 7.5 9 4.5%27/></svg>")]`;
 
 type SendStatus =
@@ -218,24 +218,24 @@ export const InspectionBuilder = ({
     return (
       <div className="min-h-dvh flex items-center justify-center px-6 py-16">
         <div className="w-full max-w-md text-center">
-          <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full border border-green-500/30 bg-green-500/15">
-            <CheckCircle className="h-8 w-8 text-green-400" />
+          <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full border border-[#a7f3d0] bg-[#f6fefa]">
+            <CheckCircle className="h-8 w-8 text-[#10b981]" />
           </div>
-          <h2 className="font-display text-2xl font-bold text-white">Report sent</h2>
-          <p className="mt-2 text-gray-300">
-            Emailed to <span className="text-white">{data.customer.email}</span> with the PDF attached.
+          <h2 className="font-display text-2xl font-bold text-[#0a1628]">Report sent</h2>
+          <p className="mt-2 text-[#3d4a5c]">
+            Emailed to <span className="text-[#0a1628]">{data.customer.email}</span> with the PDF attached.
             A copy was BCC&apos;d to your inbox.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <button
               onClick={startNew}
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-brand-blue to-brand-blue-dark px-5 py-3 font-semibold text-white"
+              className="inline-flex items-center gap-2 rounded-[10px] bg-[#1669AE] hover:bg-[#135d9b] px-5 py-3 font-semibold text-white"
             >
               <FilePlus2 className="h-5 w-5" /> New report
             </button>
             <button
               onClick={() => setStatus({ kind: 'idle' })}
-              className="rounded-xl border border-white/15 px-5 py-3 font-semibold text-gray-200 hover:bg-white/5"
+              className="rounded-[10px] border border-[#e3e8ef] px-5 py-3 font-semibold text-[#0a1628] hover:bg-[#f6f8fa]"
             >
               Back to this one
             </button>
@@ -251,22 +251,22 @@ export const InspectionBuilder = ({
           backdrop blocks all interaction) so the report can't be double-sent. */}
       {status.kind === 'sending' && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-6"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(10,22,40,0.45)] px-6"
           role="alertdialog"
           aria-busy="true"
           aria-label="Sending report"
         >
-          <div className="w-full max-w-sm rounded-2xl border border-white/10 bg-navy-light p-8 text-center">
-            <LoaderCircle className="mx-auto h-12 w-12 animate-spin text-brand-blue-light" />
-            <h2 className="mt-5 font-display text-lg font-bold text-white">Sending report…</h2>
-            <p className="mt-1 text-sm text-gray-400">
+          <div className="w-full max-w-sm rounded-[12px] border border-[#e3e8ef] bg-[#f6f8fa] p-8 text-center">
+            <LoaderCircle className="mx-auto h-12 w-12 animate-spin text-[#1669AE]" />
+            <h2 className="mt-5 font-display text-lg font-bold text-[#0a1628]">Sending report…</h2>
+            <p className="mt-1 text-sm text-[#5b6676]">
               Generating the PDF and emailing it to{' '}
-              <span className="text-gray-200">{data.customer.email || 'the customer'}</span>.
+              <span className="text-[#0a1628]">{data.customer.email || 'the customer'}</span>.
             </p>
             <button
               type="button"
               onClick={handleCancelSend}
-              className="mt-6 rounded-xl border border-white/15 px-5 py-2.5 text-sm font-semibold text-gray-200 transition-colors hover:bg-white/5"
+              className="mt-6 rounded-[10px] border border-[#e3e8ef] px-5 py-2.5 text-sm font-semibold text-[#0a1628] transition-colors hover:bg-[#f6f8fa]"
             >
               Cancel
             </button>
@@ -280,23 +280,23 @@ export const InspectionBuilder = ({
           <div>
             <button
               onClick={onBack}
-              className="mb-1 inline-flex items-center gap-1 text-sm text-gray-400 hover:text-white"
+              className="mb-1 inline-flex items-center gap-1 text-sm text-[#5b6676] hover:text-[#0a1628]"
             >
               <ChevronLeft className="h-4 w-4" /> All documents
             </button>
-            <h1 className="font-display text-2xl font-bold text-white">First Service &amp; Inspection</h1>
-            <p className="text-sm text-gray-400">Draft saves automatically as you type.</p>
+            <h1 className="font-display text-2xl font-bold text-[#0a1628]">First Service &amp; Inspection</h1>
+            <p className="text-sm text-[#5b6676]">Draft saves automatically as you type.</p>
           </div>
           <div className="flex items-center gap-2">
             <button
               onClick={startNew}
-              className="inline-flex items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-sm text-gray-300 hover:bg-white/5"
+              className="inline-flex items-center gap-2 rounded-[10px] border border-[#e3e8ef] px-3 py-2 text-sm text-[#3d4a5c] hover:bg-[#f6f8fa]"
             >
               <Trash2 className="h-4 w-4" /> Clear
             </button>
             <button
               onClick={handleLogout}
-              className="inline-flex items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-sm text-gray-300 hover:bg-white/5"
+              className="inline-flex items-center gap-2 rounded-[10px] border border-[#e3e8ef] px-3 py-2 text-sm text-[#3d4a5c] hover:bg-[#f6f8fa]"
             >
               <LogOut className="h-4 w-4" /> Lock
             </button>
@@ -392,7 +392,7 @@ export const InspectionBuilder = ({
               </div>
               <a
                 href="/tools/pool-volume-calculator/"
-                className="inline-flex items-center gap-2 text-sm font-semibold text-brand-blue-light hover:text-white"
+                className="inline-flex items-center gap-2 text-sm font-semibold text-[#1669AE] hover:text-[#0a1628]"
               >
                 <Calculator className="h-4 w-4" /> Open the volume calculator (your draft is saved)
               </a>
@@ -437,7 +437,7 @@ export const InspectionBuilder = ({
             </Section>
 
             <Section title="Water Chemistry">
-              <p className="-mt-1 text-sm text-gray-400">
+              <p className="-mt-1 text-sm text-[#5b6676]">
                 Leave anything you didn&apos;t test blank — blank readings don&apos;t appear on the report
                 at all, and if you skip every one the whole section disappears.
               </p>
@@ -512,7 +512,7 @@ export const InspectionBuilder = ({
                 </FieldShell>
               </div>
               <div className="space-y-2">
-                <p className="text-sm text-gray-400">Wear &amp; staining — tick anything you saw.</p>
+                <p className="text-sm text-[#5b6676]">Wear &amp; staining — tick anything you saw.</p>
                 <div className="flex flex-wrap gap-2">
                   {SURFACE_OBSERVATIONS.map((o) => {
                     const on = data.surface.observations.includes(o);
@@ -524,8 +524,8 @@ export const InspectionBuilder = ({
                         onClick={() => toggleObservation(o)}
                         className={`rounded-full border px-3 py-1.5 text-sm transition-colors ${
                           on
-                            ? 'border-brand-blue-light bg-brand-blue/25 text-white'
-                            : 'border-white/15 text-gray-300 hover:border-brand-blue-light hover:text-white'
+                            ? 'border-[#1669AE] bg-[#edf5fc] text-[#0a1628]'
+                            : 'border-[#e3e8ef] text-[#3d4a5c] hover:border-[#1669AE] hover:text-[#0a1628]'
                         }`}
                       >
                         {o}
@@ -541,7 +541,7 @@ export const InspectionBuilder = ({
             </Section>
 
             <Section title="What Needs Attention">
-              <p className="-mt-1 text-sm text-gray-400">
+              <p className="-mt-1 text-sm text-[#5b6676]">
                 Anything broken, worn out or due for replacement. Quick-add a common one, then set how
                 urgent it is and add a note.
               </p>
@@ -551,7 +551,7 @@ export const InspectionBuilder = ({
                     key={preset.label}
                     type="button"
                     onClick={() => addIssue(preset.label, preset.severity)}
-                    className="rounded-full border border-white/15 px-3 py-1.5 text-sm text-gray-200 transition-colors hover:border-brand-blue-light hover:text-white"
+                    className="rounded-full border border-[#e3e8ef] px-3 py-1.5 text-sm text-[#0a1628] transition-colors hover:border-[#1669AE] hover:text-[#0a1628]"
                   >
                     + {preset.label}
                   </button>
@@ -579,14 +579,14 @@ export const InspectionBuilder = ({
               <button
                 type="button"
                 onClick={() => addIssue()}
-                className="text-sm font-semibold text-brand-blue-light hover:text-white"
+                className="text-sm font-semibold text-[#1669AE] hover:text-[#0a1628]"
               >
                 + Custom item
               </button>
             </Section>
 
             <Section title="Recommendations">
-              <p className="-mt-1 text-sm text-gray-400">
+              <p className="-mt-1 text-sm text-[#5b6676]">
                 Upgrades and next steps — a salt cell, a robot vacuum, a pump. Advice only, no pricing
                 on the report.
               </p>
@@ -596,7 +596,7 @@ export const InspectionBuilder = ({
                     key={preset.label}
                     type="button"
                     onClick={() => addRec(preset.label, preset.priority, preset.note ?? '')}
-                    className="rounded-full border border-white/15 px-3 py-1.5 text-sm text-gray-200 transition-colors hover:border-brand-blue-light hover:text-white"
+                    className="rounded-full border border-[#e3e8ef] px-3 py-1.5 text-sm text-[#0a1628] transition-colors hover:border-[#1669AE] hover:text-[#0a1628]"
                   >
                     + {preset.label}
                   </button>
@@ -624,7 +624,7 @@ export const InspectionBuilder = ({
               <button
                 type="button"
                 onClick={() => addRec()}
-                className="text-sm font-semibold text-brand-blue-light hover:text-white"
+                className="text-sm font-semibold text-[#1669AE] hover:text-[#0a1628]"
               >
                 + Custom recommendation
               </button>
@@ -645,14 +645,14 @@ export const InspectionBuilder = ({
               scroll the entire form past it. Only the preview scrolls — the Send
               button and its validation hint stay pinned below it. */}
           <div className="lg:sticky lg:top-8 lg:self-start lg:flex lg:max-h-[calc(100dvh-4rem)] lg:flex-col">
-            <p className="mb-2 shrink-0 text-xs font-semibold uppercase tracking-wider text-gray-500">Live preview</p>
+            <p className="mb-2 shrink-0 text-xs font-semibold uppercase tracking-wider text-[#5b6676]">Live preview</p>
             <div className="admin-scroll lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:pr-1">
               <InspectionPreview data={data} photos={photos} dateLabel={dateLabel} />
             </div>
 
             {status.kind === 'error' && (
-              <div role="alert" className="mt-4 shrink-0 flex items-start gap-3 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-200">
-                <AlertCircle className="h-5 w-5 shrink-0 text-red-400" />
+              <div role="alert" className="mt-4 shrink-0 flex items-start gap-3 rounded-xl border border-[#f0c8c8] bg-[#fdf1f0] px-4 py-3 text-sm text-[#d64545]">
+                <AlertCircle className="h-5 w-5 shrink-0 text-[#d64545]" />
                 <span>{status.message}</span>
               </div>
             )}
@@ -660,7 +660,7 @@ export const InspectionBuilder = ({
             <button
               onClick={handleSend}
               disabled={!canSend || status.kind === 'sending'}
-              className="mt-4 shrink-0 flex w-full items-center justify-center gap-3 rounded-xl bg-gradient-to-r from-brand-blue to-brand-blue-dark py-4 text-lg font-bold text-white shadow-lg shadow-brand-blue/20 transition-all hover:from-brand-blue-light hover:to-brand-blue disabled:cursor-not-allowed disabled:opacity-60"
+              className="mt-4 shrink-0 flex w-full items-center justify-center gap-3 rounded-[10px] bg-[#1669AE] hover:bg-[#135d9b] py-4 text-lg font-bold text-white transition-all disabled:cursor-not-allowed disabled:opacity-60"
             >
               {status.kind === 'sending' ? (
                 <>
@@ -673,7 +673,7 @@ export const InspectionBuilder = ({
               )}
             </button>
             {!canSend && (
-              <p className="mt-2 shrink-0 text-center text-xs text-gray-500">
+              <p className="mt-2 shrink-0 text-center text-xs text-[#5b6676]">
                 Enter the customer&apos;s name and a valid email to send.
               </p>
             )}
@@ -708,7 +708,7 @@ const FindingRow = ({
   onKind: (v: string) => void;
   onRemove: () => void;
 }) => (
-  <div className="space-y-2 rounded-xl border border-white/10 bg-white/5 p-3">
+  <div className="space-y-2 rounded-xl border border-[#e3e8ef] bg-white p-3">
     <div className="flex items-center gap-2">
       <input
         className={rowInput}
@@ -720,7 +720,7 @@ const FindingRow = ({
         type="button"
         onClick={onRemove}
         aria-label="Remove"
-        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-white/10 text-gray-400 hover:bg-white/5 hover:text-white"
+        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-[#e3e8ef] text-[#5b6676] hover:bg-[#f6f8fa] hover:text-[#0a1628]"
       >
         <X className="h-4 w-4" />
       </button>
@@ -790,18 +790,18 @@ const InspectionPreview = ({
     surface.material.trim() || surface.condition.trim() || observations.length || surface.notes.trim();
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-stone-200 bg-white text-stone-800 shadow-xl">
-      <div className="flex items-start justify-between gap-4 border-b-4 border-brand-blue bg-navy px-6 py-5 text-white">
+    <div className="overflow-hidden rounded-[12px] border border-stone-200 bg-white text-stone-800">
+      <div className="flex items-start justify-between gap-4 border-b-4 border-brand-blue bg-white px-6 py-5 text-[#0a1628]">
         <div>
-          <div className="text-[10px] uppercase tracking-[0.18em] text-gray-400">Suncoast Pool Pros</div>
+          <div className="text-[10px] uppercase tracking-[0.18em] text-[#5b6676]">Suncoast Pool Pros</div>
           <div className="mt-0.5 text-lg font-bold">First Service &amp; Inspection Report</div>
         </div>
         <div className="shrink-0 text-right">
-          <div className="text-[9px] uppercase tracking-wide text-gray-400">Service Date</div>
+          <div className="text-[9px] uppercase tracking-wide text-[#5b6676]">Service Date</div>
           <div className="text-sm">{dateLabel}</div>
           {visit.technician.trim() && (
             <>
-              <div className="mt-2 text-[9px] uppercase tracking-wide text-gray-400">Technician</div>
+              <div className="mt-2 text-[9px] uppercase tracking-wide text-[#5b6676]">Technician</div>
               <div className="text-sm">{visit.technician.trim()}</div>
             </>
           )}
@@ -835,7 +835,7 @@ const InspectionPreview = ({
         )}
 
         {(summaryLines.length > 0 || visit.overall.trim()) && (
-          <div className="rounded-lg border border-[#cfe3f2] bg-[#eef6fb] px-4 py-3">
+          <div className="rounded-[10px] border border-[#cfe3f2] bg-[#eef6fb] px-4 py-3">
             <div className="mb-2 flex items-center justify-between gap-3">
               <div className="text-sm font-bold text-brand-blue-dark">Where Your Pool Stands</div>
               {visit.overall.trim() && (
@@ -934,7 +934,7 @@ const InspectionPreview = ({
           </PreviewBlock>
         )}
 
-        <div className="rounded-lg border border-[#bfe7c6] bg-[#eefaf0] px-4 py-3 text-[13px] leading-relaxed text-[#1d7a33]">
+        <div className="rounded-[10px] border border-[#bfe7c6] bg-[#eefaf0] px-4 py-3 text-[13px] leading-relaxed text-[#1d7a33]">
           Questions about anything in this report? Just reply to the email it came with.
         </div>
 

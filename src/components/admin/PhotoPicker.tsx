@@ -55,7 +55,7 @@ export const PhotoPicker = ({
 
   return (
     <>
-      <p className="-mt-1 text-sm text-gray-400">
+      <p className="-mt-1 text-sm text-[#5b6676]">
         {hint} <span className="hidden sm:inline">Drag them in, or tap to browse.</span>
       </p>
       <div
@@ -77,11 +77,11 @@ export const PhotoPicker = ({
           if (!full) addPhotos(e.dataTransfer.files);
         }}
         className={`flex flex-wrap gap-3 rounded-xl border border-dashed p-3 transition-colors ${
-          dragging ? 'border-brand-blue-light bg-brand-blue/10' : 'border-transparent'
+          dragging ? 'border-[#1669AE] bg-[#edf5fc]' : 'border-transparent'
         }`}
       >
         {photos.map((src, i) => (
-          <div key={i} className="relative h-20 w-20 overflow-hidden rounded-lg border border-white/15">
+          <div key={i} className="relative h-20 w-20 overflow-hidden rounded-[10px] border border-[#e3e8ef]">
             <img src={src} alt={`Photo ${i + 1}`} className="h-full w-full object-cover" />
             <button
               type="button"
@@ -95,10 +95,10 @@ export const PhotoPicker = ({
         ))}
         {!full && (
           <label
-            className={`flex h-20 w-20 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-dashed transition-colors ${
+            className={`flex h-20 w-20 cursor-pointer flex-col items-center justify-center gap-1 rounded-[10px] border border-dashed transition-colors ${
               dragging
-                ? 'border-brand-blue-light text-white'
-                : 'border-white/25 text-gray-400 hover:border-brand-blue-light hover:text-white'
+                ? 'border-[#1669AE] text-[#0a1628]'
+                : 'border-[#dfe4ea] text-[#5b6676] hover:border-[#1669AE] hover:text-[#0a1628]'
             }`}
           >
             <ImagePlus className="h-5 w-5" />
@@ -117,7 +117,7 @@ export const PhotoPicker = ({
         )}
       </div>
       {photos.length > 0 && (
-        <p className="text-xs text-gray-500">
+        <p className="text-xs text-[#5b6676]">
           {photos.length} of {MAX_PHOTOS} added. Photos aren&apos;t saved in the draft — re-add them if
           you leave this page.
         </p>

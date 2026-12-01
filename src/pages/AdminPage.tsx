@@ -10,15 +10,10 @@ import { InspectionBuilder } from '@/components/admin/InspectionBuilder';
 import { QuotesList } from '@/components/admin/QuotesList';
 import { LeadFinder } from '@/components/admin/LeadFinder';
 import { LAST_DOC_KEY, type DocKind } from '@/components/admin/docKinds';
+import { ADMIN_PAGE } from '@/components/admin/adminTheme';
 
 type AuthState = 'loading' | 'locked' | 'unlocked';
 
-/**
- * Screens already on the homepage-style kit (adminKit.tsx), which sit on the
- * homepage's light section blue. The rest still use the dark theme until
- * they're moved over.
- */
-const LIGHT_DOCS: Array<DocKind | null> = [null, 'leads'];
 
 const readLastDoc = (): DocKind | null => {
   if (typeof window === 'undefined') return null;
@@ -90,11 +85,8 @@ export const AdminPage = () => {
   const backToHome = () => pickDoc(null);
 
   return (
-    <main
-      className={`min-h-dvh ${
-        auth !== 'unlocked' || LIGHT_DOCS.includes(doc) ? 'bg-sc-mist font-sans text-sc-navy' : 'bg-navy text-white'
-      }`}
-    >
+    // One white page for every admin screen: see adminTheme.ts.
+    <main className={ADMIN_PAGE}>
       {auth === 'loading' && (
         <div className="flex min-h-dvh items-center justify-center">
           <LoaderCircle className="h-8 w-8 animate-spin text-sc-blue" />

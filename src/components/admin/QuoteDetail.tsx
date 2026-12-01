@@ -30,6 +30,7 @@ import {
 import { approveUrl, quoteUrl } from '@/lib/quoteLinks';
 import { formatPrice } from '@/lib/adminApi';
 import { STATUS_META, ago, onDate, onDateTime, openSummary, statusOf } from './quoteFormat';
+import { ADMIN_COLUMN } from './adminTheme';
 
 type Pool = Record<string, unknown>;
 type Tier = {
@@ -85,8 +86,8 @@ const rows = (pairs: Array<[string, unknown]>): Rows =>
   pairs.map(([k, v]) => [k, str(v)] as [string, string]).filter(([, v]) => v !== '');
 
 const Card = ({ title, children }: { title: string; children: React.ReactNode }) => (
-  <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
-    <h2 className="mb-3 text-[11px] font-bold uppercase tracking-wider text-gray-500">{title}</h2>
+  <section className="rounded-[12px] border border-[#e3e8ef] bg-white p-5">
+    <h2 className="mb-3 text-[11px] font-bold uppercase tracking-wider text-[#5b6676]">{title}</h2>
     {children}
   </section>
 );
@@ -97,11 +98,11 @@ const Card = ({ title, children }: { title: string; children: React.ReactNode })
  * column too narrow to read.
  */
 const RowList = ({ items }: { items: Rows }) => (
-  <dl className="divide-y divide-white/5">
+  <dl className="divide-y divide-[#eef1f5]">
     {items.map(([label, value]) => (
       <div key={label} className="flex flex-col gap-0.5 py-2 sm:flex-row sm:gap-4">
-        <dt className="shrink-0 text-sm text-gray-500 sm:w-40">{label}</dt>
-        <dd className="min-w-0 flex-1 whitespace-pre-wrap text-sm text-gray-100">{value}</dd>
+        <dt className="shrink-0 text-sm text-[#5b6676] sm:w-40">{label}</dt>
+        <dd className="min-w-0 flex-1 whitespace-pre-wrap text-sm text-[#0a1628]">{value}</dd>
       </div>
     ))}
   </dl>
@@ -265,7 +266,7 @@ export const QuoteDetail = ({ id, onBack }: { id: string; onBack: () => void }) 
   const back = (
     <button
       onClick={onBack}
-      className="mb-1 inline-flex items-center gap-1 text-sm text-gray-400 hover:text-white"
+      className="mb-1 inline-flex items-center gap-1 text-sm text-[#5b6676] hover:text-[#0a1628]"
     >
       <ChevronLeft className="h-4 w-4" /> All quotes
     </button>
@@ -273,11 +274,11 @@ export const QuoteDetail = ({ id, onBack }: { id: string; onBack: () => void }) 
 
   if (load.kind === 'loading') {
     return (
-      <div className="min-h-dvh px-4 py-6 md:px-8 md:py-10">
-        <div className="mx-auto max-w-3xl">
+      <div className="min-h-dvh pb-16 pt-6 sm:pt-10">
+        <div className={ADMIN_COLUMN}>
           {back}
           <div className="flex justify-center py-20">
-            <LoaderCircle className="h-8 w-8 animate-spin text-brand-blue-light" />
+            <LoaderCircle className="h-8 w-8 animate-spin text-[#1669AE]" />
           </div>
         </div>
       </div>
@@ -286,11 +287,11 @@ export const QuoteDetail = ({ id, onBack }: { id: string; onBack: () => void }) 
 
   if (load.kind === 'error' || !quote) {
     return (
-      <div className="min-h-dvh px-4 py-6 md:px-8 md:py-10">
-        <div className="mx-auto max-w-3xl">
+      <div className="min-h-dvh pb-16 pt-6 sm:pt-10">
+        <div className={ADMIN_COLUMN}>
           {back}
-          <div className="mt-4 rounded-2xl border border-red-500/25 bg-red-500/10 p-6 text-center text-gray-200">
-            <AlertCircle className="mx-auto mb-3 h-7 w-7 text-red-400" />
+          <div className="mt-4 rounded-[12px] border border-[#f0c8c8] bg-[#fdf1f0] p-6 text-center text-[#0a1628]">
+            <AlertCircle className="mx-auto mb-3 h-7 w-7 text-[#d64545]" />
             Couldn&apos;t open that quote. Go back and try again.
           </div>
         </div>
@@ -308,8 +309,8 @@ export const QuoteDetail = ({ id, onBack }: { id: string; onBack: () => void }) 
   const acceptedPlan = str(quote.accepted?.plan);
 
   return (
-    <div className="min-h-dvh px-4 py-6 md:px-8 md:py-10">
-      <div className="mx-auto max-w-3xl">
+    <div className="min-h-dvh pb-16 pt-6 sm:pt-10">
+      <div className={ADMIN_COLUMN}>
         {back}
 
         <div className="mb-6 flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
@@ -318,20 +319,18 @@ export const QuoteDetail = ({ id, onBack }: { id: string; onBack: () => void }) 
                 the address. The list already falls back to it; this showed a
                 bare em-dash, which reads as missing data rather than as the
                 address being the identity. */}
-            <h1 className="font-display text-2xl font-bold text-white">
+            <h1 className="font-display text-2xl font-bold text-[#0a1628]">
               {quote.customer.name?.trim() ||
                 quote.customer.address?.trim() ||
                 quote.customer.email?.trim() ||
                 '—'}
             </h1>
-            <p className="mt-1 text-sm text-gray-400">
+            <p className="mt-1 text-sm text-[#5b6676]">
               {quote.number ? `Proposal #${quote.number} · ` : ''}
               Sent {onDate(quote.createdAt)} · {ago(quote.createdAt)}
             </p>
           </div>
-          <span
-            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-semibold ${meta.chip}`}
-          >
+          <span className={`${meta.className} text-sm`}>
             <meta.Icon className="h-4 w-4" />
             {meta.label}
           </span>
@@ -341,12 +340,12 @@ export const QuoteDetail = ({ id, onBack }: { id: string; onBack: () => void }) 
           {/* Acceptance leads: when a quote has come back, the record of what
               they agreed to is the reason you opened the page. */}
           {quote.accepted && (
-            <section className="rounded-2xl border border-green-500/25 bg-green-500/[0.07] p-5">
-              <h2 className="mb-3 flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-green-300">
+            <section className="rounded-[12px] border border-[#a7f3d0] bg-[#f6fefa] p-5">
+              <h2 className="mb-3 flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-[#10b981]">
                 <ShieldCheck className="h-4 w-4" /> Accepted &amp; signed
               </h2>
               <RowList items={acceptanceRows} />
-              <p className="mt-3 text-xs leading-relaxed text-gray-400">
+              <p className="mt-3 text-xs leading-relaxed text-[#5b6676]">
                 Typed name accepted as signature. The timestamp, IP and browser above were captured at the
                 moment they submitted.
               </p>
@@ -371,24 +370,24 @@ export const QuoteDetail = ({ id, onBack }: { id: string; onBack: () => void }) 
                 <>
                   <p
                     className={`flex items-center gap-2 text-sm font-semibold ${
-                      o.opened ? 'text-green-300' : 'text-gray-400'
+                      o.opened ? 'text-[#10b981]' : 'text-[#5b6676]'
                     }`}
                   >
                     {/* Matches the dot in the quotes list — see the note there. */}
                     <span
                       aria-hidden
                       className={`h-2.5 w-2.5 shrink-0 rounded-full ${
-                        o.opened ? 'bg-green-400 ring-2 ring-green-400/25' : 'border border-gray-600'
+                        o.opened ? 'bg-[#10b981] ring-2 ring-[#10b981]/25' : 'border border-[#b9c3cf]'
                       }`}
                     />
                     {o.text}
                   </p>
                   {quote.opened?.first && (
-                    <p className="mt-1 text-xs text-gray-500">
+                    <p className="mt-1 text-xs text-[#5b6676]">
                       First opened {onDateTime(quote.opened.first)}
                     </p>
                   )}
-                  <p className="mt-2 text-xs leading-relaxed text-gray-500">
+                  <p className="mt-2 text-xs leading-relaxed text-[#5b6676]">
                     {o.opened
                       ? 'Counts distinct visits by the customer — repeat loads within half an hour are one. Your own previews are counted separately and never in this number.'
                       : 'Nothing recorded yet. Quotes sent before this was tracked also read as not opened.'}
@@ -402,9 +401,9 @@ export const QuoteDetail = ({ id, onBack }: { id: string; onBack: () => void }) 
             <Card title="Questions">
               <ul className="space-y-3">
                 {quote.questions!.map((q, i) => (
-                  <li key={i} className="rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2.5">
-                    <p className="whitespace-pre-wrap text-sm text-gray-100">{q.question}</p>
-                    <p className="mt-1.5 text-xs text-gray-500">
+                  <li key={i} className="rounded-[10px] border border-[#e3e8ef] bg-white px-3 py-2.5">
+                    <p className="whitespace-pre-wrap text-sm text-[#0a1628]">{q.question}</p>
+                    <p className="mt-1.5 text-xs text-[#5b6676]">
                       {onDateTime(q.askedAt)}
                       {q.replyTo ? ` · reply to ${q.replyTo}` : ''}
                     </p>
@@ -421,7 +420,7 @@ export const QuoteDetail = ({ id, onBack }: { id: string; onBack: () => void }) 
                 {quote.customer.email && (
                   <a
                     href={`mailto:${quote.customer.email}`}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-1.5 text-xs text-gray-300 hover:bg-white/5 hover:text-white"
+                    className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#e3e8ef] px-3 py-1.5 text-xs text-[#3d4a5c] hover:bg-[#f6f8fa] hover:text-[#0a1628]"
                   >
                     <Mail className="h-3.5 w-3.5" /> Email
                   </a>
@@ -429,7 +428,7 @@ export const QuoteDetail = ({ id, onBack }: { id: string; onBack: () => void }) 
                 {quote.customer.phone && (
                   <a
                     href={`tel:${quote.customer.phone}`}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-1.5 text-xs text-gray-300 hover:bg-white/5 hover:text-white"
+                    className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#e3e8ef] px-3 py-1.5 text-xs text-[#3d4a5c] hover:bg-[#f6f8fa] hover:text-[#0a1628]"
                   >
                     <Phone className="h-3.5 w-3.5" /> Call
                   </a>
@@ -439,7 +438,7 @@ export const QuoteDetail = ({ id, onBack }: { id: string; onBack: () => void }) 
                     href={`https://maps.apple.com/?q=${encodeURIComponent(quote.customer.address)}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-1.5 text-xs text-gray-300 hover:bg-white/5 hover:text-white"
+                    className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#e3e8ef] px-3 py-1.5 text-xs text-[#3d4a5c] hover:bg-[#f6f8fa] hover:text-[#0a1628]"
                   >
                     <MapPin className="h-3.5 w-3.5" /> Map
                   </a>
@@ -466,62 +465,62 @@ export const QuoteDetail = ({ id, onBack }: { id: string; onBack: () => void }) 
                       <div
                         key={`${name}-${i}`}
                         className={`rounded-xl border p-4 ${
-                          chosen ? 'border-green-500/40 bg-green-500/[0.07]' : 'border-white/10 bg-white/[0.02]'
+                          chosen ? 'border-[#a7f3d0] bg-[#f6fefa]' : 'border-[#e3e8ef] bg-white'
                         }`}
                       >
                         <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="font-semibold text-white">{name || 'Plan'}</span>
+                            <span className="font-semibold text-[#0a1628]">{name || 'Plan'}</span>
                             {t.recommended && (
                               <span className="rounded-full bg-brand-blue px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
                                 Recommended
                               </span>
                             )}
                             {chosen && (
-                              <span className="inline-flex items-center gap-1 rounded-full border border-green-500/30 bg-green-500/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-green-300">
+                              <span className="inline-flex items-center gap-1 rounded-full border border-[#a7f3d0] bg-[#f6fefa] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#10b981]">
                                 <Check className="h-3 w-3" /> Chosen
                               </span>
                             )}
                           </div>
                           {str(t.price) && (
-                            <span className="font-bold text-brand-blue-light">{formatPrice(str(t.price))}</span>
+                            <span className="font-bold text-[#1669AE]">{formatPrice(str(t.price))}</span>
                           )}
                         </div>
-                        {str(t.priceNote) && <p className="mt-0.5 text-xs text-gray-400">{str(t.priceNote)}</p>}
-                        {str(t.billingNote) && <p className="mt-0.5 text-xs text-gray-500">{str(t.billingNote)}</p>}
-                        {str(t.tagline) && <p className="mt-1 text-sm text-gray-300">{str(t.tagline)}</p>}
+                        {str(t.priceNote) && <p className="mt-0.5 text-xs text-[#5b6676]">{str(t.priceNote)}</p>}
+                        {str(t.billingNote) && <p className="mt-0.5 text-xs text-[#5b6676]">{str(t.billingNote)}</p>}
+                        {str(t.tagline) && <p className="mt-1 text-sm text-[#3d4a5c]">{str(t.tagline)}</p>}
                         {includes.length > 0 && (
                           <ul className="mt-2 space-y-1">
                             {includes.map((line, j) => (
-                              <li key={`${j}-${line.slice(0, 24)}`} className="flex gap-2 text-sm text-gray-300">
-                                <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-green-400" />
+                              <li key={`${j}-${line.slice(0, 24)}`} className="flex gap-2 text-sm text-[#3d4a5c]">
+                                <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#10b981]" />
                                 <span>{line}</span>
                               </li>
                             ))}
                           </ul>
                         )}
                         {str(t.valueNote) && (
-                          <p className="mt-2 text-xs leading-relaxed text-gray-400">{str(t.valueNote)}</p>
+                          <p className="mt-2 text-xs leading-relaxed text-[#5b6676]">{str(t.valueNote)}</p>
                         )}
                         {str(t.finePrint) && (
-                          <p className="mt-2 text-xs leading-relaxed text-gray-500">{str(t.finePrint)}</p>
+                          <p className="mt-2 text-xs leading-relaxed text-[#5b6676]">{str(t.finePrint)}</p>
                         )}
                       </div>
                     );
                   })}
                 </div>
               ) : (
-                <p className="text-lg font-bold text-brand-blue-light">{formatPrice(singlePrice)}</p>
+                <p className="text-lg font-bold text-[#1669AE]">{formatPrice(singlePrice)}</p>
               )}
 
               {addOns.length > 0 && (
-                <div className="mt-4 border-t border-white/5 pt-3">
-                  <h3 className="mb-2 text-[11px] font-bold uppercase tracking-wider text-gray-500">Add-ons</h3>
+                <div className="mt-4 border-t border-[#eef1f5] pt-3">
+                  <h3 className="mb-2 text-[11px] font-bold uppercase tracking-wider text-[#5b6676]">Add-ons</h3>
                   <ul className="space-y-1">
                     {addOns.map((a, i) => (
                       <li key={`${i}-${str(a.label).slice(0, 24)}`} className="flex justify-between gap-4 text-sm">
-                        <span className="text-gray-300">{str(a.label)}</span>
-                        <span className="shrink-0 text-gray-400">{formatPrice(str(a.price))}</span>
+                        <span className="text-[#3d4a5c]">{str(a.label)}</span>
+                        <span className="shrink-0 text-[#5b6676]">{formatPrice(str(a.price))}</span>
                       </li>
                     ))}
                   </ul>
@@ -532,18 +531,18 @@ export const QuoteDetail = ({ id, onBack }: { id: string; onBack: () => void }) 
 
           {scope && (
             <Card title="Scope of work">
-              <p className="whitespace-pre-wrap text-sm leading-relaxed text-gray-200">{scope}</p>
+              <p className="whitespace-pre-wrap text-sm leading-relaxed text-[#0a1628]">{scope}</p>
             </Card>
           )}
 
           {emailNote && (
             <Card title="Your note in the email">
-              <p className="whitespace-pre-wrap text-sm leading-relaxed text-gray-200">{emailNote}</p>
+              <p className="whitespace-pre-wrap text-sm leading-relaxed text-[#0a1628]">{emailNote}</p>
             </Card>
           )}
 
           <Card title="The approve link">
-            <p className="text-sm text-gray-300">
+            <p className="text-sm text-[#3d4a5c]">
               {status === 'accepted'
                 ? `Already accepted — the link now shows their decision. Expires ${onDate(quote.expiresAt)}.`
                 : status === 'expired'
@@ -555,20 +554,20 @@ export const QuoteDetail = ({ id, onBack }: { id: string; onBack: () => void }) 
                 <div className="mt-3 flex flex-wrap gap-2">
                   <button
                     onClick={() => copyLink(true)}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-2 text-sm font-semibold text-brand-blue-light hover:bg-white/5 hover:text-white"
+                    className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#e3e8ef] px-3 py-2 text-sm font-semibold text-[#1669AE] hover:bg-[#f6f8fa] hover:text-[#0a1628]"
                   >
                     <MessageSquare className="h-4 w-4" />
                     {copied === 'full' ? 'Copied' : 'Copy text link'}
                   </button>
                   <button
                     onClick={() => copyLink(false)}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-2 text-sm font-semibold text-brand-blue-light hover:bg-white/5 hover:text-white"
+                    className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#e3e8ef] px-3 py-2 text-sm font-semibold text-[#1669AE] hover:bg-[#f6f8fa] hover:text-[#0a1628]"
                   >
                     <Link2 className="h-4 w-4" />
                     {copied === 'plain' ? 'Copied' : 'Copy approve link'}
                   </button>
                 </div>
-                <p className="mt-2 text-xs leading-relaxed text-gray-500">
+                <p className="mt-2 text-xs leading-relaxed text-[#5b6676]">
                   The text link opens with the full breakdown of the service before the pricing. The
                   approve link goes straight to the plans — it&apos;s what an emailed customer received.
                 </p>
@@ -585,11 +584,11 @@ export const QuoteDetail = ({ id, onBack }: { id: string; onBack: () => void }) 
             one kills a link the customer may be about to open. A generic "are
             you sure?" would hide the part that matters.
           */}
-          <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
-            <h2 className="mb-3 text-[11px] font-bold uppercase tracking-wider text-gray-500">Delete</h2>
+          <section className="rounded-[12px] border border-[#e3e8ef] bg-white p-5">
+            <h2 className="mb-3 text-[11px] font-bold uppercase tracking-wider text-[#5b6676]">Delete</h2>
             {!armed ? (
               <>
-                <p className="text-sm text-gray-400">
+                <p className="text-sm text-[#5b6676]">
                   Removes this quote from your records for good.
                 </p>
                 <button
@@ -597,26 +596,26 @@ export const QuoteDetail = ({ id, onBack }: { id: string; onBack: () => void }) 
                     setArmed(true);
                     setDeleteError('');
                   }}
-                  className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-red-500/30 px-3 py-2 text-sm font-semibold text-red-300 hover:bg-red-500/10 hover:text-red-200"
+                  className="mt-3 inline-flex items-center gap-1.5 rounded-[10px] border border-[#f0c8c8] px-3 py-2 text-sm font-semibold text-[#d64545] hover:bg-[#fdf1f0] hover:text-[#b83232]"
                 >
                   <Trash2 className="h-4 w-4" /> Delete this quote
                 </button>
               </>
             ) : (
-              <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-4">
-                <p className="text-sm font-semibold text-red-200">
+              <div className="rounded-xl border border-[#f0c8c8] bg-[#fdf1f0] p-4">
+                <p className="text-sm font-semibold text-[#d64545]">
                   Delete {quote.customer.name || 'this quote'} permanently?
                 </p>
-                <p className="mt-1.5 text-sm leading-relaxed text-gray-300">
+                <p className="mt-1.5 text-sm leading-relaxed text-[#3d4a5c]">
                   {status === 'accepted'
                     ? 'This also deletes the signed acceptance record — the typed signature, the timestamp, the IP address and the agreement version they accepted. The handoff email in your inbox stays, but this copy is gone.'
                     : status === 'expired'
                       ? 'The link is already dead, so nothing changes for the customer — but the record of what you quoted goes too.'
                       : 'Their approve link stops working immediately. If they open it after this, they’ll be told the quote couldn’t be found.'}
                 </p>
-                <p className="mt-1.5 text-sm text-gray-400">This can’t be undone.</p>
+                <p className="mt-1.5 text-sm text-[#5b6676]">This can’t be undone.</p>
                 {deleteError && (
-                  <p className="mt-3 flex items-center gap-2 text-sm text-red-300">
+                  <p className="mt-3 flex items-center gap-2 text-sm text-[#d64545]">
                     <AlertCircle className="h-4 w-4 shrink-0" /> {deleteError}
                   </p>
                 )}
@@ -624,7 +623,7 @@ export const QuoteDetail = ({ id, onBack }: { id: string; onBack: () => void }) 
                   <button
                     onClick={doDelete}
                     disabled={deleting}
-                    className="inline-flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-bold text-white hover:bg-red-500 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="inline-flex items-center gap-2 rounded-[10px] bg-red-600 px-4 py-2 text-sm font-bold text-white hover:bg-red-500 disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {deleting ? (
                       <LoaderCircle className="h-4 w-4 animate-spin" />
@@ -636,7 +635,7 @@ export const QuoteDetail = ({ id, onBack }: { id: string; onBack: () => void }) 
                   <button
                     onClick={() => setArmed(false)}
                     disabled={deleting}
-                    className="rounded-lg border border-white/15 px-4 py-2 text-sm font-semibold text-gray-300 hover:bg-white/5 disabled:opacity-60"
+                    className="rounded-[10px] border border-[#e3e8ef] px-4 py-2 text-sm font-semibold text-[#3d4a5c] hover:bg-[#f6f8fa] disabled:opacity-60"
                   >
                     Cancel
                   </button>

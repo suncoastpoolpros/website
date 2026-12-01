@@ -22,6 +22,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AlertCircle, Check, LoaderCircle, RotateCcw, Send, X } from 'lucide-react';
 import type { EmailOverrides, ProposalPreview } from '@/lib/adminApi';
+import { ADMIN_CONTROL_SKIN } from './adminTheme';
 
 /** Long enough that ordinary typing doesn't fire a request per keystroke,
  *  short enough that the rendered email keeps up with a correction. */
@@ -38,8 +39,7 @@ const RERENDER_DEBOUNCE_MS = 450;
 const FRAME_W = 640;
 const FRAME_H = 560;
 
-const inputClass =
-  'h-11 w-full rounded-xl border border-white/10 bg-white/5 px-3.5 text-[15px] text-white placeholder-gray-600 focus:border-brand-blue focus:outline-none focus:ring-1 focus:ring-brand-blue/50';
+const inputClass = `h-11 w-full border ${ADMIN_CONTROL_SKIN} px-3.5 text-[15px] placeholder-[#8a95a3] transition-[border-color,box-shadow]`;
 
 export type EmailReviewProps = {
   preview: ProposalPreview;
@@ -125,7 +125,7 @@ export const EmailReview = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-0 sm:items-center sm:p-6"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-[rgba(10,22,40,0.45)] p-0 sm:items-center sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-label="Review the email before sending"
@@ -136,13 +136,13 @@ export const EmailReview = ({
       <div
         ref={panelRef}
         tabIndex={-1}
-        className="flex max-h-[94dvh] w-full max-w-3xl flex-col overflow-hidden rounded-t-2xl border border-white/10 bg-[#0d1826] shadow-2xl outline-none sm:rounded-2xl"
+        className="flex max-h-[94dvh] w-full max-w-3xl flex-col overflow-hidden rounded-t-2xl border border-[#e3e8ef] bg-[#0d1826] shadow-2xl outline-none sm:rounded-2xl"
       >
         {/* ---- header ---- */}
-        <div className="flex shrink-0 items-start justify-between gap-4 border-b border-white/10 px-5 py-4">
+        <div className="flex shrink-0 items-start justify-between gap-4 border-b border-[#e3e8ef] px-5 py-4">
           <div>
-            <h2 className="font-display text-lg font-bold text-white">Review the email</h2>
-            <p className="mt-0.5 text-sm text-gray-400">
+            <h2 className="font-display text-lg font-bold text-[#0a1628]">Review the email</h2>
+            <p className="mt-0.5 text-sm text-[#5b6676]">
               This is what lands in their inbox. Nothing has been sent yet.
             </p>
           </div>
@@ -150,7 +150,7 @@ export const EmailReview = ({
             onClick={onCancel}
             disabled={sending}
             aria-label="Back to editing"
-            className="-mr-1 -mt-1 rounded-lg p-2 text-gray-400 hover:bg-white/5 hover:text-white disabled:opacity-40"
+            className="-mr-1 -mt-1 rounded-[10px] p-2 text-[#5b6676] hover:bg-[#f6f8fa] hover:text-[#0a1628] disabled:opacity-40"
           >
             <X className="h-5 w-5" />
           </button>
@@ -159,14 +159,14 @@ export const EmailReview = ({
         {/* ---- scrolling body ---- */}
         <div className="admin-scroll min-h-0 flex-1 overflow-y-auto px-5 py-4">
           <dl className="mb-4 grid grid-cols-[auto,1fr] gap-x-3 gap-y-1.5 text-sm">
-            <dt className="text-gray-500">To</dt>
-            <dd className="truncate text-gray-200">{toEmail}</dd>
-            <dt className="text-gray-500">Attached</dt>
-            <dd className="text-gray-200">
+            <dt className="text-[#5b6676]">To</dt>
+            <dd className="truncate text-[#0a1628]">{toEmail}</dd>
+            <dt className="text-[#5b6676]">Attached</dt>
+            <dd className="text-[#0a1628]">
               {preview.attachesPdf ? (
                 <span className="block truncate">{attachmentName}</span>
               ) : (
-                <span className="text-gray-400">
+                <span className="text-[#5b6676]">
                   No PDF. They read and download it on the proposal page; your copy has it attached.
                 </span>
               )}
@@ -191,7 +191,7 @@ export const EmailReview = ({
               onReset={() => reset('greeting')}
             />
           </div>
-          <p className="mt-2 text-xs text-gray-500">
+          <p className="mt-2 text-xs text-[#5b6676]">
             Leave either blank to use the wording shown in grey. To change the note or the
             prices, go back — they&apos;re fields on the form.
           </p>
@@ -202,7 +202,7 @@ export const EmailReview = ({
               doesn't exist yet. */}
           <div
             ref={frameWrapRef}
-            className="relative mx-auto mt-4 max-w-[640px] overflow-hidden rounded-xl border border-white/10 bg-[#f2f4f7]"
+            className="relative mx-auto mt-4 max-w-[640px] overflow-hidden rounded-xl border border-[#e3e8ef] bg-[#f2f4f7]"
             style={{ height: FRAME_H * scale }}
           >
             <iframe
@@ -225,25 +225,25 @@ export const EmailReview = ({
 
           <button
             onClick={() => setShowText((v) => !v)}
-            className="mt-3 text-xs font-semibold text-gray-400 underline underline-offset-4 hover:text-gray-200"
+            className="mt-3 text-xs font-semibold text-[#5b6676] underline underline-offset-4 hover:text-[#0a1628]"
           >
             {showText ? 'Hide' : 'Show'} the plain-text version
           </button>
           {showText && (
-            <pre className="admin-scroll mt-2 max-h-64 overflow-auto whitespace-pre-wrap rounded-xl border border-white/10 bg-black/30 p-3 text-xs leading-relaxed text-gray-300">
+            <pre className="admin-scroll mt-2 max-h-64 overflow-auto whitespace-pre-wrap rounded-[10px] border border-[#e3e8ef] bg-[#f6f8fa] p-3 text-xs leading-relaxed text-[#3d4a5c]">
               {preview.text}
             </pre>
           )}
         </div>
 
         {/* ---- footer ---- */}
-        <div className="shrink-0 border-t border-white/10 px-5 py-4">
+        <div className="shrink-0 border-t border-[#e3e8ef] px-5 py-4">
           {error && (
             <div
               role="alert"
-              className="mb-3 flex items-start gap-2.5 rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-sm text-red-200"
+              className="mb-3 flex items-start gap-2.5 rounded-xl border border-[#f0c8c8] bg-[#fdf1f0] px-3.5 py-2.5 text-sm text-[#d64545]"
             >
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#d64545]" />
               <span>{error}</span>
             </div>
           )}
@@ -255,14 +255,14 @@ export const EmailReview = ({
                 in-flight send to a stray tap is the worse mistake. */}
             <button
               onClick={onCancel}
-              className="rounded-xl border border-white/15 px-4 py-3 text-sm font-semibold text-gray-200 hover:bg-white/5 sm:py-2.5"
+              className="rounded-[10px] border border-[#e3e8ef] px-4 py-3 text-sm font-semibold text-[#0a1628] hover:bg-[#f6f8fa] sm:py-2.5"
             >
               {sending ? 'Cancel sending' : 'Back to editing'}
             </button>
             <button
               onClick={onSend}
               disabled={sending}
-              className="flex items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-brand-blue to-brand-blue-dark px-5 py-3 text-sm font-bold text-white shadow-lg shadow-brand-blue/20 transition-all hover:from-brand-blue-light hover:to-brand-blue disabled:cursor-not-allowed disabled:opacity-60 sm:py-2.5"
+              className="flex items-center justify-center gap-2.5 rounded-[10px] bg-[#1669AE] hover:bg-[#135d9b] px-5 py-3 text-sm font-bold text-white transition-all disabled:cursor-not-allowed disabled:opacity-60 sm:py-2.5"
             >
               {sending ? (
                 <>
@@ -301,18 +301,18 @@ const Field = ({
 }) => (
   <div>
     <div className="mb-1.5 flex items-baseline justify-between gap-2">
-      <label htmlFor={id} className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+      <label htmlFor={id} className="text-xs font-semibold uppercase tracking-wider text-[#5b6676]">
         {label}
       </label>
       {value.trim() ? (
         <button
           onClick={onReset}
-          className="inline-flex items-center gap-1 text-xs font-semibold text-gray-400 hover:text-white"
+          className="inline-flex items-center gap-1 text-xs font-semibold text-[#5b6676] hover:text-[#0a1628]"
         >
           <RotateCcw className="h-3 w-3" /> Use the default
         </button>
       ) : (
-        <span className="inline-flex items-center gap-1 text-xs text-gray-600">
+        <span className="inline-flex items-center gap-1 text-xs text-[#8a95a3]">
           <Check className="h-3 w-3" /> Default
         </span>
       )}

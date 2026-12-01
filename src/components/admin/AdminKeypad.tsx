@@ -86,8 +86,8 @@ export const AdminKeypad = ({ onUnlock }: { onUnlock: () => void }) => {
     <div className="flex min-h-dvh flex-col items-center justify-center px-4 py-16">
       <div className={`${cardClass} w-full max-w-sm p-8 text-center`}>
         <img src="/icon-mark.svg" alt="" aria-hidden="true" width={37} height={24} className="mx-auto mb-5 h-9 w-auto" />
-        <h1 className="text-[24px] font-[650] tracking-[-0.03em] text-sc-navy">Suncoast Admin</h1>
-        <p className="mt-1 text-[15px] text-sc-navy/65">Enter your 6-digit code</p>
+        <h1 className="text-[24px] font-[650] tracking-[-0.03em] text-[#0a1628]">Suncoast Admin</h1>
+        <p className="mt-1 text-[15px] text-[#5b6676]">Enter your 6-digit code</p>
 
         {/* PIN dots */}
         <div className="mt-8 flex justify-center gap-3" aria-hidden="true">
@@ -98,8 +98,8 @@ export const AdminKeypad = ({ onUnlock }: { onUnlock: () => void }) => {
                 key={i}
                 className={[
                   'h-3.5 w-3.5 rounded-full border transition-all',
-                  filled ? 'border-sc-navy bg-sc-navy' : 'border-sc-navy/30',
-                  status === 'error' ? 'border-red-500' : '',
+                  filled ? 'border-[#0a1628] bg-[#0a1628]' : 'border-[#c3ccd6]',
+                  status === 'error' ? 'border-[#d64545]' : '',
                 ].join(' ')}
               />
             );
@@ -107,9 +107,9 @@ export const AdminKeypad = ({ onUnlock }: { onUnlock: () => void }) => {
         </div>
 
         <div className="mt-4 h-5 text-sm">
-          {status === 'error' && <span className="font-medium text-red-700">{errorText(error)}</span>}
+          {status === 'error' && <span className="font-medium text-[#d64545]">{errorText(error)}</span>}
           {checking && (
-            <span className="inline-flex items-center gap-2 text-sc-navy/60">
+            <span className="inline-flex items-center gap-2 text-[#5b6676]">
               <LoaderCircle className="h-4 w-4 animate-spin" /> Checking…
             </span>
           )}
@@ -151,7 +151,7 @@ const KeypadButton: React.FC<KeypadButtonProps> = ({ children, onClick, disabled
     onClick={onClick}
     disabled={disabled}
     aria-label={ariaLabel}
-    className="flex h-16 items-center justify-center rounded-[12px] bg-white text-2xl font-semibold text-sc-navy ring-1 ring-inset ring-sc-navy/[0.14] transition-colors hover:bg-sc-mist active:bg-[#eef5fb] disabled:opacity-40"
+    className="flex h-16 items-center justify-center rounded-[12px] bg-white text-2xl font-semibold text-[#0a1628] ring-1 ring-inset ring-[#dfe4ea] transition-colors hover:bg-[#f6f8fa] active:bg-[#edf5fc] disabled:opacity-40"
   >
     {children}
   </button>

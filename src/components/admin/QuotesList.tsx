@@ -1,34 +1,41 @@
 /**
  * /admin → Quotes. Every proposal sent, and what happened to it.
  *
- * Three states a quote can be in, and they're the whole point of the screen:
- * ACCEPTED (they chose a plan — act on it), AWAITING (sent, no answer yet —
- * maybe follow up), EXPIRED (the link is dead — resend if it still matters).
- * Accepted rises to the top because it's the only one with work attached.
+ * NEWEST SENT FIRST by default, grouped under month headings, with a Sort
+ * control beside the search: newest sent, oldest sent, recent activity (the
+ * latest of sent, opened, approved and declined), or by status (the old
+ * grouping, approved first). The tabs and the search filter; the sort applies
+ * to whatever is left, and the choice is remembered between visits.
  *
- * Reads /api/admin/quotes, which is behind the same PIN session as everything
- * else here.
+ * A quote the customer has never opened carries a red "Unopened" marker after
+ * its sent date (awaiting and expired quotes only): that is the one to resend
+ * or text.
+ *
+ * Reads /api/admin/quotes, behind the same PIN session as everything else here.
  */
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, type Key } from 'react';
 import {
-  LoaderCircle,
-  LogOut,
+  Building2,
+  Check,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
-  Search,
   Link2,
-  RefreshCw,
-  AlertCircle,
+  LoaderCircle,
+  LogOut,
   Mail,
-  Phone,
   MessageSquare,
-  Building2,
+  Phone,
+  RefreshCw,
+  Search,
+  AlertCircle,
 } from 'lucide-react';
 import { approveUrl, quoteUrl } from '@/lib/quoteLinks';
 import { formatPrice } from '@/lib/adminApi';
 import { QuoteDetail } from './QuoteDetail';
-import { STATUS_META, ago, onDate, openSummary, statusOf, type Status } from './quoteFormat';
+import { STATUS_META, ago, isUnopened, onDate, openSummary, statusOf, type Status } from './quoteFormat';
 import { declineMeta } from './declineReasons';
+import { ADMIN_BUTTON_OUTLINE, ADMIN_COLUMN, ADMIN_CONTROL, ADMIN_FOCUS, CONTAINER } from './adminTheme';
 
 type Quote = {
   id: string;
@@ -46,7 +53,7 @@ type Quote = {
   declinedAt?: string | null;
   declinedReason?: string | null;
   declinedNote?: string | null;
-  /** Activity — see openSummary. Absent on older rows, which read as unopened. */
+  /** Activity: see openSummary. Absent on older rows, which read as unopened. */
   firstOpenedAt?: string | null;
   lastOpenedAt?: string | null;
   openCount?: number | null;
@@ -60,26 +67,89 @@ type Load =
   | { kind: 'ready'; quotes: Quote[]; storage: boolean }
   | { kind: 'error' };
 
+// ── Sorting ────────────────────────────────────────────────────────────────
+
+type SortKey = 'newest' | 'oldest' | 'activity' | 'status';
+const SORTS: Array<{ key: SortKey; label: string }> = [
+  { key: 'newest', label: 'Newest sent' },
+  { key: 'oldest', label: 'Oldest sent' },
+  { key: 'activity', label: 'Recent activity' },
+  { key: 'status', label: 'Status' },
+];
+const SORT_STORAGE_KEY = 'scpp_quotes_sort';
+
+const readSort = (): SortKey => {
+  try {
+    const v = window.localStorage.getItem(SORT_STORAGE_KEY);
+    return SORTS.some((s) => s.key === v) ? (v as SortKey) : 'newest';
+  } catch {
+    return 'newest';
+  }
+};
+
+const time = (iso: string | null | undefined): number => {
+  const t = iso ? new Date(iso).getTime() : NaN;
+  return Number.isFinite(t) ? t : 0;
+};
+/** The latest thing that happened to a quote: sent, opened, approved or declined. */
+const lastActivity = (q: Quote): number =>
+  Math.max(time(q.createdAt), time(q.lastOpenedAt), time(q.acceptedAt), time(q.declinedAt));
+
+// Ties (same moment) fall back to the quote number, highest first.
+const byNumber = (a: Quote, b: Quote) => Number(b.number ?? 0) - Number(a.number ?? 0);
+const STATUS_RANK: Record<Status, number> = { accepted: 0, awaiting: 1, declined: 2, expired: 3 };
+const COMPARE: Record<SortKey, (a: Quote, b: Quote) => number> = {
+  newest: (a, b) => time(b.createdAt) - time(a.createdAt) || byNumber(a, b),
+  oldest: (a, b) => time(a.createdAt) - time(b.createdAt) || byNumber(b, a),
+  activity: (a, b) => lastActivity(b) - lastActivity(a) || byNumber(a, b),
+  status: (a, b) =>
+    STATUS_RANK[statusOf(a)] - STATUS_RANK[statusOf(b)] || time(b.createdAt) - time(a.createdAt) || byNumber(a, b),
+};
+
+/** "NOVEMBER 2026", in the owner's own time zone. */
+const monthOf = (iso: string): string =>
+  new Date(iso).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }).toUpperCase();
+
+// ── Pieces ─────────────────────────────────────────────────────────────────
+
+const TABS: Array<[('all' | Status), string]> = [
+  ['all', 'All sent'],
+  ['accepted', 'Approved'],
+  ['awaiting', 'Awaiting'],
+  ['declined', 'Declined'],
+  ['expired', 'Expired'],
+];
+
+// Small buttons with a hit area stretched to 44px by an invisible ::before.
+const SMALL_HIT = "relative before:absolute before:-inset-y-1.5 before:inset-x-0 before:content-['']";
+
 export const QuotesList = ({ onLogout, onBack }: { onLogout: () => void; onBack: () => void }) => {
   const [load, setLoad] = useState<Load>({ kind: 'loading' });
   const [filter, setFilter] = useState<'all' | Status>('all');
   const [query, setQuery] = useState('');
+  const [sort, setSort] = useState<SortKey>('newest');
   const [copied, setCopied] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   // The open quote. Kept here rather than in a route so the list's filter,
-  // search and scroll survive the round trip — closing a quote must put you back
-  // exactly where you were, not at the top of an unfiltered list.
+  // search, sort and scroll survive the round trip.
   const [openId, setOpenId] = useState<string | null>(null);
+
+  // The remembered sort, read after mount (this page is prerendered empty).
+  useEffect(() => setSort(readSort()), []);
+  const chooseSort = (next: SortKey) => {
+    setSort(next);
+    try {
+      window.localStorage.setItem(SORT_STORAGE_KEY, next);
+    } catch {
+      /* the choice just isn't remembered */
+    }
+  };
 
   const fetchQuotes = useCallback(async (quiet = false) => {
     if (quiet) setRefreshing(true);
     try {
       const res = await fetch('/api/admin/quotes');
-      const data = (await res.json().catch(() => ({}))) as {
-        ok?: boolean;
-        storage?: boolean;
-        quotes?: Quote[];
-      };
+      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; storage?: boolean; quotes?: Quote[] };
       if (res.ok && data.ok) {
         setLoad({ kind: 'ready', quotes: data.quotes ?? [], storage: data.storage !== false });
       } else {
@@ -116,27 +186,29 @@ export const QuotesList = ({ onLogout, onBack }: { onLogout: () => void; onBack:
           q.email.toLowerCase().includes(needle) ||
           (q.address ?? '').toLowerCase().includes(needle),
       )
-      // Accepted first — it's the only status with work attached — then newest.
-      .sort((a, b) => {
-        const rank = (q: Quote) => (statusOf(q) === 'accepted' ? 0 : statusOf(q) === 'awaiting' ? 1 : 2);
-        return rank(a) - rank(b) || new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-      });
-  }, [quotes, filter, query]);
+      .sort(COMPARE[sort]);
+  }, [quotes, filter, query, sort]);
+
+  // Month groups for the two date sorts; one ungrouped list otherwise.
+  const groups = useMemo(() => {
+    if (sort !== 'newest' && sort !== 'oldest') return [{ month: '', items: visible }];
+    const out: Array<{ month: string; items: Quote[] }> = [];
+    for (const q of visible) {
+      const month = monthOf(q.createdAt);
+      const last = out[out.length - 1];
+      if (last?.month === month) last.items.push(q);
+      else out.push({ month, items: [q] });
+    }
+    return out;
+  }, [visible, sort]);
 
   /**
-   * Two links to the same quote, differing in where they open.
-   *
-   * The two links carry the SAME secret and differ only by the word in the
-   * path — /quote-… opens on the breakdown, /approve-… opens on the plans. Text
-   * the first to a lead who has read nothing; the second is what an emailed
-   * customer already received, and is the one to resend when they've read the
-   * proposal and just need to sign.
+   * Two links to the same quote. Both carry the same secret and open the same
+   * one-page quote; the text link is the shape that reads well in a message.
    */
-  const copyLink = async (id: string, number: number | null | undefined, withBreakdown = false) => {
-    const url = withBreakdown
-      ? quoteUrl(window.location.origin, id, number)
-      : approveUrl(window.location.origin, id, number);
-    const key = withBreakdown ? `${id}:full` : id;
+  const copyLink = async (id: string, number: number | null | undefined, forText = false) => {
+    const url = forText ? quoteUrl(window.location.origin, id, number) : approveUrl(window.location.origin, id, number);
+    const key = forText ? `${id}:text` : id;
     try {
       await navigator.clipboard.writeText(url);
       setCopied(key);
@@ -146,299 +218,334 @@ export const QuotesList = ({ onLogout, onBack }: { onLogout: () => void; onBack:
     }
   };
 
-  // The detail view replaces the list rather than opening over it. This screen
-  // is mostly a phone screen, and a modal holding this much record would be a
-  // scroll trap inside a scroll.
+  // The detail view replaces the list rather than opening over it.
   if (openId) {
     return (
       <QuoteDetail
         id={openId}
         onBack={() => {
           setOpenId(null);
-          // A customer could have accepted while it was open — cheap to re-check
-          // and it keeps the tiles honest.
+          // A customer could have accepted while it was open: cheap to re-check.
           fetchQuotes(true);
         }}
       />
     );
   }
 
+  const headerButton = `${ADMIN_BUTTON_OUTLINE} ${SMALL_HIT} px-2.5 py-2 text-[13px] sm:px-3 sm:text-[14px]`;
+
   return (
-    <div className="min-h-dvh px-4 py-6 md:px-8 md:py-10">
-      <div className="mx-auto max-w-4xl">
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <button
-              onClick={onBack}
-              className="mb-1 inline-flex items-center gap-1 text-sm text-gray-400 hover:text-white"
-            >
-              <ChevronLeft className="h-4 w-4" /> All documents
+    <div className={`${ADMIN_COLUMN} pb-16 pt-6 sm:pt-10`}>
+      <div className="mb-6 sm:mb-8">
+        <button
+          onClick={onBack}
+          className={`-ml-1 mb-1 inline-flex min-h-11 items-center gap-1 rounded-sm px-1 text-[14px] text-[#5b6676] hover:text-[#0a1628] ${ADMIN_FOCUS}`}
+        >
+          <ChevronLeft className="h-4 w-4" aria-hidden="true" /> All documents
+        </button>
+        <div className="flex items-center justify-between gap-3">
+          <h1 className="text-[26px] font-bold leading-tight tracking-[-0.02em] text-[#0a1628]">Quotes</h1>
+          <div className="flex shrink-0 items-center gap-2">
+            <button onClick={() => fetchQuotes(true)} className={headerButton}>
+              <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} aria-hidden="true" /> Refresh
             </button>
-            <h1 className="font-display text-2xl font-bold text-white">Quotes</h1>
-            <p className="text-sm text-gray-400">Everything sent, and what came back.</p>
-          </div>
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => fetchQuotes(true)}
-              className="inline-flex items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-sm text-gray-300 hover:bg-white/5"
-            >
-              <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} /> Refresh
-            </button>
-            <button
-              onClick={onLogout}
-              className="inline-flex items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-sm text-gray-300 hover:bg-white/5"
-            >
-              <LogOut className="h-4 w-4" /> Lock
+            <button onClick={onLogout} className={headerButton}>
+              <LogOut className="h-4 w-4" aria-hidden="true" /> Lock
             </button>
           </div>
         </div>
+        <p className="mt-1 text-[14px] text-[#5b6676]">Everything sent, and what came back.</p>
+      </div>
 
-        {load.kind === 'loading' && (
-          <div className="flex justify-center py-20">
-            <LoaderCircle className="h-8 w-8 animate-spin text-brand-blue-light" />
+      {load.kind === 'loading' && (
+        <div className="flex justify-center py-20">
+          <LoaderCircle className="h-8 w-8 animate-spin text-[#1669AE]" aria-label="Loading quotes" />
+        </div>
+      )}
+
+      {load.kind === 'error' && (
+        <div role="alert" className="rounded-[12px] border border-[#f0c8c8] bg-[#fdf1f0] p-6 text-center text-[14px] text-[#0a1628]">
+          <AlertCircle className="mx-auto mb-3 h-7 w-7 text-[#d64545]" aria-hidden="true" />
+          Couldn&apos;t load your quotes. Check the connection and try Refresh.
+        </div>
+      )}
+
+      {load.kind === 'ready' && !load.storage && (
+        <div className="rounded-[12px] border border-[#b9d3ea] bg-[#f4f8fc] p-6 text-[#0a1628]">
+          <h2 className="text-[17px] font-bold">Quote storage isn&apos;t connected</h2>
+          <p className="mt-2 text-[14px] leading-relaxed">
+            Proposals still send normally; they just don&apos;t carry an accept link, and nothing is recorded here.
+            Bind the D1 database <span className="font-mono">DB</span> to this Pages project and redeploy to switch it
+            on.
+          </p>
+        </div>
+      )}
+
+      {load.kind === 'ready' && load.storage && quotes.length === 0 && (
+        <div className={`${CONTAINER.default} p-10 text-center`}>
+          <Mail className="mx-auto mb-4 h-8 w-8 text-[#8a95a3]" aria-hidden="true" />
+          <h2 className="text-[17px] font-bold text-[#0a1628]">No quotes sent yet</h2>
+          <p className="mx-auto mt-2 max-w-sm text-[14px] leading-relaxed text-[#5b6676]">
+            Every proposal you send from here will appear on this page: who it went to, what you quoted, and which
+            plan they chose.
+          </p>
+        </div>
+      )}
+
+      {load.kind === 'ready' && load.storage && quotes.length > 0 && (
+        <>
+          {/* Status tabs: one wide tab and a 2 x 2 grid on a phone, one row from 640px. */}
+          <div className="grid grid-cols-2 gap-2 sm:flex">
+            {TABS.map(([key, label]) => {
+              const on = filter === key;
+              return (
+                <button
+                  key={key}
+                  onClick={() => setFilter(key)}
+                  aria-pressed={on}
+                  className={`flex items-baseline gap-2 rounded-[10px] border px-3.5 py-3 text-left transition-colors sm:flex-1 ${
+                    key === 'all' ? 'col-span-2' : ''
+                  } ${on ? 'border-[#1669AE] bg-[#edf5fc]' : 'border-[#e3e8ef] bg-white hover:border-[#cfd7e0]'} ${ADMIN_FOCUS}`}
+                >
+                  <span className="text-[20px] font-bold leading-none text-[#0a1628]">{counts[key]}</span>
+                  <span className="text-[12px] uppercase tracking-[0.06em] text-[#5b6676]">{label}</span>
+                </button>
+              );
+            })}
           </div>
-        )}
 
-        {load.kind === 'error' && (
-          <div className="rounded-2xl border border-red-500/25 bg-red-500/10 p-6 text-center text-gray-200">
-            <AlertCircle className="mx-auto mb-3 h-7 w-7 text-red-400" />
-            Couldn&apos;t load your quotes. Check the connection and try Refresh.
-          </div>
-        )}
-
-        {load.kind === 'ready' && !load.storage && (
-          <div className="rounded-2xl border border-amber-400/30 bg-amber-400/10 p-6 text-amber-100">
-            <h2 className="font-display text-lg font-bold">Quote storage isn&apos;t connected</h2>
-            <p className="mt-2 text-sm leading-relaxed">
-              Proposals still send normally — they just don&apos;t carry an accept link, and nothing is
-              recorded here. Bind the D1 database <span className="font-mono text-amber-200">DB</span> to this
-              Pages project and redeploy to switch it on.
-            </p>
-          </div>
-        )}
-
-        {load.kind === 'ready' && load.storage && quotes.length === 0 && (
-          <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-10 text-center">
-            <Mail className="mx-auto mb-4 h-8 w-8 text-gray-500" />
-            <h2 className="font-display text-lg font-bold text-white">No quotes sent yet</h2>
-            <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-gray-400">
-              Every proposal you send from here will appear on this page — who it went to, what you quoted,
-              and which plan they chose.
-            </p>
-          </div>
-        )}
-
-        {load.kind === 'ready' && load.storage && quotes.length > 0 && (
-          <>
-            <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-5">
-              {(
-                [
-                  ['all', 'Sent', counts.all],
-                  ['accepted', 'Accepted', counts.accepted],
-                  ['awaiting', 'Awaiting', counts.awaiting],
-                  ['declined', 'Declined', counts.declined],
-                  ['expired', 'Expired', counts.expired],
-                ] as const
-              ).map(([key, label, n]) => {
-                const on = filter === key;
-                return (
-                  <button
-                    key={key}
-                    onClick={() => setFilter(key)}
-                    aria-pressed={on}
-                    className={`rounded-xl border px-4 py-3 text-left transition-colors ${
-                      on
-                        ? 'border-brand-blue-light bg-brand-blue/20'
-                        : 'border-white/10 bg-white/[0.03] hover:border-white/25'
-                    }`}
-                  >
-                    <span className="block text-2xl font-bold text-white">{n}</span>
-                    <span className="block text-xs uppercase tracking-wider text-gray-400">{label}</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="relative mb-4">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500" />
+          {/* Search, and the Sort beside it (under it on a phone). */}
+          <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:gap-3">
+            <label className="relative block flex-1">
+              <span className="sr-only">Search quotes</span>
+              <Search
+                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8a95a3]"
+                aria-hidden="true"
+              />
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search name, email or address"
-                className="h-11 w-full rounded-xl border border-white/10 bg-white/[0.03] pl-9 pr-3 text-sm text-white placeholder-gray-500 focus:border-brand-blue focus:outline-none"
+                className={`${ADMIN_CONTROL} w-full pl-10 pr-3`}
               />
-            </div>
+            </label>
+            <label className="relative block sm:w-[188px] sm:shrink-0">
+              <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[14px] text-[#5b6676]">
+                Sort
+              </span>
+              <select
+                value={sort}
+                onChange={(e) => chooseSort(e.target.value as SortKey)}
+                aria-label="Sort quotes"
+                className={`${ADMIN_CONTROL} w-full cursor-pointer appearance-none pl-[50px] pr-9 font-semibold`}
+              >
+                {SORTS.map((s) => (
+                  <option key={s.key} value={s.key}>
+                    {s.label}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown
+                className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5b6676]"
+                aria-hidden="true"
+              />
+            </label>
+          </div>
 
-            {visible.length === 0 ? (
-              <p className="rounded-xl border border-white/10 bg-white/[0.03] p-8 text-center text-sm text-gray-400">
-                Nothing matches that.
-              </p>
-            ) : (
-              <ul className="space-y-3">
-                {visible.map((q) => {
-                  const status = statusOf(q);
-                  const meta = STATUS_META[status];
-                  return (
-                    <li
+          {visible.length === 0 ? (
+            <p className={`${CONTAINER.default} mt-4 p-8 text-center text-[14px] text-[#5b6676]`}>Nothing matches that.</p>
+          ) : (
+            groups.map((g, i) => (
+              <section key={g.month || 'all'} aria-label={g.month ? g.month.toLowerCase() : undefined}>
+                {g.month ? (
+                  <h2 className={`${i === 0 ? 'mt-[14px]' : 'mt-5'} mb-3.5 sm:mb-4`}>
+                    <span className="text-[13px] font-semibold uppercase tracking-[0.06em] text-[#3d4a5c]">{g.month}</span>
+                    <span className="sr-only">, </span>
+                    <span className="ml-2.5 text-[13px] font-normal normal-case tracking-normal text-[#8a95a3]">
+                      {g.items.length} {g.items.length === 1 ? 'quote' : 'quotes'}
+                    </span>
+                  </h2>
+                ) : (
+                  <div className="h-4" />
+                )}
+                <ul className="space-y-3.5 sm:space-y-4">
+                  {g.items.map((q) => (
+                    <QuoteCard
                       key={q.id}
-                      className={`group relative rounded-xl border border-l-4 border-white/10 bg-white/[0.03] p-4 transition-colors hover:border-white/25 hover:bg-white/[0.06] focus-within:border-white/25 sm:pr-10 ${meta.accent}`}
-                    >
-                      {/* A stretched button rather than a clickable <li>: the row
-                          already contains a mailto, a tel and a copy button, and
-                          nesting those inside a <button> is invalid HTML. This
-                          covers the row and sits UNDER those three (they carry
-                          `relative z-10`), so clicking the row's own text opens
-                          it while the shortcuts still do their own thing. */}
-                      <button
-                        onClick={() => setOpenId(q.id)}
-                        className="absolute inset-0 rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue-light"
-                      >
-                        <span className="sr-only">Open the quote for {q.name || 'this customer'}</span>
-                      </button>
-                      <ChevronRight className="absolute right-3 top-1/2 hidden h-5 w-5 -translate-y-1/2 text-gray-600 transition-colors group-hover:text-gray-300 sm:block" />
-                      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
-                        <div className="min-w-0">
-                          <p className="font-semibold text-white">
-                            {/* Nameless quotes are normal now — a texted lead is
-                                quoted from the address alone. Falling back to it
-                                keeps every row identifiable instead of a dash. */}
-                            {q.name?.trim() || q.address?.trim() || q.email?.trim() || '—'}
-                            {q.number ? (
-                              <span className="ml-2 text-xs font-normal text-gray-500">#{q.number}</span>
-                            ) : null}
-                          </p>
-                          {q.email ? (
-                            <a
-                              href={`mailto:${q.email}`}
-                              className="relative z-10 block truncate text-sm text-gray-400 hover:text-white"
-                            >
-                              {q.email}
-                            </a>
-                          ) : (
-                            // A texted quote may have no address. Say so rather
-                            // than rendering an empty mailto: link.
-                            <span className="block text-sm italic text-gray-500">No email — sent as a link</span>
-                          )}
-                          {q.address && <p className="truncate text-xs text-gray-500">{q.address}</p>}
-                        </div>
-                        <div className="flex flex-col items-end gap-1.5">
-                          <span className="flex items-center gap-1.5">
-                            {/* A bid was never emailed, so it has no accept
-                                link and no opens. Without saying so it reads as
-                                a quote nobody has ever looked at — which is the
-                                one signal on this screen meant to prompt a
-                                phone call. */}
-                            {q.docKind === 'commercial' && (
-                              <span className="inline-flex items-center gap-1 rounded-full border border-white/15 px-2 py-1 text-[11px] font-semibold text-gray-300">
-                                <Building2 className="h-3 w-3" />
-                                Bid
-                              </span>
-                            )}
-                            <span
-                              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${meta.chip}`}
-                            >
-                              <meta.Icon className="h-3.5 w-3.5" />
-                              {meta.label}
-                            </span>
-                          </span>
-                          {q.price && (
-                            <span className="text-sm font-bold text-brand-blue-light">
-                              {formatPrice(q.price)}
-                            </span>
-                          )}
-                        </div>
-                      </div>
+                      q={q}
+                      onOpen={() => setOpenId(q.id)}
+                      copied={copied}
+                      onCopy={(forText) => copyLink(q.id, q.number, forText)}
+                    />
+                  ))}
+                </ul>
+              </section>
+            ))
+          )}
+        </>
+      )}
+    </div>
+  );
+};
 
-                      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-400">
-                        {status === 'accepted' ? (
-                          <span className="text-green-300">
-                            Chose <span className="font-semibold">{q.acceptedPlan}</span> ·{' '}
-                            {ago(q.acceptedAt!)}
-                          </span>
-                        ) : status === 'declined' ? (
-                          <span className="text-rose-200">
-                            {declineMeta(q.declinedReason)?.adminLabel ?? 'Declined'}
-                            {declineMeta(q.declinedReason)?.recoverable ? ' · worth another go' : ''}
-                            {q.declinedAt ? ` · ${ago(q.declinedAt)}` : ''}
-                          </span>
-                        ) : status === 'expired' ? (
-                          <span>Link expired {ago(q.expiresAt)}</span>
-                        ) : q.docKind === 'commercial' ? (
-                          <span>Downloaded — sent by you</span>
-                        ) : (
-                          <span>No answer yet</span>
-                        )}
-                        <span>Sent {onDate(q.createdAt)}</span>
-                        {/* Only while it's still live. On an accepted quote the
-                            answer is already in; on an expired one it's history.
-                            This line exists to tell you what to do next, and
-                            only an awaiting quote has a next. */}
-                        {status === 'awaiting' &&
-                          q.docKind !== 'commercial' &&
-                          (() => {
-                            const o = openSummary(q);
-                            return (
-                              <span
-                                className={`inline-flex items-center gap-1.5 ${
-                                  o.opened ? 'text-green-300' : 'text-gray-500'
-                                }`}
-                              >
-                                {/* A real dot, not a glyph: ◉ and ○ sat on the
-                                    text baseline at text size and read as
-                                    punctuation. Green because an open is good
-                                    news — the same green "Chose <plan>" uses,
-                                    which never appears on the same row since
-                                    this line only shows while awaiting.
-                                    aria-hidden: the text carries the meaning. */}
-                                <span
-                                  aria-hidden
-                                  className={`h-2 w-2 shrink-0 rounded-full ${
-                                    o.opened
-                                      ? 'bg-green-400 ring-2 ring-green-400/25'
-                                      : 'border border-gray-600'
-                                  }`}
-                                />
-                                {o.text}
-                              </span>
-                            );
-                          })()}
-                        {q.phone && (
-                          <a
-                            href={`tel:${q.phone}`}
-                            className="relative z-10 inline-flex items-center gap-1 hover:text-white"
-                          >
-                            <Phone className="h-3 w-3" /> {q.phone}
-                          </a>
-                        )}
-                        {status === 'awaiting' && (
-                          <span className="relative z-10 ml-auto inline-flex items-center gap-4">
-                            <button
-                              onClick={() => copyLink(q.id, q.number, true)}
-                              title="Opens with the full breakdown before the pricing — for texting"
-                              className="inline-flex items-center gap-1 font-semibold text-brand-blue-light hover:text-white"
-                            >
-                              <MessageSquare className="h-3.5 w-3.5" />
-                              {copied === `${q.id}:full` ? 'Copied' : 'Copy text link'}
-                            </button>
-                            <button
-                              onClick={() => copyLink(q.id, q.number)}
-                              title="Opens straight on the plans — the link that was emailed"
-                              className="inline-flex items-center gap-1 font-semibold text-brand-blue-light hover:text-white"
-                            >
-                              <Link2 className="h-3.5 w-3.5" />
-                              {copied === q.id ? 'Copied' : 'Copy approve link'}
-                            </button>
-                          </span>
-                        )}
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
+// ── One quote ──────────────────────────────────────────────────────────────
+
+const QuoteCard = ({
+  q,
+  onOpen,
+  copied,
+  onCopy,
+}: {
+  q: Quote;
+  onOpen: () => void;
+  copied: string | null;
+  onCopy: (forText: boolean) => void;
+  key?: Key;
+}) => {
+  const status = statusOf(q);
+  const meta = STATUS_META[status];
+  const approved = status === 'accepted';
+  const opened = openSummary(q);
+  const unopened = isUnopened(q);
+  const mine = Number(q.adminOpenCount ?? 0);
+  return (
+    <li
+      className={`group relative rounded-[12px] border px-4 pb-3.5 pt-4 transition-[border-color,box-shadow] sm:pb-4 sm:pl-[22px] sm:pr-12 sm:pt-[18px] ${
+        approved
+          ? 'border-[#a7f3d0] bg-[#f6fefa] hover:shadow-[0_4px_14px_rgba(16,185,129,0.14)]'
+          : 'border-[#e3e8ef] bg-white hover:border-[#cfd7e0] hover:shadow-[0_4px_14px_rgba(10,22,40,0.07)]'
+      }`}
+    >
+      {/* A stretched button rather than a clickable <li>: the card holds a
+          mailto, a tel and copy buttons, and nesting those inside a <button>
+          is invalid HTML. This covers the card and sits UNDER them (they carry
+          `relative z-10`). */}
+      <button onClick={onOpen} className={`absolute inset-0 rounded-[12px] ${ADMIN_FOCUS}`}>
+        <span className="sr-only">Open the quote for {q.name || 'this customer'}</span>
+      </button>
+      <ChevronRight
+        aria-hidden="true"
+        className="absolute right-4 top-1/2 hidden h-5 w-5 -translate-y-1/2 text-[#aab4c0] transition-colors group-hover:text-[#0a1628] sm:block"
+      />
+
+      {/* Who, and on the right (at every width) status over price. */}
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
+          <p className="break-words text-[16.5px] font-semibold leading-snug text-[#0a1628]">
+            {/* Nameless quotes are normal: a texted lead is quoted from the
+                address alone, so the address stands in. */}
+            {q.name?.trim() || q.address?.trim() || q.email?.trim() || 'Unnamed quote'}
+            {q.number ? <span className="ml-2 text-[14.5px] font-medium text-[#5b6676]">#{q.number}</span> : null}
+          </p>
+          {q.email ? (
+            <a
+              href={`mailto:${q.email}`}
+              className="relative z-10 mt-0.5 block break-all text-[14px] text-[#3d4a5c] hover:text-[#0a1628] hover:underline"
+            >
+              {q.email}
+            </a>
+          ) : (
+            <span className="mt-0.5 block text-[14px] italic text-[#5b6676]">No email: sent as a link</span>
+          )}
+          {q.address && <p className="mt-0.5 break-words text-[13.5px] text-[#5b6676]">{q.address}</p>}
+        </div>
+        <div className="flex shrink-0 flex-col items-end gap-1.5 text-[12.5px]">
+          <span className="flex items-center gap-1.5">
+            {/* A bid was never emailed, so it has no link and no opens. */}
+            {q.docKind === 'commercial' && (
+              <span className="inline-flex items-center gap-1 rounded-full border border-[#e0e5eb] bg-white px-2 py-1 font-semibold text-[#5b6676]">
+                <Building2 className="h-3 w-3" aria-hidden="true" />
+                Bid
+              </span>
             )}
-          </>
+            <span className={meta.className}>
+              <meta.Icon className="h-3.5 w-3.5" aria-hidden="true" />
+              {meta.label}
+            </span>
+          </span>
+          {q.price && (
+            <span className="text-[16.5px] font-[650] tabular-nums text-[#0a1628]">{formatPrice(q.price)}</span>
+          )}
+        </div>
+      </div>
+
+      {/* Details */}
+      <div
+        className={`mt-3.5 flex flex-wrap items-center gap-x-3.5 gap-y-2 border-t pt-3 text-[13px] text-[#5b6676] sm:gap-x-[18px] sm:gap-y-3 ${
+          approved ? 'border-[#d1fae5]' : 'border-[#eef1f5]'
+        }`}
+      >
+        {approved ? (
+          <span className="text-[#10b981]">
+            Chose <span className="font-semibold">{q.acceptedPlan}</span> · {ago(q.acceptedAt!)}
+          </span>
+        ) : status === 'declined' ? (
+          <span className="text-[#3d4a5c]">
+            {declineMeta(q.declinedReason)?.adminLabel ?? 'Declined'}
+            {declineMeta(q.declinedReason)?.recoverable ? ' · worth another go' : ''}
+            {q.declinedAt ? ` · ${ago(q.declinedAt)}` : ''}
+          </span>
+        ) : status === 'expired' ? (
+          <span>Link expired {ago(q.expiresAt)}</span>
+        ) : q.docKind === 'commercial' ? (
+          <span>Downloaded, sent by you</span>
+        ) : (
+          <span>No answer yet</span>
+        )}
+        <span className="inline-flex items-center">
+          Sent {onDate(q.createdAt)}
+          {unopened && (
+            <span className="ml-2.5 inline-flex items-center gap-1.5 font-semibold text-[#d64545]">
+              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#d64545]" />
+              Unopened
+            </span>
+          )}
+        </span>
+        {/* Opened: replaces "Unopened" from the first real open. Awaiting only,
+            the one status whose next step it informs. */}
+        {status === 'awaiting' && q.docKind !== 'commercial' && opened.opened && (
+          <span className="inline-flex items-center gap-1.5 text-[#10b981]">
+            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#10b981]" />
+            {opened.text}
+          </span>
+        )}
+        {/* Your own previews never count as opens; saying so stops "Unopened"
+            on a link you just opened yourself from reading as broken. */}
+        {unopened && mine > 0 && (
+          <span>
+            {mine} preview{mine === 1 ? '' : 's'} by you
+          </span>
+        )}
+        {q.phone && (
+          <a
+            href={`tel:${q.phone}`}
+            className="relative z-10 inline-flex items-center gap-1 text-[#3d4a5c] hover:text-[#0a1628] hover:underline"
+          >
+            <Phone className="h-3 w-3" aria-hidden="true" /> {q.phone}
+          </a>
         )}
       </div>
-    </div>
+
+      {status === 'awaiting' && q.docKind !== 'commercial' && (
+        <div className="relative z-10 mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-[13px]">
+          <button
+            onClick={() => onCopy(true)}
+            title="The link to text: opens their proposal page"
+            className={`-my-2 inline-flex min-h-11 items-center gap-1.5 rounded-sm font-semibold text-[#0a1628] hover:underline ${ADMIN_FOCUS}`}
+          >
+            <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
+            {copied === `${q.id}:text` ? 'Copied' : 'Copy text link'}
+          </button>
+          <button
+            onClick={() => onCopy(false)}
+            title="The link that was emailed: opens their proposal page"
+            className={`-my-2 inline-flex min-h-11 items-center gap-1.5 rounded-sm font-semibold text-[#0a1628] hover:underline ${ADMIN_FOCUS}`}
+          >
+            {copied === q.id ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <Link2 className="h-3.5 w-3.5" aria-hidden="true" />}
+            {copied === q.id ? 'Copied' : 'Copy approve link'}
+          </button>
+        </div>
+      )}
+    </li>
   );
 };

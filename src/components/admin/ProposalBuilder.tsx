@@ -24,7 +24,8 @@ import {
   fieldClass,
   selectClass,
   textareaClass,
-} from "@/components/FormField";
+} from "./adminFields";
+import { ADMIN_ROW_INPUT } from "./adminTheme";
 import { useProposalDraft } from "@/lib/useAdminDraft";
 import {
   sendProposal,
@@ -96,8 +97,7 @@ import {
 } from "./filterService";
 
 // Plain input (no floating label) for the add-on rows.
-const addonInput =
-  "h-12 w-full rounded-xl border border-stone-300 bg-stone-100 px-4 text-stone-900 placeholder-stone-400 focus:outline-none focus:border-brand-blue focus:ring-1 focus:ring-brand-blue/50";
+const addonInput = ADMIN_ROW_INPUT;
 
 type SendStatus =
   | { kind: "idle" }
@@ -910,19 +910,19 @@ export const ProposalBuilder = ({
     return (
       <div className="min-h-dvh flex items-center justify-center px-6 py-16">
         <div className="w-full max-w-lg text-center">
-          <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full border border-brand-blue/40 bg-brand-blue/15">
-            <Link2 className="h-8 w-8 text-brand-blue-light" />
+          <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full border border-[#b9d3ea] bg-[#edf5fc]">
+            <Link2 className="h-8 w-8 text-[#1669AE]" />
           </div>
-          <h2 className="font-display text-2xl font-bold text-white">
+          <h2 className="font-display text-2xl font-bold text-[#0a1628]">
             Link ready
           </h2>
-          <p className="mt-2 text-gray-300">
+          <p className="mt-2 text-[#3d4a5c]">
             Nothing was emailed. Send this to{" "}
             {status.name || "them"} however you like — it opens
             with the full breakdown of the service, then the plans.
           </p>
-          <div className="mt-6 flex items-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] p-2 pl-4 text-left">
-            <span className="min-w-0 flex-1 truncate font-mono text-xs text-gray-300">
+          <div className="mt-6 flex items-center gap-2 rounded-xl border border-[#e3e8ef] bg-white p-2 pl-4 text-left">
+            <span className="min-w-0 flex-1 truncate font-mono text-xs text-[#3d4a5c]">
               {status.url}
             </span>
             <button
@@ -935,7 +935,7 @@ export const ProposalBuilder = ({
                   window.prompt("Copy the link:", status.url);
                 }
               }}
-              className="shrink-0 rounded-lg bg-brand-blue px-3 py-2 text-sm font-semibold text-white hover:bg-brand-blue-light"
+              className="shrink-0 rounded-[10px] bg-brand-blue px-3 py-2 text-sm font-semibold text-white hover:bg-[#135d9b]"
             >
               {copied ? "Copied" : "Copy"}
             </button>
@@ -943,7 +943,7 @@ export const ProposalBuilder = ({
           <div className="mt-8 flex justify-center gap-3">
             <button
               onClick={startNew}
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-brand-blue to-brand-blue-dark px-5 py-3 font-semibold text-white"
+              className="inline-flex items-center gap-2 rounded-[10px] bg-[#1669AE] hover:bg-[#135d9b] px-5 py-3 font-semibold text-white"
             >
               <FilePlus2 className="h-5 w-5" /> New proposal
             </button>
@@ -958,14 +958,14 @@ export const ProposalBuilder = ({
     return (
       <div className="min-h-dvh flex items-center justify-center px-6 py-16">
         <div className="w-full max-w-md text-center">
-          <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full border border-green-500/30 bg-green-500/15">
-            <CheckCircle className="h-8 w-8 text-green-400" />
+          <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full border border-[#a7f3d0] bg-[#f6fefa]">
+            <CheckCircle className="h-8 w-8 text-[#10b981]" />
           </div>
-          <h2 className="font-display text-2xl font-bold text-white">
+          <h2 className="font-display text-2xl font-bold text-[#0a1628]">
             Proposal sent
           </h2>
-          <p className="mt-2 text-gray-300">
-            Emailed to <span className="text-white">{status.email}</span>{" "}
+          <p className="mt-2 text-[#3d4a5c]">
+            Emailed to <span className="text-[#0a1628]">{status.email}</span>{" "}
             {status.attached
               ? "with the PDF attached. A copy was BCC\u2019d to your inbox."
               : "with a link to their proposal page, where they can download the PDF. Your copy, with the PDF attached, is in your inbox."}
@@ -978,11 +978,11 @@ export const ProposalBuilder = ({
             acting on was the only one that looked identical to success.
           */}
           {!status.stored && (
-            <div className="mt-6 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-left">
-              <p className="font-semibold text-amber-200">
+            <div className="mt-6 rounded-xl border border-[#b9d3ea] bg-[#f4f8fc] p-4 text-left">
+              <p className="font-semibold text-[#3d4a5c]">
                 Sent, but not saved.
               </p>
-              <p className="mt-1 text-sm leading-relaxed text-amber-100/90">
+              <p className="mt-1 text-sm leading-relaxed text-[#0a1628]">
                 Storage was unavailable, so this proposal went out{" "}
                 <strong>without an accept link</strong> and it will not appear
                 in Sent Quotes. The customer has the PDF and can still reply.
@@ -994,7 +994,7 @@ export const ProposalBuilder = ({
           <div className="mt-8 flex justify-center gap-3">
             <button
               onClick={startNew}
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-brand-blue to-brand-blue-dark px-5 py-3 font-semibold text-white"
+              className="inline-flex items-center gap-2 rounded-[10px] bg-[#1669AE] hover:bg-[#135d9b] px-5 py-3 font-semibold text-white"
             >
               <FilePlus2 className="h-5 w-5" /> New proposal
             </button>
@@ -1002,7 +1002,7 @@ export const ProposalBuilder = ({
             {!status.stored && (
               <button
                 onClick={() => setStatus({ kind: "idle" })}
-                className="rounded-xl border border-white/15 px-5 py-3 font-semibold text-gray-200 hover:bg-white/5"
+                className="rounded-[10px] border border-[#e3e8ef] px-5 py-3 font-semibold text-[#0a1628] hover:bg-[#f6f8fa]"
               >
                 Back to this one
               </button>
@@ -1043,27 +1043,27 @@ export const ProposalBuilder = ({
           <div>
             <button
               onClick={onBack}
-              className="mb-1 inline-flex items-center gap-1 text-sm text-gray-400 hover:text-white"
+              className="mb-1 inline-flex items-center gap-1 text-sm text-[#5b6676] hover:text-[#0a1628]"
             >
               <ChevronLeft className="h-4 w-4" /> All documents
             </button>
-            <h1 className="font-display text-2xl font-bold text-white">
+            <h1 className="font-display text-2xl font-bold text-[#0a1628]">
               New Proposal
             </h1>
-            <p className="text-sm text-gray-400">
+            <p className="text-sm text-[#5b6676]">
               Draft saves automatically as you type.
             </p>
           </div>
           <div className="flex items-center gap-2">
             <button
               onClick={startNew}
-              className="inline-flex items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-sm text-gray-300 hover:bg-white/5"
+              className="inline-flex items-center gap-2 rounded-[10px] border border-[#e3e8ef] px-3 py-2 text-sm text-[#3d4a5c] hover:bg-[#f6f8fa]"
             >
               <Trash2 className="h-4 w-4" /> Clear
             </button>
             <button
               onClick={handleLogout}
-              className="inline-flex items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-sm text-gray-300 hover:bg-white/5"
+              className="inline-flex items-center gap-2 rounded-[10px] border border-[#e3e8ef] px-3 py-2 text-sm text-[#3d4a5c] hover:bg-[#f6f8fa]"
             >
               <LogOut className="h-4 w-4" /> Lock
             </button>
@@ -1122,7 +1122,7 @@ export const ProposalBuilder = ({
                       role="radio"
                       aria-checked={picked}
                       onClick={() => setJobKind(k.key)}
-                      className={`group flex flex-col items-center gap-2.5 rounded-xl border px-4 py-5 transition-all ${
+                      className={`group flex flex-col items-center gap-2.5 rounded-[12px] border px-4 py-5 transition-[border-color,box-shadow,background-color] ${
                         /* Taller while the chooser has the whole screen: at
                            full width the same padding reads squat. Returns to
                            py-5 when the form opens and the cards share a
@@ -1130,20 +1130,20 @@ export const ProposalBuilder = ({
                         chooserComplete ? "" : "lg:gap-3.5 lg:py-10"
                       } ${
                         picked
-                          ? "border-brand-blue bg-brand-blue/15 shadow-lg shadow-brand-blue/10"
-                          : "border-white/10 bg-white/5 hover:-translate-y-0.5 hover:border-white/25 hover:bg-white/[0.08]"
+                          ? "border-[#1669AE] bg-[#edf5fc]"
+                          : "border-[#e3e8ef] bg-white hover:border-[#cfd7e0] hover:shadow-[0_4px_14px_rgba(10,22,40,0.07)]"
                       }`}
                     >
                       <span
                         className={`flex h-11 w-11 items-center justify-center rounded-full transition-colors ${
                           picked
                             ? "bg-brand-blue text-white"
-                            : "bg-white/10 text-gray-400 group-hover:text-gray-200"
+                            : "bg-[#f6f8fa] text-[#5b6676] group-hover:text-[#0a1628]"
                         }`}
                       >
                         <Icon className="h-5 w-5" />
                       </span>
-                      <span className="text-center font-display text-sm font-bold text-white">
+                      <span className="text-center font-display text-sm font-bold text-[#0a1628]">
                         {k.label}
                       </span>
                     </button>
@@ -1163,7 +1163,7 @@ export const ProposalBuilder = ({
                   aria-label="How often"
                   className="flex items-center gap-2"
                 >
-                  <span className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-[#5b6676]">
                     How often
                   </span>
                   {CADENCES.map((c) => {
@@ -1174,10 +1174,10 @@ export const ProposalBuilder = ({
                         role="radio"
                         aria-checked={picked}
                         onClick={() => update("proposal", "cadence", c.key)}
-                        className={`rounded-lg border px-3 py-1.5 text-sm transition-colors ${
+                        className={`rounded-[10px] border px-3 py-1.5 text-sm transition-colors ${
                           picked
-                            ? "border-brand-blue bg-brand-blue/10 font-semibold text-white"
-                            : "border-white/10 bg-white/5 text-gray-300 hover:border-white/20"
+                            ? "border-brand-blue bg-[#edf5fc] font-semibold text-[#0a1628]"
+                            : "border-[#e3e8ef] bg-white text-[#3d4a5c] hover:border-[#cfd7e0]"
                         }`}
                       >
                         {c.label}
@@ -1187,7 +1187,7 @@ export const ProposalBuilder = ({
                 </div>
               )}
               {(rawKind === "recovery" || rawKind === "repair") && (
-                <p className="text-xs leading-relaxed text-gray-500">
+                <p className="text-xs leading-relaxed text-[#5b6676]">
                   The proposal drops the weekly-service promises and the monthly
                   comparison table, and answers what a one-off buyer actually
                   asks instead. Inserting a scope template moves this for you.
@@ -1202,26 +1202,26 @@ export const ProposalBuilder = ({
                   kind of choice, and the form cannot honour that. */}
               <button
                 onClick={() => onCommercial(data.customer)}
-                className="group flex w-full items-start gap-3 rounded-xl border border-dashed border-white/15 px-4 py-3 text-left transition-colors hover:border-brand-blue/50 hover:bg-white/5"
+                className="group flex w-full items-start gap-3 rounded-[12px] border border-[#e3e8ef] bg-white px-4 py-3 text-left transition-[border-color,box-shadow,background-color] hover:shadow-[0_4px_14px_rgba(10,22,40,0.06)] hover:border-[#1669AE] hover:bg-[#f6f8fa]"
               >
-                <Building2 className="mt-0.5 h-5 w-5 shrink-0 text-gray-500 group-hover:text-brand-blue-light" />
+                <Building2 className="mt-0.5 h-5 w-5 shrink-0 text-[#5b6676] group-hover:text-[#1669AE]" />
                 <span className="flex-1">
-                  <span className="block text-sm font-semibold text-gray-200">
+                  <span className="block text-sm font-semibold text-[#0a1628]">
                     An HOA, condo association or commercial pool?
                   </span>
-                  <span className="mt-0.5 block text-xs leading-relaxed text-gray-500">
+                  <span className="mt-0.5 block text-xs leading-relaxed text-[#5b6676]">
                     That needs the Commercial Bid — every body of water priced
                     by frequency, the compliance scope and the contract terms a
                     board reads. Anything typed here comes with you.
                   </span>
                 </span>
-                <ArrowRight className="mt-0.5 h-4 w-4 shrink-0 text-gray-600 transition-transform group-hover:translate-x-0.5 group-hover:text-brand-blue-light" />
+                <ArrowRight className="mt-0.5 h-4 w-4 shrink-0 text-[#8a95a3] transition-transform group-hover:translate-x-0.5 group-hover:text-[#1669AE]" />
               </button>
               {/* The rest of the form waits for the answer — see
                   chooserComplete above. The hint names the missing step so an
                   untouched form never reads as broken. */}
               {!chooserComplete && (
-                <p className="text-sm text-gray-500">
+                <p className="text-sm text-[#5b6676]">
                   {kindChosen
                     ? "Pick how often we'll come and the rest of the form opens."
                     : "Pick one and the rest of the form opens."}
@@ -1243,7 +1243,7 @@ export const ProposalBuilder = ({
                 aria-label="Prepared for"
                 className="flex items-center gap-2"
               >
-                <span className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+                <span className="text-xs font-semibold uppercase tracking-wider text-[#5b6676]">
                   Prepared for
                 </span>
                 {(
@@ -1259,10 +1259,10 @@ export const ProposalBuilder = ({
                       role="radio"
                       aria-checked={picked}
                       onClick={() => setNameParts({ nameMode: m.key })}
-                      className={`rounded-lg border px-3 py-1.5 text-sm transition-colors ${
+                      className={`rounded-[10px] border px-3 py-1.5 text-sm transition-colors ${
                         picked
-                          ? "border-brand-blue bg-brand-blue/10 font-semibold text-white"
-                          : "border-white/10 bg-white/5 text-gray-300 hover:border-white/20"
+                          ? "border-brand-blue bg-[#edf5fc] font-semibold text-[#0a1628]"
+                          : "border-[#e3e8ef] bg-white text-[#3d4a5c] hover:border-[#cfd7e0]"
                       }`}
                     >
                       {m.label}
@@ -1331,7 +1331,7 @@ export const ProposalBuilder = ({
                   }
                 />
               </FieldShell>
-              <p className="-mt-2 text-xs text-gray-400">
+              <p className="-mt-2 text-xs text-[#5b6676]">
                 The quote page reads &lsquo;Proposal for{" "}
                 {addressToOf(data).trim() || "…"}&rsquo;. Clear it to show the
                 proposal number alone.
@@ -1409,16 +1409,16 @@ export const ProposalBuilder = ({
                   }
                 />
               </FieldShell>
-              <p className="-mt-2 text-xs text-gray-500">
+              <p className="-mt-2 text-xs text-[#5b6676]">
                 Appears in the email, under the heading and above the main
                 paragraph. The PDF is the formal document and stays clean.
               </p>
               {data.proposal.emailNote.trim() && (
-                <div className="rounded-xl border border-white/10 bg-white/5 p-4">
-                  <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-500">
+                <div className="rounded-xl border border-[#e3e8ef] bg-white p-4">
+                  <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-[#5b6676]">
                     In the email
                   </p>
-                  <p className="whitespace-pre-line text-sm leading-relaxed text-gray-200">
+                  <p className="whitespace-pre-line text-sm leading-relaxed text-[#0a1628]">
                     {data.proposal.emailNote.trim()}
                   </p>
                 </div>
@@ -1509,23 +1509,23 @@ export const ProposalBuilder = ({
                 const label = `${range} gallons`;
                 const applied = data.pool.gallons.trim() === label;
                 return (
-                  <p className="flex flex-wrap items-center gap-2 text-sm text-gray-400">
+                  <p className="flex flex-wrap items-center gap-2 text-sm text-[#5b6676]">
                     <span>
                       These dimensions work out to about{" "}
-                      <span className="font-semibold text-gray-200">
+                      <span className="font-semibold text-[#0a1628]">
                         {label}
                       </span>
                       .
                     </span>
                     {applied ? (
-                      <span className="text-xs text-gray-500">
+                      <span className="text-xs text-[#5b6676]">
                         In the volume field.
                       </span>
                     ) : (
                       <button
                         type="button"
                         onClick={() => update("pool", "gallons", label)}
-                        className="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-xs font-semibold text-gray-200 transition-colors hover:border-brand-blue/50 hover:bg-white/10"
+                        className="rounded-[10px] border border-[#e3e8ef] bg-white px-2.5 py-1 text-xs font-semibold text-[#0a1628] transition-colors hover:border-[#1669AE] hover:bg-[#f6f8fa]"
                       >
                         {data.pool.gallons.trim() ? "Replace volume" : "Use it"}
                       </button>
@@ -1535,7 +1535,7 @@ export const ProposalBuilder = ({
               })()}
               <a
                 href="/tools/pool-volume-calculator/"
-                className="inline-flex items-center gap-2 text-sm font-semibold text-brand-blue-light hover:text-white"
+                className="inline-flex items-center gap-2 text-sm font-semibold text-[#1669AE] hover:text-[#0a1628]"
               >
                 <Calculator className="h-4 w-4" /> Open the volume calculator
                 (your draft is saved)
@@ -1640,7 +1640,7 @@ export const ProposalBuilder = ({
                   and "unanswered" is visible at a glance. */}
               {supportsFilterService(data.pool.filterType) && (
                 <div className="space-y-2">
-                  <p className="text-sm font-semibold text-gray-200">
+                  <p className="text-sm font-semibold text-[#0a1628]">
                     {inclusionQuestion(data.pool.filterType)}
                   </p>
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -1665,8 +1665,8 @@ export const ProposalBuilder = ({
                           onClick={() => setFilterIncluded(opt.value)}
                           className={`flex items-start gap-3 rounded-xl border px-4 py-3 text-left transition-colors ${
                             on
-                              ? "border-brand-blue-light bg-brand-blue text-white ring-2 ring-brand-blue-light/40"
-                              : "border-white/15 bg-white/5 text-gray-300 hover:border-brand-blue-light hover:text-white"
+                              ? "border-[#1669AE] bg-brand-blue text-white ring-2 ring-[#1669AE]/40"
+                              : "border-[#e3e8ef] bg-white text-[#3d4a5c] hover:border-[#1669AE] hover:text-[#0a1628]"
                           }`}
                         >
                           {/* A filled tick, not just a tint: the previous 25%
@@ -1676,7 +1676,7 @@ export const ProposalBuilder = ({
                             className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
                               on
                                 ? "border-white bg-white text-brand-blue"
-                                : "border-white/30"
+                                : "border-[#dfe4ea]"
                             }`}
                           >
                             {on && (
@@ -1688,7 +1688,7 @@ export const ProposalBuilder = ({
                               {opt.label}
                             </span>
                             <span
-                              className={`block text-xs ${on ? "text-white/80" : "text-gray-400"}`}
+                              className={`block text-xs ${on ? "text-[#3d4a5c]" : "text-[#5b6676]"}`}
                             >
                               {opt.hint}
                             </span>
@@ -1698,7 +1698,7 @@ export const ProposalBuilder = ({
                     })}
                   </div>
                   {filterAnswer === "" && (
-                    <p className="text-xs text-amber-300/90">
+                    <p className="text-xs text-[#3d4a5c]">
                       Pick one — this decides whether the quote promises a
                       filter replacement.
                     </p>
@@ -1786,7 +1786,7 @@ export const ProposalBuilder = ({
                   }
                 />
               </FieldShell>
-              <p className="-mt-2 text-xs text-gray-400">
+              <p className="-mt-2 text-xs text-[#5b6676]">
                 The heading above the scope on the quote page and the PDF, e.g.
                 &lsquo;Weekly pool cleaning service&rsquo;. Filled in by the
                 template.
@@ -1802,7 +1802,7 @@ export const ProposalBuilder = ({
                   }
                 />
               </FieldShell>
-              <p className="-mt-2 text-xs text-gray-400">
+              <p className="-mt-2 text-xs text-[#5b6676]">
                 One line under the quote page&rsquo;s title, e.g. &lsquo;Weekly
                 full-service pool care, chemicals included.&rsquo;
               </p>
@@ -1824,7 +1824,7 @@ export const ProposalBuilder = ({
                   rewritten the scope deliberately, and a hard gate on free
                   text would fire on false positives forever. */}
               {scopeStale && (
-                <p className="flex items-start gap-2 rounded-xl border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-xs leading-relaxed text-amber-200">
+                <p className="flex items-start gap-2 rounded-xl border border-[#b9d3ea] bg-[#f4f8fc] px-3 py-2 text-xs leading-relaxed text-[#3d4a5c]">
                   <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                   <span>
                     The pool changed after this scope was inserted — it still
@@ -1838,7 +1838,7 @@ export const ProposalBuilder = ({
                 </p>
               )}
               {scopePlaceholders.length > 0 && (
-                <p className="flex items-start gap-2 rounded-xl border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-xs leading-relaxed text-amber-200">
+                <p className="flex items-start gap-2 rounded-xl border border-[#b9d3ea] bg-[#f4f8fc] px-3 py-2 text-xs leading-relaxed text-[#3d4a5c]">
                   <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                   <span>
                     Replace {scopePlaceholders.length > 1 ? "these placeholders" : "this placeholder"}{" "}
@@ -1879,7 +1879,7 @@ export const ProposalBuilder = ({
                   }
                 />
               </FieldShell>
-              <p className="-mt-2 text-xs text-gray-400">
+              <p className="-mt-2 text-xs text-[#5b6676]">
                 Shown on the quote as a &lsquo;Please note&rsquo; box above the
                 price. Leave blank to hide.
               </p>
@@ -1901,8 +1901,8 @@ export const ProposalBuilder = ({
                       onClick={() => setPlanShape(key)}
                       className={`rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors ${
                         on
-                          ? "border-brand-blue-light bg-brand-blue/25 text-white"
-                          : "border-white/15 text-gray-300 hover:border-brand-blue-light hover:text-white"
+                          ? "border-[#1669AE] bg-[#edf5fc] text-[#0a1628]"
+                          : "border-[#e3e8ef] text-[#3d4a5c] hover:border-[#1669AE] hover:text-[#0a1628]"
                       }`}
                     >
                       {label}
@@ -1913,7 +1913,7 @@ export const ProposalBuilder = ({
                   <button
                     type="button"
                     onClick={resetTiers}
-                    className="ml-auto text-sm font-semibold text-brand-blue-light hover:text-white"
+                    className="ml-auto text-sm font-semibold text-[#1669AE] hover:text-[#0a1628]"
                   >
                     Reset to preset
                   </button>
@@ -1923,14 +1923,14 @@ export const ProposalBuilder = ({
                   nothing to a proposal already in progress. This is the only
                   signal that the saved wording has been superseded. */}
               {presetsOutdated && (
-                <p className="rounded-lg border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-xs text-amber-200">
+                <p className="rounded-[10px] border border-[#b9d3ea] bg-[#f4f8fc] px-3 py-2 text-xs text-[#3d4a5c]">
                   The plan wording has been updated since this draft was
                   started. Reset to preset to pick it up — that replaces both
                   plans, including any edits you made here.
                 </p>
               )}
               <label
-                className={`flex cursor-pointer items-start gap-3 rounded-xl border border-white/10 bg-white/5 p-4 ${
+                className={`flex cursor-pointer items-start gap-3 rounded-xl border border-[#e3e8ef] bg-white p-4 ${
                   data.proposal.pricingMode === "tiers" ? "opacity-50" : ""
                 }`}
               >
@@ -1942,9 +1942,9 @@ export const ProposalBuilder = ({
                   }
                   className="mt-0.5 h-4 w-4 accent-brand-blue"
                 />
-                <span className="text-sm text-gray-200">
+                <span className="text-sm text-[#0a1628]">
                   Show the &ldquo;{trustHeading(jobKind)}&rdquo; panel{" "}
-                  <span className="text-gray-400">
+                  <span className="text-[#5b6676]">
                     {data.proposal.pricingMode === "tiers"
                       ? "(always shown on a tiered proposal — it defines the service both plans include)"
                       : jobKind === "recurring"
@@ -1957,7 +1957,7 @@ export const ProposalBuilder = ({
 
             {data.proposal.pricingMode === "tiers" && (
               <Section title="Plans">
-                <p className="text-xs leading-relaxed text-gray-500">
+                <p className="text-xs leading-relaxed text-[#5b6676]">
                   {`The PDF shows the upgrade as “Everything in ${
                     data.proposal.tiers[0]?.name || "the first plan"
                   }, plus” its own extras, because both cards sit side by side there. The web page lists everything in each card instead — a phone stacks them with the recommended one first, where a backward reference would point at something not yet read.`}
@@ -1965,7 +1965,7 @@ export const ProposalBuilder = ({
                 {data.proposal.tiers.map((tier, i) => (
                   <div
                     key={i}
-                    className="space-y-4 rounded-xl border border-white/10 bg-white/5 p-4"
+                    className="space-y-4 rounded-xl border border-[#e3e8ef] bg-white p-4"
                   >
                     {/* Collapsed by default: the presets are right for almost
                         every proposal, so the common case is reading them, not
@@ -1973,18 +1973,18 @@ export const ProposalBuilder = ({
                         change per customer — which plan is recommended, and the
                         rate — visible without expanding anything. */}
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                      <span className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+                      <span className="text-xs font-semibold uppercase tracking-wider text-[#5b6676]">
                         Plan {i + 1}
                       </span>
-                      <span className="font-semibold text-white">
+                      <span className="font-semibold text-[#0a1628]">
                         {tier.name.trim() || "—"}
                       </span>
                       {tier.price.trim() && (
-                        <span className="text-sm text-brand-blue-light">
+                        <span className="text-sm text-[#1669AE]">
                           {formatPrice(tier.price)}
                         </span>
                       )}
-                      <label className="ml-auto flex cursor-pointer items-center gap-2 text-sm text-gray-200">
+                      <label className="ml-auto flex cursor-pointer items-center gap-2 text-sm text-[#0a1628]">
                         <input
                           type="radio"
                           name="recommended-tier"
@@ -2000,7 +2000,7 @@ export const ProposalBuilder = ({
                         onClick={() =>
                           setEditingTier(editingTier === i ? null : i)
                         }
-                        className="inline-flex items-center gap-1 rounded-lg border border-white/10 px-3 py-1.5 text-sm font-semibold text-gray-300 hover:bg-white/5 hover:text-white"
+                        className="inline-flex items-center gap-1 rounded-[10px] border border-[#e3e8ef] px-3 py-1.5 text-sm font-semibold text-[#3d4a5c] hover:bg-[#f6f8fa] hover:text-[#0a1628]"
                       >
                         {editingTier === i ? "Done" : "Edit"}
                         <ChevronDown
@@ -2024,32 +2024,32 @@ export const ProposalBuilder = ({
                         {/* Read-only: both plans price off the base rate
                             above, so there's nothing to type here and no way
                             for the two to disagree. */}
-                        <div className="rounded-xl border border-white/10 bg-white/5 px-4 py-3">
-                          <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+                        <div className="rounded-xl border border-[#e3e8ef] bg-white px-4 py-3">
+                          <p className="text-xs font-semibold uppercase tracking-wider text-[#5b6676]">
                             Price
                           </p>
                           {tier.price.trim() ? (
                             <>
-                              <p className="text-lg font-bold text-white">
+                              <p className="text-lg font-bold text-[#0a1628]">
                                 {formatPrice(tier.price)}
                               </p>
                               {tier.priceNote.trim() && (
-                                <p className="text-xs font-semibold text-brand-blue-light">
+                                <p className="text-xs font-semibold text-[#1669AE]">
                                   {tier.priceNote}
                                 </p>
                               )}
                               {tier.billingNote?.trim() && (
-                                <p className="text-xs text-gray-400">
+                                <p className="text-xs text-[#5b6676]">
                                   {tier.billingNote}
                                 </p>
                               )}
                             </>
                           ) : (
-                            <p className="text-sm text-gray-400">
+                            <p className="text-sm text-[#5b6676]">
                               Set the base rate above.
                             </p>
                           )}
-                          <p className="mt-1 text-xs text-gray-500">
+                          <p className="mt-1 text-xs text-[#5b6676]">
                             Calculated from the base rate.
                           </p>
                         </div>
@@ -2158,7 +2158,7 @@ export const ProposalBuilder = ({
             )}
 
             <Section title="Additional Services (optional)">
-              <p className="-mt-1 text-sm text-gray-400">
+              <p className="-mt-1 text-sm text-[#5b6676]">
                 À-la-carte extras, listed separately on the proposal. Quick-add
                 a common one, then set its price.
               </p>
@@ -2170,7 +2170,7 @@ export const ProposalBuilder = ({
                     onClick={() =>
                       addAddOn(preset.label, preset.defaultPrice ?? "")
                     }
-                    className="rounded-full border border-white/15 px-3 py-1.5 text-sm text-gray-200 transition-colors hover:border-brand-blue-light hover:text-white"
+                    className="rounded-full border border-[#e3e8ef] px-3 py-1.5 text-sm text-[#0a1628] transition-colors hover:border-[#1669AE] hover:text-[#0a1628]"
                   >
                     + {preset.label}
                   </button>
@@ -2204,7 +2204,7 @@ export const ProposalBuilder = ({
                         type="button"
                         onClick={() => removeAddOn(i)}
                         aria-label="Remove service"
-                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-white/10 text-gray-400 hover:bg-white/5 hover:text-white"
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-[#e3e8ef] text-[#5b6676] hover:bg-[#f6f8fa] hover:text-[#0a1628]"
                       >
                         <X className="h-4 w-4" />
                       </button>
@@ -2215,7 +2215,7 @@ export const ProposalBuilder = ({
               <button
                 type="button"
                 onClick={() => addAddOn()}
-                className="text-sm font-semibold text-brand-blue-light hover:text-white"
+                className="text-sm font-semibold text-[#1669AE] hover:text-[#0a1628]"
               >
                 + Custom line
               </button>
@@ -2242,9 +2242,9 @@ export const ProposalBuilder = ({
             {status.kind === "error" && (
               <div
                 role="alert"
-                className="mt-4 shrink-0 flex items-start gap-3 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-200"
+                className="mt-4 shrink-0 flex items-start gap-3 rounded-xl border border-[#f0c8c8] bg-[#fdf1f0] px-4 py-3 text-sm text-[#d64545]"
               >
-                <AlertCircle className="h-5 w-5 shrink-0 text-red-400" />
+                <AlertCircle className="h-5 w-5 shrink-0 text-[#d64545]" />
                 <span>{status.message}</span>
               </div>
             )}
@@ -2256,7 +2256,7 @@ export const ProposalBuilder = ({
                 status.kind === "preparing" ||
                 status.kind === "sending"
               }
-              className="mt-4 shrink-0 flex w-full items-center justify-center gap-3 rounded-xl bg-gradient-to-r from-brand-blue to-brand-blue-dark py-4 text-lg font-bold text-white shadow-lg shadow-brand-blue/20 transition-all hover:from-brand-blue-light hover:to-brand-blue disabled:cursor-not-allowed disabled:opacity-60"
+              className="mt-4 shrink-0 flex w-full items-center justify-center gap-3 rounded-[10px] bg-[#1669AE] hover:bg-[#135d9b] py-4 text-lg font-bold text-white transition-all disabled:cursor-not-allowed disabled:opacity-60"
             >
               {status.kind === "preparing" ? (
                 <>
@@ -2270,7 +2270,7 @@ export const ProposalBuilder = ({
               )}
             </button>
             {!canSend && (
-              <p className="mt-2 shrink-0 text-center text-xs text-gray-500">
+              <p className="mt-2 shrink-0 text-center text-xs text-[#5b6676]">
                 {!filterAnswered
                   ? `Answer “${inclusionQuestion(data.pool.filterType)}” to send.`
                   : !placeholdersFilled
@@ -2290,7 +2290,7 @@ export const ProposalBuilder = ({
                 status.kind === "preparing" ||
                 status.kind === "sending"
               }
-              className="mt-3 shrink-0 flex w-full items-center justify-center gap-2 rounded-xl border border-white/15 py-3 text-sm font-semibold text-gray-200 transition-colors hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-60"
+              className="mt-3 shrink-0 flex w-full items-center justify-center gap-2 rounded-[10px] border border-[#e3e8ef] py-3 text-sm font-semibold text-[#0a1628] transition-colors hover:bg-[#f6f8fa] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {status.kind === "saving" ? (
                 <>
@@ -2305,7 +2305,7 @@ export const ProposalBuilder = ({
               )}
             </button>
             {!canSaveLink && (
-              <p className="mt-2 shrink-0 text-center text-xs text-gray-500">
+              <p className="mt-2 shrink-0 text-center text-xs text-[#5b6676]">
                 {!filterAnswered
                   ? "Answer the filter question to create a link."
                   : !placeholdersFilled
@@ -2349,16 +2349,16 @@ const ProposalPreview = ({
   const tiers = tiered ? proposal.tiers : [];
   const delta = tierDelta(tiers[0], tiers[1]);
   return (
-    <div className="overflow-hidden rounded-2xl border border-stone-200 bg-white text-stone-800 shadow-xl">
-      <div className="flex items-center justify-between border-b-4 border-brand-blue bg-navy px-6 py-5 text-white">
+    <div className="overflow-hidden rounded-[12px] border border-stone-200 bg-white text-stone-800">
+      <div className="flex items-center justify-between border-b-4 border-brand-blue bg-white px-6 py-5 text-[#0a1628]">
         <div>
-          <div className="text-[10px] uppercase tracking-[0.18em] text-gray-400">
+          <div className="text-[10px] uppercase tracking-[0.18em] text-[#5b6676]">
             Suncoast Pool Pros
           </div>
           <div className="mt-0.5 text-lg font-bold">Service Proposal</div>
         </div>
         <div className="text-right">
-          <div className="text-[9px] uppercase tracking-wide text-gray-400">
+          <div className="text-[9px] uppercase tracking-wide text-[#5b6676]">
             Date
           </div>
           <div className="text-sm">{dateLabel}</div>
@@ -2382,7 +2382,7 @@ const ProposalPreview = ({
             promises while the PDF carries the one-time ones is worse than no
             preview — it is the operator approving a document they did not see. */}
         {(proposal.includeBenefits || tiered) && (
-          <div className="rounded-lg border border-[#cfe3f2] bg-[#eef6fb] px-4 py-3">
+          <div className="rounded-[10px] border border-[#cfe3f2] bg-[#eef6fb] px-4 py-3">
             <div className="mb-2 text-sm font-bold text-brand-blue-dark">
               {previewKind === "recurring"
                 ? BENEFITS_HEADING
@@ -2397,7 +2397,7 @@ const ProposalPreview = ({
                   key={i}
                   className="flex gap-2 py-[3px] text-[13px] font-semibold leading-relaxed text-stone-800"
                 >
-                  <span className="text-green-600">✓</span>
+                  <span className="text-[#10b981]">✓</span>
                   {b}
                 </li>
               ))}
@@ -2443,7 +2443,7 @@ const ProposalPreview = ({
                     <span className="w-16 text-right text-[12px] text-stone-500 line-through">
                       {x.typical}
                     </span>
-                    <span className="w-12 text-right text-[11px] font-bold text-green-700">
+                    <span className="w-12 text-right text-[11px] font-bold text-[#10b981]">
                       {EXTRAS_INCLUDED_LABEL}
                     </span>
                   </div>
@@ -2502,7 +2502,7 @@ const ProposalPreview = ({
               {tiers.map((tier, i) => (
                 <div
                   key={i}
-                  className={`rounded-lg border p-2.5 ${
+                  className={`rounded-[10px] border p-2.5 ${
                     tier.recommended
                       ? "border-brand-blue bg-[#f1f7fc]"
                       : "border-stone-200"
@@ -2559,7 +2559,7 @@ const ProposalPreview = ({
                         key={j}
                         className="flex gap-1.5 text-[10px] leading-snug text-stone-700"
                       >
-                        <span className="text-green-600">•</span>
+                        <span className="text-[#10b981]">•</span>
                         <span>{item}</span>
                       </div>
                     );
@@ -2600,7 +2600,7 @@ const ProposalPreview = ({
               tier.valueNote.trim() ? (
                 <div
                   key={i}
-                  className={`mt-2 rounded-lg border px-3 py-2 text-[11px] leading-relaxed ${
+                  className={`mt-2 rounded-[10px] border px-3 py-2 text-[11px] leading-relaxed ${
                     tier.recommended
                       ? "border-[#f0dcb4] bg-[#fff8ec] text-[#8a5a10]"
                       : "border-[#d4e6f4] bg-[#f1f7fc] text-brand-blue-dark"
@@ -2612,7 +2612,7 @@ const ProposalPreview = ({
             )}
           </PreviewBlock>
         ) : proposal.price.trim() ? (
-          <div className="flex items-center justify-between rounded-lg border border-[#d6e6f3] bg-[#f1f6fb] px-4 py-3">
+          <div className="flex items-center justify-between rounded-[10px] border border-[#d6e6f3] bg-[#f1f6fb] px-4 py-3">
             <span className="text-stone-500">Total</span>
             <span className="text-lg font-bold text-brand-blue-dark">
               {formatPrice(proposal.price)}
@@ -2637,7 +2637,7 @@ const ProposalPreview = ({
           </PreviewBlock>
         )}
 
-        <div className="rounded-lg border border-[#bfe7c6] bg-[#eefaf0] px-4 py-3 text-[13px] leading-relaxed text-[#1d7a33]">
+        <div className="rounded-[10px] border border-[#bfe7c6] bg-[#eefaf0] px-4 py-3 text-[13px] leading-relaxed text-[#1d7a33]">
           To accept, open your proposal link and choose your start date.
           <span className="block text-[12px] text-[#2f7a3f]">
             The PDF they download from their proposal page prints the full link here.

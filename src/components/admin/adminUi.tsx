@@ -9,8 +9,8 @@ import React, { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 
 export const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
-  <section className="glass-panel rounded-2xl p-5 sm:p-6">
-    <h2 className="mb-5 font-display text-base font-bold text-white">{title}</h2>
+  <section className="border border-[#e3e8ef] bg-white rounded-[12px] p-5 sm:p-6">
+    <h2 className="mb-5 font-display text-base font-bold text-[#0a1628]">{title}</h2>
     <div className="space-y-5">{children}</div>
   </section>
 );
@@ -41,18 +41,18 @@ export const CollapsibleSection = ({
 }) => {
   const [open, setOpen] = useState(defaultOpen);
   return (
-    <section className="glass-panel rounded-2xl p-5 sm:p-6">
+    <section className="border border-[#e3e8ef] bg-white rounded-[12px] p-5 sm:p-6">
       <button
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
         className="flex w-full items-center justify-between gap-3 text-left"
       >
-        <h2 className="font-display text-base font-bold text-white">{title}</h2>
+        <h2 className="font-display text-base font-bold text-[#0a1628]">{title}</h2>
         <span className="flex shrink-0 items-center gap-2">
-          {!open && hint ? <span className="text-xs text-gray-500">{hint}</span> : null}
+          {!open && hint ? <span className="text-xs text-[#5b6676]">{hint}</span> : null}
           <ChevronDown
-            className={`h-4 w-4 text-gray-400 transition-transform ${open ? 'rotate-180' : ''}`}
+            className={`h-4 w-4 text-[#5b6676] transition-transform ${open ? 'rotate-180' : ''}`}
           />
         </span>
       </button>

@@ -57,34 +57,55 @@ export const onDateTime = (iso: string): string => {
   })} ET`;
 };
 
-export const STATUS_META: Record<
-  Status,
-  { label: string; chip: string; accent: string; Icon: typeof Check }
-> = {
+/**
+ * How each status is labelled. "Approved" is the label for the 'accepted'
+ * status (the stored value keeps its name). Approved reads as a green word and
+ * tick with no pill; the others are a quiet white pill, so the one status with
+ * work attached is the one that stands out.
+ */
+export const STATUS_META: Record<Status, { label: string; className: string; Icon: typeof Check }> = {
   accepted: {
-    label: 'Accepted',
-    chip: 'border-green-500/30 bg-green-500/15 text-green-300',
-    accent: 'border-l-green-500/60',
+    label: 'Approved',
+    className: 'inline-flex items-center gap-1.5 font-semibold text-[#10b981]',
     Icon: Check,
   },
   declined: {
     label: 'Declined',
-    chip: 'border-rose-400/30 bg-rose-400/10 text-rose-200',
-    accent: 'border-l-rose-400/50',
+    className:
+      'inline-flex items-center gap-1.5 rounded-full border border-[#e0e5eb] bg-white px-2.5 py-1 font-semibold text-[#5b6676]',
     Icon: ThumbsDown,
   },
   awaiting: {
     label: 'Awaiting',
-    chip: 'border-amber-400/30 bg-amber-400/10 text-amber-200',
-    accent: 'border-l-amber-400/50',
+    className:
+      'inline-flex items-center gap-1.5 rounded-full border border-[#e0e5eb] bg-white px-2.5 py-1 font-semibold text-[#5b6676]',
     Icon: Clock,
   },
   expired: {
     label: 'Expired',
-    chip: 'border-white/15 bg-white/5 text-gray-400',
-    accent: 'border-l-white/15',
+    className:
+      'inline-flex items-center gap-1.5 rounded-full border border-[#e0e5eb] bg-white px-2.5 py-1 font-semibold text-[#5b6676]',
     Icon: CircleSlash,
   },
+};
+
+/**
+ * Never opened by the customer. Shown on awaiting and expired quotes only:
+ * an approved or declined quote was evidently seen. Opens are counted from
+ * the customer's quote page loading in a browser; the owner's own previews are
+ * counted separately (adminOpenCount) and never here, and the link previews
+ * messaging apps fetch never run the page, so they cannot count either.
+ */
+export const isUnopened = (q: {
+  acceptedAt: string | null;
+  expiresAt: string;
+  declinedAt?: string | null;
+  openCount?: number | null;
+  docKind?: string;
+}): boolean => {
+  if (q.docKind === 'commercial') return false;
+  const status = statusOf(q);
+  return (status === 'awaiting' || status === 'expired') && !Number(q.openCount ?? 0);
 };
 
 /**

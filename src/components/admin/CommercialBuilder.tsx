@@ -32,7 +32,8 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { FieldShell, fieldClass, selectClass, textareaClass } from '@/components/FormField';
+import { FieldShell, fieldClass, selectClass, textareaClass } from './adminFields';
+import { ADMIN_COLUMN, ADMIN_CONTROL_SKIN } from './adminTheme';
 import { useBusinessProfile, useCommercialDraft } from '@/lib/useAdminDraft';
 import { commercialDateLabel, commercialFilename, renderCommercialPdf } from '@/lib/commercialPdf';
 import { reserveProposalNumber, saveCommercialBid } from '@/lib/adminApi';
@@ -74,7 +75,7 @@ const FREQUENCIES = [
 ];
 
 const priceInput =
-  'h-11 w-full rounded-lg border border-stone-300 bg-stone-100 px-3 text-[15px] text-stone-900 placeholder-stone-400 focus:border-brand-blue focus:outline-none focus:ring-1 focus:ring-brand-blue/50';
+  `h-11 w-full border ${ADMIN_CONTROL_SKIN} px-3 text-[15px] placeholder-[#8a95a3] transition-[border-color,box-shadow]`;
 
 const money = (n: number): string =>
   n > 0 ? `$${n.toLocaleString('en-US', { maximumFractionDigits: 0 })}` : '—';
@@ -252,30 +253,30 @@ export const CommercialBuilder = ({
   };
 
   return (
-    <div className="min-h-dvh px-4 py-6 md:px-8 md:py-10">
+    <div className="min-h-dvh py-6 md:py-10">
       {confirmClear && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-6"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(10,22,40,0.45)] px-6"
           role="dialog"
           aria-modal="true"
           aria-label="Clear this bid"
         >
-          <div className="w-full max-w-sm rounded-2xl border border-white/10 bg-navy-light p-6">
-            <h2 className="font-display text-lg font-bold text-white">Clear this bid?</h2>
-            <p className="mt-2 text-sm leading-relaxed text-gray-300">
+          <div className="w-full max-w-sm rounded-[12px] border border-[#e3e8ef] bg-[#f6f8fa] p-6">
+            <h2 className="font-display text-lg font-bold text-[#0a1628]">Clear this bid?</h2>
+            <p className="mt-2 text-sm leading-relaxed text-[#3d4a5c]">
               Every field, every body of water and all the pricing goes. There&apos;s no undo — and
               a commercial bid is usually half an hour of survey notes.
             </p>
             <div className="mt-5 flex flex-wrap gap-2">
               <button
                 onClick={doClear}
-                className="rounded-lg bg-red-600 px-4 py-2 text-sm font-bold text-white hover:bg-red-500"
+                className="rounded-[10px] bg-red-600 px-4 py-2 text-sm font-bold text-white hover:bg-red-500"
               >
                 Yes, clear it
               </button>
               <button
                 onClick={() => setConfirmClear(false)}
-                className="rounded-lg border border-white/15 px-4 py-2 text-sm font-semibold text-gray-300 hover:bg-white/5"
+                className="rounded-[10px] border border-[#e3e8ef] px-4 py-2 text-sm font-semibold text-[#3d4a5c] hover:bg-[#f6f8fa]"
               >
                 Keep it
               </button>
@@ -284,29 +285,29 @@ export const CommercialBuilder = ({
         </div>
       )}
 
-      <div className="mx-auto max-w-6xl">
+      <div className={ADMIN_COLUMN}>
         {/* Top bar */}
         <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
           <div>
             <button
               onClick={onBack}
-              className="mb-1 inline-flex items-center gap-1 text-sm text-gray-400 hover:text-white"
+              className="mb-1 inline-flex items-center gap-1 text-sm text-[#5b6676] hover:text-[#0a1628]"
             >
               <ChevronLeft className="h-4 w-4" /> All documents
             </button>
-            <h1 className="font-display text-2xl font-bold text-white">Commercial Bid</h1>
-            <p className="text-sm text-gray-400">Draft saves automatically as you type.</p>
+            <h1 className="font-display text-2xl font-bold text-[#0a1628]">Commercial Bid</h1>
+            <p className="text-sm text-[#5b6676]">Draft saves automatically as you type.</p>
           </div>
           <div className="flex items-center gap-2">
             <button
               onClick={() => setConfirmClear(true)}
-              className="inline-flex items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-sm text-gray-300 hover:bg-white/5"
+              className="inline-flex items-center gap-2 rounded-[10px] border border-[#e3e8ef] px-3 py-2 text-sm text-[#3d4a5c] hover:bg-[#f6f8fa]"
             >
               <Trash2 className="h-4 w-4" /> Clear
             </button>
             <button
               onClick={onLogout}
-              className="inline-flex items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-sm text-gray-300 hover:bg-white/5"
+              className="inline-flex items-center gap-2 rounded-[10px] border border-[#e3e8ef] px-3 py-2 text-sm text-[#3d4a5c] hover:bg-[#f6f8fa]"
             >
               <LogOut className="h-4 w-4" /> Lock
             </button>
@@ -319,19 +320,19 @@ export const CommercialBuilder = ({
             {/* The way back, for the same reason the way in exists. */}
             <button
               onClick={onResidential}
-              className="group -mt-1 flex w-full items-start gap-3 rounded-xl border border-dashed border-white/15 px-4 py-3 text-left transition-colors hover:border-brand-blue/50 hover:bg-white/5"
+              className="group -mt-1 flex w-full items-start gap-3 rounded-[12px] border border-[#e3e8ef] bg-white px-4 py-3 text-left transition-[border-color,box-shadow,background-color] hover:shadow-[0_4px_14px_rgba(10,22,40,0.06)] hover:border-[#1669AE] hover:bg-[#f6f8fa]"
             >
-              <Home className="mt-0.5 h-5 w-5 shrink-0 text-gray-500 group-hover:text-brand-blue-light" />
+              <Home className="mt-0.5 h-5 w-5 shrink-0 text-[#5b6676] group-hover:text-[#1669AE]" />
               <span className="flex-1">
-                <span className="block text-sm font-semibold text-gray-200">
+                <span className="block text-sm font-semibold text-[#0a1628]">
                   A single home, not a property?
                 </span>
-                <span className="mt-0.5 block text-xs leading-relaxed text-gray-500">
+                <span className="mt-0.5 block text-xs leading-relaxed text-[#5b6676]">
                   Use the Service Proposal instead — one pool, one rate, and a link the customer
                   signs. This bid stays saved here.
                 </span>
               </span>
-              <ArrowRight className="mt-0.5 h-4 w-4 shrink-0 text-gray-600 transition-transform group-hover:translate-x-0.5 group-hover:text-brand-blue-light" />
+              <ArrowRight className="mt-0.5 h-4 w-4 shrink-0 text-[#8a95a3] transition-transform group-hover:translate-x-0.5 group-hover:text-[#1669AE]" />
             </button>
 
             <FieldShell id="cp-name" label="Association / company name">
@@ -422,7 +423,7 @@ export const CommercialBuilder = ({
 
           {/* ---------------- Classification ---------------- */}
           <Section title="What this property is under Florida law">
-            <p className="-mt-2 text-sm leading-relaxed text-gray-400">
+            <p className="-mt-2 text-sm leading-relaxed text-[#5b6676]">
               This decides what the bid may promise, so it is printed on the proposal. No competing
               bid tells the board this, and getting it wrong is how a document ends up promising
               compliance a three-visit week cannot deliver.
@@ -457,30 +458,30 @@ export const CommercialBuilder = ({
             </div>
 
             {classification && (
-              <div className="rounded-xl border border-white/10 bg-white/5 p-4">
-                <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+              <div className="rounded-xl border border-[#e3e8ef] bg-white p-4">
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#5b6676]">
                   Qualifying test
                 </p>
-                <p className="mt-1 text-sm text-gray-300">{classification.test}</p>
-                <p className="mt-3 text-sm font-semibold text-white">{classification.status}</p>
+                <p className="mt-1 text-sm text-[#3d4a5c]">{classification.test}</p>
+                <p className="mt-3 text-sm font-semibold text-[#0a1628]">{classification.status}</p>
                 <ul className="mt-2 space-y-1.5">
                   {classification.obligations.map((o) => (
-                    <li key={o} className="flex gap-2 text-sm leading-relaxed text-gray-400">
-                      <span aria-hidden className="mt-2 h-1 w-1 shrink-0 rounded-full bg-gray-600" />
+                    <li key={o} className="flex gap-2 text-sm leading-relaxed text-[#5b6676]">
+                      <span aria-hidden className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[#c3ccd6]" />
                       <span>{o}</span>
                     </li>
                   ))}
                 </ul>
-                <p className="mt-3 text-xs leading-relaxed text-gray-500">
+                <p className="mt-3 text-xs leading-relaxed text-[#5b6676]">
                   {CLASSIFICATION_DISCLAIMER}
                 </p>
               </div>
             )}
 
             {dailyLogDue && (
-              <div className="flex items-start gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3">
-                <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-400" />
-                <div className="text-sm leading-relaxed text-amber-100">
+              <div className="flex items-start gap-3 rounded-xl border border-[#b9d3ea] bg-[#f4f8fc] px-4 py-3">
+                <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#1669AE]" />
+                <div className="text-sm leading-relaxed text-[#0a1628]">
                   <strong className="font-semibold">This pool carries the daily testing duty.</strong>{' '}
                   pH and disinfectant must be tested and logged every 24 hours it is open, and the
                   duty sits with the owner. Two, three or five visits a week does not satisfy it —
@@ -492,23 +493,23 @@ export const CommercialBuilder = ({
 
           {/* ---------------- Bodies of water ---------------- */}
           <Section title="Bodies of water">
-            <p className="-mt-2 text-sm leading-relaxed text-gray-400">
+            <p className="-mt-2 text-sm leading-relaxed text-[#5b6676]">
               Each one priced separately, so the board can add or drop the spa without renegotiating
               the whole bid — and so the document proves you surveyed the property.
             </p>
 
             <div className="space-y-5">
               {data.bodies.map((b, i) => (
-                <div key={b.id} className="rounded-xl border border-white/10 bg-white/5 p-4">
+                <div key={b.id} className="rounded-xl border border-[#e3e8ef] bg-white p-4">
                   <div className="mb-4 flex items-center justify-between gap-3">
-                    <span className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-[#5b6676]">
                       Body {i + 1}
                     </span>
                     {data.bodies.length > 1 && (
                       <button
                         onClick={() => removeBody(b.id)}
                         aria-label={`Remove ${b.label || `body ${i + 1}`}`}
-                        className="rounded-lg p-1.5 text-gray-500 hover:bg-white/5 hover:text-red-300"
+                        className="rounded-[10px] p-1.5 text-[#5b6676] hover:bg-[#f6f8fa] hover:text-[#b83232]"
                       >
                         <X className="h-4 w-4" />
                       </button>
@@ -625,14 +626,14 @@ export const CommercialBuilder = ({
                   {/* Pricing sits with the body it prices, not in a separate
                       grid further down — the operator is deciding this while
                       looking at the equipment they just described. */}
-                  <div className="mt-5 border-t border-white/10 pt-4">
-                    <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-gray-500">
+                  <div className="mt-5 border-t border-[#e3e8ef] pt-4">
+                    <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-[#5b6676]">
                       Monthly rate for this body
                     </p>
                     <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                       {FREQUENCIES.map((f) => (
                         <label key={f.field} className="block">
-                          <span className="mb-1 block text-xs text-gray-400">{f.label}</span>
+                          <span className="mb-1 block text-xs text-[#5b6676]">{f.label}</span>
                           <input
                             className={priceInput}
                             inputMode="decimal"
@@ -644,7 +645,7 @@ export const CommercialBuilder = ({
                         </label>
                       ))}
                       <label className="block">
-                        <span className="mb-1 block text-xs text-amber-300/80">7× / week</span>
+                        <span className="mb-1 block text-xs text-[#3d4a5c]">7× / week</span>
                         <input
                           className={priceInput}
                           inputMode="decimal"
@@ -655,7 +656,7 @@ export const CommercialBuilder = ({
                         />
                       </label>
                     </div>
-                    <p className="mt-2 text-xs text-gray-500">
+                    <p className="mt-2 text-xs text-[#5b6676]">
                       The 7× column is the daily-service comparison. It prints beside the audited-log
                       option so the board can see what daily actually costs.
                     </p>
@@ -666,14 +667,14 @@ export const CommercialBuilder = ({
 
             <button
               onClick={addBody}
-              className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-4 py-2.5 text-sm font-semibold text-gray-200 hover:bg-white/5"
+              className="inline-flex items-center gap-2 rounded-[10px] border border-[#e3e8ef] px-4 py-2.5 text-sm font-semibold text-[#0a1628] hover:bg-[#f6f8fa]"
             >
               <Plus className="h-4 w-4" /> Add another body of water
             </button>
 
             {anyPriced && (
-              <div className="rounded-xl border border-brand-blue/30 bg-brand-blue/10 p-4">
-                <p className="text-xs font-semibold uppercase tracking-wider text-brand-blue-light">
+              <div className="rounded-xl border border-[#b9d3ea] bg-[#edf5fc] p-4">
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#1669AE]">
                   Property total, per month
                 </p>
                 <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -688,7 +689,7 @@ export const CommercialBuilder = ({
 
           {/* ---------------- Daily log model ---------------- */}
           <Section title="Who covers the days we're not there">
-            <p className="-mt-2 text-sm leading-relaxed text-gray-400">
+            <p className="-mt-2 text-sm leading-relaxed text-[#5b6676]">
               Both models print on the proposal. Pick the one you&apos;re recommending — the other
               stays visible with its price, so the choice sits with the board and is on the record.
             </p>
@@ -702,17 +703,17 @@ export const CommercialBuilder = ({
                     aria-pressed={picked}
                     className={`rounded-xl border p-4 text-left transition-colors ${
                       picked
-                        ? 'border-brand-blue bg-brand-blue/10'
-                        : 'border-white/10 bg-white/5 hover:border-white/20'
+                        ? 'border-brand-blue bg-[#edf5fc]'
+                        : 'border-[#e3e8ef] bg-white hover:border-[#cfd7e0]'
                     }`}
                   >
-                    <h3 className="font-display text-sm font-bold text-white">{m.title}</h3>
-                    <p className="mt-1.5 text-sm leading-relaxed text-gray-400">{m.summary}</p>
+                    <h3 className="font-display text-sm font-bold text-[#0a1628]">{m.title}</h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-[#5b6676]">{m.summary}</p>
                     <dl className="mt-3 space-y-1.5">
                       {m.split.map((s) => (
                         <div key={s.who} className="text-xs leading-relaxed">
-                          <dt className="inline font-semibold text-gray-300">{s.who}: </dt>
-                          <dd className="inline text-gray-500">{s.does}</dd>
+                          <dt className="inline font-semibold text-[#3d4a5c]">{s.who}: </dt>
+                          <dd className="inline text-[#5b6676]">{s.does}</dd>
                         </div>
                       ))}
                     </dl>
@@ -724,22 +725,22 @@ export const CommercialBuilder = ({
 
           {/* ---------------- Scope ---------------- */}
           <Section title="Scope of work">
-            <p className="-mt-2 text-sm leading-relaxed text-gray-400">
+            <p className="-mt-2 text-sm leading-relaxed text-[#5b6676]">
               Standard on every commercial bid and printed in full — the pad section first, because
               that is where these pools actually fail. Add anything specific to this property below.
             </p>
             <div className="space-y-3">
               {COMMERCIAL_SCOPE.map((g) => (
-                <details key={g.title} className="rounded-xl border border-white/10 bg-white/5 p-4">
-                  <summary className="cursor-pointer text-sm font-semibold text-white">
+                <details key={g.title} className="rounded-xl border border-[#e3e8ef] bg-white p-4">
+                  <summary className="cursor-pointer text-sm font-semibold text-[#0a1628]">
                     {g.title}{' '}
-                    <span className="font-normal text-gray-500">({g.items.length} items)</span>
+                    <span className="font-normal text-[#5b6676]">({g.items.length} items)</span>
                   </summary>
-                  <p className="mt-2 text-xs leading-relaxed text-gray-500">{g.rationale}</p>
+                  <p className="mt-2 text-xs leading-relaxed text-[#5b6676]">{g.rationale}</p>
                   <ul className="mt-3 space-y-2">
                     {g.items.map((it) => (
-                      <li key={it} className="flex gap-2 text-sm leading-relaxed text-gray-400">
-                        <span aria-hidden className="mt-2 h-1 w-1 shrink-0 rounded-full bg-gray-600" />
+                      <li key={it} className="flex gap-2 text-sm leading-relaxed text-[#5b6676]">
+                        <span aria-hidden className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[#c3ccd6]" />
                         <span>{it}</span>
                       </li>
                     ))}
@@ -761,7 +762,7 @@ export const CommercialBuilder = ({
 
           {/* ---------------- Exclusions ---------------- */}
           <Section title="Exclusions">
-            <p className="-mt-2 text-sm leading-relaxed text-gray-400">
+            <p className="-mt-2 text-sm leading-relaxed text-[#5b6676]">
               Its own headed section on the proposal, not a footnote. Boards are coached to reject
               vague scope, so the bid that says plainly what it does <em>not</em> cover reads as the
               honest one — this is the page that wins on comparison.
@@ -782,7 +783,7 @@ export const CommercialBuilder = ({
                   <button
                     onClick={() => setExclusions(exclusions.filter((_, j) => j !== i))}
                     aria-label={`Remove exclusion ${i + 1}`}
-                    className="mt-1.5 rounded-lg p-2 text-gray-500 hover:bg-white/5 hover:text-red-300"
+                    className="mt-1.5 rounded-[10px] p-2 text-[#5b6676] hover:bg-[#f6f8fa] hover:text-[#b83232]"
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -791,7 +792,7 @@ export const CommercialBuilder = ({
             </ul>
             <button
               onClick={() => setExclusions([...exclusions, ''])}
-              className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-4 py-2.5 text-sm font-semibold text-gray-200 hover:bg-white/5"
+              className="inline-flex items-center gap-2 rounded-[10px] border border-[#e3e8ef] px-4 py-2.5 text-sm font-semibold text-[#0a1628] hover:bg-[#f6f8fa]"
             >
               <Plus className="h-4 w-4" /> Add an exclusion
             </button>
@@ -861,7 +862,7 @@ export const CommercialBuilder = ({
                 onChange={(v) => update('bid', 'bidValidDays', v)}
               />
             </div>
-            <p className="text-xs leading-relaxed text-gray-500">
+            <p className="text-xs leading-relaxed text-[#5b6676]">
               Leave any of these blank to use the value shown in grey.
             </p>
           </Section>
@@ -878,7 +879,7 @@ export const CommercialBuilder = ({
                 onChange={(e) => update('bid', 'emailNote', e.target.value)}
               />
             </FieldShell>
-            <p className="-mt-2 text-xs leading-relaxed text-gray-500">
+            <p className="-mt-2 text-xs leading-relaxed text-[#5b6676]">
               Written to be forwarded. A commercial covering note lands in front of a board, not one
               person, so keep it to what happens next.
             </p>
@@ -886,10 +887,10 @@ export const CommercialBuilder = ({
 
           {/* ---------------- Our own details ---------------- */}
           <Section title="Your insurance & licensing">
-            <div className="-mt-2 flex items-start gap-3 rounded-xl border border-white/10 bg-white/5 px-4 py-3">
-              <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-brand-blue-light" />
-              <p className="text-sm leading-relaxed text-gray-400">
-                Filled in once and kept — <strong className="text-gray-300">Clear</strong> never
+            <div className="-mt-2 flex items-start gap-3 rounded-xl border border-[#e3e8ef] bg-white px-4 py-3">
+              <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#1669AE]" />
+              <p className="text-sm leading-relaxed text-[#5b6676]">
+                Filled in once and kept — <strong className="text-[#3d4a5c]">Clear</strong> never
                 touches this. A management company checks these first, and a bid without them is
                 often set aside before the scope is read. Anything left blank is simply left off the
                 document, so nothing untrue can ship.
@@ -956,16 +957,16 @@ export const CommercialBuilder = ({
             {buildError && (
               <div
                 role="alert"
-                className="mb-3 flex items-start gap-3 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-200"
+                className="mb-3 flex items-start gap-3 rounded-xl border border-[#f0c8c8] bg-[#fdf1f0] px-4 py-3 text-sm text-[#d64545]"
               >
-                <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-red-400" />
+                <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#d64545]" />
                 <span>{buildError}</span>
               </div>
             )}
             <button
               onClick={downloadPdf}
               disabled={building}
-              className="flex w-full items-center justify-center gap-3 rounded-xl bg-gradient-to-r from-brand-blue to-brand-blue-dark py-4 text-lg font-bold text-white shadow-lg shadow-brand-blue/20 transition-all hover:from-brand-blue-light hover:to-brand-blue disabled:cursor-not-allowed disabled:opacity-60"
+              className="flex w-full items-center justify-center gap-3 rounded-[10px] bg-[#1669AE] hover:bg-[#135d9b] py-4 text-lg font-bold text-white transition-all disabled:cursor-not-allowed disabled:opacity-60"
             >
               {building ? (
                 <>
@@ -977,7 +978,7 @@ export const CommercialBuilder = ({
                 </>
               )}
             </button>
-            <p className="mt-2 text-center text-xs leading-relaxed text-gray-500">
+            <p className="mt-2 text-center text-xs leading-relaxed text-[#5b6676]">
               {saved
                 ? 'Saved to Sent Quotes. Downloading again updates that record rather than adding another.'
                 : 'A commercial bid isn’t accepted by tapping a link — it goes into a board packet and comes back countersigned, so the document ends in a signature block and you attach it yourself.'}
@@ -991,10 +992,10 @@ export const CommercialBuilder = ({
 
 const Total = ({ label, value, muted }: { label: string; value: string; muted?: boolean }) => (
   <div>
-    <div className={`text-xs ${muted ? 'text-gray-500' : 'text-gray-400'}`}>{label}</div>
+    <div className={`text-xs ${muted ? 'text-[#5b6676]' : 'text-[#5b6676]'}`}>{label}</div>
     <div
       className={`font-display text-lg font-bold tabular-nums ${
-        muted ? 'text-gray-400' : 'text-white'
+        muted ? 'text-[#5b6676]' : 'text-[#0a1628]'
       }`}
     >
       {value}
@@ -1030,6 +1031,6 @@ const TermField = ({
         onChange={(e) => onChange(e.target.value)}
       />
     </FieldShell>
-    {hint && <p className="mt-1.5 text-xs leading-relaxed text-gray-500">{hint}</p>}
+    {hint && <p className="mt-1.5 text-xs leading-relaxed text-[#5b6676]">{hint}</p>}
   </div>
 );

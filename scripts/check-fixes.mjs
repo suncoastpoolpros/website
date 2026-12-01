@@ -113,6 +113,22 @@ const CHECKS = [
    'the filter answer must re-sync the tiers'],
   ['src/components/admin/ProposalBuilder.tsx', /tiers: syncFilterService\(p\.proposal\.tiers, filter\)/,
    'the filter type must re-sync the tiers'],
+  // Admin standards: one white page, the admin field skin in every builder,
+  // the Quotes list newest-first with the owner's sort remembered.
+  ['src/pages/AdminPage.tsx', /<main className=\{ADMIN_PAGE\}>/,
+   'every admin state must sit on the shared white admin page'],
+  ['src/components/admin/ProposalBuilder.tsx', /\} from "\.\/adminFields";/,
+   'the proposal builder must use the admin field skin, not the public site\'s grey fields'],
+  ['src/components/admin/CommercialBuilder.tsx', /\} from '\.\/adminFields';/,
+   'the commercial builder must use the admin field skin'],
+  ['src/components/admin/InspectionBuilder.tsx', /\} from '\.\/adminFields';/,
+   'the inspection builder must use the admin field skin'],
+  ['src/components/admin/CommercialBuilder.tsx', /<div className=\{ADMIN_COLUMN\}>/,
+   'the commercial builder (one column, no preview) must use the standard admin column'],
+  ['src/components/admin/QuotesList.tsx', /useState<SortKey>\('newest'\)/,
+   'the Quotes list must default to newest sent first'],
+  ['src/components/admin/QuotesList.tsx', /localStorage\.setItem\(SORT_STORAGE_KEY, next\)/,
+   'the Quotes list must remember the chosen sort'],
 ];
 
 let bad = 0;
