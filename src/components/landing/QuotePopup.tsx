@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Check, ChevronDown, ChevronLeft, ChevronRight, ListChecks, Mail, MessageSquare, Phone, Tag, X } from 'lucide-react';
 import { sendContact } from '@/lib/contactSubmit';
-import { trackEvent } from '@/lib/analytics';
+import { trackEvent, trackQuoteConversion } from '@/lib/analytics';
 import { useTurnstile } from '@/lib/turnstile';
 import { HOURS_SHORT, PHONE_DISPLAY, PHONE_E164, PHONE_HREF } from '@/lib/contact';
 
@@ -391,6 +391,7 @@ export const QuotePopup = ({
     try {
       await sendContact({ ...payload, turnstileToken, source: String(payload.source), submittedAt: new Date().toISOString() });
       trackEvent('generate_lead', { source: payload.source, service: payload.service ?? 'callback' });
+      trackQuoteConversion();
       trackEvent('quote_lead_submitted', {
         method: result.kind,
         ...(result.kind === 'form' ? { send_by: result.sendBy } : {}),

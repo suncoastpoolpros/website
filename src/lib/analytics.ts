@@ -12,10 +12,16 @@
 //   - page_view on every SPA route change (GA4 won't see client-side nav on its
 //     own, so we send it manually — send_page_view is off in config)
 //   - generate_lead when a quote/signup form submits successfully
+//   - a Google Ads conversion (AW-18605160584) alongside generate_lead on every
+//     successful quote request (trackQuoteConversion)
 //   - contact (method: phone) when any tel: link is tapped, via one delegated
 //     click listener so every phone link site-wide is covered
 
 const GA_ID = (import.meta.env.VITE_GA_ID as string | undefined) || 'G-X5B7LL8BSV';
+// Google Ads, the second destination on the same gtag.js (one Google tag per
+// page). Not secret either.
+const ADS_ID = 'AW-18605160584';
+const ADS_QUOTE_CONVERSION = `${ADS_ID}/A7dKCJK808IdEIjx0KdF`;
 
 // Only send data from the live site — never localhost, the dev server, or
 // *.pages.dev preview deploys.
@@ -56,6 +62,9 @@ export function initAnalytics(): void {
   // send_page_view:false — this is an SPA, so we emit page_view manually on each
   // route change (see trackPageView) to avoid missing or double-counting.
   window.gtag('config', GA_ID, { send_page_view: false });
+  // Ads reads the click ID (gclid/gbraid/wbraid) from the URL here, so an ad
+  // click must load this before the visitor navigates (see App.tsx).
+  window.gtag('config', ADS_ID);
 
   // Because gtag now loads lazily (on first interaction), the page_view that
   // ScrollToTop fired on mount happened before gtag existed and was dropped.
@@ -94,6 +103,26 @@ export function trackPageView(path: string): void {
 export function trackEvent(name: string, params?: Record<string, unknown>): void {
   if (!GA_ID || typeof window === 'undefined' || !window.gtag) return;
   window.gtag('event', name, params ?? {});
+}
+
+/**
+ * The Google Ads conversion for a successful quote request. Call it once, right
+ * where generate_lead fires (after the server confirms the lead), never on a
+ * click, a validation failure or the honeypot path.
+ *
+ * A visitor who submits before the deferred load has run still counts:
+ * initAnalytics() defines dataLayer and the gtag() stub at once (it is a no-op
+ * if already loaded, off the live domain, or on a quote link), so the event is
+ * queued and sent when gtag.js arrives. Tracking can never break a form.
+ */
+export function trackQuoteConversion(): void {
+  try {
+    initAnalytics();
+    if (typeof window.gtag !== 'function') return;
+    window.gtag('event', 'conversion', { send_to: ADS_QUOTE_CONVERSION, value: 1.0, currency: 'USD' });
+  } catch {
+    // Blocked or broken tag: the lead is already sent; nothing to do.
+  }
 }
 
 type Gtag = (...args: unknown[]) => void;

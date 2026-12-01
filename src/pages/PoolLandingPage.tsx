@@ -177,9 +177,9 @@ const Hero = () => (
 // declares the WebSite, its main Service, its FAQ and a one-level breadcrumb.
 // Harmless while this page is noindex; correct the day it moves to /.
 //
-// The Service has no price: this page deliberately shows none (the ~$150
-// average only appears elsewhere beside its caveats), and structured data
-// must match what's on the page. Every phrase in its description is on it.
+// The Service has no price: the page's only price is the FAQ's range, which
+// varies by pool, and structured data must match what's on the page. Every
+// phrase in its description is on it.
 // The FAQ is built from the same list the page renders, so they can't drift.
 const LANDING_SCHEMA = [
   webSiteSchema(),

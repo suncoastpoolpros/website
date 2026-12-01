@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, ArrowUp, Check, Loader2, Lock, Mail, MapPin, MessageSquare } from 'lucide-react';
 import { sendContact } from '@/lib/contactSubmit';
-import { trackEvent } from '@/lib/analytics';
+import { trackEvent, trackQuoteConversion } from '@/lib/analytics';
 import { useTurnstile } from '@/lib/turnstile';
 import { PHONE_DISPLAY, SMS_QUOTE_HREF } from '@/lib/contact';
 import { AddressAutocomplete, type Suggestion } from '@/components/landing/AddressAutocomplete';
@@ -175,6 +175,7 @@ export const HeroQuoteForm = ({
       setFirstName(String(payload.name ?? '').split(/\s+/)[0] ?? '');
       setStep('done');
       trackEvent('generate_lead', { source });
+      trackQuoteConversion();
     } catch (err) {
       setError(`We couldn't send that. Please try again, or call us at ${PHONE_DISPLAY}.`);
       console.error('Landing quote form submit failed:', err);

@@ -213,6 +213,13 @@ export default function App() {
   // tracked. Trade-off: a zero-interaction bounce won't register a page_view.
   // Listeners are { once } + self-removing so this fires exactly one time.
   useEffect(() => {
+    // A Google Ads click lands with a click ID in the URL, which Ads only reads
+    // when the tag loads. Load at once for those visitors, so a quick click
+    // through to another page can't lose the attribution.
+    if (/[?&](gclid|gbraid|wbraid)=/.test(window.location.search)) {
+      initAnalytics();
+      return;
+    }
     let fired = false;
     const events = ['pointerdown', 'touchstart', 'keydown', 'scroll'] as const;
     const onFirstInteraction = () => {
