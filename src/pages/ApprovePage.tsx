@@ -5,7 +5,6 @@ import {
   AlertCircle,
   Phone,
   ArrowLeft,
-  Download,
   X,
 } from "lucide-react";
 import { usePageMeta } from "@/lib/usePageMeta";
@@ -31,6 +30,8 @@ import {
 } from "@/lib/proposalPdf";
 import { PHONE_DISPLAY, PHONE_HREF } from "@/lib/contact";
 import { QuoteProposalPage } from "@/components/quote/QuoteProposalPage";
+import { DownloadProposalButton, QUOTE_FOCUS, QuoteHeader } from "@/components/quote/QuoteHeader";
+import { billedOnceTotal, formatMoney, monthlyEquivalent, plainDashes } from "@/lib/quotePage";
 
 /**
  * Where a quote link lands. Three URL shapes, one page — see @/lib/quoteLinks:
@@ -158,18 +159,11 @@ const formatPrice = (raw: string): string => {
 const field =
   "h-12 w-full rounded-xl border border-[#cbd5e1] bg-white px-4 text-[#0a1628] placeholder-[#9aa4b2] focus:border-[#1669AE] focus:outline-none";
 
-/** Small caps heading for the two confirmation blocks. */
-const Eyebrow = ({ children }: { children: string }) => (
-  <h2 className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-[#6b7280]">
-    {children}
-  </h2>
-);
-
 export const ApprovePage = () => {
   usePageMeta({
-    title: "Your Pool Service Proposal — Suncoast Pool Pros",
+    title: "Your Pool Service Proposal | Suncoast Pool Pros",
     description:
-      "Your quote from Suncoast Pool Pros — what’s included, what it costs, and how to accept.",
+      "Your quote from Suncoast Pool Pros: what’s included, what it costs, and how to accept.",
     // Points at itself rather than the homepage. Every quote URL rewrites here,
     // so this is the honest canonical for all of them; it stays noindex, so
     // naming it costs nothing and claiming "/" was simply wrong.
@@ -287,7 +281,9 @@ export const ApprovePage = () => {
    * Set while this page is mounted and restored on unmount, so in-app
    * navigation away from here puts the dark site back exactly as it was.
    */
-  const onProposalPage = state.kind === "ready" && step === 1;
+  // White behind the quote page and the sign screen alike; grey behind the
+  // loading, error and accepted screens.
+  const onProposalPage = state.kind === "ready";
   useEffect(() => {
     const { style } = document.documentElement;
     const body = document.body.style;
@@ -353,6 +349,8 @@ export const ApprovePage = () => {
   }, [token]);
 
   const quote = state.kind === "ready" ? state.quote : null;
+  /** The confirm-and-sign screen, which wears the quote page's header. */
+  const signing = !!quote && step === 2;
   /**
    * Old pricing: readable, not signable. The proposal still renders in full —
    * they were sent it and may have saved or forwarded the link — but accepting
@@ -401,7 +399,12 @@ export const ApprovePage = () => {
    * What the signature step prints beside the plan name — from whichever
    * shape this quote is. See the note at its render site.
    */
-  const signingPrice = chosen?.price
+  const chosenTotal = chosen ? billedOnceTotal(chosen) : null;
+  // A yearly plan shows the same monthly figure the quote page did: its
+  // up-front total over twelve months.
+  const signingPrice = chosenTotal !== null
+    ? `${formatMoney(monthlyEquivalent(chosenTotal))}/mo`
+    : chosen?.price
     ? formatPrice(chosen.price)
     : quote?.proposal.price?.trim()
       ? formatPrice(quote.proposal.price)
@@ -599,44 +602,6 @@ export const ApprovePage = () => {
     contactEmail,
   ]);
 
-  /**
-   * The right-hand side of the header row: the document, then a person.
-   * Defined once because BOTH steps use it — step 1 beside "Prepared for",
-   * step 2 beside "Your plan" — and two copies would drift.
-   */
-  const headerActions = (
-    <div className="flex shrink-0 flex-col items-end gap-1">
-      <button
-        onClick={downloadPdf}
-        disabled={pdfState === "working"}
-        className="inline-flex items-center gap-2 py-2.5 text-sm font-semibold text-[#0f4d80] transition-colors hover:text-[#1669AE] hover:underline disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:no-underline sm:py-1"
-      >
-        {pdfState === "working" ? (
-          <LoaderCircle className="h-4 w-4 animate-spin" />
-        ) : (
-          <Download className="h-4 w-4" />
-        )}
-        {pdfState === "working"
-          ? "Preparing your PDF…"
-          : "Download full proposal"}
-      </button>
-      <a
-        href={PHONE_HREF}
-        className="inline-flex items-center gap-2 py-2.5 text-sm font-semibold text-[#0f4d80] transition-colors hover:text-[#1669AE] hover:underline sm:py-1"
-      >
-        <Phone className="h-4 w-4 shrink-0" />
-        {/* "Questions?" is the first thing to go when width is tight — the
-            number is the part that has to survive. */}
-        <span className="hidden sm:inline">Questions?</span> {PHONE_DISPLAY}
-      </a>
-      {pdfState === "error" && (
-        <p className="max-w-[16rem] text-xs text-[#c0392b] sm:text-right">
-          Couldn’t build the PDF — it’s also attached to the email we sent you.
-        </p>
-      )}
-    </div>
-  );
-
       {/* The reason sheet.
           One question, six taps, and an optional note nobody is obliged to
           fill in. Every extra field here is a reason to close the tab instead,
@@ -709,7 +674,7 @@ export const ApprovePage = () => {
               {decliningBusy ? "Sending…" : "Send feedback"}
             </button>
             <p className="mt-2 text-center text-xs text-[#9aa3b0]">
-              This doesn&rsquo;t cancel anything — you can still accept later.
+              This doesn&rsquo;t cancel anything. You can still accept later.
             </p>
           </div>
         </div>
@@ -738,9 +703,9 @@ export const ApprovePage = () => {
             declined ? (
               <p className="text-[13.5px] leading-relaxed text-[#176a2c]">
                 <span className="font-semibold">
-                  Thank you &mdash; that helps.
+                  Thank you, that helps.
                 </span>{" "}
-                {declineReply(declined)}
+                {plainDashes(declineReply(declined))}
               </p>
             ) : null
           }
@@ -752,13 +717,26 @@ export const ApprovePage = () => {
     );
 
   return (
-    <main className="force-static-motion min-h-dvh bg-[#eef2f7] px-4 py-10 text-[#0a1628] sm:px-6">
+    <main
+      className={`force-static-motion min-h-dvh text-[#0a1628] ${
+        signing ? "bg-white font-sans" : "bg-[#eef2f7] px-4 py-10 sm:px-6"
+      }`}
+    >
+      {signing && <QuoteHeader />}
       {/* 1024px, not 768px. At 3xl the two plan cards were ~370px each and every
           benefit bullet wrapped to two lines, which is what made the page feel
           cramped. Long PROSE stays narrower — see the max-w-3xl on the note and
           the scope below; a 1024px-wide paragraph is past a comfortable reading
           measure even when the cards beside it are not. */}
-      <div className="mx-auto w-full max-w-5xl">
+      <div
+        className={
+          signing
+            ? "mx-auto w-full max-w-[880px] px-4 pb-[calc(48px+env(safe-area-inset-bottom))] pt-7 sm:px-6 sm:pb-[calc(64px+env(safe-area-inset-bottom))] sm:pt-10"
+            : "mx-auto w-full max-w-5xl"
+        }
+      >
+        {signing && <h1 className="sr-only">Confirm and sign</h1>}
+        {!signing && (
         <div className="relative mb-8 text-center">
           <p className="text-[11px] uppercase tracking-[0.2em] text-[#6b7280]">
             Suncoast Pool Pros
@@ -807,6 +785,7 @@ export const ApprovePage = () => {
             </a>
           )}
         </div>
+        )}
 
         {state.kind === "loading" && (
           <div className="flex justify-center py-16">
@@ -862,14 +841,16 @@ export const ApprovePage = () => {
                     label/value pair that shouldn't have a control inside it. */}
                 <button
                   onClick={() => setStep(1)}
-                  className="-mt-1 mb-1 inline-flex items-center gap-1.5 py-2.5 text-sm font-semibold text-[#0f4d80] transition-colors hover:text-[#1669AE] hover:underline sm:py-1"
+                  className={`-my-1.5 mb-1 inline-flex min-h-11 items-center gap-1.5 rounded-sm text-[15px] font-medium text-[#0a1628] underline-offset-[3px] hover:underline ${QUOTE_FOCUS}`}
                 >
-                  <ArrowLeft className="h-4 w-4" /> Change plan
+                  <ArrowLeft aria-hidden="true" className="h-4 w-4" /> Change plan
                 </button>
                 {/* Same eyebrow slot as step 1, so the number stays visible on
                     the screen where they sign. */}
                 {quote.number ? (
-                  <Eyebrow>{`Proposal #${quote.number}`}</Eyebrow>
+                  <p className="text-[13px] font-[550] uppercase tracking-[0.1em] text-[#4b5563]">
+                    Proposal #{quote.number}
+                  </p>
                 ) : null}
                 {/* One line, no "Your plan" label above it. After "Confirm and
                     sign", with a Change plan link right there, a label saying
@@ -885,18 +866,23 @@ export const ApprovePage = () => {
                     proposal.price — and that last one was missing, so the
                     signature screen named the job and left the customer to
                     sign without the number in front of them. */}
-                <p className="font-display text-lg font-bold text-[#0a1628]">
+                <p className="mt-1 text-[18px] font-semibold tracking-[-0.01em] text-[#0a1628] sm:text-[19px]">
                   {plan}
                   {signingPrice && (
                     <>
                       <span className="font-normal text-[#9aa4b2]"> · </span>
-                      <span className="text-[#0f4d80]">{signingPrice}</span>
+                      <span className="text-[#1669AE]">{signingPrice}</span>
                     </>
                   )}
                 </p>
               </div>
-              {headerActions}
+              <DownloadProposalButton onDownload={downloadPdf} pdfState={pdfState} />
             </div>
+            {pdfState === "error" && (
+              <p role="alert" className="-mt-5 mb-6 text-[13.5px] text-[#b42318]">
+                Couldn’t build the PDF. It’s also attached to the email we sent you.
+              </p>
+            )}
 
             {/* A "Billing address" section lived here — same-as-service vs a
                 different address, with the full address form behind it.
@@ -905,7 +891,7 @@ export const ApprovePage = () => {
                 for an address twice is friction on the one screen that should
                 have none. */}
 
-            <section className="mb-5 rounded-2xl border border-[#e3e8ef] bg-white p-5">
+            <section className="mb-5 rounded-[12px] border border-[#e6e9ee] bg-white p-5 sm:p-6">
               {/* Always "(optional)" now. The email field that used to sit in
                   here was the one REQUIRED thing in an optional section; it has
                   moved next to the signature. */}
@@ -1003,19 +989,19 @@ export const ApprovePage = () => {
               ) : (
                 <button
                   type="button"
-                  className="mt-3 text-sm font-semibold text-[#1669AE] hover:underline"
+                  className="mt-3 text-left text-sm font-semibold text-[#1669AE] hover:underline"
                   onClick={() => setSecondOpen(true)}
                 >
                   + Add another contact (spouse, property manager…)
                 </button>
               )}
               <p className="mt-3 text-xs text-[#6b7280]">
-                We&rsquo;ll confirm your first visit with you — the sooner you
+                We&rsquo;ll confirm your first visit with you. The sooner you
                 start, the sooner your pool is on a routine.
               </p>
             </section>
 
-            <section className="mb-5 rounded-2xl border border-[#e3e8ef] bg-white p-5">
+            <section className="mb-5 rounded-[12px] border border-[#e6e9ee] bg-white p-5 sm:p-6">
               <h2 className="mb-3 font-display text-base font-bold">
                 Service agreement
               </h2>
@@ -1040,9 +1026,9 @@ export const ApprovePage = () => {
                   className="mt-0.5 h-4 w-4 shrink-0 accent-brand-blue"
                 />
                 <span>
-                  I&rsquo;ve read and agree to the service requirements
-                  &mdash; access to the pool, an operational pump and filter,
-                  and a working outside hose &mdash; and to the{" "}
+                  I&rsquo;ve read and agree to the service requirements, access
+                  to the pool, an operational pump and filter, and a working
+                  outside hose, and to the{" "}
                   <a
                     href="/service-agreement/"
                     target="_blank"
@@ -1090,18 +1076,18 @@ export const ApprovePage = () => {
                   from a fill. */}
               <div className="mt-5 border-t border-[#eef1f5] pt-4">
                 <h3 className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-[#6b7280]">
-                  {plan ? `${plan} — terms` : "Terms"}
+                  {plan ? `${plan}, terms` : "Terms"}
                 </h3>
                 {chosen?.finePrint?.trim() && (
                   <p className="text-sm leading-relaxed text-[#374151]">
-                    {chosen.finePrint.trim()}
+                    {plainDashes(chosen.finePrint.trim())}
                   </p>
                 )}
                 {showsConditionTerm(jobKindOf(quote.proposal?.jobKind)) && (
                   <p
                     className={`text-sm leading-relaxed text-[#374151] ${chosen?.finePrint?.trim() ? "mt-2" : ""}`}
                   >
-                    {PRICING_CONDITION_TERM}
+                    {plainDashes(PRICING_CONDITION_TERM)}
                   </p>
                 )}
                 <p className="mt-2 text-xs text-[#6b7280]">
@@ -1242,11 +1228,11 @@ export const ApprovePage = () => {
                 </p>
                 <p className="mt-1.5 text-sm leading-relaxed text-[#6b5836]">
                   Give us a call and we&rsquo;ll confirm it still stands, or
-                  send you a fresh quote — it only takes a minute.
+                  send you a fresh quote. It only takes a minute.
                 </p>
                 <a
                   href={PHONE_HREF}
-                  className="mt-4 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-brand-blue to-brand-blue-dark px-6 py-3.5 text-lg font-bold text-white shadow-lg shadow-brand-blue/25"
+                  className={`mt-4 inline-flex h-[52px] items-center justify-center gap-2 rounded-[10px] bg-[#1669AE] px-6 text-[16px] font-semibold text-white transition-colors hover:bg-[#135d9b] ${QUOTE_FOCUS}`}
                 >
                   <Phone className="h-5 w-5" /> {PHONE_DISPLAY}
                 </a>
@@ -1255,7 +1241,7 @@ export const ApprovePage = () => {
               <button
                 onClick={submit}
                 disabled={!canSubmit || busy}
-                className="flex w-full items-center justify-center gap-3 rounded-xl bg-gradient-to-r from-brand-blue to-brand-blue-dark py-4 text-lg font-bold text-white shadow-lg shadow-brand-blue/25 disabled:cursor-not-allowed disabled:opacity-60"
+                className={`flex h-[52px] w-full items-center justify-center gap-3 rounded-[10px] bg-[#1669AE] px-6 text-[16px] font-semibold text-white transition-colors hover:bg-[#135d9b] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-[#1669AE] ${QUOTE_FOCUS}`}
               >
                 {busy ? (
                   <LoaderCircle className="h-5 w-5 animate-spin" />
@@ -1266,8 +1252,8 @@ export const ApprovePage = () => {
             {!pricingStale && !canSubmit && (
               <p className="mt-2 text-center text-xs text-[#6b7280]">
                 {needsEmail && !emailOk
-                  ? "Add your email, tick all three boxes and type your name to continue."
-                  : "Tick all three boxes and type your name to continue."}
+                  ? "Add your email, tick the box and type your name to continue."
+                  : "Tick the box and type your name to continue."}
               </p>
             )}
           </>

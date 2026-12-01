@@ -153,6 +153,9 @@ export const proposalDataFromQuote = (quote: {
       cadence: str(p.cadence),
       emailNote: str(p.emailNote),
       priceConditions: str(p.priceConditions),
+      ...(typeof p.addressTo === 'string' ? { addressTo: p.addressTo } : {}),
+      scopeTitle: str(p.scopeTitle),
+      serviceLine: str(p.serviceLine),
       pricingMode: p.pricingMode === 'tiers' ? 'tiers' : 'single',
       tiers: tiers.map(
         (t): Tier => ({

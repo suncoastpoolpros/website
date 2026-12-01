@@ -9,10 +9,11 @@
  * shares a uniform margin and a slim footer with page numbers. Spacing is driven
  * by a small set of shared style tokens so sections read as intentional.
  */
+import { createElement, type ComponentProps, type ReactNode } from "react";
 import {
   Document,
   Page,
-  Text,
+  Text as PdfText,
   View,
   Image,
   StyleSheet,
@@ -42,6 +43,8 @@ import {
 } from "./jobKinds";
 import { cadenceLabel } from "./serviceCadence";
 import { filterTypeLabel } from "./filterService";
+import { scopeHeading } from "./scopeTemplates";
+import { bulletText, plainDashes } from "@/lib/quotePage";
 import {
   EXTRAS_COL_THEIRS,
   extrasIntroFor,
@@ -51,6 +54,18 @@ import {
   EXTRAS_NOTE,
   includedExtras,
 } from "./includedExtras";
+
+/*
+ * Every Text in the document goes through here, so no em or en dash reaches
+ * the PDF, whether it comes from this file, a shared module or a stored
+ * quote's own wording. Children are re-passed as arguments, not as an array,
+ * so React does not ask for keys on what were static children.
+ */
+const dashFree = (node: ReactNode): ReactNode => (typeof node === "string" ? plainDashes(node) : node);
+const Text = ({ children, ...rest }: ComponentProps<typeof PdfText>) =>
+  Array.isArray(children)
+    ? createElement(PdfText, rest, ...children.map(dashFree))
+    : createElement(PdfText, rest, dashFree(children));
 
 const NAVY = "#0a1628";
 const BRAND_BLUE = "#1669ae";
@@ -696,17 +711,20 @@ export const ProposalDocument = ({
           ? 1
           : 0,
     );
+  // The scope's Name heads it; a stored quote's old intro line becomes that
+  // heading rather than printing twice (see scopeHeading).
+  const heading = scopeHeading(proposal);
   // Drop blank/whitespace-only lines so the scope renders tight regardless of
   // how the text was spaced (blank lines between bullets were rendering as gaps).
-  const scopeLines = proposal.scope.trim()
-    ? proposal.scope
+  const scopeLines = heading.body
+    ? heading.body
         .split("\n")
         .map((l) => l.trim())
         .filter(Boolean)
     : [];
 
   return (
-    <Document title="Suncoast Pool Pros — Proposal" author="Suncoast Pool Pros">
+    <Document title="Suncoast Pool Pros: Proposal" author="Suncoast Pool Pros">
       <Page size="LETTER" style={styles.page}>
         {/* Masthead — page 1 only (not `fixed`, so it doesn't repeat). */}
         <View style={styles.header}>
@@ -755,7 +773,7 @@ export const ProposalDocument = ({
             <View style={styles.colRight}>
               {hasPoolBasics ? (
                 <View>
-                  <Text style={styles.sectionLabel}>Pool — Size & Volume</Text>
+                  <Text style={styles.sectionLabel}>Pool Size & Volume</Text>
                   <Row
                     label="Volume"
                     value={pool.gallons ? `${pool.gallons} gallons` : ""}
@@ -931,12 +949,12 @@ export const ProposalDocument = ({
             empty — a quote that reads as padded rather than brief. */}
         {scopeLines.length ? (
           <View style={styles.section} minPresenceAhead={40}>
-            <Text style={styles.sectionLabel}>Scope of Work</Text>
+            <Text style={styles.sectionLabel}>{heading.title}</Text>
             {scopeLines.map((line, i) =>
               /^[•\-]/.test(line) ? (
                 <Text key={i} style={styles.scopeBullet}>
                   <Text style={styles.scopeBulletDot}>•&nbsp;&nbsp;</Text>
-                  {line.replace(/^[•\-]\s*/, "")}
+                  {bulletText(line)}
                 </Text>
               ) : (
                 <Text key={i} style={styles.scopePara}>
@@ -1040,7 +1058,7 @@ export const ProposalDocument = ({
             <Text style={styles.sectionLabel}>Additional Services</Text>
             {addOns.map((a, i) => (
               <View key={i} style={styles.addonRow}>
-                <Text style={styles.addonLabel}>{a.label.trim() || "—"}</Text>
+                <Text style={styles.addonLabel}>{a.label.trim()}</Text>
                 <Text style={styles.addonPrice}>{formatPrice(a.price)}</Text>
               </View>
             ))}

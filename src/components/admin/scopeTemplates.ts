@@ -50,6 +50,21 @@ export type ScopeTemplate = {
    * giving it one would put "Weekly service" under a single-job price.
    */
   cadence?: ServiceCadence;
+  /**
+   * The template's Name: the heading above the scope on the quote page and
+   * in the PDF ("Weekly pool cleaning service"). Inserting the template puts
+   * it in the quote's own Name field, where it can be edited.
+   */
+  name: string;
+  /** The line under the quote page's title. Also seeded into the quote. */
+  serviceLine: string;
+  /**
+   * The intro line this template used to open its text with, before the Name
+   * took over that job. A stored quote that starts with it is known to be
+   * this template, so it gets this Name and service line, and the old line
+   * is not printed twice.
+   */
+  legacyIntro: string;
   build: (ctx: ScopeContext) => string;
 };
 
@@ -77,133 +92,149 @@ const filterLine = ({ filterType }: ScopeContext, detailed: boolean): string => 
       case 'Sand':
         return 'backwash it and check the media';
       default:
-        return 'open, clean and inspect it to suit the system';
+        return 'open, clean and inspect the filter to suit the system';
     }
   })();
   /**
-   * The cartridge trigger is a REAL NUMBER because we have one: 8–12 psi over
-   * clean is when the elements come out. Naming it does the same work as
-   * quoting "$120, based on an 8–18 month element life" in the value stack — a
-   * customer who knows their own gauge can check it, and a threshold they can
-   * check is the difference between a schedule and a claim.
+   * The cartridge trigger is a REAL NUMBER because we have one: 8 to 12 psi
+   * over clean is when the elements come out. A customer who knows their own
+   * gauge can check it, and a threshold they can check is the difference
+   * between a schedule and a claim.
    *
    * NOT applied to DE or sand. No threshold has been given for those, and
    * inventing a plausible one is exactly the error this file exists to prevent.
    */
   const trigger =
     filterType === 'Cartridge'
-      ? 'when pressure climbs 8–12 psi over that baseline'
+      ? 'when pressure climbs 8 to 12 psi over that baseline'
       : 'when that reading says it is due';
-  const why = detailed ? ', so a rising reading is caught before flow drops off' : '';
-  return `• Check filter pressure against its clean baseline every visit${why}, and ${service} ${trigger}.`;
+  const why = detailed ? 'a rising reading is caught before flow drops off, and ' : '';
+  return `• Check filter pressure against its clean baseline every visit: ${why}we ${service} ${trigger}.`;
 };
 
-/** Only on a salt pool — a chlorine pool has no cell to check. */
+/** Only on a salt pool; a chlorine pool has no cell to check. */
 const saltLine = ({ sanitization }: ScopeContext): string[] =>
   isSaltwater(sanitization)
     ? ['• Check the salt cell and chlorine generator output, cleaning the cell as needed.']
     : [];
 
+/*
+ * Bullets are written "Lead: detail". The quote page sets everything up to the
+ * colon in weight and the rest muted, and a bullet with no colon in weight
+ * throughout. No em or en dashes: customer text never carries them.
+ *
+ * No intro line: the template's Name is the heading now, so the text starts
+ * at the first bullet.
+ */
 export const SCOPE_TEMPLATES: ScopeTemplate[] = [
   {
     label: 'Weekly Pool Cleaning',
+    name: 'Weekly pool cleaning service',
+    serviceLine: 'Weekly full-service pool care, chemicals included.',
+    legacyIntro: 'Weekly full-service pool maintenance, performed once per week:',
     kind: 'recurring',
     cadence: 'weekly',
     build: (ctx) =>
       [
-        'Weekly full-service pool maintenance, performed once per week:',
-        '',
-        '• Test and balance water chemistry — chlorine, pH, total alkalinity, cyanuric acid and calcium hardness — keeping the water safe to swim in and correctly balanced, so it is neither acidic enough to etch plaster and corrode metal nor hard enough to leave scale on tile and inside the heater.',
-        '• Brush walls, steps and the waterline tile, both to stop algae getting a foothold and to keep the surface finish clean and even.',
+        '• Test and balance water chemistry: chlorine, pH, total alkalinity, cyanuric acid and calcium hardness. This keeps the water safe to swim in and correctly balanced, so it is neither acidic enough to etch plaster and corrode metal nor hard enough to leave scale on tile and inside the heater.',
+        '• Brush walls, steps and the waterline tile as needed: brushing helps stop algae getting a foothold and keeps the surface finish clean and even.',
         '• Skim the surface and empty the skimmer, pump and cleaner baskets.',
         '• Vacuum the pool floor as needed.',
         filterLine(ctx, true),
         ...saltLine(ctx),
         '• Check the water level and report anything that looks like a leak.',
-        '• Inspect the equipment — pump, filter, heater and timer — and report any issues.',
-        '• Send a photo service report to your inbox after every visit.',
+        '• Inspect the equipment: pump, filter, heater and timer. We report any issues.',
+        '• Send a GPS-stamped photo service report after every visit: it shows your chemical readings and any notes from your technician, such as whether the pool was shocked.',
         '',
-        'Includes all routine chemicals. Service continues on a recurring weekly schedule with no long-term contract — cancel anytime.',
+        'Includes all routine chemicals. Service continues on a recurring weekly schedule with no long-term contract, and you can cancel anytime.',
       ].join('\n'),
   },
   {
     label: 'Bi-Weekly Pool Cleaning',
+    name: 'Bi-weekly pool cleaning service',
+    serviceLine: 'Every-other-week full-service pool care, chemicals included.',
+    legacyIntro: 'Bi-weekly (every other week) full-service pool maintenance:',
     kind: 'recurring',
     cadence: 'biweekly',
     build: (ctx) =>
       [
-        'Bi-weekly (every other week) full-service pool maintenance:',
-        '',
-        '• Test and balance water chemistry and add the chemicals needed to keep the water safe, clear and correctly balanced between visits.',
-        '• Brush walls, steps and the waterline tile to stop algae getting a foothold and protect the surface finish.',
+        '• Test and balance water chemistry: we add the chemicals needed to keep the water safe, clear and correctly balanced between visits.',
+        '• Brush walls, steps and the waterline tile as needed: brushing helps stop algae getting a foothold and protects the surface finish.',
         '• Skim the surface and empty the skimmer, pump and cleaner baskets.',
         '• Vacuum the pool floor as needed.',
         filterLine(ctx, false),
         ...saltLine(ctx),
         '• Inspect the equipment and report any issues.',
-        '• Send a photo service report to your inbox after every visit.',
+        '• Send a GPS-stamped photo service report after every visit.',
         '',
         'Includes routine chemicals. Recurring every-other-week schedule, no long-term contract.',
       ].join('\n'),
   },
   {
     label: 'Green Pool Recovery',
+    name: 'Green pool recovery',
+    serviceLine: 'One-time green-to-clean recovery.',
+    legacyIntro: 'One-time green-to-clean pool recovery:',
     kind: 'recovery',
-    build: () => `One-time green-to-clean pool recovery:
-
-• On-site assessment of water condition, circulation, and filtration.
-• Test water and apply an initial shock/sanitizer treatment to kill algae.
-• Add specialty chemicals (algaecide, clarifier/flocculant) as needed and rebalance water chemistry.
+    build: () => `• On-site assessment of water condition, circulation and filtration.
+• Test the water and apply an initial shock and sanitizer treatment to kill algae.
+• Add specialty chemicals as needed: algaecide, clarifier or flocculant, then rebalance the water chemistry.
 • Brush all surfaces and run the system through extended filtration cycles.
-• Vacuum settled debris, clean/backwash the filter repeatedly, and remove debris as the water clears.
-• Multiple visits over several days may be required depending on severity.
+• Vacuum settled debris, clean or backwash the filter repeatedly, and remove debris as the water clears.
+• Multiple visits over several days may be required, depending on severity.
 
 Goal: return the pool to clear, swimmable, properly balanced water. We recommend starting recurring service afterward to keep it that way.`,
   },
   {
     label: 'One-Time Deep Clean',
+    name: 'One-time deep clean',
+    serviceLine: 'One-time deep clean.',
+    legacyIntro: 'One-time deep clean and chemistry reset:',
     kind: 'recovery',
-    build: () => `One-time deep clean and chemistry reset:
-
-• Thorough brushing of walls, steps, and waterline tile.
-• Full surface skim and complete vacuum of the pool floor.
-• Empty and clean skimmer and pump baskets; clean/backwash the filter.
-• Test and fully balance water chemistry.
-• Inspect equipment and provide a brief report on overall condition.`,
+    build: () => `• Thorough brushing of walls, steps and waterline tile.
+• Full surface skim and a complete vacuum of the pool floor.
+• Empty and clean the skimmer and pump baskets; clean or backwash the filter.
+• Test and fully balance the water chemistry.
+• Inspect the equipment and provide a brief report on its overall condition.`,
   },
   {
     label: 'Equipment Repair / Installation',
+    name: 'Equipment repair and installation',
+    serviceLine: 'Equipment repair and installation.',
+    legacyIntro: 'Equipment repair / installation:',
     kind: 'repair',
-    build: () => `Equipment repair / installation:
-
-• Diagnose the reported issue and confirm the recommended repair or replacement.
-• Supply and install [equipment — e.g. pump, filter, salt cell, heater, automation].
+    build: () => `• Diagnose the reported issue and confirm the recommended repair or replacement.
+• Supply and install [equipment, e.g. pump, filter, salt cell, heater, automation].
 • Remove and dispose of the old equipment.
-• Test the system for correct operation, pressure, and flow, and verify no leaks.
-• Review operation and any settings with the customer.
+• Test the system for correct operation, pressure and flow, and verify there are no leaks.
+• Review operation and any settings with you.
 
 Parts and labor as detailed above. Manufacturer warranty applies to new equipment.`,
   },
   {
     label: 'Salt System Service',
+    name: 'Salt system service',
+    serviceLine: 'Salt system (chlorine generator) service.',
+    legacyIntro: 'Salt system (chlorine generator) service:',
     kind: 'repair',
-    build: () => `Salt system (chlorine generator) service:
-
-• Inspect the salt cell, control board, and flow switch.
-• Test salt level and water chemistry; add salt as needed to reach the target range.
+    build: () => `• Inspect the salt cell, control board and flow switch.
+• Test the salt level and water chemistry; add salt as needed to reach the target range.
 • Clean the salt cell to remove calcium scale and restore output.
-• Verify generator output and adjust settings for the pool's size and demand.
-• Report on cell condition and expected remaining life.`,
+• Verify generator output and adjust the settings for the pool's size and demand.
+• Report on the cell's condition and expected remaining life.`,
   },
   {
     label: 'Filter Clean / Rebuild',
+    name: 'Filter clean and rebuild',
+    serviceLine: 'Filter cleaning and rebuild.',
+    legacyIntro: 'Filter cleaning / rebuild:',
     kind: 'repair',
     /*
      * Names THIS pool's internals when the filter type is known. The generic
      * "cartridges/grids (or media for sand filters)" covered every filter by
-     * covering none — a cartridge customer read about DE grids and sand media
-     * on their own quote, which is the templated tell this file exists to
-     * remove. Unknown type keeps the generic line: better vague than wrong.
+     * covering none: a cartridge customer read about DE grids and sand media
+     * on their own quote. Unknown type keeps the generic line: better vague
+     * than wrong.
      */
     build: ({ filterType }) => {
       const internals =
@@ -213,24 +244,77 @@ Parts and labor as detailed above. Manufacturer warranty applies to new equipmen
             ? 'the DE grids'
             : filterType === 'Sand'
               ? 'the sand media bed'
-              : 'cartridges, grids or media as fitted';
-      return `Filter cleaning / rebuild:
-
-• Disassemble the filter and inspect internal components.
+              : 'the cartridges, grids or media as fitted';
+      return `• Disassemble the filter and inspect the internal components.
 • Deep-clean ${internals} to restore flow.
-• Replace worn O-rings, gaskets, or damaged elements as needed.
+• Replace worn O-rings, gaskets or damaged elements as needed.
 • Reassemble, restart the system, and confirm correct pressure and flow.`;
     },
   },
   {
     label: 'Commercial / HOA Service',
+    name: 'Commercial pool service',
+    serviceLine: 'Commercial and HOA pool maintenance.',
+    legacyIntro: 'Commercial / HOA pool service:',
     kind: 'recurring',
-    build: () => `Commercial / HOA pool service:
-
-• Scheduled maintenance visits per the agreed frequency, performed to Florida public-pool standards.
+    build: () => `• Scheduled maintenance visits at the agreed frequency, performed to Florida public-pool standards.
 • Test and balance water chemistry each visit and maintain documented chemical logs.
-• Brush, skim, and vacuum; empty baskets and clean/backwash the filter.
-• Inspect pumps, filters, heaters, and safety equipment; report any deficiencies promptly.
-• Coordinate with property management on access, scheduling, and any required repairs.`,
+• Brush, skim and vacuum; empty the baskets and clean or backwash the filter.
+• Inspect pumps, filters, heaters and safety equipment; report any deficiencies promptly.
+• Coordinate with property management on access, scheduling and any required repairs.`,
   },
 ];
+
+// ── Reading a stored quote ──────────────────────────────────────────────────
+
+type ScopedProposal = {
+  scope?: string;
+  scopeTitle?: string;
+  serviceLine?: string;
+  jobKind?: string;
+  cadence?: string;
+};
+
+/** The template a stored scope was inserted from, known by its old intro line. */
+const legacyTemplate = (scope: string | undefined): ScopeTemplate | undefined => {
+  const first = (scope ?? '').trim().split('\n')[0]?.trim() ?? '';
+  return first ? SCOPE_TEMPLATES.find((t) => t.legacyIntro === first) : undefined;
+};
+
+/**
+ * The scope's heading and the text to print under it.
+ *
+ * The quote's own Name when it has one. A quote stored before the Name field
+ * opened its scope with the template's intro line instead: that line becomes
+ * the heading (the template's Name when it is a known template, the line
+ * itself without its colon otherwise) and is not printed again beneath it.
+ * Anything else keeps its text whole under a plain heading.
+ */
+export const scopeHeading = (p: ScopedProposal): { title: string; body: string } => {
+  const scope = (p.scope ?? '').trim();
+  const own = (p.scopeTitle ?? '').trim();
+  const [first = '', ...rest] = scope.split('\n');
+  const opener = first.trim();
+  const tpl = legacyTemplate(scope);
+  const opensWithTitle = !!tpl || (/:$/.test(opener) && opener.length <= 80 && !/^[•·▪-]/.test(opener));
+  if (own) return { title: own, body: opensWithTitle ? rest.join('\n').trim() : scope };
+  if (tpl) return { title: tpl.name, body: rest.join('\n').trim() };
+  if (opensWithTitle) return { title: opener.replace(/:$/, ''), body: rest.join('\n').trim() };
+  return { title: 'Scope of work', body: scope };
+};
+
+/**
+ * The line under the quote page's title: the quote's own, the known
+ * template's, or one for its kind of job.
+ */
+export const serviceLineOf = (p: ScopedProposal): string => {
+  const own = (p.serviceLine ?? '').trim();
+  if (own) return own;
+  const tpl = legacyTemplate(p.scope);
+  if (tpl) return tpl.serviceLine;
+  if (p.jobKind === 'recovery') return 'One-time deep clean.';
+  if (p.jobKind === 'repair') return 'Equipment repair and installation.';
+  if (p.cadence === 'biweekly') return 'Every-other-week full-service pool care, chemicals included.';
+  if (p.cadence === 'weekly') return 'Weekly full-service pool care, chemicals included.';
+  return 'Full-service pool care, chemicals included.';
+};

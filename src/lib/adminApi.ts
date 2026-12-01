@@ -45,6 +45,19 @@ export const composeCustomerName = (c: CustomerInfo): string =>
         .filter(Boolean)
         .join(' ');
 
+/**
+ * Who "Proposal for …" names when the operator has not changed it: a
+ * person's first name, a company's name.
+ */
+export const defaultAddressTo = (c: CustomerInfo): string =>
+  (c.nameMode ?? 'person') === 'company'
+    ? (c.company ?? '').trim()
+    : ((c.firstName ?? '').trim() || c.name.trim().split(/\s+/)[0] || '');
+
+/** The "Address this proposal to" text: the operator's own, or the default. */
+export const addressToOf = (p: { customer: CustomerInfo; proposal: { addressTo?: string } }): string =>
+  p.proposal.addressTo ?? defaultAddressTo(p.customer);
+
 export type PoolInfo = {
   gallons: string;
   length: string;
@@ -122,6 +135,19 @@ export type ProposalData = {
      * the PDF or the email.
      */
     priceConditions: string;
+    /**
+     * "Proposal for <this>" on the quote page. Absent until the operator edits
+     * it, and while absent it follows the customer's first name; resolved to
+     * text when the quote is sent. Blank shows the proposal number alone.
+     */
+    addressTo?: string;
+    /**
+     * The scope's Name: its heading on the quote page and in the PDF
+     * ("Weekly pool cleaning service"). Seeded by the scope template.
+     */
+    scopeTitle: string;
+    /** The line under the quote page's title. Seeded by the scope template. */
+    serviceLine: string;
     /**
      * 'single' = one headline price (the original behaviour, still the default).
      * 'tiers'  = a two-option comparison; `price` is then ignored in favour of
@@ -375,6 +401,8 @@ export const emptyProposal = (): ProposalData => ({
     cadence: '',
     emailNote: '',
     priceConditions: '',
+    scopeTitle: '',
+    serviceLine: '',
     // Single-price stays the default, so nothing about an ordinary proposal
     // changes until the admin explicitly switches to tiers.
     pricingMode: 'single',

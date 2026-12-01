@@ -630,7 +630,7 @@ export const buildTiers = (
       recommended: true,
       // Answers the objection prepaying actually raises — being tied in.
       valueNote: monthly
-        ? `Pay for eleven months and your twelfth is on us, which brings your rate to about $${formatAmount(effectiveMonthly(monthly))} a month. You are not tied in: cancel any time and we refund the months you have not used. Paying up front is a saving, not a commitment.`
+        ? `Pay for eleven months and your twelfth is on us, which brings your rate to about $${formatAmount(Math.round(effectiveMonthly(monthly)))} a month. You are not tied in: cancel any time and we refund the months you have not used. Paying up front is a saving, not a commitment.`
         : "Pay for eleven months and your twelfth is on us. You are not tied in: cancel any time and we refund the months you have not used. Paying up front is a saving, not a commitment.",
       finePrint: ANNUAL_FINE_PRINT,
     },
@@ -645,12 +645,21 @@ const monthlyAmount = (basePrice: string): number | null => {
   return Number.isFinite(n) ? n : null;
 };
 
-/** What a year's prepay works out to per month, rounded to the dollar. */
+/**
+ * What a year's prepay works out to per month: the total over twelve, to the
+ * cent ($155 a month prepaid is $1,705, or $142.08 a month). The quote page,
+ * the sign screen and the acceptance record all show this same figure.
+ */
 const effectiveMonthly = (monthly: number): number =>
-  Math.round((monthly * ANNUAL_MONTHS_CHARGED) / 12);
+  Math.round(((monthly * ANNUAL_MONTHS_CHARGED) / 12) * 100) / 100;
 
-const formatAmount = (n: number): string =>
-  (Number.isInteger(n) ? n : Number(n.toFixed(2))).toLocaleString("en-US");
+/** "1,705", or to the cent when there are cents ("142.08", never "137.5"). */
+const formatAmount = (n: number): string => {
+  const cents = Math.round(n * 100) / 100;
+  return Number.isInteger(cents)
+    ? cents.toLocaleString("en-US")
+    : cents.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+};
 
 /**
  * A year of service, quoted per year with the free month applied

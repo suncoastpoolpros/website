@@ -226,8 +226,16 @@ export const onRequestPost = async (ctx: Ctx): Promise<Response> => {
   const cardPrice = (): string => {
     const tier = (proposal.tiers ?? []).find((t) => String(t?.name ?? '').trim() === acceptedPlan);
     const headline = tier?.price ?? proposal.price ?? '';
-    const once = /\$\s?[\d,]+(?:\.\d+)? billed once/i.exec(String(tier?.billingNote ?? ''));
-    return once && headline ? `${headline} — ${once[0]}` : headline;
+    const once = /\$\s?([\d,]+(?:\.\d+)?) billed once/i.exec(String(tier?.billingNote ?? ''));
+    if (!once || !headline) return headline;
+    // The monthly figure the customer was shown: the up-front total over
+    // twelve months, to the cent (QuoteProposalPage's monthlyEquivalent).
+    const total = Number(once[1].replace(/,/g, ''));
+    const perMonth = Math.round((total / 12) * 100) / 100;
+    const monthly = Number.isFinite(perMonth)
+      ? `$${Number.isInteger(perMonth) ? perMonth.toLocaleString('en-US') : perMonth.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}/mo`
+      : headline;
+    return `${monthly}, ${once[0]}`;
   };
   const price = cardPrice();
   const when = new Date().toLocaleString('en-US', {
@@ -308,11 +316,11 @@ export const onRequestPost = async (ctx: Ctx): Promise<Response> => {
         ? `Email: ${row.customer_email}`
         : usableEmail
           ? `Email: ${usableEmail} (given at signing)`
-          : 'Email: none — quote was sent as a link',
+          : 'Email: none (quote was sent as a link)',
       row.customer_phone ? `Phone: ${row.customer_phone}` : '',
       row.customer_address ? `Service address: ${row.customer_address}` : '',
       ``,
-      `Plan accepted: ${acceptedPlan}${price ? ` — ${price}` : ''}`,
+      `Plan accepted: ${acceptedPlan}${price ? `: ${price}` : ''}`,
       `Accepted: ${when} (ET)`,
       ip ? `IP: ${ip}` : '',
       ``,
@@ -344,7 +352,7 @@ export const onRequestPost = async (ctx: Ctx): Promise<Response> => {
         from,
         to: owner,
         replyTo: row.customer_email.trim() || usableEmail || undefined,
-        subject: `ACCEPTED: ${row.customer_name} — ${acceptedPlan}`,
+        subject: `ACCEPTED: ${row.customer_name}, ${acceptedPlan}`,
         text: `${detail}\n\nSet them up in the service app.`,
         html: `<pre style="font:14px/1.6 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;white-space:pre-wrap;margin:0;">${esc(detail)}</pre><p style="font:14px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;">Set them up in the service app.</p>`,
         tags: [{ name: 'source', value: 'quote_accepted' }],
@@ -365,7 +373,7 @@ export const onRequestPost = async (ctx: Ctx): Promise<Response> => {
       from,
       to: customerEmail,
       replyTo,
-      subject: `You're all set — ${BIZ.name}`,
+      subject: `You're all set with ${BIZ.name}`,
       text: `Hi ${row.customer_name.split(/\s+/)[0] || 'there'},\n\nThanks for accepting the ${acceptedPlan} plan${price ? ` at ${price}` : ''}.\n\nYou'll receive your first invoice on your first scheduled service date. We'll reach out to confirm that date, and with any questions we have.\n\nQuestions in the meantime? Just reply to this email.\n\n${BIZ.name}\n${BIZ.phoneDisplay} · ${BIZ.websiteDisplay}`,
       html: `<div style="font:16px/1.6 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#111827;max-width:520px;">
         <p>Hi ${esc(row.customer_name.split(/\s+/)[0] || 'there')},</p>

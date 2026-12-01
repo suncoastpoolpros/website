@@ -5,67 +5,90 @@
  * fields their own way.
  */
 
+// ── Dashes ───────────────────────────────────────────────────────────────
+
+/**
+ * Customer-facing text carries no em or en dashes (the quote page, the PDF and
+ * the emails all pass through this). A number range reads "8 to 12", a spaced
+ * clause dash becomes a comma, and anything left over becomes a comma too.
+ * Ordinary hyphens ("GPS-stamped", "295-3621") are untouched.
+ */
+export const plainDashes = (raw: string): string =>
+  raw
+    .replace(/(\d)\s*[–—]\s*(?=\$?\d)/g, '$1 to ')
+    .replace(/\s*[–—]\s*/g, ', ')
+    .replace(/,\s*([.,;:!?)])/g, '$1');
+
+/** One scope bullet's text with its lead set off by a colon, as the page shows it (for the PDF). */
+export const bulletText = (line: string): string => {
+  const b = readBullet(line);
+  return b.kind === 'split' ? `${b.lead} ${b.rest}` : b.text;
+};
+
 // ── Scope ────────────────────────────────────────────────────────────────
 
 export type ScopeBullet =
-  /** "Lead — detail": the lead in weight, the detail muted (or behind a toggle). */
-  | { kind: 'split'; lead: string; rest: string; collapsed: boolean }
-  /** Short line with no dash: the whole line in weight. */
+  /** "Lead: detail": the lead (colon included) in weight, the detail muted. */
+  | { kind: 'split'; lead: string; rest: string }
+  /** Short line with no colon: the whole line in weight. */
   | { kind: 'strong'; text: string }
-  /** Longer line with no dash: plain text. */
+  /** Longer line with no colon: plain text. */
   | { kind: 'plain'; text: string };
 
-export type ParsedScope = {
-  intro: string;
-  bullets: ScopeBullet[];
-  closing: string;
-};
+/** The scope in reading order: paragraphs and bullet lists, as written. */
+export type ScopeBlock = { kind: 'p'; text: string } | { kind: 'ul'; items: ScopeBullet[] };
 
-/** A detail longer than this goes behind "More detail +". */
-export const SCOPE_DETAIL_LIMIT = 110;
-/** A dash-less bullet up to this length is set in weight. */
-export const SCOPE_STRONG_LIMIT = 70;
+/** A colon-less bullet up to this length is set in weight. */
+export const SCOPE_STRONG_LIMIT = 90;
 
 const BULLET = /^[•·▪-]\s*/;
 
+/**
+ * Split a bullet at its first ": ". A legacy bullet written "Lead — detail"
+ * reads the dash as that colon. Whatever dashes remain are made plain.
+ */
 const readBullet = (line: string): ScopeBullet => {
   const text = line.replace(BULLET, '').trim();
-  const at = text.indexOf(' — ');
+  const colon = text.indexOf(': ');
+  const dash = text.search(/\s[—–]\s/);
+  const at = colon > 0 && (dash < 0 || colon < dash) ? colon : dash > 0 ? dash : -1;
   if (at > 0) {
-    const lead = text.slice(0, at).trim();
-    const rest = text.slice(at + 3).trim();
-    return { kind: 'split', lead, rest, collapsed: rest.length > SCOPE_DETAIL_LIMIT };
+    const lead = plainDashes(text.slice(0, at).trim()).replace(/[:,]$/, '');
+    const rest = plainDashes(text.slice(at).replace(/^:?\s*[—–]?\s*/, '').trim());
+    if (rest) return { kind: 'split', lead: `${lead}:`, rest };
   }
-  return text.length <= SCOPE_STRONG_LIMIT ? { kind: 'strong', text } : { kind: 'plain', text };
+  const plain = plainDashes(text);
+  return plain.length <= SCOPE_STRONG_LIMIT ? { kind: 'strong', text: plain } : { kind: 'plain', text: plain };
 };
 
 /**
- * Split the scope text into its intro (the first line), its bullets (lines
- * starting with "•") and its closing (the last paragraph after the bullets).
- * Works on any template and on hand-written text: a scope with no bullets is
- * an intro and, if it has more paragraphs, a closing.
+ * Read the scope text into blocks, in order: each run of "•" lines is a list,
+ * each other paragraph is text. Two templates inserted one after the other
+ * keep both their lists and the line between them.
  */
-export const parseScope = (raw: string | undefined): ParsedScope => {
-  const lines = (raw ?? '').split('\n').map((l) => l.trim());
-  const isBullet = (l: string) => BULLET.test(l) && l.replace(BULLET, '').trim() !== '';
-  const firstBullet = lines.findIndex(isBullet);
-  if (firstBullet < 0) {
-    const paras = (raw ?? '')
-      .split(/\n\s*\n/)
-      .map((p) => p.replace(/\s*\n\s*/g, ' ').trim())
-      .filter(Boolean);
-    return { intro: paras[0] ?? '', bullets: [], closing: paras.slice(1).join(' ') };
-  }
-  let lastBullet = firstBullet;
-  lines.forEach((l, i) => {
-    if (isBullet(l)) lastBullet = i;
-  });
-  const join = (ls: string[]) => ls.filter(Boolean).join(' ').trim();
-  return {
-    intro: join(lines.slice(0, firstBullet)),
-    bullets: lines.slice(firstBullet, lastBullet + 1).filter(isBullet).map(readBullet),
-    closing: join(lines.slice(lastBullet + 1)),
+export const parseScope = (raw: string | undefined): ScopeBlock[] => {
+  const blocks: ScopeBlock[] = [];
+  let para: string[] = [];
+  const flush = () => {
+    const text = plainDashes(para.join(' ').trim());
+    if (text) blocks.push({ kind: 'p', text });
+    para = [];
   };
+  for (const line of (raw ?? '').split('\n').map((l) => l.trim())) {
+    const bullet = BULLET.test(line) && line.replace(BULLET, '').trim() !== '';
+    if (bullet) {
+      flush();
+      const last = blocks[blocks.length - 1];
+      if (last?.kind === 'ul') last.items.push(readBullet(line));
+      else blocks.push({ kind: 'ul', items: [readBullet(line)] });
+    } else if (line === '') {
+      flush();
+    } else {
+      para.push(line);
+    }
+  }
+  flush();
+  return blocks;
 };
 
 // ── Prices ───────────────────────────────────────────────────────────────
@@ -79,8 +102,13 @@ export type DisplayPrice = {
   value: number | null;
 };
 
-const money = (n: number): string =>
-  `$${(Number.isInteger(n) ? n : Math.round(n * 100) / 100).toLocaleString('en-US')}`;
+/** "$1,705", or to the cent when there are cents ("$142.08", never "$137.5"). */
+const money = (n: number): string => {
+  const cents = Math.round(n * 100) / 100;
+  return Number.isInteger(cents)
+    ? `$${cents.toLocaleString('en-US')}`
+    : `$${cents.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+};
 
 const UNIT: Array<[RegExp, string]> = [
   [/^(mo|mth|month|monthly)$/i, '/month'],
@@ -152,6 +180,12 @@ export const annualSaving = (total: number, regularMonthly: number | null): stri
   const saved = Math.round(regularMonthly * 12 - total);
   return saved > 0 ? `Save ${money(saved)}` : null;
 };
+
+/**
+ * A yearly plan's monthly equivalent: the up-front total over twelve months,
+ * to the cent ("$1,705 billed once" is $142.08 a month).
+ */
+export const monthlyEquivalent = (total: number): number => Math.round((total / 12) * 100) / 100;
 
 export { money as formatMoney };
 

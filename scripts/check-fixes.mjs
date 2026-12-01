@@ -23,8 +23,13 @@ const CHECKS = [
    'quote page must suppress the value stack on one-time jobs'],
   ['src/components/quote/QuoteProposalPage.tsx', /: jobAssurances\(kind\)/,
    'quote page must swap in one-time assurances'],
-  ['src/components/quote/QuoteProposalPage.tsx', /const guarantee = GUARANTEE\[kind\]/,
-   'the guarantee box must follow the job kind (no money-back promise on one-time jobs)'],
+  ['src/components/quote/QuoteProposalPage.tsx', /\{recurring && \(\n\s*<section\n\s*aria-labelledby="qp-guarantee"/,
+   'the money-back guarantee box must show on recurring service only'],
+  // No em or en dash reaches the customer: the page and the PDF filter text.
+  ['src/components/admin/ProposalDocument.tsx', /Text as PdfText/,
+   'the PDF must render through the dash-free Text wrapper'],
+  ['src/components/quote/QuoteProposalPage.tsx', /const scope = parseScope\(heading\.body\)/,
+   'the quote page must head the scope with its Name, not repeat the old intro line'],
   ['src/components/quote/QuoteProposalPage.tsx', /\.filter\(\(b\) => b !== GUARANTEE_BENEFIT\)/,
    'the money-back line must not repeat inside the Difference panel'],
   // Other audit fixes worth pinning.

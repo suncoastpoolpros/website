@@ -43,7 +43,7 @@ export const EXTRAS_HEADING = 'What Others Leave Out Of The Price';
  * three quotes has no other way to learn.
  */
 export const EXTRAS_INTRO =
-  'We build our service to be all-inclusive on purpose. When something is a known maintenance item — a filter part, a treatment your pool needs every year — we price it into your monthly cost rather than invoicing it separately. Splitting those out only makes a monthly rate look cheaper than it really is, and it costs you time approving work your pool was always going to need.';
+  'We build our service to be all-inclusive on purpose. When something is a known maintenance item, such as a filter part or a treatment your pool needs every year, we price it into your monthly cost rather than invoicing it separately. Splitting those out only makes a monthly rate look cheaper than it really is, and it costs you time approving work your pool was always going to need.';
 
 /**
  * The intro the customer actually reads, chosen by the filter answer.
@@ -62,7 +62,7 @@ export const EXTRAS_INTRO =
 export const extrasIntroFor = (filterIncluded: boolean): string => {
   return filterIncluded
     ? EXTRAS_INTRO
-    : 'We build our service to be all-inclusive where it counts: chemicals and routine treatments are priced into your monthly cost rather than invoiced separately, because splitting those out only makes a rate look cheaper than it really is. Filter parts are the one thing this quote keeps separate — when an element or media change comes due, we quote it at cost first, and nothing is replaced without your approval.';
+    : 'Filter parts are the one thing this quote keeps separate. When an element or media change comes due, we quote it at cost first, and nothing is replaced without your approval.';
 };
 
 /**
@@ -77,7 +77,7 @@ export const extrasIntroFor = (filterIncluded: boolean): string => {
  * No TERMS_VERSION bump for the same reason — nothing new is being excluded.
  */
 export const EXTRAS_NOTE =
-  'The figures above are what you would typically be quoted for these elsewhere. Routine treatments are included. Heavy clean-ups outside routine service are quoted separately — a green-to-clean recovery, or debris left by a storm or nearby construction.';
+  'The figures above are what you would typically be quoted for these elsewhere. Anything outside routine maintenance is quoted separately, such as a green-to-clean recovery or debris left by a storm or nearby construction.';
 
 /** Column headings, so "$120" can't be mistaken for something being charged. */
 export const EXTRAS_COL_THEIRS = 'Others charge';

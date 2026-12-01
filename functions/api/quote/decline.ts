@@ -127,7 +127,7 @@ async function notify(
       to,
       // Says the reason in the subject, because the reason IS the news and this
       // is a notification you want to triage from the lock screen.
-      subject: `Quote${num} declined — ${reason}`,
+      subject: `Quote${num} declined: ${reason}`,
       html: `<p><strong>${esc(who)}</strong> declined quote${esc(num)}.</p>
 <p>Reason: <strong>${esc(reason)}</strong></p>
 ${note ? `<p>They added:</p><blockquote>${esc(note)}</blockquote>` : '<p>No note left.</p>'}

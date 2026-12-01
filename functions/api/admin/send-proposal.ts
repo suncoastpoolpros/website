@@ -234,7 +234,7 @@ const BIZ = {
   websiteHref: 'https://www.suncoastpoolpros.com',
   logo: 'https://suncoastpoolpros.com/email-logo.png',
   address: '1701 Central Ave, Unit 279 · St. Petersburg, FL 33713',
-  hours: 'Mon–Sat, 8 AM–6 PM',
+  hours: 'Mon to Sat, 8 AM to 6 PM',
   serviceAgreementHref: 'https://suncoastpoolpros.com/service-agreement',
   serviceAgreementDisplay: 'suncoastpoolpros.com/service-agreement',
 };
@@ -269,7 +269,7 @@ export const proposalSubject = (p: SendProposalPayload): string => {
   const override = safe(String(p.overrides?.subject ?? '').trim(), 160);
   if (override) return override;
   const n = proposalNumberOrNull(p.proposalNumber);
-  return `Your pool service proposal${n ? ` — #${n}` : ''}`;
+  return `Your pool service proposal${n ? ` #${n}` : ''}`;
 };
 
 // Exported (not just module-local) so the email can be rendered and eyeballed
@@ -383,7 +383,7 @@ export const composeProposalEmail = (
     ...(emailNoteParas.length ? [...emailNoteParas, ``] : []),
     `We appreciate the opportunity to quote your pool service.`,
     ``,
-    `Your proposal is ready — the scope of the work, what's included in your rate, and what it costs.`,
+    `Your proposal is ready. It covers the scope of the work, what's included in your rate, and what it costs.`,
     ``,
     ...(hasLink
       ? [
@@ -436,7 +436,7 @@ export const composeProposalEmail = (
   <!-- Hidden inbox-preview line -->
   <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#eef2f7;">${escapeHtml(
     numberLabel,
-  )} from Suncoast Pool Pros — your rate and the full scope, ready to read.</div>
+  )} from Suncoast Pool Pros: your rate and the full scope, ready to read.</div>
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef2f7;padding:28px 12px;">
     <tr><td align="center">
       <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="width:560px;max-width:100%;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e3e8ef;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;">
@@ -455,14 +455,14 @@ export const composeProposalEmail = (
           <p style="margin:0 0 14px 0;font-size:15px;line-height:1.65;color:#374151;">We appreciate the opportunity to quote your pool service.</p>
           <p style="margin:0 0 20px 0;font-size:15px;line-height:1.65;color:#374151;">${
             hasLink
-              ? `Your proposal is ready &mdash; the scope of the work, what&rsquo;s included in your rate, and what it costs. When you&rsquo;re ready to move forward, you can ${choose}approve it from the same link, and we&rsquo;ll be in touch to schedule.`
-              : `Your proposal is attached to this email as a PDF &mdash; the scope of the work, what&rsquo;s included in your rate, and what it costs.`
+              ? `Your proposal is ready. It covers the scope of the work, what&rsquo;s included in your rate, and what it costs. When you&rsquo;re ready to move forward, you can ${choose}approve it from the same link, and we&rsquo;ll be in touch to schedule.`
+              : `Your proposal is attached to this email as a PDF. It covers the scope of the work, what&rsquo;s included in your rate, and what it costs.`
           }</p>
         </td></tr>
         ${button}
         <tr><td style="padding:18px 28px 26px 28px;">
           <!-- Centred, and one line: this is a caption to the button above it,
-               offering the other way in. Body copy stays left-aligned — centring
+               offering the other way in. Body copy stays left-aligned; centring
                a multi-line paragraph costs the reader the left edge their eye
                returns to on every line. -->
           <p style="margin:0;font-size:13px;line-height:1.6;color:#6b7280;text-align:center;">${

@@ -44,7 +44,7 @@ export const BENEFITS_HEADING = 'The Suncoast Difference';
  * a boilerplate list, and everything else on it becomes less believable.
  */
 const CHEMICALS_LINE =
-  'All service chemicals included — chlorine, muriatic acid, shock, stabilizer, phosphate remover and algaecide';
+  'All service chemicals included: chlorine, muriatic acid, shock, stabilizer, phosphate remover and algaecide';
 
 /**
  * Salt care, on its own line and only for a salt pool.
@@ -60,7 +60,7 @@ const CHEMICALS_LINE =
  * reader wonder which one is the real one.
  */
 const saltCareLine = (sanitization: string): string | null =>
-  isSaltwater(sanitization) ? 'Salt cell acid washing and your salt — both included' : null;
+  isSaltwater(sanitization) ? 'Salt cell acid washing and your salt are both included' : null;
 
 /**
  * True of every pool, so these are fixed — and they sit BELOW the costed
@@ -78,7 +78,7 @@ const BASE_BENEFITS = [
   // YOUR pool, on the day it says. That is the whole anxiety for anyone who
   // isn't home when the tech comes — which on this coast is a large share of
   // customers — so the line names what it settles rather than the feature.
-  'A GPS-stamped photo service report in your inbox after every visit — so you know we were there, even when you weren’t',
+  'A GPS-stamped photo service report after every visit: it lands in your inbox, so you know we were there even when you weren’t',
   /**
    * Sits with the GPS report because they are the same argument: the work is
    * recorded, and the record is worth something to you.
@@ -94,8 +94,8 @@ const BASE_BENEFITS = [
    * diagnosis, and section 4 of the Service Agreement excludes leak repair —
    * finding it early is the value here, not fixing it.
    */
-  'Chemistry tracked visit to visit — a steady drop in stabilizer or calcium hardness flags a possible leak while the water still looks fine',
-  'Vetted, consistent technicians — a familiar face, not a rotating crew',
+  'Chemistry tracked visit to visit: a steady drop in stabilizer or calcium hardness flags a possible leak while the water still looks fine',
+  'Vetted, consistent technicians: a familiar face, not a rotating crew',
 ];
 
 /**
@@ -114,8 +114,8 @@ const BASE_BENEFITS = [
  */
 const equipmentCareLine = (filter: FilterOption): string =>
   filter.type === 'DE' || filter.type === 'Sand'
-    ? 'Filter cleaning and backwashing — both included'
-    : 'Filter cleaning — included';
+    ? 'Filter cleaning and backwashing are both included'
+    : 'Filter cleaning is included';
 
 /**
  * A refund promise, not a feature — so it has to be honoured by section 6 of the
@@ -128,7 +128,7 @@ const equipmentCareLine = (filter: FilterOption): string =>
  * good?", which is the last objection standing once everything above is read.
  */
 export const GUARANTEE_BENEFIT =
-  'A two-week money-back guarantee — not happy in your first two weeks and we refund every penny';
+  'A two-week money-back guarantee: not happy in your first two weeks and we refund every penny';
 
 /**
  * The list, ordered by what a competitor is LEAST likely to also be doing.

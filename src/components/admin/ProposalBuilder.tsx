@@ -36,6 +36,7 @@ import {
   tierDelta,
   type EmailOverrides,
   composeCustomerName,
+  addressToOf,
   type CustomerInfo,
   type PricingMode,
   splitTierIncludes,
@@ -360,7 +361,18 @@ export const ProposalBuilder = ({
       filterType: data.pool.filterType,
     });
     const current = data.proposal.scope.trim();
-    update("proposal", "scope", current ? `${current}\n\n${text}` : text);
+    // The first template names the scope and writes the line under the quote
+    // page's title. A second one keeps its own Name as a line above its
+    // bullets, so the two lists stay told apart.
+    update(
+      "proposal",
+      "scope",
+      current ? `${current}\n\n${tpl.name}:\n${text}` : text,
+    );
+    if (!current) {
+      update("proposal", "scopeTitle", tpl.name);
+      update("proposal", "serviceLine", tpl.serviceLine);
+    }
     /*
      * Remember which pool this text was built FROM.
      *
@@ -782,8 +794,14 @@ export const ProposalBuilder = ({
       // renderProposalPdf keeps the engine a lazy chunk fetched on first send,
       // and is the same call the customer's approve page makes to build their
       // download — so the two copies can't drift.
+      // "Proposal for …" is stored as text, so a later change to how the
+      // default is worked out never renames a quote already sent.
+      const sent = {
+        ...data,
+        proposal: { ...data.proposal, addressTo: addressToOf(data).trim() },
+      };
       const blob = await renderProposalPdf({
-        data,
+        data: sent,
         photos,
         dateLabel: proposalDateLabel(),
         proposalNumber,
@@ -793,7 +811,7 @@ export const ProposalBuilder = ({
       if (cancelledRef.current) return;
       const result = await sendProposal(
         {
-          ...data,
+          ...sent,
           proposalNumber,
           pdfBase64,
           // Stored alongside the quote so the customer's own re-download is the
@@ -1283,6 +1301,23 @@ export const ProposalBuilder = ({
                   </FieldShell>
                 </div>
               )}
+              <FieldShell id="c-address-to" label="Address this proposal to">
+                <input
+                  id="c-address-to"
+                  className={fieldClass}
+                  placeholder=" "
+                  autoComplete="off"
+                  value={addressToOf(data)}
+                  onChange={(e) =>
+                    update("proposal", "addressTo", e.target.value)
+                  }
+                />
+              </FieldShell>
+              <p className="-mt-2 text-xs text-gray-400">
+                The quote page reads &lsquo;Proposal for{" "}
+                {addressToOf(data).trim() || "…"}&rsquo;. Clear it to show the
+                proposal number alone.
+              </p>
               <FieldShell id="c-addr" label="Service address">
                 <input
                   id="c-addr"
@@ -1723,6 +1758,37 @@ export const ProposalBuilder = ({
                   })}
                 </select>
               </FieldShell>
+              <FieldShell id="pr-scope-title" label="Name">
+                <input
+                  id="pr-scope-title"
+                  className={fieldClass}
+                  placeholder=" "
+                  value={data.proposal.scopeTitle ?? ""}
+                  onChange={(e) =>
+                    update("proposal", "scopeTitle", e.target.value)
+                  }
+                />
+              </FieldShell>
+              <p className="-mt-2 text-xs text-gray-400">
+                The heading above the scope on the quote page and the PDF, e.g.
+                &lsquo;Weekly pool cleaning service&rsquo;. Filled in by the
+                template.
+              </p>
+              <FieldShell id="pr-service-line" label="Service line">
+                <input
+                  id="pr-service-line"
+                  className={fieldClass}
+                  placeholder=" "
+                  value={data.proposal.serviceLine ?? ""}
+                  onChange={(e) =>
+                    update("proposal", "serviceLine", e.target.value)
+                  }
+                />
+              </FieldShell>
+              <p className="-mt-2 text-xs text-gray-400">
+                One line under the quote page&rsquo;s title, e.g. &lsquo;Weekly
+                full-service pool care, chemicals included.&rsquo;
+              </p>
               <FieldShell id="pr-scope" label="Scope of work" multiline>
                 <textarea
                   id="pr-scope"
