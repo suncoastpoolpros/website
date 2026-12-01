@@ -642,8 +642,14 @@ export const ProposalBuilder = ({
     try {
       const proposalNumber = await reserveProposalNumber(controller.signal);
       if (cancelledRef.current) return;
+      // Same as sending: "Proposal for …" is stored as text.
       const { url } = await saveQuoteOnly(
-        { ...data, proposalNumber, photos },
+        {
+          ...data,
+          proposal: { ...data.proposal, addressTo: addressToOf(data).trim() },
+          proposalNumber,
+          photos,
+        },
         controller.signal,
       );
       // Done with this customer: clear the form and its saved draft so the next

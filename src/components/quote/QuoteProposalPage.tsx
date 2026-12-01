@@ -153,6 +153,15 @@ const ScopeBody = ({ blocks }: { blocks: ScopeBlock[] }) => (
       // 22px before a paragraph that follows a list (the closing line), 16px
       // before a list, 12px between paragraphs.
       const gap = !prev ? "" : b.kind === "p" ? (prev.kind === "ul" ? "mt-[22px]" : "mt-3") : "mt-4";
+      // A short line ending in a colon, straight above a list, names that
+      // list: the second template on a two-job quote ("Weekly pool cleaning
+      // service:"). It is set as a sub-heading, without the colon.
+      if (b.kind === "p" && blocks[i + 1]?.kind === "ul" && /:$/.test(b.text) && b.text.length <= 80)
+        return (
+          <h3 key={i} className={`${prev ? "mt-8" : ""} text-[17px] font-[550] tracking-[-0.01em] ${INK}`}>
+            {b.text.replace(/:$/, "")}
+          </h3>
+        );
       return b.kind === "p" ? (
         <p key={i} className={gap}>
           {b.text}
@@ -456,7 +465,8 @@ export const QuoteProposalPage = ({
                       >
                         {plainDashes(single.amount)}
                       </span>
-                      {single.unit && (
+                      {/* "One-time price" above it already says so: no second "one-time". */}
+                      {single.unit && single.unit !== "one-time" && (
                         <span className={`${single.unit.startsWith("/") ? "ml-0.5" : "ml-2"} text-[16px] ${MUTED}`}>
                           {single.unit}
                         </span>

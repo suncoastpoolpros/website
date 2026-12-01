@@ -428,18 +428,30 @@ export const composeProposalEmail = (
         </td></tr>`
     : '';
 
+  /*
+   * FLUID, NOT 560px FIXED. The card is 100% wide up to 560px, so a phone
+   * shows it at the screen's width with the type at its real size. Fixed at
+   * 560px it was wider than every phone, and mail apps either shrank the whole
+   * message to fit or scrolled it sideways. Outlook on Windows ignores
+   * max-width, so it gets a 560px table of its own (the [if mso] wrapper).
+   *
+   * NO HTML COMMENTS in here except that wrapper: anything else is sent to
+   * the customer in the message source. Layout notes belong in this comment.
+   * The caption under the button and the "Questions?" line are centred to
+   * match the button; body copy stays left-aligned.
+   */
   const html = `
 <!doctype html>
 <html>
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
 <body style="margin:0;padding:0;background:#eef2f7;">
-  <!-- Hidden inbox-preview line -->
   <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#eef2f7;">${escapeHtml(
     numberLabel,
   )} from Suncoast Pool Pros: your rate and the full scope, ready to read.</div>
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef2f7;padding:28px 12px;">
     <tr><td align="center">
-      <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="width:560px;max-width:100%;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e3e8ef;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;">
+      <!--[if mso]><table role="presentation" width="560" align="center" cellpadding="0" cellspacing="0"><tr><td><![endif]-->
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;max-width:560px;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e3e8ef;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;">
         <tr><td style="background:#0a1628;padding:22px 28px;">
           <div style="font-size:12px;letter-spacing:0.16em;text-transform:uppercase;color:#9fb3c8;font-weight:700;">Suncoast Pool Pros</div>
           <div style="font-size:22px;font-weight:800;color:#ffffff;margin-top:6px;">${escapeHtml(numberLabel)}</div>
@@ -461,25 +473,17 @@ export const composeProposalEmail = (
         </td></tr>
         ${button}
         <tr><td style="padding:18px 28px 26px 28px;">
-          <!-- Centred, and one line: this is a caption to the button above it,
-               offering the other way in. Body copy stays left-aligned; centring
-               a multi-line paragraph costs the reader the left edge their eye
-               returns to on every line. -->
           <p style="margin:0;font-size:13px;line-height:1.6;color:#6b7280;text-align:center;">${
             hasLink
               ? '<span style="font-size:15px;">📎</span>&nbsp;&nbsp;A copy is attached to this email as a PDF.'
               : 'To accept, simply reply &ldquo;APPROVED&rdquo; to this email and we&rsquo;ll be in touch to schedule.'
           }</p>
         </td></tr>
-        <!-- Centred, and short enough to hold one line on a phone. It was
-             left-aligned and carried the phone number: the odd element in a
-             column where the button, the attachment caption and the sign-off
-             below are all centred, and the second place the same number
-             appeared within two lines. The sign-off keeps the number. -->
         <tr><td style="padding:16px 28px 22px 28px;border-top:1px solid #eef2f7;">
           <p style="margin:0;font-size:13px;line-height:1.6;color:#6b7280;text-align:center;">Questions? Just reply to this message.</p>
         </td></tr>
       </table>
+      <!--[if mso]></td></tr></table><![endif]-->
       <div style="font-size:12px;color:#9aa4b2;margin-top:14px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;">
         Suncoast Pool Pros &middot; ${escapeHtml(BIZ.phoneDisplay)} &middot; ${escapeHtml(BIZ.websiteDisplay)}
       </div>
