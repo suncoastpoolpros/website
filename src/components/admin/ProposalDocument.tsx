@@ -26,15 +26,10 @@ import {
   splitTierIncludes,
   tierDelta,
 } from "@/lib/adminApi";
-import { currentExcludes, currentValueNote } from "./tierPresets";
 import { buildOptionRows, offersAnyChoice } from "./planOptions";
 import {
   benefitsFootnote,
-  BENEFITS_COMPLETE_HEADING,
-  BENEFITS_EVERY_HEADING,
   BENEFITS_HEADING,
-  BENEFITS_PLAN_SCOPE,
-  splitBenefits,
   includedBenefits,
 } from "./proposalBenefits";
 import { sanitizationLabel } from "./sanitization";
@@ -47,23 +42,14 @@ import {
   trustHeading,
 } from "./jobKinds";
 import { cadenceLabel } from "./serviceCadence";
+import { filterTypeLabel } from "./filterService";
 import {
-  ALL_COMPLETE_DIFFERENTIATORS,
-  filterTypeLabel,
-} from "./filterService";
-import {
-  EXTRAS_ALSO_INCLUDED_HEADING,
-  EXTRAS_NOT_INCLUDED_HEADING,
-  EXTRAS_COL_COMPLETE,
-  EXTRAS_COL_ESSENTIALS,
   EXTRAS_COL_THEIRS,
-  EXTRAS_EXCLUDED_LABEL,
   extrasIntroFor,
   EXTRAS_COL_YOURS,
   EXTRAS_HEADING,
   EXTRAS_INCLUDED_LABEL,
   EXTRAS_NOTE,
-  EXTRAS_PLAN_QUALIFIER,
   includedExtras,
 } from "./includedExtras";
 
@@ -77,9 +63,6 @@ const LINE = "#e6e9ef";
 const TINT = "#f1f7fc";
 const TINT_BORDER = "#d4e6f4";
 const GREEN = "#1d7a33";
-// The ✗ on an Essentials row. Deep enough to read as "not included" at 7.8pt
-// without turning the card into an error state — the text beside it stays muted.
-const EXCLUDED_RED = "#c0392b";
 
 // Uniform page margins (so continuation pages get clean top/side margins too).
 const MARGIN_X = 46;
@@ -196,21 +179,6 @@ const styles = StyleSheet.create({
     fontSize: 8.5,
     lineHeight: 1.45,
   },
-  includedGroupLabel: {
-    fontSize: 6.6,
-    lineHeight: 1.3,
-    fontFamily: "Helvetica-Bold",
-    color: FAINT,
-    letterSpacing: 0.5,
-    marginTop: 5,
-    marginBottom: 2,
-  },
-  includedScope: {
-    fontSize: 7.6,
-    lineHeight: 1.35,
-    color: BRAND_BLUE,
-    marginBottom: 6,
-  },
   includedFootnote: {
     marginTop: 6,
     paddingTop: 8,
@@ -274,23 +242,13 @@ const styles = StyleSheet.create({
     color: GREEN,
     textAlign: "right",
   },
-  // The Essentials column on a three-plan quote. Same metrics as the Complete
-  // column so the two read as a pair the eye compares straight across.
-  // Same width as the text column it replaces, so the header above still
-  // sits over its own values.
+  // The ✓ column. Same width as the header above it, so the header sits over
+  // its own values.
   extraMarkCol: {
     width: 54,
     flexDirection: "row",
     justifyContent: "flex-end",
     alignItems: "center",
-  },
-  extraEssentialsOff: {
-    width: 54,
-    fontSize: 8,
-    lineHeight: 1.3,
-    fontFamily: "Helvetica-Bold",
-    color: EXCLUDED_RED,
-    textAlign: "right",
   },
   extrasIntro: { fontSize: 8.5, lineHeight: 1.4, color: INK, marginBottom: 9 },
   extrasNote: {
@@ -354,15 +312,6 @@ const styles = StyleSheet.create({
     width: "50%",
     flexShrink: 0,
     paddingHorizontal: 5,
-    flexDirection: "column",
-  },
-  // Three plans share the same row. Width is set explicitly rather than by
-  // flex because @react-pdf sizes flex children by content, which made the
-  // longest card the widest — see the note in react-pdf gotchas.
-  tierColThird: {
-    width: "33.333%",
-    flexShrink: 0,
-    paddingHorizontal: 3.5,
     flexDirection: "column",
   },
   // NOTE: no `height: '100%'` here. The parent column has no definite height,
@@ -464,28 +413,6 @@ const styles = StyleSheet.create({
     lineHeight: 1.28,
   },
   tierItemText: { flex: 1, fontSize: 7.8, color: INK, lineHeight: 1.28 },
-  // The ✗ rows: same metrics as an included row so the columns stay on a grid,
-  // muted so the eye reads a block of yes and a block of no without comparing
-  // wording. FAINT rather than a red — this is a plan's scope, not an error.
-  tierExcludeMark: {
-    fontFamily: "Helvetica-Bold",
-    width: 10,
-    fontSize: 7.8,
-    lineHeight: 1.28,
-    color: EXCLUDED_RED,
-  },
-  tierExcludeText: { flex: 1, fontSize: 7.8, color: FAINT, lineHeight: 1.28 },
-  // "ALSO INCLUDED" / "NOT INCLUDED" — twins at the same position on every
-  // card, so the ✓ and ✗ rows they head stay level across the comparison.
-  tierBlockLabel: {
-    fontSize: 6.4,
-    lineHeight: 1.3,
-    fontFamily: "Helvetica-Bold",
-    color: FAINT,
-    letterSpacing: 0.5,
-    marginTop: 5,
-    marginBottom: 2,
-  },
   // Terms render FULL WIDTH beneath the comparison, not inside the cards. The
   // same sentence wraps to ~2 lines across the page but 6–7 inside a 250pt
   // column, and that height was enough to push the whole (unbreakable)
@@ -603,20 +530,12 @@ const MarkTick = () => (
     <Path d="M20 6 L9 17 L4 12" stroke={GREEN} strokeWidth={3.5} fill="none" />
   </Svg>
 );
-const MarkCross = () => (
-  <Svg width={11.5} height={11.5} viewBox="0 0 24 24">
-    <Path d="M18 6 L6 18" stroke={EXCLUDED_RED} strokeWidth={3.5} fill="none" />
-    <Path d="M6 6 L18 18" stroke={EXCLUDED_RED} strokeWidth={3.5} fill="none" />
-  </Svg>
-);
-
 const TierCard = ({
   tier,
   buildsOn,
   baseIncludes = [],
   delta,
   cadence,
-  blockLabel,
 }: {
   tier: Tier;
   /** Name of the cheaper tier, when this one builds on it. */
@@ -627,8 +546,6 @@ const TierCard = ({
   delta?: string;
   /** "Weekly service" / "Every other week", under the rate. Empty = omit. */
   cadence?: string;
-  /** "ALSO INCLUDED", on three-plan Complete cards only. */
-  blockLabel?: string;
 }) => {
   const split = splitTierIncludes(tier, baseIncludes);
   const items = [...split.shared, ...split.extras];
@@ -692,48 +609,12 @@ const TierCard = ({
       {buildsOn ? (
         <Text style={styles.tierBuildsOn}>Everything in {buildsOn}, plus:</Text>
       ) : null}
-      {shown.map((item, i) => {
-        // The first differentiator opens the labelled block — its twin is the
-        // "NOT INCLUDED" label on the Essentials card at the same position.
-        const opensBlock =
-          !!blockLabel &&
-          ALL_COMPLETE_DIFFERENTIATORS.includes(item.trim()) &&
-          !ALL_COMPLETE_DIFFERENTIATORS.includes((shown[i - 1] ?? "").trim());
-        // An ARRAY, not a Fragment: this file never imports React (the
-        // @react-pdf JSX runtime is automatic), and a keyed array renders the
-        // optional label and its row as siblings just the same.
-        return [
-          opensBlock ? (
-            <Text key={`l${i}`} style={styles.tierBlockLabel}>
-              {blockLabel}
-            </Text>
-          ) : null,
-          <View key={i} style={styles.tierItem}>
-            <Text style={styles.tierCheck}>•</Text>
-            <Text style={styles.tierItemText}>{item}</Text>
-          </View>,
-        ];
-      })}
-      {/* WHAT THIS PLAN LEAVES OUT — Essentials only. The print version of the
-          page's ✗ rows, and the reason the cheaper rate is defensible when the
-          first parts invoice arrives: the customer was told, on the document
-          they kept, before they chose. */}
-      {currentExcludes(tier.excludes).length ? (
-        <>
-          {/* No rule, for the same reason as the page: these rows pair with ✓
-              rows at the same position on the card alongside. The label is
-              that pairing's other half. */}
-          <Text style={styles.tierBlockLabel}>
-            {EXTRAS_NOT_INCLUDED_HEADING.toUpperCase()}
-          </Text>
-          {currentExcludes(tier.excludes).map((item, i) => (
-            <View key={i} style={styles.tierItem}>
-              <Text style={styles.tierExcludeMark}>×</Text>
-              <Text style={styles.tierExcludeText}>{item}</Text>
-            </View>
-          ))}
-        </>
-      ) : null}
+      {shown.map((item, i) => (
+        <View key={i} style={styles.tierItem}>
+          <Text style={styles.tierCheck}>•</Text>
+          <Text style={styles.tierItemText}>{item}</Text>
+        </View>
+      ))}
     </View>
   );
 };
@@ -809,13 +690,7 @@ export const ProposalDocument = ({
       pool.filterServiceIncluded === "yes" ||
       (pool.filterServiceIncluded as unknown) === true,
   };
-  const hasEssentials = proposal.tiers.some((t) => t.essentials);
-  /** Non-null only when the two-group Difference layout applies. */
-  const benefitGroups =
-    hasEssentials && filterOption.included
-      ? splitBenefits(filterOption, pool.sanitization)
-      : null;
-  const extras = includedExtras(filterOption, pool.sanitization, hasEssentials);
+  const extras = includedExtras(filterOption, pool.sanitization);
   const tiers = tiered ? proposal.tiers : [];
   const [baseTier, upgradeTier] = tiers;
   const delta = tierDelta(baseTier, upgradeTier);
@@ -971,44 +846,15 @@ export const ProposalDocument = ({
             <Text style={styles.includedHeading}>
               {kind === "recurring" ? BENEFITS_HEADING : trustHeading(kind)}
             </Text>
-            {/* SPLIT INTO TWO GROUPS on a three-plan quote, matching the
-                approve page exactly. One flat list promised chemicals, filter
-                replacement and salt-cell washing when three of those are
-                Complete's alone — and two of the bullets were only PARTLY
-                Complete's, which no scoping sentence above a list can fix. */}
-            {kind === "recurring" && benefitGroups ? (
-              <>
-                <Text style={styles.includedScope}>{BENEFITS_PLAN_SCOPE}</Text>
-                <Text style={styles.includedGroupLabel}>
-                  {BENEFITS_EVERY_HEADING.toUpperCase()}
-                </Text>
-                {benefitGroups.every.map((b, i) => (
-                  <View key={`e${i}`} style={styles.includedItem}>
-                    <Text style={styles.includedCheck}>•</Text>
-                    <Text style={styles.includedItemText}>{b}</Text>
-                  </View>
-                ))}
-                <Text style={styles.includedGroupLabel}>
-                  {BENEFITS_COMPLETE_HEADING.toUpperCase()}
-                </Text>
-                {benefitGroups.complete.map((b, i) => (
-                  <View key={`c${i}`} style={styles.includedItem}>
-                    <Text style={styles.includedCheck}>•</Text>
-                    <Text style={styles.includedItemText}>{b}</Text>
-                  </View>
-                ))}
-              </>
-            ) : (
-              (kind === "recurring"
-                ? includedBenefits(filterOption, pool.sanitization)
-                : jobAssurances(kind)
-              ).map((b, i) => (
-                <View key={i} style={styles.includedItem}>
-                  <Text style={styles.includedCheck}>•</Text>
-                  <Text style={styles.includedItemText}>{b}</Text>
-                </View>
-              ))
-            )}
+            {(kind === "recurring"
+              ? includedBenefits(filterOption, pool.sanitization)
+              : jobAssurances(kind)
+            ).map((b, i) => (
+              <View key={i} style={styles.includedItem}>
+                <Text style={styles.includedCheck}>•</Text>
+                <Text style={styles.includedItemText}>{b}</Text>
+              </View>
+            ))}
             {/* THE EXCLUDED-FILTER DISCLOSURE, finally rendered. The box above
                 says "Filter cleaning — included", and benefitsFootnote was
                 written precisely so that can't be misread as elements-included
@@ -1040,7 +886,7 @@ export const ProposalDocument = ({
                     <View>
                       <Text style={styles.sectionLabel}>{EXTRAS_HEADING}</Text>
                       <Text style={styles.extrasIntro}>
-                        {extrasIntroFor(filterOption.included, hasEssentials)}
+                        {extrasIntroFor(filterOption.included)}
                       </Text>
                       <View style={styles.extraHeadRow}>
                         <Text
@@ -1057,17 +903,6 @@ export const ProposalDocument = ({
                         >
                           {EXTRAS_COL_THEIRS}
                         </Text>
-                        {hasEssentials ? (
-                          <Text
-                            style={[
-                              styles.extraIncluded,
-                              styles.extraHeadCell,
-                              { color: FAINT },
-                            ]}
-                          >
-                            {EXTRAS_COL_ESSENTIALS}
-                          </Text>
-                        ) : null}
                         <Text
                           style={[
                             styles.extraIncluded,
@@ -1075,9 +910,7 @@ export const ProposalDocument = ({
                             { color: FAINT },
                           ]}
                         >
-                          {hasEssentials
-                            ? EXTRAS_COL_COMPLETE
-                            : EXTRAS_COL_YOURS}
+                          {EXTRAS_COL_YOURS}
                         </Text>
                       </View>
                     </View>
@@ -1093,11 +926,6 @@ export const ProposalDocument = ({
                       <Text style={styles.extraBasis}>{x.basis}</Text>
                     </View>
                     <Text style={styles.extraPrice}>{x.typical}</Text>
-                    {hasEssentials ? (
-                      <View style={styles.extraMarkCol}>
-                        {x.essentialsCovers ? <MarkTick /> : <MarkCross />}
-                      </View>
-                    ) : null}
                     <View style={styles.extraMarkCol}>
                       <MarkTick />
                     </View>
@@ -1106,9 +934,6 @@ export const ProposalDocument = ({
               ))}
               <Text style={styles.extrasNote}>
                 {EXTRAS_NOTE}
-                {tiers.some((t) => t.essentials)
-                  ? ` ${EXTRAS_PLAN_QUALIFIER}`
-                  : ""}
               </Text>
             </View>
           </View>
@@ -1157,45 +982,14 @@ export const ProposalDocument = ({
                 {tiers.map((tier, i) => (
                   <View
                     key={i}
-                    style={
-                      tiers.length >= 3 ? styles.tierColThird : styles.tierCol
-                    }
+                    style={styles.tierCol}
                   >
                     <TierCard
                       tier={tier}
-                      /*
-                       * The cross-reference works by PREFIX: sharedCount (or a
-                       * base list) splits a card's bullets into shared-then-
-                       * extra. Pay Monthly differs from Essentials by a single
-                       * bullet sitting in the MIDDLE of its list — one filter
-                       * line swapped for another — so a prefix split can't
-                       * express it, and the card printed all six bullets under
-                       * "Everything in Essentials, plus:" as though every one
-                       * were an addition. It stands alone instead; its tagline
-                       * already names the upgrade. Pay Annually keeps the
-                       * reference: its extras genuinely are a suffix.
-                       */
-                      buildsOn={
-                        i > 0 && !tier.essentials && !tiers[i - 1].essentials
-                          ? tiers[i - 1].name.trim()
-                          : undefined
-                      }
-                      baseIncludes={
-                        i > 0 && !tier.essentials && !tiers[i - 1].essentials
-                          ? tiers[i - 1].includes
-                          : []
-                      }
-                      /* The computed "+$X more than Y" delta is only ever
-                         derived for the two-plan pair; on three plans each
-                         card carries its own priceNote and the tagline names
-                         the upgrade, so a delta here would be wrong. */
-                      delta={tiers.length >= 3 ? "" : i > 0 ? delta : ""}
+                      buildsOn={i > 0 ? tiers[i - 1].name.trim() : undefined}
+                      baseIncludes={i > 0 ? tiers[i - 1].includes : []}
+                      delta={i > 0 ? delta : ""}
                       cadence={cadenceLabel(proposal.cadence)}
-                      blockLabel={
-                        hasEssentials && !tier.essentials
-                          ? EXTRAS_ALSO_INCLUDED_HEADING.toUpperCase()
-                          : undefined
-                      }
                     />
                   </View>
                 ))}
@@ -1214,15 +1008,7 @@ export const ProposalDocument = ({
             {/* Every plan's note renders, in card order: the base plan explains
                 what the all-in rate covers, the recommended one sells the offer. */}
             {tiers.map((tier, i) => {
-              // Same reconciliation as the page: the annual-beats-Essentials
-              // nudge is dropped when the prices on this document disprove it.
-              const note = currentValueNote(
-                tier.valueNote ?? "",
-                tier.price,
-                tiers.find((t) => t.recommended)?.price ??
-                  tiers[tiers.length - 1]?.price ??
-                  "",
-              ).trim();
+              const note = (tier.valueNote ?? "").trim();
               return note ? (
                 <View
                   key={i}

@@ -9,9 +9,8 @@
  *
  * WHY THIS IS A THIRD PRICING MODE rather than a rework of tiers.
  *
- * Two of these three axes already exist as tier shapes: "filter parts
- * included?" is the Essentials/Complete split, "pay annually?" is the
- * two-plan split. Folding them into one configurator would mean changing how
+ * One of these three axes already exists as a tier shape: "pay annually?"
+ * is the two-plan split. Folding them into one configurator would mean changing how
  * every stored quote resolves its price — and quotes sit in inboxes for
  * months, read long after they were sent. They have to keep rendering through
  * the code they went out with. So 'build' sits ALONGSIDE 'single' and
@@ -54,17 +53,15 @@ export type BillingTerm = "monthly" | "annual";
 export type BuildOptions = {
   /**
    * Offer the filter-parts choice. Requires a filter service that HAS parts
-   * to decline — the same precondition the three-plan Essentials card has, so
-   * the builder gates this on supportsFilterService for the same reason.
+   * to decline, so the builder gates this on supportsFilterService.
    */
   offerFilter: boolean;
   /**
    * What comes off the monthly rate when the customer declines filter parts,
    * as a bare amount ("12").
    *
-   * TYPED, NOT COMPUTED, and seeded rather than fixed. tierPresets already
-   * settled this question for the Essentials card: how much comes off is a
-   * judgement about THIS pool — a heavy-debris pool burns more filter life
+   * TYPED, NOT COMPUTED, and seeded rather than fixed: how much comes off is
+   * a judgement about THIS pool — a heavy-debris pool burns more filter life
    * than a screened one — so it is the operator's number, not a formula's.
    */
   filterDelta: string;

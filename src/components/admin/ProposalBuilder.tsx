@@ -56,11 +56,6 @@ import { EmailReview } from "./EmailReview";
 import { SANITIZATION_TYPES } from "./sanitization";
 import { SCOPE_TEMPLATES } from "./scopeTemplates";
 import { CADENCES, cadenceOf } from "./serviceCadence";
-import { ALL_COMPLETE_DIFFERENTIATORS } from "./filterService";
-import {
-  EXTRAS_ALSO_INCLUDED_HEADING,
-  EXTRAS_NOT_INCLUDED_HEADING,
-} from "./includedExtras";
 import { suggestGallonsRange } from "./poolVolume";
 import {
   JOB_KINDS,
@@ -81,31 +76,22 @@ import {
 } from "./planOptions";
 import {
   benefitsFootnote,
-  BENEFITS_COMPLETE_HEADING,
-  BENEFITS_EVERY_HEADING,
   BENEFITS_HEADING,
-  BENEFITS_PLAN_SCOPE,
-  splitBenefits,
   includedBenefits,
 } from "./proposalBenefits";
 import {
-  EXTRAS_COL_COMPLETE,
-  EXTRAS_COL_ESSENTIALS,
   EXTRAS_COL_THEIRS,
   extrasIntroFor,
   EXTRAS_COL_YOURS,
   EXTRAS_HEADING,
   EXTRAS_INCLUDED_LABEL,
   EXTRAS_NOTE,
-  EXTRAS_PLAN_QUALIFIER,
   includedExtras,
 } from "./includedExtras";
 import {
   ANNUAL_MONTHS_CHARGED,
   PRESET_VERSION,
   buildTiers,
-  buildTiersWithEssentials,
-  currentExcludes,
   syncFilterService,
   syncTierPrices,
   upgradeTierWording,
@@ -214,6 +200,28 @@ export const ProposalBuilder = ({
     setData((p) => {
       if (p.proposal.pricingMode !== "tiers" || p.proposal.tiers.length === 0)
         return p;
+      /*
+       * Three-plan quotes were retired (Dec 2026; none had ever been sent).
+       * A draft saved in that layout would open with an Essentials card this
+       * form can no longer edit, so it comes back as the standard two plans,
+       * rebuilt from its base rate.
+       */
+      if (
+        p.proposal.tiers.some(
+          (t) => (t as { essentials?: unknown }).essentials === true,
+        )
+      )
+        return {
+          ...p,
+          proposal: {
+            ...p.proposal,
+            tiers: buildTiers(p.proposal.price, {
+              type: p.pool.filterType,
+              included: p.pool.filterServiceIncluded === "yes",
+            }),
+            presetVersion: PRESET_VERSION,
+          },
+        };
       const tiers = upgradeTierWording(p.proposal.tiers, {
         type: p.pool.filterType,
         included: p.pool.filterServiceIncluded === "yes",
@@ -392,29 +400,6 @@ export const ProposalBuilder = ({
   // wording immediately, so a quote can't go out promising cartridge elements to
   // a DE pool. syncFilterService only rewrites lines it generated itself, so
   // anything typed by hand survives.
-  /**
-   * An Essentials plan only exists in contrast to bundled filter parts — the
-   * whole card is "the same service without them". When the answer stops
-   * being yes, the three-plan layout is incoherent: the Complete cards'
-   * differentiator row promises parts the quote no longer includes, and the
-   * audit caught exactly that going out. So the layout COLLAPSES to the
-   * two-plan preset in the same state change, and the operator is told
-   * afterwards rather than interrupted with a confirm mid-answer — the
-   * checkbox in Plans re-adds the third card in one click if the answer was
-   * a slip.
-   */
-  const collapseIfNoEssentialsBasis = (
-    p: ProposalData,
-    tiers: Tier[],
-    included: boolean,
-  ): Tier[] =>
-    !included && tiers.some((t) => t.essentials)
-      ? buildTiers(p.proposal.price, {
-          type: p.pool.filterType,
-          included: false,
-        })
-      : tiers;
-
   const setFilterType = (type: string) =>
     setData((p) => {
       // A type that can't carry the service (Other/blank) can't have it
@@ -429,11 +414,7 @@ export const ProposalBuilder = ({
         ...next,
         proposal: {
           ...p.proposal,
-          tiers: collapseIfNoEssentialsBasis(
-            next,
-            syncFilterService(p.proposal.tiers, filter, p.pool.sanitization),
-            filter.included,
-          ),
+          tiers: syncFilterService(p.proposal.tiers, filter),
         },
       };
     });
@@ -445,15 +426,10 @@ export const ProposalBuilder = ({
         ...next,
         proposal: {
           ...p.proposal,
-          tiers: collapseIfNoEssentialsBasis(
-            next,
-            syncFilterService(
-              p.proposal.tiers,
-              { type: p.pool.filterType, included: answer === "yes" },
-              p.pool.sanitization,
-            ),
-            answer === "yes",
-          ),
+          tiers: syncFilterService(p.proposal.tiers, {
+            type: p.pool.filterType,
+            included: answer === "yes",
+          }),
         },
       };
     });
@@ -485,22 +461,18 @@ export const ProposalBuilder = ({
   /**
    * The pricing shape as ONE value, because the operator thinks in one.
    *
-   * Underneath it is still pricingMode ('single' | 'tiers') plus whether a
-   * tier carries `essentials` — two independent flags that were surfaced as
-   * two separate controls in two different places. The chips read and write
-   * this instead.
+   * Underneath it is pricingMode ('single' | 'tiers' | 'build'); the chips
+   * read and write this instead.
    */
-  const planShape: "single" | "two" | "three" | "build" =
+  const planShape: "single" | "two" | "build" =
     data.proposal.pricingMode === "build"
       ? "build"
       : data.proposal.pricingMode !== "tiers"
         ? "single"
-        : data.proposal.tiers.some((t) => t.essentials)
-          ? "three"
-          : "two";
+        : "two";
 
-  /** Three plans need a filter service to leave out — see setEssentialsPlan. */
-  const canOfferEssentials =
+  /** Declining filter parts (build mode) needs a filter service to leave out. */
+  const canDeclineFilterParts =
     data.pool.filterServiceIncluded === "yes" &&
     supportsFilterService(data.pool.filterType);
 
@@ -546,32 +518,15 @@ export const ProposalBuilder = ({
     };
   }, [data.proposal.price, data.proposal.buildOptions]);
 
-  const setPlanShape = (next: "single" | "two" | "three" | "build") => {
+  /*
+   * No shape touches existing `tiers`: switching to one price or build and
+   * back leaves the cards exactly as they were, so the operator can compare
+   * shapes without paying for it in lost wording. "Two plans" seeds the cards
+   * from the preset only when there are none yet (see setPricingMode).
+   */
+  const setPlanShape = (next: "single" | "two" | "build") => {
     if (next === planShape) return;
-    if (next === "single" || next === "build") {
-      /*
-       * Neither of these touches `tiers`. Switching to build and back leaves
-       * the cards exactly as they were, the same way switching to single and
-       * back already does — the operator can compare the two shapes without
-       * paying for it in lost wording.
-       */
-      setPricingMode(next);
-      return;
-    }
-    // Rebuilding replaces every card, so warn once there is something to lose.
-    const rebuilds = data.proposal.tiers.length > 0 && planShape !== "single";
-    if (
-      rebuilds &&
-      !window.confirm(
-        next === "three"
-          ? "Add the Essentials plan? All three plans are rebuilt from the preset, so any wording you edited is lost."
-          : "Remove the Essentials plan? The remaining two plans are rebuilt from the preset, so any wording you edited is lost.",
-      )
-    )
-      return;
-    setPricingMode("tiers");
-    if (data.proposal.tiers.length === 0 && next === "two") return;
-    setEssentialsPlan(next === "three");
+    setPricingMode(next === "two" ? "tiers" : next);
   };
 
   /**
@@ -632,23 +587,14 @@ export const ProposalBuilder = ({
         price: value,
         tiers: syncTierPrices(
           p.proposal.tiers,
-          /*
-           * The OLD BASE RATE — which is proposal.price, not tiers[0].price.
-           * On a two-plan quote those happen to be the same string, so this
-           * read like a harmless shorthand; on a three-plan quote tiers[0] is
-           * Essentials, whose price is the DISCOUNTED rate. syncTierPrices
-           * builds its "before" snapshot from this value, so it was comparing
-           * every stored field against a preset generated for the wrong rate,
-           * finding no matches, and treating untouched machine text as
-           * hand-written — which quietly froze the prices it exists to update.
-           */
+          // The OLD base rate (proposal.price): syncTierPrices builds its
+          // "before" snapshot from it to tell untouched preset text from edits.
           p.proposal.price,
           value,
           {
             type: p.pool.filterType,
             included: p.pool.filterServiceIncluded === "yes",
           },
-          p.pool.sanitization,
         ),
       },
     }));
@@ -658,56 +604,13 @@ export const ProposalBuilder = ({
       ...p,
       proposal: {
         ...p.proposal,
-        // Rebuild the shape the proposal is already in — resetting wording
-        // should not silently drop the comparison plan.
-        tiers: p.proposal.tiers.some((t) => t.essentials)
-          ? buildTiersWithEssentials(
-              p.proposal.price,
-              {
-                type: p.pool.filterType,
-                included: p.pool.filterServiceIncluded === "yes",
-              },
-              p.pool.sanitization,
-            )
-          : buildTiers(p.proposal.price, {
-              type: p.pool.filterType,
-              included: p.pool.filterServiceIncluded === "yes",
-            }),
+        tiers: buildTiers(p.proposal.price, {
+          type: p.pool.filterType,
+          included: p.pool.filterServiceIncluded === "yes",
+        }),
         presetVersion: PRESET_VERSION,
       },
     }));
-
-  /**
-   * Add or remove the Essentials comparison plan.
-   *
-   * Rebuilds from the preset rather than splicing, so the three cards are
-   * always the seeded set — the ladder (Essentials → parts → free month) only
-   * reads correctly if the middle card's tagline names the upgrade, and that
-   * tagline is generated. Any per-customer wording on the OTHER two cards is
-   * therefore lost, which is why the control warns before it fires.
-   */
-  const setEssentialsPlan = (on: boolean) =>
-    setData((p) => ({
-      ...p,
-      proposal: {
-        ...p.proposal,
-        tiers: on
-          ? buildTiersWithEssentials(
-              p.proposal.price,
-              {
-                type: p.pool.filterType,
-                included: p.pool.filterServiceIncluded === "yes",
-              },
-              p.pool.sanitization,
-            )
-          : buildTiers(p.proposal.price, {
-              type: p.pool.filterType,
-              included: p.pool.filterServiceIncluded === "yes",
-            }),
-        presetVersion: PRESET_VERSION,
-      },
-    }));
-
 
   // An unanswered filter question can't be sent: the quote would silently omit
   // a promise that was meant to be there, and nothing downstream would flag it.
@@ -1643,13 +1546,9 @@ export const ProposalBuilder = ({
                   id="p-san"
                   className={selectClass}
                   value={data.pool.sanitization}
-                  /* Re-syncs the tiers in the SAME update. The salt-cell rows
-                     on the three-plan cards are derived from this field, and a
-                     plain update() left them stored as built — switch a salt
-                     pool to chlorine and "Salt-cell acid cleaning included"
-                     stayed on the Complete cards. Same one-state-change rule
-                     as the filter controls; sync only touches machine text, so
-                     an edited card is still safe. */
+                  /* Re-syncs the tiers in the SAME update, the same
+                     one-state-change rule as the filter controls; sync only
+                     touches machine text, so an edited card is still safe. */
                   onChange={(e) =>
                     setData((p) => ({
                       ...p,
@@ -1662,7 +1561,6 @@ export const ProposalBuilder = ({
                             type: p.pool.filterType,
                             included: p.pool.filterServiceIncluded === "yes",
                           },
-                          e.target.value,
                         ),
                       },
                     }))
@@ -1940,46 +1838,31 @@ export const ProposalBuilder = ({
                 />
               </FieldShell>
 
-              {/* THREE SHAPES, ONE ROW.
-                  The comparison plan used to live in a checkbox inside the
-                  Plans section below — invisible until you had already picked
-                  "Two plans", and invisible even then unless the filter
-                  question said yes. An option nobody can see is an option
-                  nobody uses. It is a peer chip now, and when it is not
-                  available it still SHOWS, disabled, saying what it needs:
-                  a missing option reads as "we don't do that", a disabled one
-                  reads as "not yet". */}
+              {/* The pricing shapes, one row. */}
               <div className="flex flex-wrap items-center gap-2">
                 {(
                   [
                     { key: "single", label: "One price" },
                     { key: "two", label: "Two plans" },
-                    { key: "three", label: "Three plans" },
                     { key: "build", label: "Build your own" },
                   ] as const
                 ).map(({ key, label }) => {
                   const on = planShape === key;
-                  const blocked = key === "three" && !canOfferEssentials;
                   return (
                     <button
                       key={key}
                       type="button"
                       aria-pressed={on}
-                      disabled={blocked}
                       title={
-                        blocked
-                          ? "Adds an Essentials plan without filter parts — needs the filter service included in the monthly price."
-                          : key === "build"
-                            ? "The customer picks their own options — filter parts, monthly or annual, and how they pay — and the page prices it live."
-                            : undefined
+                        key === "build"
+                          ? "The customer picks their own options — filter parts, monthly or annual, and how they pay — and the page prices it live."
+                          : undefined
                       }
                       onClick={() => setPlanShape(key)}
                       className={`rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors ${
-                        blocked
-                          ? "cursor-not-allowed border-white/10 text-gray-600"
-                          : on
-                            ? "border-brand-blue-light bg-brand-blue/25 text-white"
-                            : "border-white/15 text-gray-300 hover:border-brand-blue-light hover:text-white"
+                        on
+                          ? "border-brand-blue-light bg-brand-blue/25 text-white"
+                          : "border-white/15 text-gray-300 hover:border-brand-blue-light hover:text-white"
                       }`}
                     >
                       {label}
@@ -2027,7 +1910,7 @@ export const ProposalBuilder = ({
                     <input
                       type="checkbox"
                       checked={data.proposal.buildOptions.offerFilter}
-                      disabled={!canOfferEssentials}
+                      disabled={!canDeclineFilterParts}
                       onChange={(e) =>
                         setBuildOption("offerFilter", e.target.checked)
                       }
@@ -2036,8 +1919,8 @@ export const ProposalBuilder = ({
                     <span className="text-sm text-gray-200">
                       Let them decline filter parts
                       <span className="block text-xs text-gray-400">
-                        {canOfferEssentials
-                          ? "Same carve-out as the Essentials plan — we still service the filter, they buy the elements when due."
+                        {canDeclineFilterParts
+                          ? "We still service the filter; they buy the elements when due."
                           : "Needs the filter service included in the monthly price, on a filter type that has parts."}
                       </span>
                     </span>
@@ -2193,17 +2076,9 @@ export const ProposalBuilder = ({
             {data.proposal.pricingMode === "tiers" && (
               <Section title="Plans">
                 <p className="text-xs leading-relaxed text-gray-500">
-                  {/* Interpolating tiers[0].name made this claim the PDF
-                      prints "Everything in Essentials, plus" on a three-plan
-                      quote — the one cross-reference the PDF deliberately does
-                      NOT print, because Essentials and Complete Monthly differ
-                      by a row in the middle of their lists and the reference is
-                      a prefix split. The explainer now describes each shape. */}
-                  {data.proposal.tiers.some((t) => t.essentials)
-                    ? "Complete Annual shows only what it adds to Complete Monthly. Essentials and Complete Monthly each carry their whole list, because they differ by a row in the middle rather than at the end — and the ✗ rows opposite are what make that difference readable."
-                    : `The PDF shows the upgrade as “Everything in ${
-                        data.proposal.tiers[0]?.name || "the first plan"
-                      }, plus” its own extras, because both cards sit side by side there. The web page lists everything in each card instead — a phone stacks them with the recommended one first, where a backward reference would point at something not yet read.`}
+                  {`The PDF shows the upgrade as “Everything in ${
+                    data.proposal.tiers[0]?.name || "the first plan"
+                  }, plus” its own extras, because both cards sit side by side there. The web page lists everything in each card instead — a phone stacks them with the recommended one first, where a backward reference would point at something not yet read.`}
                 </p>
                 {data.proposal.tiers.map((tier, i) => (
                   <div
@@ -2264,31 +2139,9 @@ export const ProposalBuilder = ({
                             }
                           />
                         </FieldShell>
-                        {/* The Essentials rate is the one price that is NOT
-                            derived. How much comes off depends on this pool —
-                            a heavy-debris pool burns more phosphate remover
-                            and more filter life than a screened one — so it is
-                            a judgement, not a formula. Seeded from the base
-                            rate and left alone once typed over. */}
-                        {tier.essentials ? (
-                          <FieldShell
-                            id={`tier-price-${i}`}
-                            label="Essentials rate (e.g. 155/mo)"
-                          >
-                            <input
-                              id={`tier-price-${i}`}
-                              className={fieldClass}
-                              placeholder=" "
-                              value={tier.price}
-                              onChange={(e) =>
-                                updateTier(i, { price: e.target.value })
-                              }
-                            />
-                          </FieldShell>
-                        ) : (
-                        /* Read-only: both all-inclusive plans price off the
-                        base rate above, so there's nothing to type here and no
-                        way for the two to disagree. */
+                        {/* Read-only: both plans price off the base rate
+                            above, so there's nothing to type here and no way
+                            for the two to disagree. */}
                         <div className="rounded-xl border border-white/10 bg-white/5 px-4 py-3">
                           <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">
                             Price
@@ -2318,7 +2171,6 @@ export const ProposalBuilder = ({
                             Calculated from the base rate.
                           </p>
                         </div>
-                        )}
                         <FieldShell
                           id={`tier-tagline-${i}`}
                           label="One-line tagline"
@@ -2357,7 +2209,7 @@ export const ProposalBuilder = ({
                                * rows: add a line above the divide and the
                                * annual card's first perk became a shared row;
                                * delete one and a shared promise moved under
-                               * "Everything in Complete Monthly, plus".
+                               * "Everything in Pay Monthly, plus".
                                *
                                * Kept in range as well as shifted, so deleting
                                * more rows than the divide can absorb cannot
@@ -2607,12 +2459,7 @@ const ProposalPreview = ({
     type: pool.filterType,
     included: pool.filterServiceIncluded === "yes",
   };
-  const previewHasEssentials = data.proposal.tiers.some((t) => t.essentials);
-  const extras = includedExtras(
-    filterOption,
-    pool.sanitization,
-    previewHasEssentials,
-  );
+  const extras = includedExtras(filterOption, pool.sanitization);
   const tiers = tiered ? proposal.tiers : [];
   const delta = tierDelta(tiers[0], tiers[1]);
   const recommended =
@@ -2667,51 +2514,20 @@ const ProposalPreview = ({
                 ? BENEFITS_HEADING
                 : trustHeading(previewKind)}
             </div>
-            {previewKind === "recurring" &&
-              data.proposal.tiers.some((t) => t.essentials) && (
-                <p className="mb-2 text-[12px] font-semibold leading-relaxed text-brand-blue-dark">
-                  {BENEFITS_PLAN_SCOPE}
-                </p>
-              )}
-            {/* Same two-group split the PDF and the approve page use, so the
-                operator previews exactly what the customer will read. */}
-            {(() => {
-              const list = (items: string[], k = "") => (
-                <ul className="space-y-1">
-                  {items.map((b, i) => (
-                    <li
-                      key={k + i}
-                      className="flex gap-2 py-[3px] text-[13px] font-semibold leading-relaxed text-stone-800"
-                    >
-                      <span className="text-green-600">✓</span>
-                      {b}
-                    </li>
-                  ))}
-                </ul>
-              );
-              const groups =
-                previewKind === "recurring" &&
-                data.proposal.tiers.some((t) => t.essentials) &&
-                filterOption.included
-                  ? splitBenefits(filterOption, pool.sanitization)
-                  : null;
-              if (!groups)
-                return list(
-                  previewKind === "recurring"
-                    ? includedBenefits(filterOption, pool.sanitization)
-                    : jobAssurances(previewKind),
-                );
-              const label =
-                "mb-1 mt-2 text-[10px] font-bold uppercase tracking-wider text-stone-500";
-              return (
-                <>
-                  <p className={label}>{BENEFITS_EVERY_HEADING}</p>
-                  {list(groups.every, "e")}
-                  <p className={label}>{BENEFITS_COMPLETE_HEADING}</p>
-                  {list(groups.complete, "c")}
-                </>
-              );
-            })()}
+            <ul className="space-y-1">
+              {(previewKind === "recurring"
+                ? includedBenefits(filterOption, pool.sanitization)
+                : jobAssurances(previewKind)
+              ).map((b, i) => (
+                <li
+                  key={i}
+                  className="flex gap-2 py-[3px] text-[13px] font-semibold leading-relaxed text-stone-800"
+                >
+                  <span className="text-green-600">✓</span>
+                  {b}
+                </li>
+              ))}
+            </ul>
             {/* Mirrors the PDF's excluded-filter disclosure so the operator
                 previews exactly what the customer will read. */}
             {previewKind === "recurring" && !filterOption.included && (
@@ -2727,27 +2543,13 @@ const ProposalPreview = ({
           extras.length > 0 && (
             <PreviewBlock label={EXTRAS_HEADING}>
               <p className="mb-2 text-[12px] leading-relaxed text-stone-700">
-                {extrasIntroFor(filterOption.included, data.proposal.tiers.some((t) => t.essentials))}
+                {extrasIntroFor(filterOption.included)}
               </p>
               <div>
                 <div className="flex gap-2 border-b border-stone-200 pb-1 text-[8px] uppercase tracking-wide text-stone-400">
                   <span className="flex-1" />
                   <span className="w-16 text-right">{EXTRAS_COL_THEIRS}</span>
-                  {/* The third column, matching both customer surfaces. The
-                      preview already received essentialsCovers on every row —
-                      it just never showed it, so the operator's only check
-                      before sending showed one "Included" column where the
-                      customer sees two. */}
-                  {previewHasEssentials && (
-                    <span className="w-12 text-right">
-                      {EXTRAS_COL_ESSENTIALS}
-                    </span>
-                  )}
-                  <span className="w-12 text-right">
-                    {previewHasEssentials
-                      ? EXTRAS_COL_COMPLETE
-                      : EXTRAS_COL_YOURS}
-                  </span>
+                  <span className="w-12 text-right">{EXTRAS_COL_YOURS}</span>
                 </div>
                 {extras.map((x, i) => (
                   <div
@@ -2767,25 +2569,13 @@ const ProposalPreview = ({
                     <span className="w-16 text-right text-[12px] text-stone-500 line-through">
                       {x.typical}
                     </span>
-                    {previewHasEssentials && (
-                      <span
-                        className={`w-12 text-right text-[11px] font-bold ${
-                          x.essentialsCovers ? "text-green-700" : "text-red-600"
-                        }`}
-                      >
-                        {x.essentialsCovers ? "✓" : "✕"}
-                      </span>
-                    )}
                     <span className="w-12 text-right text-[11px] font-bold text-green-700">
-                      {previewHasEssentials ? "✓" : EXTRAS_INCLUDED_LABEL}
+                      {EXTRAS_INCLUDED_LABEL}
                     </span>
                   </div>
                 ))}
                 <p className="mt-1.5 text-[10px] italic leading-snug text-stone-400">
                   {EXTRAS_NOTE}
-                  {data.proposal.tiers.some((t) => t.essentials)
-                    ? ` ${EXTRAS_PLAN_QUALIFIER}`
-                    : ""}
                 </p>
               </div>
             </PreviewBlock>
@@ -2882,31 +2672,14 @@ const ProposalPreview = ({
                   {/* MIRRORS THE PDF, and has to keep doing so — this is the
                       only look the operator gets at the document before it is
                       sent, so anything the preview quietly omits is something
-                      nobody checks.
-
-                      The three-plan rules are the PDF's, verbatim: no
-                      cross-reference on an Essentials card or the card beside
-                      it (their lists differ by a row in the MIDDLE, which a
-                      prefix split cannot express), an "ALSO INCLUDED" label on
-                      the Complete differentiator block, and the ✗ rows. */}
+                      nobody checks. */}
                   {(() => {
-                    const threeUp = tiers.some((t) => t.essentials);
-                    const ladder =
-                      i > 0 &&
-                      !tier.essentials &&
-                      !tiers[i - 1]?.essentials &&
-                      !!tiers[i - 1]?.name?.trim();
+                    const ladder = i > 0 && !!tiers[i - 1]?.name?.trim();
                     const sp = splitTierIncludes(
                       tier,
                       ladder ? (tiers[i - 1]?.includes ?? []) : [],
                     );
                     const shown = sp.extras.length ? sp.extras : sp.shared;
-                    const labelAt =
-                      threeUp && !tier.essentials
-                        ? shown.findIndex((b) =>
-                            ALL_COMPLETE_DIFFERENTIATORS.includes(b.trim()),
-                          )
-                        : -1;
                     const row = (item: string, j: number) => (
                       <div
                         key={j}
@@ -2916,11 +2689,6 @@ const ProposalPreview = ({
                         <span>{item}</span>
                       </div>
                     );
-                    const label = (t: string) => (
-                      <div className="mb-0.5 mt-1 text-[8px] font-bold uppercase tracking-wider text-stone-400">
-                        {t}
-                      </div>
-                    );
                     return (
                       <>
                         {ladder && (
@@ -2928,31 +2696,7 @@ const ProposalPreview = ({
                             Everything in {tiers[i - 1].name.trim()}, plus:
                           </div>
                         )}
-                        {labelAt < 0
-                          ? shown.map(row)
-                          : [
-                              ...shown.slice(0, labelAt).map(row),
-                              <div key="lbl">
-                                {label(EXTRAS_ALSO_INCLUDED_HEADING)}
-                              </div>,
-                              ...shown
-                                .slice(labelAt)
-                                .map((b, j) => row(b, labelAt + j)),
-                            ]}
-                        {currentExcludes(tier.excludes).length > 0 && (
-                          <>
-                            {label(EXTRAS_NOT_INCLUDED_HEADING)}
-                            {currentExcludes(tier.excludes).map((item, j) => (
-                              <div
-                                key={`x${j}`}
-                                className="flex gap-1.5 text-[10px] leading-snug text-stone-400"
-                              >
-                                <span className="text-red-600">✕</span>
-                                <span>{item}</span>
-                              </div>
-                            ))}
-                          </>
-                        )}
+                        {shown.map(row)}
                       </>
                     );
                   })()}

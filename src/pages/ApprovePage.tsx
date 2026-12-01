@@ -17,14 +17,7 @@ import { includedBenefits } from "@/components/admin/proposalBenefits";
 import { cadenceLabel } from "@/components/admin/serviceCadence";
 import { splitTierIncludes } from "@/lib/adminApi";
 import {
-  EXTRAS_ALSO_INCLUDED_HEADING,
-  EXTRAS_NOT_INCLUDED_HEADING,
-} from "@/components/admin/includedExtras";
-import { ALL_COMPLETE_DIFFERENTIATORS } from "@/components/admin/filterService";
-import {
-  currentExcludes,
   currentTagline,
-  currentValueNote,
   shortBillingNote,
   shortBullet,
 } from "@/components/admin/tierPresets";
@@ -99,10 +92,6 @@ type Tier = {
   extrasCount?: number;
   tagline: string;
   includes: string[];
-  /** The Essentials comparison plan — never set on a two-plan quote. */
-  essentials?: boolean;
-  /** What that plan leaves out, shown as muted ✗ rows under the inclusions. */
-  excludes?: string[];
   recommended: boolean;
   /** The tailored persuasion line, e.g. why a $120 cartridge bill never lands. */
   valueNote?: string;
@@ -216,37 +205,13 @@ const leadsWithBreakdown = (
 };
 
 /**
- * Whether to OPEN on the breakdown — a narrower question than whether the
- * breakdown is reachable at all.
- *
- * A three-plan quote never opens there. That screen exists to argue one thing
- * — everything is in your rate, nobody invoices you later — and it is the one
- * argument a three-plan quote deliberately complicates, because the card on
- * the left is the plan that does bill you later. Making the customer read the
- * all-inclusive case before showing them a plan that opts out of it sells
- * against the page that follows.
- *
- * It is also no longer needed there. The comparison the breakdown used to
- * carry now lives on the cards themselves — ✓ against ✗, row for row — so the
- * plans screen makes the argument and takes the decision in one place.
- *
- * ?full=1 still wins, and the breakdown stays REACHABLE for anyone who would
- * otherwise have landed on it: see showsBreakdown, which is what keeps the
- * value stack one click away for a texted lead who has no PDF.
+ * Whether to OPEN on the breakdown. Same answer as leadsWithBreakdown now
+ * that three-plan quotes (the one exception) are retired.
  */
 const opensOnBreakdown = (
-  quote: { proposal?: { deliveredBy?: string; tiers?: unknown[] } },
+  quote: { proposal?: { deliveredBy?: string } },
   link: ParsedQuoteLink | null,
-): boolean => {
-  if (!leadsWithBreakdown(quote, link)) return false;
-  if (
-    typeof window !== "undefined" &&
-    new URLSearchParams(window.location.search).get("full") === "1"
-  )
-    return true;
-  const tiers = quote.proposal?.tiers;
-  return !(Array.isArray(tiers) && tiers.length >= 3);
-};
+): boolean => leadsWithBreakdown(quote, link);
 
 /** Links in the footer lines: colour and weight, with the underline held back
  *  for hover. Four underlined links in two sentences read as clutter. */
@@ -479,8 +444,6 @@ export const ApprovePage = () => {
    */
   const contactInHeaderRow = !!quote;
   const tiers = quote?.proposal.tiers ?? [];
-  /** The Essentials layout — the only shape with labelled comparison blocks. */
-  const threePlan = tiers.some((t) => t.essentials);
   /**
    * The configurable quote, and the options it offered.
    *
@@ -538,14 +501,6 @@ export const ApprovePage = () => {
         cadence.charAt(0) + cadence.slice(1).toLowerCase()
       : jobKindLabel(kind);
   })();
-  /*
-   * Both block labels share these metrics so the rows beneath them start at
-   * the same height on every card. "Not included" and "Also included" are
-   * twins: label one block and its rows drop a line below the rows they pair
-   * with, which is the alignment the whole comparison rests on.
-   */
-  const blockLabelClass =
-    "mt-5 text-[10px] font-semibold uppercase tracking-wider text-[#a3acb8]";
   const chosen = tiers.find((t) => t.name === plan);
   /**
    * The configured rate, for the signature step.
@@ -1019,7 +974,6 @@ export const ApprovePage = () => {
             </div>
 
             <ProposalBreakdown
-              hasEssentials={tiers.some((t) => t.essentials)}
               jobKind={quote.proposal?.jobKind}
               pool={quote.pool}
               scope={quote.proposal.scope}
@@ -1132,12 +1086,6 @@ export const ApprovePage = () => {
                 is being asked to tell them apart. Vertical spacing on a phone
                 stays as it was: stacked, they are already unmistakably two
                 things. */}
-            {/* Two columns for the standard proposal, three when the
-                Essentials comparison plan is attached. The two-plan geometry
-                below (banner height, both lifts, the compensating padding) is
-                unchanged — three cards simply share the row, with a tighter
-                gutter because the same gap across three columns squeezed the
-                cards themselves. */}
             {/* THE CONFIGURABLE QUOTE takes the place of the cards.
                 A build-mode proposal has one plan whose price the customer
                 assembles, so there is nothing to compare side by side and
@@ -1167,13 +1115,7 @@ export const ApprovePage = () => {
               />
             ) : tiers.length > 0 ? (
 
-              <div
-                className={`grid grid-cols-1 items-start gap-4 ${
-                  tiers.length >= 3
-                    ? "lg:mt-24 lg:grid-cols-3 lg:gap-5"
-                    : "sm:mt-24 sm:grid-cols-2 sm:gap-8"
-                }`}
-              >
+              <div className="grid grid-cols-1 items-start gap-4 sm:mt-24 sm:grid-cols-2 sm:gap-8">
                 {tiers.map((tier, i) => {
                   /**
                    * NOTHING ON THIS SCREEN IS "SELECTED".
@@ -1221,18 +1163,12 @@ export const ApprovePage = () => {
                            so the buttons still line up, and the rule above holds
                            unchanged. Half of h-12 is mt-6, and p-5 + 24px is
                            pt-11: all four move together or not at all. */
-                        /* The breakpoint MUST match the grid's above: three
-                           cards stay stacked until lg, and a negative margin in
-                           a stacked column pulls each card onto the one before
-                           it. Written out in full rather than composed from a
-                           variable — Tailwind only sees literal class names. */
-                        tiers.length >= 3
-                          ? tier.recommended
-                            ? "order-first lg:order-none lg:-mt-12"
-                            : "lg:-mt-6"
-                          : tier.recommended
-                            ? "order-first sm:order-none sm:-mt-12"
-                            : "sm:-mt-6"
+                        /* The breakpoint MUST match the grid's above: a
+                           negative margin in a stacked column pulls each card
+                           onto the one before it. */
+                        tier.recommended
+                          ? "order-first sm:order-none sm:-mt-12"
+                          : "sm:-mt-6"
                       } ${
                         tier.recommended
                           ? "border-[#1669AE] bg-white shadow-lg shadow-[#1669AE]/15 ring-1 ring-[#1669AE]/20 hover:border-[#0f4d80]"
@@ -1263,31 +1199,14 @@ export const ApprovePage = () => {
                       )}
                       <div
                         className={`flex flex-1 flex-col p-5 ${
-                          tier.recommended
-                            ? ""
-                            : tiers.length >= 3
-                              ? "lg:pt-11"
-                              : "sm:pt-11"
+                          tier.recommended ? "" : "sm:pt-11"
                         }`}
                       >
                         <h3 className="font-display text-lg font-bold">
                           {tier.name}
                         </h3>
                         {tier.tagline && (
-                          /* Two lines RESERVED in the three-column layout.
-                             Narrower cards wrap the annual card's tagline to two
-                             lines while the other two fit on one, which pushed
-                             its Select button 20px below the others — the exact
-                             misalignment the banner/lift chain exists to
-                             prevent. Reserving the second line costs nothing on
-                             the cards that don't need it. Two-plan cards are
-                             wide enough that all taglines sit on one line, so
-                             they keep their natural height. */
-                          <p
-                            className={`mt-1 text-sm text-[#6b7280] ${
-                              tiers.length >= 3 ? "lg:min-h-[2.5rem]" : ""
-                            }`}
-                          >
+                          <p className="mt-1 text-sm text-[#6b7280]">
                             {currentTagline(tier.tagline)}
                           </p>
                         )}
@@ -1414,23 +1333,9 @@ export const ApprovePage = () => {
                              silently understate what is being bought. Composed
                              here rather than backfilled: the stored row is the
                              record of what was sent, some of them signed. */
-                          /*
-                           * The legacy-shape rebuild compares against the card
-                           * to the left, which only works when the two lists
-                           * differ by a SUFFIX. In the three-plan layout Pay
-                           * Monthly differs from Essentials by one bullet in the
-                           * middle — a filter line swapped, not appended — so
-                           * the rebuild put Essentials' "filter cleaning" line
-                           * into Pay Monthly's shared section, showing a bullet
-                           * that is not in that card's own list. Three-plan
-                           * tiers are all current-shape (they carry sharedCount
-                           * where it applies), so they never need the rebuild.
-                           */
                           const { shared, extras } = splitTierIncludes(
                             tier,
-                            i > 0 && !tier.essentials && !tiers[i - 1]?.essentials
-                              ? (tiers[i - 1]?.includes ?? [])
-                              : [],
+                            i > 0 ? (tiers[i - 1]?.includes ?? []) : [],
                           );
                           /* Short forms here and NOWHERE else. The PDF keeps
                              the long ones: it is read once and carefully, often
@@ -1453,46 +1358,11 @@ export const ApprovePage = () => {
                           );
                           return (
                             <>
-                              {/* THE SHARED BLOCK, SPLIT AT THE DIFFERENTIATORS.
-                                  On a three-plan quote the last rows of a
-                                  Complete card are the three items Essentials
-                                  marks ✗. Labelling them "Also included" —
-                                  opposite "Not included" at the same height on
-                                  the card alongside — turns the grouping into
-                                  the comparison instead of leaving nine rows in
-                                  one undifferentiated list. Two-plan quotes have
-                                  no such block and are untouched. */}
-                              {shared.length > 0 &&
-                                (() => {
-                                  const at = threePlan
-                                    ? shared.findIndex((b) =>
-                                        ALL_COMPLETE_DIFFERENTIATORS.includes(
-                                          b.trim(),
-                                        ),
-                                      )
-                                    : -1;
-                                  if (at < 0)
-                                    return (
-                                      <ul className="mt-4 space-y-2">
-                                        {shared.map(row)}
-                                      </ul>
-                                    );
-                                  return (
-                                    <>
-                                      <ul className="mt-4 space-y-2">
-                                        {shared.slice(0, at).map(row)}
-                                      </ul>
-                                      <p className={blockLabelClass}>
-                                        {EXTRAS_ALSO_INCLUDED_HEADING}
-                                      </p>
-                                      <ul className="mt-2 space-y-2">
-                                        {shared
-                                          .slice(at)
-                                          .map((b, j) => row(b, at + j))}
-                                      </ul>
-                                    </>
-                                  );
-                                })()}
+                              {shared.length > 0 && (
+                                <ul className="mt-4 space-y-2">
+                                  {shared.map(row)}
+                                </ul>
+                              )}
                               {extras.length > 0 && (
                                 <>
                                   {/* A rule, not a heading. "Additional benefits"
@@ -1522,48 +1392,6 @@ export const ApprovePage = () => {
                                   </ul>
                                 </>
                               )}
-                              {/* WHAT THIS PLAN LEAVES OUT.
-                                  Only the Essentials card carries these, and it
-                                  carries them on purpose: a cheaper plan whose
-                                  document is merely silent about its exclusions
-                                  is indefensible the first time a parts invoice
-                                  lands. Muted, with a ✗ and no green — the eye
-                                  reads the column as "six things yes, two
-                                  things no" without having to compare lists.
-                                  Every other tier has no `excludes`, so no
-                                  existing quote renders one of these. */}
-                              {currentExcludes(tier.excludes).length > 0 && (
-                                <>
-                                  {/* Labelled, and its twin sits at the SAME
-                                      position on the Complete cards — see
-                                      blockLabel above. Both or neither: a label
-                                      on one card only would push these rows a
-                                      line below the ✓ rows they pair with. */}
-                                  <p className={blockLabelClass}>
-                                    {EXTRAS_NOT_INCLUDED_HEADING}
-                                  </p>
-                                  <ul className="mt-2 space-y-2">
-                                    {currentExcludes(tier.excludes).map((item, j) => (
-                                      <li
-                                        key={j}
-                                        className="flex gap-2 text-sm leading-relaxed text-[#8a94a1]"
-                                      >
-                                        {/* Red, at the operator's call: a grey ✗
-                                            beside a green ✓ reads as "quieter",
-                                            not as "no". The LABEL stays muted so
-                                            the row is still clearly the
-                                            secondary column — only the mark
-                                            carries the verdict. */}
-                                        <X
-                                          className="mt-0.5 h-4 w-4 shrink-0 text-[#c0392b]"
-                                          strokeWidth={2.5}
-                                        />
-                                        {shortBullet(item)}
-                                      </li>
-                                    ))}
-                                  </ul>
-                                </>
-                              )}
                             </>
                           );
                         })()}
@@ -1577,19 +1405,8 @@ export const ApprovePage = () => {
                           a note ABOUT the list. Fine print earns its quietness
                           from the space around it. */}
                         <div className="mt-auto">
-                          {/* The nudge inside this note claims the annual plan
-                              costs less per month than this card. It was baked in
-                              from the SUGGESTED Essentials price; the operator
-                              then types their own. currentValueNote drops the
-                              claim when the two prices on this page disprove it. */}
                           {(() => {
-                            const note = currentValueNote(
-                              tier.valueNote ?? "",
-                              tier.price,
-                              tiers.find((t) => t.recommended)?.price ??
-                                tiers[tiers.length - 1]?.price ??
-                                "",
-                            ).trim();
+                            const note = (tier.valueNote ?? "").trim();
                             return note ? (
                               <p className="pt-6 text-xs leading-relaxed text-[#6b7280]">
                                 {note}

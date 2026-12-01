@@ -24,12 +24,6 @@ export type IncludedExtra = {
   typical: string;
   /** What the figure depends on, set small after the price. */
   basis: string;
-  /**
-   * Whether the ESSENTIALS plan covers this row. Only set on three-plan
-   * quotes, where the table grows a third column — elsewhere every row is
-   * covered by every plan and the flag would mean nothing.
-   */
-  essentialsCovers?: boolean;
 };
 
 /*
@@ -65,23 +59,7 @@ export const EXTRAS_INTRO =
  * cheaper rate is only defensible if the customer was told what makes it
  * cheaper BEFORE the first element invoice, not after.
  */
-export const extrasIntroFor = (
-  filterIncluded: boolean,
-  /** Three-plan quote: the all-inclusive claim belongs to Complete alone. */
-  hasEssentials = false,
-): string => {
-  /*
-   * THREE PLANS NEEDS ITS OWN OPENING. "We build our service to be
-   * all-inclusive on purpose" is true of Complete and not of the card sitting
-   * furthest left, so on a three-plan quote the blanket version contradicts
-   * the table underneath it. This one names the market first, then our two
-   * answers to it — which is also the order the table's columns run in.
-   */
-  if (hasEssentials) {
-    return filterIncluded
-      ? 'Most companies quote a monthly rate with these left out, then invoice them when they come due — which is what makes a cheaper quote look cheaper. Complete prices them in, so the rate you are quoted is the rate you pay. Essentials is our version of that leaner rate, for anyone who would rather pay for parts only when they are needed.'
-      : 'Most companies quote a monthly rate with these left out, then invoice them when they come due. Chemicals and routine treatments are priced into your rate here either way; filter parts are quoted at cost when due, and never fitted without your approval.';
-  }
+export const extrasIntroFor = (filterIncluded: boolean): string => {
   return filterIncluded
     ? EXTRAS_INTRO
     : 'We build our service to be all-inclusive where it counts: chemicals and routine treatments are priced into your monthly cost rather than invoiced separately, because splitting those out only makes a rate look cheaper than it really is. Filter parts are the one thing this quote keeps separate — when an element or media change comes due, we quote it at cost first, and nothing is replaced without your approval.';
@@ -98,19 +76,6 @@ export const extrasIntroFor = (
  * reading about what IS included, so the two documents agree in plain sight.
  * No TERMS_VERSION bump for the same reason — nothing new is being excluded.
  */
-/**
- * Appended to the note when the quote offers an Essentials plan.
- *
- * Every "Included" in the table above is true of the all-inclusive plans and
- * NOT of Essentials — the table is quote-level, the plans are not. Without
- * this line a customer choosing Essentials has read a table telling them
- * filter parts and phosphate treatments are included. One sentence, rather
- * than a second table, because the ✗ rows on the card already carry the
- * detail; this only stops the table contradicting them.
- */
-export const EXTRAS_PLAN_QUALIFIER =
-  'Essentials matches what most companies quote — those rows are billed when needed, at cost, always approved first. Complete is the plan that closes the gap.';
-
 export const EXTRAS_NOTE =
   'The figures above are what you would typically be quoted for these elsewhere. Routine treatments are included. Heavy clean-ups outside routine service are quoted separately — a green-to-clean recovery, or debris left by a storm or nearby construction.';
 
@@ -118,43 +83,6 @@ export const EXTRAS_NOTE =
 export const EXTRAS_COL_THEIRS = 'Others charge';
 export const EXTRAS_COL_YOURS = 'Your cost';
 export const EXTRAS_INCLUDED_LABEL = 'Included';
-/*
- * The three-plan headers. A single "Your cost: Included" column was a per-PLAN
- * fact printed as a per-QUOTE fact: the customer read "Cartridge filter
- * replacement — Included" here and then met a red ✗ against that same item on
- * the first card they saw, with the reconciling sentence at the very bottom.
- *
- * Splitting the column is not a concession — it is the argument. Essentials is
- * deliberately built to match what this market quotes, so showing it beside
- * "others charge" proves the claim the section is making, and the upgrade
- * becomes arithmetic the customer does themselves rather than a line they have
- * to take on trust.
- */
-export const EXTRAS_COL_ESSENTIALS = 'Essentials';
-export const EXTRAS_COL_COMPLETE = 'Complete';
-/**
- * The quiet label above an Essentials card's ✗ block.
- *
- * The rows sat flush against the ✓ rows with identical spacing, so the card
- * read as nine items in one list rather than six things you get and three you
- * do not. Naming the block lets the eye take it in once and skip it, and it
- * makes the group deliberate rather than a run of rows that happen to be
- * greyed out. Costs one line; the ✓/✗ pairing across the cards is unaffected.
- */
-export const EXTRAS_NOT_INCLUDED_HEADING = 'Not included';
-/**
- * Its twin on the Complete cards, at the SAME position in the list.
- *
- * Labelling only the Essentials block would push its ✗ rows a line below the
- * ✓ rows they pair with — and that pairing, level across the cards, is the
- * comparison the whole layout exists to make. Labelling both keeps them level
- * and turns the grouping into the point: here is the service, and here is the
- * part that differs.
- */
-export const EXTRAS_ALSO_INCLUDED_HEADING = 'Also included';
-
-/** What an Essentials cell says on a row it does not cover. */
-export const EXTRAS_EXCLUDED_LABEL = 'Extra';
 
 /**
  * Universal rows — true of any pool, so they read as generic and sit LAST.
@@ -165,32 +93,6 @@ const BASE_EXTRAS: IncludedExtra[] = [
     label: 'Algaecide & phosphate treatments',
     typical: '$35–$400',
     basis: 'depending on severity and pool size',
-  },
-];
-
-/**
- * The same row SPLIT, for quotes that offer Essentials.
- *
- * Combined, the row is imprecise the moment a plan exists that includes one
- * half and not the other: algaecide is in every plan, phosphate remover is
- * Complete only. A customer reading "Algaecide & phosphate treatments —
- * Included" beside an Essentials card whose ✗ row says only "Phosphate
- * remover" has to work out for themselves whether the algaecide went with it.
- *
- * Split, each row says one thing, and the card's ✗ rows line up with the
- * table one for one. Only on three-plan quotes — a two-plan proposal has no
- * such distinction to draw, and the combined row reads better there.
- */
-const SPLIT_TREATMENT_EXTRAS: IncludedExtra[] = [
-  {
-    label: 'Algaecide treatments',
-    typical: '$35–$150',
-    basis: 'depending on severity and pool size',
-  },
-  {
-    label: 'Phosphate remover & specialty treatments',
-    typical: '$50–$400',
-    basis: 'depending on phosphate load and pool size',
   },
 ];
 
@@ -213,28 +115,9 @@ const SPLIT_TREATMENT_EXTRAS: IncludedExtra[] = [
  * the two filter costs read as one story — the annual teardown plus the powder
  * it burns through in between — instead of looking like the same charge twice.
  */
-/**
- * Rows the Essentials plan does NOT cover, matched by label prefix.
- *
- * Deliberately the same three items as essentialsExclusions() and the ✗ rows
- * on the card — one list of exclusions expressed three ways, and they must
- * never disagree. Prefix rather than exact so the filter row matches whichever
- * filter this pool has.
- */
-/*
- * "Salt cell acid wash" is deliberately ABSENT — it is included on every plan
- * now. Essentials tops the salt up and carries the water guarantee, so
- * declining to clean the cell that sanitises it was excluding the task that
- * protects a promise the plan still makes.
- */
-const NOT_ON_ESSENTIALS = /^(Cartridge filter replacement|DE filter split|Sand media|Phosphate remover)/;
-
 export const includedExtras = (
   filter: FilterOption,
   sanitization = '',
-  /** The quote offers an Essentials plan: split the treatments row, and mark
-   *  every row with whether Essentials covers it. */
-  hasEssentials = false,
 ): IncludedExtra[] => {
   const rows: IncludedExtra[] = [];
   if (filter.included && supportsFilterService(filter.type)) {
@@ -341,8 +224,6 @@ export const includedExtras = (
       basis: 'typically topped up once or twice a year',
     });
   }
-  rows.push(...(hasEssentials ? SPLIT_TREATMENT_EXTRAS : BASE_EXTRAS));
-  return hasEssentials
-    ? rows.map((r) => ({ ...r, essentialsCovers: !NOT_ON_ESSENTIALS.test(r.label) }))
-    : rows;
+  rows.push(...BASE_EXTRAS);
+  return rows;
 };

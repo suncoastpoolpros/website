@@ -229,90 +229,6 @@ export const ALL_FILTER_TERMS: string[] = [
 ].filter(Boolean);
 
 /**
- * What the Essentials plan leaves out, as card rows.
- *
- * TWO ITEMS, NOT THREE. Algaecide stays INCLUDED on every plan: the Pinellas
- * market treats it as part of a flat rate, so excluding it would put
- * Essentials BELOW the going rate rather than level with it — the opposite of
- * what the card is for. Phosphate remover is the specialty treatment
- * competitors here genuinely bill separately, and filter parts is the item
- * even the "all chemicals included" companies carve out.
- *
- * Each line says what happens when the thing is needed, not merely that it is
- * absent: "quoted at cost, approved first" is the difference between a
- * cheaper plan and a bait-and-switch.
- */
-/**
- * The ✓ rows on Complete that pair, one for one and in the same order, with
- * the ✗ rows on Essentials.
- *
- * The conversion mechanic is the MATCHED PAIR: a green check and a grey cross
- * on the same line of two adjacent cards. Listing the items only as absences
- * on the cheap card makes it look shorter; listing them as presences only on
- * the expensive card makes it look longer. Showing both, level, is what makes
- * the $10 legible as three specific things rather than a number.
- *
- * Kept in lockstep with essentialsExclusions below — same conditions, same
- * order. Change one, change the other.
- */
-export const completeDifferentiators = (type: string): string[] => {
-  const out: string[] = [];
-  // The filter bullet is planFilterBullet's string verbatim, so the short
-  // forms and the sync machinery already recognise it.
-  const parts = planFilterBullet({ type, included: true });
-  if (parts) out.push(parts);
-  out.push('Phosphate remover and specialty treatments included when needed');
-  return out;
-};
-
-export const essentialsExclusions = (type: string): string[] => {
-  const priced = FILTER_SERVICE[type];
-  const cost = priced ? ` (about $${priced.value})` : '';
-  const parts =
-    type === 'DE'
-      ? `The annual DE split, clean & recharge${cost} — quoted when due, approved first`
-      : type === 'Sand'
-        ? 'Sand media replacement — quoted at cost when due, approved first'
-        : type === 'Cartridge'
-          ? `Replacement cartridge elements${cost} — quoted at cost when due, approved first`
-          : 'Replacement filter elements or media — quoted at cost when due, approved first';
-  const out = [
-    parts,
-    'Phosphate remover and specialty treatments — quoted only if your pool needs them',
-  ];
-  /*
-   * THE CELL WASH IS NOT EXCLUDED — it moved into every plan.
-   *
-   * Essentials tops the salt up and carries a two-week water guarantee, then
-   * would have declined to clean the cell that turns that salt into chlorine.
-   * A scaled cell drops output, the water goes off, and it lands on the
-   * guarantee — so the one task protecting a promise the plan still makes was
-   * being sold separately, two rows below the promise.
-   *
-   * It also failed the carve-out's own rule. Everything Essentials leaves out
-   * is a physical consumable you buy: elements, media, phosphate remover. A
-   * cell wash is twenty minutes and acid already on the truck. A carve-out
-   * that is not one rule is a carve-out customers argue with.
-   *
-   * Costs nothing in the seeded price either: essentialsMonthly derives the
-   * discount from FILTER_SERVICE alone, and the wash was never in that sum.
-   */
-  return out;
-};
-
-/**
- * Every ✓ differentiator this module can emit, across filter types and both
- * sanitization cases — so syncFilterService can strip the whole block and
- * rebuild it when the pool changes. Without this the salt-cell row survived a
- * switch to a chlorine pool, which is precisely the leak the block exists to
- * avoid.
- */
-export const ALL_COMPLETE_DIFFERENTIATORS: string[] = Array.from(
-  new Set([...FILTER_TYPES, ''].flatMap((type) => completeDifferentiators(type))),
-);
-
-
-/**
  * The monthly card's explainer when filter service is NOT bundled.
  *
  * The old behaviour fell through to a "genuinely all-in — no surprise fees on
@@ -323,26 +239,11 @@ export const ALL_COMPLETE_DIFFERENTIATORS: string[] = Array.from(
  * what stops the lower rate reading as bait-and-switch when the first element
  * comes due.
  *
- * Also the ESSENTIALS plan's explainer in the three-plan layout: that card and
- * an excluded-filter monthly card are making the identical promise.
- */
-/**
- * The value note for a card that leaves the FILTER SERVICE out.
  *
- * TWO CALLERS, TWO CARVE-OUTS. A two-plan quote with the filter service
- * unbundled leaves out filter parts and nothing else — phosphate remover is
- * still in the rate. The Essentials card leaves out both. One shared sentence
- * that named the phosphate carve-out was therefore telling two-plan customers
- * a treatment was withheld that they were in fact getting, which understates
- * the service and invites a question with no good answer.
- *
- * `alsoPhosphate` is what separates them, and it is required rather than
- * defaulted so a future caller has to decide which document it is writing.
+ * Filter parts are the only carve-out: phosphate remover stays in the rate, so
+ * the note must not suggest any treatment is withheld.
  */
-export const excludedFilterValueNote = (
-  type: string,
-  alsoPhosphate: boolean,
-): string => {
+export const excludedFilterValueNote = (type: string): string => {
   const priced = FILTER_SERVICE[type];
   const cost = priced ? ` — typically $${priced.value}, ${priced.basis} —` : '';
   const parts =
@@ -367,9 +268,7 @@ export const excludedFilterValueNote = (
       ? 'routine backwashing and the DE powder it uses stay included'
       : 'routine filter cleaning stays included';
   const opening = `Your weekly service, chemicals and algaecide are all in this rate, and ${cleaning}.`;
-  return alsoPhosphate
-    ? `${opening} Two things are kept out to hold the price down: ${parts}, and phosphate remover is used only if your pool actually needs it. Nothing is added without your approval.`
-    : `${opening} One thing is kept out to hold the price down: ${parts}. Nothing is replaced without your approval.`;
+  return `${opening} One thing is kept out to hold the price down: ${parts}. Nothing is replaced without your approval.`;
 };
 
 /**
@@ -383,14 +282,8 @@ export const excludedFilterValueNote = (
  */
 export const ALL_FILTER_VALUE_NOTES: string[] = [
   ...FILTER_TYPES.map((type) => filterServiceValueNote({ type, included: true })),
-  // Both carve-outs, so a note generated for either card is recognised as
-  // machine text and retired when the pool or the plan shape changes.
-  ...FILTER_TYPES.flatMap((type) => [
-    excludedFilterValueNote(type, true),
-    excludedFilterValueNote(type, false),
-  ]),
-  excludedFilterValueNote('', true),
-  excludedFilterValueNote('', false),
+  ...FILTER_TYPES.map((type) => excludedFilterValueNote(type)),
+  excludedFilterValueNote(''),
 ].filter(Boolean);
 
 /**

@@ -18,7 +18,7 @@
  * saying something the document doesn't. Nothing is written twice.
  */
 import React from 'react';
-import { Check, X } from 'lucide-react';
+import { Check } from 'lucide-react';
 import {
   jobAssurances,
   jobKindOf,
@@ -26,25 +26,17 @@ import {
   trustHeading,
 } from '@/components/admin/jobKinds';
 import {
-  BENEFITS_PLAN_SCOPE,
-  BENEFITS_COMPLETE_HEADING,
-  BENEFITS_EVERY_HEADING,
   BENEFITS_HEADING,
   benefitsFootnote,
   includedBenefits,
-  splitBenefits,
 } from '@/components/admin/proposalBenefits';
 import {
-  EXTRAS_COL_COMPLETE,
-  EXTRAS_COL_ESSENTIALS,
   EXTRAS_COL_THEIRS,
   EXTRAS_COL_YOURS,
-  EXTRAS_EXCLUDED_LABEL,
   EXTRAS_HEADING,
   EXTRAS_INCLUDED_LABEL,
   extrasIntroFor,
   EXTRAS_NOTE,
-  EXTRAS_PLAN_QUALIFIER,
   includedExtras,
 } from '@/components/admin/includedExtras';
 import { sanitizationLabel } from '@/components/admin/sanitization';
@@ -78,15 +70,11 @@ export const ProposalBreakdown = ({
   pool,
   scope,
   includeBenefits = true,
-  hasEssentials = false,
   jobKind,
 }: {
   pool: Pool;
   scope?: string;
   includeBenefits?: boolean;
-  /** The quote offers an Essentials plan, so the benefits split into two
-   *  groups and the extras table gains a third column. */
-  hasEssentials?: boolean;
   /** 'recurring' | 'recovery' | 'repair'. Absent coerces to recurring. */
   jobKind?: string;
 }) => {
@@ -116,25 +104,8 @@ export const ProposalBreakdown = ({
       : jobAssurances(kind);
   const extras =
     includeBenefits && showsExtrasTable(kind)
-      ? includedExtras(filter, str(pool.sanitization), hasEssentials)
+      ? includedExtras(filter, str(pool.sanitization))
       : [];
-  /*
-   * THE TWO-GROUP LAYOUT, three-plan recurring quotes only.
-   *
-   * One flat list asked the reader to carry "…but three of these are
-   * Complete's" across eight bullets — and two of those bullets were only
-   * PARTLY Complete's: the chemicals line hid phosphate remover inside a list
-   * of six, and the salt line bundled the cell wash with the salt itself. No
-   * scoping sentence above a list can fix a bullet that is half true. Split,
-   * every line is wholly true of the group it sits in.
-   */
-  const splitGroups =
-    includeBenefits && kind === 'recurring' && hasEssentials && filter.included
-      ? splitBenefits(filter, str(pool.sanitization))
-      : null;
-  const groupHeadingClass =
-    'mb-3 text-[11px] font-bold uppercase tracking-wider text-[#6b7280]';
-
   const dims = [
     str(pool.length) && `${str(pool.length)} ft L`,
     str(pool.width) && `${str(pool.width)} ft W`,
@@ -187,38 +158,20 @@ export const ProposalBreakdown = ({
         <Card title={kind === 'recurring' ? BENEFITS_HEADING : trustHeading(kind)}>
           {/* CSS columns, not a grid: a grid aligns rows, so a two-line bullet
               opposite a one-line one leaves a hole under the short one. */}
-          {(() => {
-            const list = (items: string[]) => (
-              <ul className="sm:columns-2 sm:gap-x-8">
-                {items.map((b, i) => (
-                  <li
-                    key={i}
-                    className="mb-4 flex break-inside-avoid gap-2 text-sm leading-relaxed text-[#1f2937]"
-                  >
-                    <Check
-                      className="mt-0.5 h-4 w-4 shrink-0 text-[#1d7a33]"
-                      strokeWidth={3}
-                    />
-                    <span>{b}</span>
-                  </li>
-                ))}
-              </ul>
-            );
-            if (!splitGroups) return list(benefits);
-            return (
-              <>
-                <p className="mb-4 text-sm font-semibold leading-relaxed text-[#1669AE]">
-                  {BENEFITS_PLAN_SCOPE}
-                </p>
-                <p className={groupHeadingClass}>{BENEFITS_EVERY_HEADING}</p>
-                {list(splitGroups.every)}
-                <p className={groupHeadingClass}>
-                  {BENEFITS_COMPLETE_HEADING}
-                </p>
-                {list(splitGroups.complete)}
-              </>
-            );
-          })()}
+          <ul className="sm:columns-2 sm:gap-x-8">
+            {benefits.map((b, i) => (
+              <li
+                key={i}
+                className="mb-4 flex break-inside-avoid gap-2 text-sm leading-relaxed text-[#1f2937]"
+              >
+                <Check
+                  className="mt-0.5 h-4 w-4 shrink-0 text-[#1d7a33]"
+                  strokeWidth={3}
+                />
+                <span>{b}</span>
+              </li>
+            ))}
+          </ul>
           {/* Same disclosure the PDF's Difference box carries, same condition:
               this card says "Filter cleaning — included", and for link-only
               leads this page is the ONLY document — nothing else tells an
@@ -234,20 +187,11 @@ export const ProposalBreakdown = ({
       {extras.length > 0 && (
         <Card title={EXTRAS_HEADING}>
           <p className="max-w-3xl text-sm leading-relaxed text-[#374151]">
-            {extrasIntroFor(filter.included, hasEssentials)}
+            {extrasIntroFor(filter.included)}
           </p>
-          {/* A third column on three-plan quotes: Essentials sits between what
-              others charge and what Complete covers, because that is exactly
-              where the plan sits. One "Your cost: Included" column was a
-              per-plan fact printed as a per-quote fact. */}
           <div className="mt-4 flex items-baseline justify-end gap-6 text-[11px] uppercase tracking-wider text-[#6b7280]">
             <span className="w-24 text-right">{EXTRAS_COL_THEIRS}</span>
-            {hasEssentials && (
-              <span className="w-20 text-right">{EXTRAS_COL_ESSENTIALS}</span>
-            )}
-            <span className="w-20 text-right">
-              {hasEssentials ? EXTRAS_COL_COMPLETE : EXTRAS_COL_YOURS}
-            </span>
+            <span className="w-20 text-right">{EXTRAS_COL_YOURS}</span>
           </div>
           <ul className="divide-y divide-[#eef1f5] border-t border-[#eef1f5]">
             {extras.map((x, i) => (
@@ -259,26 +203,6 @@ export const ProposalBreakdown = ({
                 <span className="w-24 shrink-0 text-right text-sm text-[#6b7280] line-through">
                   {x.typical}
                 </span>
-                {/* MARKS, not words — the same ✓/✗ language as the plan
-                    cards, and a column of them is read at a glance where a
-                    column of "Included / Extra / Included" has to be parsed.
-                    The word goes to screen readers instead, so the cell still
-                    says what it means to anyone not looking at it. */}
-                {hasEssentials && (
-                  <span className="flex w-20 shrink-0 justify-end">
-                    {/* A size up from the plan cards' 16px marks: those sit
-                        beside their own label, these carry a whole cell on
-                        their own and are scanned down a column. */}
-                    {x.essentialsCovers ? (
-                      <Check className="h-5 w-5 text-[#1d7a33]" strokeWidth={2.5} />
-                    ) : (
-                      <X className="h-5 w-5 text-[#c0392b]" strokeWidth={2.5} />
-                    )}
-                    <span className="sr-only">
-                      {x.essentialsCovers ? EXTRAS_INCLUDED_LABEL : EXTRAS_EXCLUDED_LABEL}
-                    </span>
-                  </span>
-                )}
                 <span className="flex w-20 shrink-0 justify-end">
                   <Check className="h-5 w-5 text-[#1d7a33]" strokeWidth={2.5} />
                   <span className="sr-only">{EXTRAS_INCLUDED_LABEL}</span>
@@ -288,7 +212,6 @@ export const ProposalBreakdown = ({
           </ul>
           <p className="mt-3 max-w-3xl text-xs leading-relaxed text-[#6b7280]">
             {EXTRAS_NOTE}
-            {hasEssentials ? ` ${EXTRAS_PLAN_QUALIFIER}` : ''}
           </p>
         </Card>
       )}

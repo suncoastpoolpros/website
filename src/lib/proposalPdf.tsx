@@ -188,17 +188,10 @@ export const proposalDataFromQuote = (quote: {
            * The split counts pass through ONLY when actually stored.
            * `Number(t?.extrasCount) || 0` manufactured a 0 on every tier,
            * which drove splitTierIncludes down the legacy branch and erased
-           * the annual card's divider on the re-downloaded PDF. And dropping
-           * sharedCount/essentials/excludes stripped the Essentials card of
-           * its ✗ rows — the re-download affirmatively claimed the excluded
-           * services were included.
+           * the annual card's divider on the re-downloaded PDF.
            */
           ...(typeof t?.sharedCount === 'number' ? { sharedCount: t.sharedCount } : {}),
           ...(typeof t?.extrasCount === 'number' ? { extrasCount: t.extrasCount } : {}),
-          ...(t?.essentials === true ? { essentials: true } : {}),
-          ...(Array.isArray(t?.excludes)
-            ? { excludes: (t.excludes as unknown[]).map(str).filter(Boolean) }
-            : {}),
           includes: Array.isArray(t?.includes) ? (t.includes as unknown[]).map(str) : [],
           recommended: t?.recommended === true,
           valueNote: str(t?.valueNote),

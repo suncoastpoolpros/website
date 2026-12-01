@@ -21,13 +21,7 @@
  * Everything here is a starting point the admin edits per proposal.
  */
 import type { Tier } from "@/lib/adminApi";
-import { isSaltwater } from "./sanitization";
 import {
-  FILTER_TYPES,
-  ALL_COMPLETE_DIFFERENTIATORS,
-  completeDifferentiators,
-  essentialsExclusions,
-  FILTER_SERVICE,
   ALL_FILTER_LINES,
   ALL_PLAN_FILTER_LINES,
   planFilterBullet,
@@ -106,129 +100,17 @@ export const ANNUAL_FINE_PRINT =
 
 
 /**
- * Every list the three-plan presets can produce, as joined strings.
- *
- * WHY WHOLESALE, not line by line. A three-plan card's bullets are entirely
- * generated, and several of them move together when the pool changes: the
- * filter row, the "DE top-ups" wording on row 2, the salt-cell differentiator.
- * Patching one line at a time left the others stale — a chlorine pool kept
- * "Salt-cell acid cleaning included", which is the exact leak this file is
- * supposed to prevent.
- *
- * So: if the stored list is EXACTLY something the presets produced for some
- * pool, it is untouched machine text and is rebuilt for the current pool. If
- * it matches nothing, the operator edited it and it is left alone — the same
- * rule as everywhere else, applied to the list instead of the line.
- */
-/**
- * Every wording row 2 has ever had, so the line surgery below can recognise
- * and re-tailor it on an edited card. Includes the superseded generic.
- */
-const ROW2_VARIANTS = [
-  "Filter cleaning, backwashing and DE top-ups included",
-  "Filter cleaning included",
-  "Filter cleaning and backwashing included",
-];
-/** Row 2 for THIS pool — the current member of ROW2_VARIANTS above. */
-const currentRow2 = (filter: FilterOption): string =>
-  filter.type === "DE"
-    ? "Filter cleaning, backwashing and DE top-ups included"
-    : filter.type === "Cartridge"
-      ? "Filter cleaning included"
-      : "Filter cleaning and backwashing included";
-const SANS = ["Saltwater", "Chlorine"];
-const presetLists = (build: (f: FilterOption, san: string) => string[]) =>
-  new Set(
-    [...FILTER_TYPES, ""].flatMap((type) =>
-      SANS.map((san) => build({ type, included: true }, san).join("\u0000")),
-    ),
-  );
-/* Lazy: the list builders are declared further down the file, so computing
-   these at module load would hit the temporal dead zone. First call pays. */
-let essentialsListsCache: Set<string> | null = null;
-let completeListsCache: Set<string> | null = null;
-const ESSENTIALS_LISTS = () =>
-  (essentialsListsCache ??= presetLists((f, san) => essentialsIncludes(f, san)));
-const COMPLETE_LISTS = () =>
-  (completeListsCache ??= presetLists((f, san) => completeIncludes(f, san)));
-
-/**
- * Rows naming equipment THIS pool does not have.
- *
- * The last line of defence on an edited card, and the only place hand-written
- * text is ever thrown away. Exact-match recognition cannot catch a bullet the
- * operator reworded, and a reworded row is exactly how "Salt-cell acid
- * cleaning included (quarterly)" survived onto a chlorine pool — the operator
- * typed it, so every rule in this file said leave it alone.
- *
- * Word-boundary anchored so it cannot fire on ordinary prose: \bDE\b never
- * matches "included", \bsand\b never matches "thousand". Only types the pool
- * does NOT have are listed, so a cartridge pool keeps its cartridge language.
- */
-const wrongPoolRow = (type: string, sanitization: string): RegExp => {
-  const parts: string[] = [];
-  if (type !== "DE") parts.push("\\bDE\\b", "\\bdiatomaceous\\b", "\\bgrids?\\b");
-  if (type !== "Cartridge") parts.push("\\bcartridge\\b");
-  if (type !== "Sand") parts.push("\\bsand\\b");
-  if (!isSaltwater(sanitization))
-    parts.push("\\bsalt[- ]?cell\\b", "\\bchlorine generator\\b");
-  // Nothing to exclude: a regex that matches nothing, rather than an empty
-  // alternation (which matches everything).
-  return parts.length ? new RegExp(parts.join("|"), "i") : /(?!)/;
-};
-
-/**
  * Swap a stale filter bullet and terms for the current ones after the admin
  * changes the filter type or the inclusion toggle, WITHOUT disturbing anything
  * typed by hand: only lines this module could itself have generated are touched.
  */
-export const syncFilterService = (
-  tiers: Tier[],
-  filter: FilterOption,
-  sanitization = "",
-): Tier[] => {
+export const syncFilterService = (tiers: Tier[], filter: FilterOption): Tier[] => {
   if (tiers.length === 0) return tiers;
   // The PLAN CARD's bullet, not the Difference box's costed sentence: this
   // function edits tiers[0].includes, which IS the card. Inserting the costed
   // sentence here put the same paragraph in two places on one document.
   const line = planFilterBullet(filter);
   const terms = filterServiceTerms(filter);
-  /*
-   * In the three-plan layout the filter bullet is the FIRST of three
-   * differentiators at the foot of the Complete cards, level with the ✗ rows
-   * opposite. Re-inserting it after the chemicals line — which is right for a
-   * two-plan card — would slide it to row 2 and break that pairing the first
-   * time the operator changed the filter type.
-   */
-  const threePlan = tiers.some((t) => t.essentials);
-  const recognisedTerms = (v: string) =>
-    ALL_FILTER_TERMS.includes(v.trim()) || v.trim() === "";
-  const currentTerms = (t: Tier) =>
-    t.essentials ? filterServiceTerms({ type: filter.type, included: false }) : terms;
-  /*
-   * Retire a value note this module generated for a DIFFERENT pool.
-   *
-   * PREFIX match, not exact. The Essentials note has a computed sentence
-   * appended when prepaying beats it ("…works out to $151 a month"), so the
-   * stored string is base + suffix and never equalled a known note — which
-   * meant a cartridge quote switched to DE kept "when your cartridge elements
-   * are due — typically $120" verbatim. The suffix is preserved; only the
-   * pool-specific base is rebuilt. Anything matching no known base is
-   * operator-written and left alone.
-   */
-  const refreshValueNote = (t: Tier) => {
-    const stored = t.valueNote.trim();
-    const next = t.essentials
-      ? excludedFilterValueNote(filter.type, true)
-      : filterServiceValueNote(filter) ||
-        excludedFilterValueNote(filter.type, false);
-    for (const known of ALL_FILTER_VALUE_NOTES) {
-      if (!known) continue;
-      if (stored === known) return next;
-      if (stored.startsWith(known)) return next + stored.slice(known.length);
-    }
-    return t.valueNote;
-  };
   return tiers.map((tier) => {
     /*
      * EVERY tier, not just tiers[0].
@@ -239,117 +121,8 @@ export const syncFilterService = (
      * from the monthly card and left it standing, verbatim, on the annual one.
      * A customer choosing Pay Annually was still being promised replacements
      * the quote had withdrawn.
-     *
-     * The essentials card is the deliberate exception: excluding filter parts
-     * IS that card, so it never receives the bullet whatever the answer.
      */
-    /*
-     * THREE-PLAN CARDS REBUILD WHOLESALE — see the note on ESSENTIALS_LISTS.
-     * Returns early, so none of the two-plan line surgery below runs on them.
-     */
-    if (threePlan) {
-      const tail = tier.sharedCount != null ? tier.includes.slice(tier.sharedCount) : [];
-      const head = tier.sharedCount != null ? tier.includes.slice(0, tier.sharedCount) : tier.includes;
-      const key = head.join("\u0000");
-      const known = tier.essentials
-        ? ESSENTIALS_LISTS().has(key)
-        : COMPLETE_LISTS().has(key);
-      const rebuilt = tier.essentials
-        ? essentialsIncludes(filter, sanitization)
-        : completeIncludes(filter, sanitization);
-      /*
-       * FALLBACK SURGERY when the list is NOT recognised.
-       *
-       * Wholesale rebuild alone meant one edited bullet froze every generated
-       * row on that card: append a line to Complete Monthly, then correct the
-       * filter type, and the card kept "DE split, clean & recharge included"
-       * on a cartridge pool while the cards either side of it rebuilt — and
-       * its own value note, refreshed below, contradicted its bullets.
-       *
-       * So an unrecognised list still gets the POOL-SPECIFIC rows re-tailored
-       * in place: row 2's filter-care wording, the filter differentiator, and
-       * the salt-cell row. Every other line — including whatever was typed —
-       * keeps its position and its text. Editing a card can change what it
-       * says; it must never freeze what pool it is describing.
-       */
-      /*
-       * RE-EMIT, don't patch.
-       *
-       * This used to walk the stored list swapping rows in place, with anchors
-       * like "insert the salt row before the phosphate row". Every one of those
-       * anchors encoded where a row happened to sit at the time it was written,
-       * so moving salt-cell cleaning out of the differentiators and into the
-       * shared block silently broke three of them at once: an edited Essentials
-       * card never dropped the salt row at all (it kept "Salt-cell acid
-       * cleaning included" on a chlorine pool), and on a Complete card both the
-       * salt row and the filter row were re-inserted into the wrong block.
-       *
-       * Positional patching cannot survive the list being reordered, and the
-       * list will be reordered again. So the generated rows are simply
-       * DISCARDED and re-emitted from the current preset, in preset order, with
-       * anything the operator typed kept and appended after them.
-       *
-       * The trade is that a custom line written into the middle of the list
-       * moves to the end when the pool changes. That is visible, harmless and
-       * predictable — against a silent wrong-pool promise, which is what the
-       * clever version produced.
-       */
-      /*
-       * REPLACE AND REMOVE. Never insert.
-       *
-       * Re-emitting the preset and appending unrecognised rows looked clean
-       * and was wrong three ways: a bullet the operator REWORDED came back
-       * alongside their version (two "Filter cleaning included" rows), a
-       * bullet they DELETED was restored against them, and a reworded
-       * salt-cell row — unrecognisable, so treated as their text — survived
-       * onto a chlorine pool.
-       *
-       * So an edited card is now only ever EDITED IN PLACE. Recognised
-       * generated rows are swapped for the current pool's wording and keep
-       * their position; rows that no longer apply are dropped; nothing is
-       * added. A card that is missing a row it could have had simply
-       * understates what the customer gets, which is the safe direction —
-       * whereas inserting rows means guessing where they belong and
-       * second-guessing a deletion.
-       */
-      const wrongPool = wrongPoolRow(filter.type, sanitization);
-      const newHead = known
-        ? rebuilt
-        : head
-            .map((b) => {
-              const t = b.trim();
-              if (ROW2_VARIANTS.includes(t)) return currentRow2(filter);
-              if (
-                ALL_PLAN_FILTER_LINES.includes(t) ||
-                ALL_FILTER_LINES.includes(t)
-              )
-                return line ?? "";
-              return b;
-            })
-            .filter((b) => b !== "")
-            /*
-             * The safety net, and the only place hand-written text is ever
-             * discarded: a row naming a part this pool does not have is wrong
-             * however it was worded. Exact-match recognition cannot catch a
-             * reworded one, and "the operator typed it" is not a reason to
-             * print DE grids on a cartridge pool.
-             */
-            .filter((b) => !wrongPool.test(b));
-      const includes = [...newHead, ...tail];
-      const sharedCount =
-        tier.sharedCount == null ? tier.sharedCount : newHead.length;
-      return {
-        ...tier,
-        includes,
-        sharedCount,
-        excludes: tier.essentials
-          ? essentialsExclusions(filter.type)
-          : tier.excludes,
-        finePrint: recognisedTerms(tier.finePrint) ? currentTerms(tier) : tier.finePrint,
-        valueNote: refreshValueNote(tier),
-      };
-    }
-    const wantsLine = line && !tier.essentials;
+    const wantsLine = !!line;
     /*
      * Strip BOTH families of filter bullet, then re-insert at most one.
      *
@@ -367,16 +140,8 @@ export const syncFilterService = (
     let includes = kept;
     let inserted = false;
     if (wantsLine) {
-      // Three-plan: immediately BEFORE the salt-cell / phosphate rows, so the
-      // three differentiators stay together and stay level with the ✗ column.
-      // Two-plan: back where monthlyIncludes puts it, after the chemicals line.
-      const anchor = threePlan
-        ? kept.findIndex((b) =>
-            /^(Salt-cell acid cleaning|Phosphate remover and specialty)/.test(
-              b.trim(),
-            ),
-          )
-        : kept.findIndex((b) => /all chemicals/i.test(b)) + 1;
+      // Back where monthlyIncludes puts it, after the chemicals line.
+      const anchor = kept.findIndex((b) => /all chemicals/i.test(b)) + 1;
       const at = anchor < 0 ? kept.length : anchor;
       includes = [...kept.slice(0, at), line as string, ...kept.slice(at)];
       inserted = at !== kept.length;
@@ -414,22 +179,11 @@ export const syncFilterService = (
      * operator's own wording is never touched. The annual card's note is about
      * prepaying, not filters, so it matches nothing here and survives.
      */
-    /*
-     * The ✗ rows name the filter by type ("Replacement cartridge elements"),
-     * so they go stale the moment the operator switches to a DE pool. They are
-     * wholly generated — never operator-typed — so regenerating is safe.
-     */
-    const excludes = tier.essentials
-      ? essentialsExclusions(filter.type)
-      : tier.excludes;
     const generated = ALL_FILTER_VALUE_NOTES.includes(tier.valueNote.trim());
     const valueNote = generated
-      ? tier.essentials
-        ? excludedFilterValueNote(filter.type, true)
-        : filterServiceValueNote(filter) ||
-          excludedFilterValueNote(filter.type, false)
+      ? filterServiceValueNote(filter) || excludedFilterValueNote(filter.type)
       : tier.valueNote;
-    return { ...tier, includes, excludes, sharedCount, finePrint, valueNote };
+    return { ...tier, includes, sharedCount, finePrint, valueNote };
   });
 };
 
@@ -596,10 +350,6 @@ const SHORT_FORMS: Record<string, string> = {
  * it, which is the whole reason this is a lookup and not a heuristic.
  */
 const TAGLINE_UPGRADES: Record<string, string> = {
-  // Superseded Essentials line. Not a narrowing: the replacement states the
-  // parts carve-out the ✗ rows on the same card already spell out.
-  "The rate other companies quote.":
-    "The same weekly service — parts billed separately.",
   "Everything above, billed month to month.":
     "The full service, month to month.",
   "The full service, billed month to month.":
@@ -637,59 +387,6 @@ export const shortBillingNote = (note: string): string => {
   const m = /^(\$[\d,]+ billed once)\b/.exec(t);
   return m ? m[1] : t;
 };
-
-/**
- * Exclusions we no longer make, mapped away at RENDER time.
- *
- * A plan card's ✗ rows are STORED on the quote, while the Difference box and
- * the value stack are DERIVED from the pool every time the page loads. So
- * retiring an exclusion changes half of an already-sent quote and not the
- * other half: after salt-cell cleaning moved into every plan, a quote sent the
- * day before said "Salt cell acid washing — both included" in the Difference
- * box and showed a red ✗ against it on the card below.
- *
- * Dropping the row is the same render-time reconciliation the taglines and
- * short bullets already use, and it is safe in the one direction that matters:
- * it only ever REMOVES an exclusion, so a customer is never newly told
- * something is withheld — they are told they get MORE than the stored snapshot
- * claimed, which is what the service actually does.
- *
- * ADD TO THIS whenever an exclusion is retired, or sent quotes keep printing
- * a ✗ against something the business has started including.
- */
-const RETIRED_EXCLUSIONS = [
-  // v12 — moved into every plan. See essentialsExclusions in filterService.ts.
-  "Salt-cell acid cleaning — $25 each time the cell needs it",
-];
-/** The sentence the nudge always opens with, so it can be found and checked. */
-export const NUDGE_PREFIX =
-  "Worth knowing: our all-inclusive plan paid annually works out to ";
-
-/**
- * Strip the annual-beats-Essentials nudge when the card no longer proves it.
- *
- * The line is baked into valueNote when the plans are seeded, from the
- * SUGGESTED Essentials price. The operator then types their own rate — that is
- * the whole point of the field — and a rate at or below the annual one makes
- * "less than this" false against the price printed on the same card. Checked
- * at render, where both numbers are known for certain.
- */
-export const currentValueNote = (
-  note: string,
-  essentialsPrice: string,
-  annualPrice: string,
-): string => {
-  const at = note.indexOf(NUDGE_PREFIX);
-  if (at < 0) return note;
-  const ess = monthlyAmount(essentialsPrice);
-  const ann = monthlyAmount(annualPrice);
-  return ess != null && ann != null && ann <= ess
-    ? note
-    : note.slice(0, at).trimEnd();
-};
-
-export const currentExcludes = (excludes: string[] | undefined): string[] =>
-  (excludes ?? []).filter((b) => !RETIRED_EXCLUSIONS.includes(b.trim()));
 
 /** The page's version of a bullet. Unrecognised text is returned untouched. */
 export const shortBullet = (item: string): string => {
@@ -797,24 +494,10 @@ export const syncTierPrices = (
   oldBase: string,
   newBase: string,
   filter: FilterOption,
-  sanitization = "",
 ): Tier[] => {
   if (tiers.length === 0) return tiers;
-  /*
-   * Rebuild the SAME SHAPE the draft is in.
-   *
-   * These two arrays are compared to the stored tiers index by index, so a
-   * three-plan draft measured against a two-plan preset lines Essentials up
-   * with Pay Monthly — and the cheaper card silently inherits the full rate
-   * the moment the base price is edited. The shape has to match.
-   */
-  const hasEssentials = tiers.some((t) => t.essentials);
-  const build = (b: string) =>
-    hasEssentials
-      ? buildTiersWithEssentials(b, filter, sanitization)
-      : buildTiers(b, filter);
-  const before = build(oldBase);
-  const after = build(newBase);
+  const before = buildTiers(oldBase, filter);
+  const after = buildTiers(newBase, filter);
   return tiers.map((tier, i) => {
     const was = before[i];
     const now = after[i];
@@ -823,22 +506,8 @@ export const syncTierPrices = (
       tier[field] === was[field] ? now[field] : tier[field];
     return {
       ...tier,
-      /*
-       * The two all-inclusive prices are always derived from the base rate —
-       * there is nothing to type and no way for them to disagree with it.
-       *
-       * ESSENTIALS IS DIFFERENT. How much comes off is a judgement about THIS
-       * pool: a heavy-debris pool burns more phosphate remover and more filter
-       * life than a screened one, so the discount is the operator's call, not
-       * a formula. The seeded figure follows the base rate only while it is
-       * still untouched — the same carry rule the wording fields use. Once it
-       * is typed over it is the operator's number and stays put.
-       */
-      price: tier.essentials
-        ? tier.price === was.price
-          ? now.price
-          : tier.price
-        : now.price,
+      // Always derived from the base rate: nothing to type, nothing to disagree.
+      price: now.price,
       priceNote: now.priceNote,
       billingNote: now.billingNote,
       tagline: carry("tagline"),
@@ -887,7 +556,7 @@ export const buildTiers = (
        */
       valueNote:
         filterServiceValueNote(filter) ||
-        excludedFilterValueNote(filter.type, false),
+        excludedFilterValueNote(filter.type),
       finePrint: filterServiceTerms(filter),
     },
     {
@@ -967,227 +636,6 @@ export const buildTiers = (
     },
   ];
 };
-
-/**
- * The optional THIRD plan: the same weekly service with filter parts left out.
- *
- * WHY IT EXISTS. No other company in this market includes filter elements or
- * the annual DE teardown in a monthly rate — so our all-in number is being
- * compared against quotes that quietly exclude a $120–150/yr item. This card
- * puts the apples-to-apples figure on our own document, immediately beside
- * what the difference actually buys. The customer holding two other quotes
- * gets to make the comparison correctly rather than guessing.
- *
- * WHAT IT DOES NOT CHANGE. buildTiers is untouched: a two-plan proposal is
- * byte-for-byte what it was. This is opt-in per quote.
- *
- * THE LADDER IS HONEST. Essentials → Monthly adds the filter parts; Monthly →
- * Annual adds the free twelfth month. Each step up is one added thing, which
- * is the only arrangement where "recommended" on the middle or right card
- * reads as advice rather than an upsell.
- *
- * CLEANING IS NOT THE CARVE-OUT. Routine cleaning and backwashing stay in
- * every plan — only parts move. essentialsIncludes says so explicitly, because
- * a customer who reads "filter" in an exclusion assumes the whole thing.
- */
-/**
- * The six rows Essentials shares with Complete, in the same order.
- *
- * Only ROW ONE differs in wording, and it has to: Complete includes phosphate
- * remover, so "all chemicals" is true there and not here. Everything below it
- * is identical text, so the two cards read as one table with a column missing
- * rather than as two unrelated lists.
- *
- * What Essentials does NOT get lives in `excludes` — the same three items
- * Complete lists as ✓, at the same position, marked ✗.
- */
-const essentialsIncludes = (
-  filter: FilterOption,
-  sanitization = "",
-): string[] => [
-  "All routine chemicals included — chlorine, acid, shock, stabilizer and algaecide",
-  ...sharedPlanRows(filter, sanitization),
-];
-
-/**
- * Rows 2–6, identical on every card in the three-plan layout.
- *
- * DE names the powder: it is a continuous consumable with no trigger event to
- * quote against, so it is included on every plan, and a DE customer reading
- * "the annual split is extra" three rows below would otherwise assume the
- * powder went with it.
- */
-const sharedPlanRows = (
-  filter: FilterOption,
-  sanitization = "",
-): string[] => [
-  /*
-   * Row 2 names what routine filter care means for THIS filter. Cartridge
-   * deliberately does not say "backwashing": an element is pulled and rinsed,
-   * never backwashed, and the derived Difference bullet (equipmentCareLine)
-   * already draws that line — the card must not blur it back.
-   */
-  filter.type === "DE"
-    ? "Filter cleaning, backwashing and DE top-ups included"
-    : filter.type === "Cartridge"
-      ? "Filter cleaning included"
-      : "Filter cleaning and backwashing included",
-  // Salt pools only, and on EVERY plan — see the note in essentialsExclusions.
-  ...(isSaltwater(sanitization)
-    ? ["Salt-cell acid cleaning included — never a separate invoice"]
-    : []),
-  "One flat rate — it doesn’t rise in summer",
-  "A GPS-stamped service report after every visit",
-  "Two-week 100% money-back guarantee",
-  "No contract — cancel any time with 30 days notice",
-];
-
-/**
- * Complete's list: the same six rows, then the three the cheaper card marks ✗.
- *
- * The differentiators go LAST rather than woven in, so the two cards align row
- * for row down the shared block and then diverge in one place — three green
- * checks against three grey crosses, level. That is the comparison the layout
- * exists to make, and it is worth more than keeping the filter bullet in its
- * two-plan position.
- */
-const completeIncludes = (filter: FilterOption, sanitization: string): string[] => [
-  "All chemicals included in your set monthly rate",
-  ...sharedPlanRows(filter, sanitization),
-  ...completeDifferentiators(filter.type),
-];
-
-/**
- * What the essentials rate should be, given the full rate.
- *
- * The full rate absorbs the filter service, so backing it out is a
- * subtraction, not a guess — FILTER_SERVICE carries the annual value and it is
- * spread over twelve months, rounded to the dollar. Cartridge ($120/yr) lands
- * at $10/mo and DE ($150/yr) at about $13/mo, which is the $10–12 band this
- * was scoped around. Uncosted filter types fall back to $10 so the operator
- * still gets a sane starting number to type over.
- */
-export const essentialsMonthly = (base: string, type: string): number | null => {
-  const monthly = monthlyAmount(base);
-  if (monthly == null) return null;
-  const annual = FILTER_SERVICE[type]?.value ?? 120;
-  return Math.max(0, Math.round(monthly - annual / 12));
-};
-
-/**
- * Seed all THREE plans. Plans 2 and 3 are exactly buildTiers' output, so the
- * two-plan and three-plan proposals can never drift apart in wording.
- */
-export const buildTiersWithEssentials = (
-  basePrice = "",
-  filter: FilterOption = { type: "", included: false },
-  sanitization = "",
-): Tier[] => {
-  const full = buildTiers(basePrice, filter);
-  const suggested = essentialsMonthly(basePrice, filter.type);
-  const annual = monthlyAmount(full[1].price);
-  /*
-   * THE NUDGE, and it appears only when it is TRUE.
-   *
-   * Prepaying works out at 11/12 of the rate, so on most quotes the
-   * all-inclusive annual plan costs LESS per month than the stripped one —
-   * $151 against $155. That is the whole argument for paying annually, and
-   * the place it changes a decision is on the Essentials card, at the moment
-   * somebody is tempted by the cheaper number.
-   *
-   * A larger operator-set discount flips it (a $20 cut puts Essentials at
-   * $145, under the annual rate), so it is computed rather than written, and
-   * simply absent when it would be false.
-   */
-  /*
-   * Computed here from the SEEDED Essentials figure, and re-checked at render
-   * against the price actually on the card — see nudgeHolds(). The operator
-   * can type any Essentials rate they like, and a rate below the annual one
-   * turns "less than this" into a claim the same card disproves two lines
-   * above it.
-   */
-  const nudge =
-    annual != null && suggested != null && annual <= suggested
-      ? ` ${NUDGE_PREFIX}$${formatAmount(annual)} a month — less than this, with nothing left out.`
-      : "";
-  /*
-   * ORDER: cheapest and least complete FIRST, best value last.
-   *
-   * The stripped card is the anchor — the customer reads what other companies
-   * quote, sees the ✗ rows against it, and every card to the right is an
-   * upgrade from there. Opening on the full service and burying the cheap
-   * option at the end would make the document argue downwards.
-   *
-   * Mobile keeps its own rule: the recommended card is pulled to the top by
-   * `order-first` on the page, so a phone leads with Best Value rather than
-   * with the plan the layout is arguing against.
-   *
-   * RENAMED, in three-plan mode only. "Pay Monthly" beside "Essentials" mixes
-   * two axes — one names a service level, the other a payment term — leaving
-   * the customer to work out that two of the three are the same service.
-   * A shared family name, split by payment term, says it outright.
-   *
-   * "Complete" rather than "All-Inclusive": all-inclusive is what every
-   * competitor claims in prose, so it works as the ARGUMENT (which is where
-   * the extras intro still uses it) and not as a name. Complete is a product,
-   * it is short enough for a card, and it lets page one say "everything here
-   * is included in Complete" — the sentence that makes the first page work
-   * once a plan exists that does not include all of it.
-   *
-   * The two-plan proposal keeps "Pay Monthly" / "Pay Annually", where the
-   * payment term IS the only difference between the cards.
-   */
-  return [
-    {
-      name: "Essentials",
-      essentials: true,
-      price: suggested != null ? `${formatAmount(suggested)}/mo` : "",
-      /*
-       * Says what the plan IS, not who else sells it.
-       *
-       * "The rate other companies quote" made the card about the competition
-       * — a line the customer cannot check, in the one place the document
-       * should be plainest. It also left the actual difference to the ✗ rows
-       * alone. This states both halves: the service is identical, the parts
-       * are not in the price. "The same weekly service" is doing the heavier
-       * work — the fear with a cheaper tier is getting less service, and it
-       * is answered before it forms.
-       */
-      tagline: "The same weekly service — parts billed separately.",
-      priceNote: "",
-      billingNote: "",
-      includes: essentialsIncludes(filter, sanitization),
-      excludes: essentialsExclusions(filter.type),
-      recommended: false,
-      valueNote: excludedFilterValueNote(filter.type, true) + nudge,
-      finePrint: filterServiceTerms({ type: filter.type, included: false }),
-    },
-    /*
-     * Price, tagline and value note are EXACTLY buildTiers' output; only the
-     * name and the bullet list change, and the list changes only to put the
-     * three differentiators last so they sit level with the ✗ rows opposite.
-     *
-     * sharedCount on the annual card counts the WHOLE Complete list, so its
-     * four annual-only perks still hang below the divider and the two Complete
-     * cards stay row-aligned with each other as well as with Essentials.
-     */
-    {
-      ...full[0],
-      name: "Complete Monthly",
-      includes: completeIncludes(filter, sanitization),
-    },
-    {
-      ...full[1],
-      name: "Complete Annual",
-      includes: [
-        ...completeIncludes(filter, sanitization),
-        ...ANNUAL_EXTRAS,
-      ],
-      sharedCount: completeIncludes(filter, sanitization).length,
-    },
-  ];
-};
-
 
 /** Leading number in a monthly price ("165/mo" → 165). null when not numeric. */
 const monthlyAmount = (basePrice: string): number | null => {
