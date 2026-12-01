@@ -31,7 +31,7 @@ import {
 import { PHONE_DISPLAY, PHONE_HREF } from "@/lib/contact";
 import { QuoteProposalPage } from "@/components/quote/QuoteProposalPage";
 import { DownloadProposalButton, QUOTE_FOCUS, QuoteHeader } from "@/components/quote/QuoteHeader";
-import { billedOnceTotal, formatMoney, monthlyEquivalent, plainDashes } from "@/lib/quotePage";
+import { billedOnceTotal, formatMoney, parseDisplayPrice, plainDashes } from "@/lib/quotePage";
 
 /**
  * Where a quote link lands. Three URL shapes, one page — see @/lib/quoteLinks:
@@ -149,12 +149,6 @@ type State =
    */
   | { kind: "accepted"; plan: string; jobKind?: string }
   | { kind: "error"; message: string };
-
-const formatPrice = (raw: string): string => {
-  const s = (raw ?? "").trim();
-  if (!s) return "";
-  return /^[0-9]/.test(s) ? `$${s}` : s;
-};
 
 const field =
   "h-12 w-full rounded-xl border border-[#cbd5e1] bg-white px-4 text-[#0a1628] placeholder-[#9aa4b2] focus:border-[#1669AE] focus:outline-none";
@@ -400,15 +394,18 @@ export const ApprovePage = () => {
    * shape this quote is. See the note at its render site.
    */
   const chosenTotal = chosen ? billedOnceTotal(chosen) : null;
-  // A yearly plan shows the same monthly figure the quote page did: its
-  // up-front total over twelve months.
-  const signingPrice = chosenTotal !== null
-    ? `${formatMoney(monthlyEquivalent(chosenTotal))}/mo`
-    : chosen?.price
-    ? formatPrice(chosen.price)
-    : quote?.proposal.price?.trim()
-      ? formatPrice(quote.proposal.price)
-      : "";
+  /*
+   * The amount and the period it is billed for: "/month" on a monthly plan,
+   * "/year" with the up-front total on the yearly one, and nothing on a
+   * one-time job (or on a price typed as words, which says its own terms).
+   */
+  const signingPrice = (() => {
+    if (chosenTotal !== null) return { amount: formatMoney(chosenTotal), unit: "/year" };
+    const raw = chosen?.price?.trim() || quote?.proposal.price?.trim() || "";
+    if (!raw) return null;
+    const p = parseDisplayPrice(raw, jobKindOf(quote?.proposal.jobKind) === "recurring");
+    return { amount: plainDashes(p.amount), unit: p.unit === "one-time" ? "" : p.unit };
+  })();
 
   /**
    * Today in the browser's own timezone, as the date input's `min`.
@@ -843,7 +840,7 @@ export const ApprovePage = () => {
                   onClick={() => setStep(1)}
                   className={`-my-1.5 mb-1 inline-flex min-h-11 items-center gap-1.5 rounded-sm text-[15px] font-medium text-[#0a1628] underline-offset-[3px] hover:underline ${QUOTE_FOCUS}`}
                 >
-                  <ArrowLeft aria-hidden="true" className="h-4 w-4" /> Change plan
+                  <ArrowLeft aria-hidden="true" className="h-4 w-4" /> Back
                 </button>
                 {/* Same eyebrow slot as step 1, so the number stays visible on
                     the screen where they sign. */}
@@ -871,7 +868,10 @@ export const ApprovePage = () => {
                   {signingPrice && (
                     <>
                       <span className="font-normal text-[#9aa4b2]"> · </span>
-                      <span className="text-[#1669AE]">{signingPrice}</span>
+                      <span className="text-[#1669AE]">{signingPrice.amount}</span>
+                      {signingPrice.unit && (
+                        <span className="text-[14px] font-normal text-[#5b6676]">{signingPrice.unit}</span>
+                      )}
                     </>
                   )}
                 </p>
@@ -890,6 +890,221 @@ export const ApprovePage = () => {
                 billing details are collected when invoicing is set up. Asking
                 for an address twice is friction on the one screen that should
                 have none. */}
+
+
+            <section className="mb-5 rounded-[12px] border border-[#e6e9ee] bg-white p-5 sm:p-6">
+              <h2 className="font-display text-base font-bold">
+                Service agreement
+              </h2>
+
+              {/* The chosen plan's own terms, on the screen where the signature
+                  happens. They used to sit in a collapsed block on step 1 — a
+                  screen nobody signs anything on — which is the wrong place for
+                  fine print to earn its keep. Here they're in front of someone
+                  at the moment they tick "I've read and agree". */}
+              {/* The condition the PRICE assumes — on RECURRING work only, and
+                  this is the more important of the two places it is gated.
+                  "Pricing assumes the pool is clean and in balanced condition
+                  when service begins" is the LAST thing read before a
+                  signature, and on a green-to-clean — where the pool being
+                  filthy is the entire job — it reads as a trapdoor to raise the
+                  price on arrival. Removing it from the PDF while leaving it
+                  here would have fixed the copy nobody signs and kept it on the
+                  one they do. */}
+              {/* A RULED BLOCK, not a tinted panel.
+                  This card already IS the container. Boxing the terms inside
+                  it made a panel within a panel, and boxing the email field
+                  below made a second one in a different tint — two nested
+                  containers of equal weight, one of which only informs while
+                  the other asks for input. The reader gets no rule for telling
+                  them apart, so the section reads as three competing surfaces
+                  rather than one form.
+                  Fine print earns its quietness from space and a hairline, not
+                  from a fill. */}
+              <div className="mt-5 border-t border-[#eef1f5] pt-5">
+                <h3 className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-[#6b7280]">
+                  {plan ? `${plan}, terms` : "Terms"}
+                </h3>
+                {chosen?.finePrint?.trim() && (
+                  <p className="text-sm leading-relaxed text-[#374151]">
+                    {plainDashes(chosen.finePrint.trim())}
+                  </p>
+                )}
+                {showsConditionTerm(jobKindOf(quote.proposal?.jobKind)) && (
+                  <p
+                    className={`text-sm leading-relaxed text-[#374151] ${chosen?.finePrint?.trim() ? "mt-2" : ""}`}
+                  >
+                    {plainDashes(PRICING_CONDITION_TERM)}
+                  </p>
+                )}
+                <p className="mt-2 text-xs text-[#6b7280]">
+                  The full scope of work is in your proposal.
+                </p>
+              </div>
+
+              {/* The agreement comes after the terms it refers to. */}
+              <div className="mt-5 border-t border-[#eef1f5] pt-5">
+              {/* ONE box, three consents on the record.
+                  Three separate ticks put four micro-decisions between a
+                  customer who has already chosen a plan and the signature —
+                  and every one is a place to stall at the highest-intent
+                  moment on the whole page. A single consent that NAMES each
+                  document is the standard pattern and is no weaker for it:
+                  what makes consent informed is that the terms were
+                  identified and reachable, not the number of boxes.
+
+                  The stored record is unchanged. accept.ts still requires
+                  agreeRequirements, agreeService and agreePrivacy
+                  independently, and submit() still sends all three — so the
+                  audit trail says exactly what it said before. */}
+              <label className="flex cursor-pointer items-start gap-3 text-sm leading-relaxed text-[#1f2937]">
+                <input
+                  type="checkbox"
+                  checked={agree.all}
+                  onChange={(e) => setAgree({ all: e.target.checked })}
+                  className="mt-0.5 h-4 w-4 shrink-0 accent-brand-blue"
+                />
+                <span>
+                  I&rsquo;ve read and agree to the service requirements, access
+                  to the pool, an operational pump and filter, and a working
+                  outside hose, and to the{" "}
+                  <a
+                    href="/service-agreement/"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-[#0f4d80] underline"
+                  >
+                    Service Agreement
+                  </a>{" "}
+                  and{" "}
+                  <a
+                    href="/privacy-policy/"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-[#0f4d80] underline"
+                  >
+                    Privacy Policy
+                  </a>
+                  .
+                </span>
+              </label>
+              </div>
+
+              {/*
+                A ruled signature line, not another boxed form field.
+
+                Every signed document does it this way — the name sits ON a
+                rule, with "Signature" and the date captioned beneath — and it
+                makes "your typed name IS the signature" legible without a
+                caption explaining the concept. The previous version was a
+                labelled input with a pen icon next to it, which read as a form
+                asking for your name rather than a document being signed.
+
+                Caveat is the site's script face (already used on the homepage)
+                and is declared globally, so it swaps in when step 2 renders
+                rather than being preloaded for a page that may never reach it.
+              */}
+              {/*
+                Shown only when the quote carries no email — a texted lead who
+                never gave one. It sits HERE, directly above the signature,
+                rather than up in "Getting started" where it used to live.
+
+                Two reasons. It is REQUIRED to submit, and that section is
+                headed "(optional)" — a required field inside an optional
+                section is a trap: you fill in what looks like it matters, press
+                the button and get bounced back up the page with no idea why.
+                And an address handed over at the moment of signing reads as
+                part of completing the document, which is what it is, rather
+                than as one more thing being collected.
+              */}
+              {/* An ordinary labelled field, styled like the two in "Getting
+                  started" above — same label weight, same helper line, same
+                  input. It is a question the form is asking, so it should look
+                  like the other questions the form asks; the tinted box made it
+                  look like a notice. */}
+              {needsEmail && (
+                <div className="mt-5 border-t border-[#eef1f5] pt-5">
+                  <label
+                    htmlFor="contact-email"
+                    className="block text-sm font-semibold text-[#1f2937]"
+                  >
+                    Where should we send your signed copy?
+                  </label>
+                  <p className="mt-1 text-xs leading-relaxed text-[#6b7280]">
+                    We don&rsquo;t have an email address for you yet. Your
+                    confirmation and every service report after a visit go here.
+                  </p>
+                  <input
+                    id="contact-email"
+                    className={`${field} mt-2`}
+                    type="email"
+                    inputMode="email"
+                    autoComplete="email"
+                    placeholder="you@example.com"
+                    value={contactEmail}
+                    onChange={(e) => setContactEmail(e.target.value)}
+                  />
+                  {contactEmail.trim() !== "" && !emailOk && (
+                    <p className="mt-1.5 text-xs text-[#c0392b]">
+                      That doesn&rsquo;t look like an email address.
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {/* The heavier rule: everything above is the agreement being
+                  read, everything below is it being signed. The hairlines
+                  inside the block separate items; this one separates acts. */}
+              <div className="mt-5 border-t border-[#eef1f5] pt-5">
+                <label
+                  htmlFor="signature"
+                  className="block text-sm font-semibold text-[#1f2937]"
+                >
+                  Sign to accept
+                </label>
+                <div className="mt-4 border-b-2 border-[#9fb3c8] transition-colors focus-within:border-[#1669AE]">
+                  {/* The empty line is an INSTRUCTION in plain type, never the
+                      customer's name in the handwriting face — a grey "Marjan
+                      Toosi" in script on the signature line read as already
+                      signed. The script face arrives with the first keystroke. */}
+                  <input
+                    id="signature"
+                    className={`h-12 w-full bg-transparent pb-1 text-[#0a1628] placeholder-[#9aa4b2] focus:outline-none ${
+                      signature ? "text-3xl" : "text-base"
+                    }`}
+                    style={
+                      signature
+                        ? { fontFamily: '"Caveat", cursive', fontWeight: 700 }
+                        : undefined
+                    }
+                    value={signature}
+                    onChange={(e) => setSignature(e.target.value)}
+                    placeholder="Type your full name to sign"
+                    autoComplete="name"
+                  />
+                </div>
+                <div className="mt-2 flex items-baseline justify-between gap-4">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#6b7280]">
+                    Signature
+                  </span>
+                  <span className="text-[11px] uppercase tracking-wider text-[#9aa4b2]">
+                    {proposalDateLabel()}
+                  </span>
+                </div>
+                <p className="mt-4 max-w-3xl text-xs leading-relaxed text-[#6b7280]">
+                  Typing your name is your electronic signature. We record it
+                  with the date, time and IP address as proof of acceptance.
+                </p>
+                {/* Said here, at the moment of signing, because accept.ts texts
+                    the number on the quote straight away. The Privacy Policy
+                    holds the full SMS terms; this is the line nobody has to
+                    open a link to read. */}
+                <p className="mt-2 max-w-3xl text-xs leading-relaxed text-[#6b7280]">
+                  You&rsquo;ll get a welcome text from us at {PHONE_DISPLAY}.
+                  Msg &amp; data rates may apply. Reply STOP to opt out.
+                </p>
+              </div>
+            </section>
 
             <section className="mb-5 rounded-[12px] border border-[#e6e9ee] bg-white p-5 sm:p-6">
               {/* Always "(optional)" now. The email field that used to sit in
@@ -992,223 +1207,16 @@ export const ApprovePage = () => {
                   className="mt-3 text-left text-sm font-semibold text-[#1669AE] hover:underline"
                   onClick={() => setSecondOpen(true)}
                 >
-                  + Add another contact (spouse, property manager…)
+                  <span className="sm:hidden">+ Add another contact</span>
+                  <span className="hidden sm:inline">
+                    + Add another contact (spouse, property manager…)
+                  </span>
                 </button>
               )}
               <p className="mt-3 text-xs text-[#6b7280]">
                 We&rsquo;ll confirm your first visit with you. The sooner you
                 start, the sooner your pool is on a routine.
               </p>
-            </section>
-
-            <section className="mb-5 rounded-[12px] border border-[#e6e9ee] bg-white p-5 sm:p-6">
-              <h2 className="mb-3 font-display text-base font-bold">
-                Service agreement
-              </h2>
-              {/* ONE box, three consents on the record.
-                  Three separate ticks put four micro-decisions between a
-                  customer who has already chosen a plan and the signature —
-                  and every one is a place to stall at the highest-intent
-                  moment on the whole page. A single consent that NAMES each
-                  document is the standard pattern and is no weaker for it:
-                  what makes consent informed is that the terms were
-                  identified and reachable, not the number of boxes.
-
-                  The stored record is unchanged. accept.ts still requires
-                  agreeRequirements, agreeService and agreePrivacy
-                  independently, and submit() still sends all three — so the
-                  audit trail says exactly what it said before. */}
-              <label className="flex cursor-pointer items-start gap-3 text-sm leading-relaxed text-[#1f2937]">
-                <input
-                  type="checkbox"
-                  checked={agree.all}
-                  onChange={(e) => setAgree({ all: e.target.checked })}
-                  className="mt-0.5 h-4 w-4 shrink-0 accent-brand-blue"
-                />
-                <span>
-                  I&rsquo;ve read and agree to the service requirements, access
-                  to the pool, an operational pump and filter, and a working
-                  outside hose, and to the{" "}
-                  <a
-                    href="/service-agreement/"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-[#0f4d80] underline"
-                  >
-                    Service Agreement
-                  </a>{" "}
-                  and{" "}
-                  <a
-                    href="/privacy-policy/"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-[#0f4d80] underline"
-                  >
-                    Privacy Policy
-                  </a>
-                  .
-                </span>
-              </label>
-
-              {/* The chosen plan's own terms, on the screen where the signature
-                  happens. They used to sit in a collapsed block on step 1 — a
-                  screen nobody signs anything on — which is the wrong place for
-                  fine print to earn its keep. Here they're in front of someone
-                  at the moment they tick "I've read and agree". */}
-              {/* The condition the PRICE assumes — on RECURRING work only, and
-                  this is the more important of the two places it is gated.
-                  "Pricing assumes the pool is clean and in balanced condition
-                  when service begins" is the LAST thing read before a
-                  signature, and on a green-to-clean — where the pool being
-                  filthy is the entire job — it reads as a trapdoor to raise the
-                  price on arrival. Removing it from the PDF while leaving it
-                  here would have fixed the copy nobody signs and kept it on the
-                  one they do. */}
-              {/* A RULED BLOCK, not a tinted panel.
-                  This card already IS the container. Boxing the terms inside
-                  it made a panel within a panel, and boxing the email field
-                  below made a second one in a different tint — two nested
-                  containers of equal weight, one of which only informs while
-                  the other asks for input. The reader gets no rule for telling
-                  them apart, so the section reads as three competing surfaces
-                  rather than one form.
-                  Fine print earns its quietness from space and a hairline, not
-                  from a fill. */}
-              <div className="mt-5 border-t border-[#eef1f5] pt-4">
-                <h3 className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-[#6b7280]">
-                  {plan ? `${plan}, terms` : "Terms"}
-                </h3>
-                {chosen?.finePrint?.trim() && (
-                  <p className="text-sm leading-relaxed text-[#374151]">
-                    {plainDashes(chosen.finePrint.trim())}
-                  </p>
-                )}
-                {showsConditionTerm(jobKindOf(quote.proposal?.jobKind)) && (
-                  <p
-                    className={`text-sm leading-relaxed text-[#374151] ${chosen?.finePrint?.trim() ? "mt-2" : ""}`}
-                  >
-                    {plainDashes(PRICING_CONDITION_TERM)}
-                  </p>
-                )}
-                <p className="mt-2 text-xs text-[#6b7280]">
-                  The full scope of work is in your proposal.
-                </p>
-              </div>
-
-              {/*
-                A ruled signature line, not another boxed form field.
-
-                Every signed document does it this way — the name sits ON a
-                rule, with "Signature" and the date captioned beneath — and it
-                makes "your typed name IS the signature" legible without a
-                caption explaining the concept. The previous version was a
-                labelled input with a pen icon next to it, which read as a form
-                asking for your name rather than a document being signed.
-
-                Caveat is the site's script face (already used on the homepage)
-                and is declared globally, so it swaps in when step 2 renders
-                rather than being preloaded for a page that may never reach it.
-              */}
-              {/*
-                Shown only when the quote carries no email — a texted lead who
-                never gave one. It sits HERE, directly above the signature,
-                rather than up in "Getting started" where it used to live.
-
-                Two reasons. It is REQUIRED to submit, and that section is
-                headed "(optional)" — a required field inside an optional
-                section is a trap: you fill in what looks like it matters, press
-                the button and get bounced back up the page with no idea why.
-                And an address handed over at the moment of signing reads as
-                part of completing the document, which is what it is, rather
-                than as one more thing being collected.
-              */}
-              {/* An ordinary labelled field, styled like the two in "Getting
-                  started" above — same label weight, same helper line, same
-                  input. It is a question the form is asking, so it should look
-                  like the other questions the form asks; the tinted box made it
-                  look like a notice. */}
-              {needsEmail && (
-                <div className="mt-5 border-t border-[#eef1f5] pt-4">
-                  <label
-                    htmlFor="contact-email"
-                    className="block text-sm font-semibold text-[#1f2937]"
-                  >
-                    Where should we send your signed copy?
-                  </label>
-                  <p className="mt-1 text-xs leading-relaxed text-[#6b7280]">
-                    We don&rsquo;t have an email address for you yet. Your
-                    confirmation and every service report after a visit go here.
-                  </p>
-                  <input
-                    id="contact-email"
-                    className={`${field} mt-2`}
-                    type="email"
-                    inputMode="email"
-                    autoComplete="email"
-                    placeholder="you@example.com"
-                    value={contactEmail}
-                    onChange={(e) => setContactEmail(e.target.value)}
-                  />
-                  {contactEmail.trim() !== "" && !emailOk && (
-                    <p className="mt-1.5 text-xs text-[#c0392b]">
-                      That doesn&rsquo;t look like an email address.
-                    </p>
-                  )}
-                </div>
-              )}
-
-              {/* The heavier rule: everything above is the agreement being
-                  read, everything below is it being signed. The hairlines
-                  inside the block separate items; this one separates acts. */}
-              <div className="mt-7 border-t border-[#e3e8ef] pt-6">
-                <label
-                  htmlFor="signature"
-                  className="block text-sm font-semibold text-[#1f2937]"
-                >
-                  Sign to accept
-                </label>
-                <div className="mt-4 border-b-2 border-[#9fb3c8] transition-colors focus-within:border-[#1669AE]">
-                  {/* The empty line is an INSTRUCTION in plain type, never the
-                      customer's name in the handwriting face — a grey "Marjan
-                      Toosi" in script on the signature line read as already
-                      signed. The script face arrives with the first keystroke. */}
-                  <input
-                    id="signature"
-                    className={`h-12 w-full bg-transparent pb-1 text-[#0a1628] placeholder-[#9aa4b2] focus:outline-none ${
-                      signature ? "text-3xl" : "text-base"
-                    }`}
-                    style={
-                      signature
-                        ? { fontFamily: '"Caveat", cursive', fontWeight: 700 }
-                        : undefined
-                    }
-                    value={signature}
-                    onChange={(e) => setSignature(e.target.value)}
-                    placeholder="Type your full name to sign"
-                    autoComplete="name"
-                  />
-                </div>
-                <div className="mt-2 flex items-baseline justify-between gap-4">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#6b7280]">
-                    Signature
-                  </span>
-                  <span className="text-[11px] uppercase tracking-wider text-[#9aa4b2]">
-                    {proposalDateLabel()}
-                  </span>
-                </div>
-                <p className="mt-4 max-w-3xl text-xs leading-relaxed text-[#6b7280]">
-                  Typing your name is your electronic signature. We record it
-                  with the date, time and IP address as proof of acceptance.
-                </p>
-                {/* Said here, at the moment of signing, because accept.ts texts
-                    the number on the quote straight away. The Privacy Policy
-                    holds the full SMS terms; this is the line nobody has to
-                    open a link to read. */}
-                <p className="mt-2 max-w-3xl text-xs leading-relaxed text-[#6b7280]">
-                  You&rsquo;ll get a welcome text from us at {PHONE_DISPLAY}.
-                  Msg &amp; data rates may apply. Reply STOP to opt out.
-                </p>
-              </div>
             </section>
 
             {formError && (
@@ -1241,16 +1249,16 @@ export const ApprovePage = () => {
               <button
                 onClick={submit}
                 disabled={!canSubmit || busy}
-                className={`flex h-[52px] w-full items-center justify-center gap-3 rounded-[10px] bg-[#1669AE] px-6 text-[16px] font-semibold text-white transition-colors hover:bg-[#135d9b] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-[#1669AE] ${QUOTE_FOCUS}`}
+                className={`flex h-[52px] w-full items-center justify-center gap-3 rounded-[10px] bg-[#1669AE] px-6 text-[16px] font-semibold text-white sm:ml-auto sm:h-12 sm:w-fit transition-colors hover:bg-[#135d9b] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-[#1669AE] ${QUOTE_FOCUS}`}
               >
                 {busy ? (
                   <LoaderCircle className="h-5 w-5 animate-spin" />
                 ) : null}
-                {busy ? "Confirming…" : `Accept and start service`}
+                {busy ? "Confirming…" : "Submit and confirm"}
               </button>
             )}
             {!pricingStale && !canSubmit && (
-              <p className="mt-2 text-center text-xs text-[#6b7280]">
+              <p className="mt-2 text-center text-xs text-[#6b7280] sm:text-right">
                 {needsEmail && !emailOk
                   ? "Add your email, tick the box and type your name to continue."
                   : "Tick the box and type your name to continue."}
