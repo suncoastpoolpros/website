@@ -40,33 +40,24 @@ const build = (origin: string, word: string, token: string, number?: number | nu
   return `${origin.replace(/\/$/, '')}/${word}-${prefix}${encodeURIComponent(token)}`;
 };
 
-/** The texting link: leads with the breakdown, for a lead who has read nothing. */
+/** The texting link. Both links open the same one-page quote. */
 export const quoteUrl = (origin: string, token: string, number?: number | null): string =>
   build(origin, 'quote', token, number);
 
-/** The emailed link: leads with the plans, alongside the PDF that explains them. */
+/** The emailed link. */
 export const approveUrl = (origin: string, token: string, number?: number | null): string =>
   build(origin, 'approve', token, number);
 
-/**
- * Which screen a link asks for first.
- *
- * 'unspecified' is the legacy ?t= form, which predates the distinction and
- * carries no opinion — the page falls back to how the quote was delivered. The
- * two new shapes are explicit and WIN over that, so a link says what it does.
- */
-export type LinkLead = 'breakdown' | 'plans' | 'unspecified';
-
-export type ParsedQuoteLink = { token: string; lead: LinkLead };
+export type ParsedQuoteLink = { token: string };
 
 /**
  * Read a quote link back out of a URL.
  *
  * Handles all three shapes:
- *   /quote-1001-k7m2p9x     → breakdown
- *   /approve-1001-k7m2p9x   → plans
- *   /approve/?t=<token>     → unspecified (legacy, and permanent — these are
- *                             sitting in inboxes and cannot be reissued)
+ *   /quote-1001-k7m2p9x
+ *   /approve-1001-k7m2p9x
+ *   /approve/?t=<token>     (legacy, and permanent: these are sitting in
+ *                            inboxes and cannot be reissued)
  *
  * THE NUMBER IS ONLY STRIPPED WHEN WHAT FOLLOWS IS A VALID SHORT TOKEN. A legacy
  * base64url token can itself begin with digits and a dash ("123-aBc…"), and
@@ -74,34 +65,37 @@ export type ParsedQuoteLink = { token: string; lead: LinkLead };
  * truncate it into a token that doesn't exist. Checking the shape of the
  * remainder disambiguates the two without guessing: a legacy token is 43
  * characters, so it can never be mistaken for the 7-character kind.
+ *
+ * SELF-CONTAINED ON PURPOSE: nothing outside this function is referenced. Its
+ * source text is also inlined into the quote page's <head>, where it starts
+ * the quote request before any script file has arrived (see quotePrefetch.ts),
+ * and a function that leaned on a module constant would not survive that. So
+ * the short-token test is written out here as a pattern: TOKEN_ALPHABET, exactly
+ * TOKEN_LENGTH times. scripts/check-mirrors.mjs fails the build if the three
+ * ever disagree.
  */
 export const parseQuoteLink = (pathname: string, search: string): ParsedQuoteLink | null => {
+  const short = /^[0123456789abcdefghjkmnpqrstvwxyz]{7}$/;
   const legacy = new URLSearchParams(search).get('t');
-  if (legacy) return { token: legacy, lead: 'unspecified' };
+  if (legacy) return { token: legacy };
 
-  const m = /^\/(quote|approve)-(.+?)\/?$/.exec(pathname);
+  const m = /^\/(?:quote|approve)-(.+?)\/?$/.exec(pathname);
   if (!m) return null;
-  const lead: LinkLead = m[1] === 'quote' ? 'breakdown' : 'plans';
 
-  /**
-   * decodeURIComponent throws URIError on a malformed escape ("/quote-%"), and
-   * this function is called DURING RENDER — in App.tsx's catch-all and again in
-   * ApprovePage. An uncaught throw there blanks the page completely, which any
-   * passer-by could trigger by mangling a URL. A malformed escape is not a token
-   * we would ever issue, so falling back to the raw text simply lands on the
-   * honest "we couldn't find that quote" screen.
-   */
+  // decodeURIComponent throws on a malformed escape ("/quote-%"), and this runs
+  // DURING RENDER: an uncaught throw would blank the page for anyone who
+  // mangles a URL. The raw text simply lands on "we couldn't find that quote".
   let rest: string;
   try {
-    rest = decodeURIComponent(m[2]);
+    rest = decodeURIComponent(m[1]);
   } catch {
-    rest = m[2];
+    rest = m[1];
   }
   const numbered = /^(\d+)-(.+)$/.exec(rest);
-  if (numbered && isShortToken(numbered[2].toLowerCase())) rest = numbered[2];
+  if (numbered && short.test(numbered[2].toLowerCase())) rest = numbered[2];
 
-  // Lowercased only when it IS a short token, so a link that came back
-  // capitalised still resolves while a case-sensitive legacy token is untouched.
-  const token = isShortToken(rest.toLowerCase()) ? rest.toLowerCase() : rest;
-  return token ? { token, lead } : null;
+  // Short tokens are case-insensitive (someone retyping a texted link may hit
+  // caps lock); legacy ones are base64url and case-SENSITIVE, so leave those.
+  const token = short.test(rest.toLowerCase()) ? rest.toLowerCase() : rest;
+  return token ? { token } : null;
 };

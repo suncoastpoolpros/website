@@ -176,7 +176,7 @@ export const EmailReview = ({
             />
             <Field
               id="er-greeting"
-              label="Greeting"
+              label="Heading"
               value={greetingValue}
               placeholder={preview.defaultGreeting}
               onChange={(v) => edit('greeting', v)}

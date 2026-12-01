@@ -2,9 +2,19 @@ import { Download, LoaderCircle } from "lucide-react";
 import { PHONE_DISPLAY, PHONE_HREF } from "@/lib/contact";
 
 /*
- * The pieces the quote page and the confirm-and-sign screen share, so the two
- * read as one site: the letterhead across the top, and the download link.
+ * The pieces every screen of a quote shares (loading, the proposal, confirm
+ * and sign, accepted, errors), so they read as one page that fills in rather
+ * than as screens swapping: the letterhead, the column, the loading
+ * placeholder and the download link.
  */
+
+/** The white page every quote screen sits on. */
+export const QUOTE_PAGE =
+  "force-static-motion min-h-dvh bg-white font-sans text-[#0a1628] antialiased";
+
+/** The reading column under the letterhead. */
+export const QUOTE_COLUMN =
+  "mx-auto w-full max-w-[760px] px-4 pb-[calc(48px+env(safe-area-inset-bottom))] pt-9 sm:max-w-[880px] sm:px-6 sm:pb-[calc(64px+env(safe-area-inset-bottom))] sm:pt-[52px]";
 
 export const QUOTE_FOCUS =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1669AE]";
@@ -61,4 +71,37 @@ export const DownloadProposalButton = ({
     )}
     <span className="hidden sm:inline">{pdfState === "working" ? "Preparing your PDF…" : "Download full proposal"}</span>
   </button>
+);
+
+const Bar = ({ className }: { className: string }) => <div className={`rounded-[6px] bg-[#eef1f5] ${className}`} />;
+
+/**
+ * What stands in for the proposal while it loads: the same column with quiet
+ * blocks where the title, the details and the first sections will be. This is
+ * also what the prerendered HTML carries, so it is on screen before any script
+ * runs, and the proposal then fills in underneath a header that never moves.
+ * No spinner and no animation: nothing here should catch the eye.
+ */
+export const QuoteSkeleton = () => (
+  <main className={QUOTE_COLUMN} aria-busy="true">
+    <h1 className="sr-only">Your proposal</h1>
+    <p role="status" className="sr-only">
+      Loading your proposal…
+    </p>
+    <div aria-hidden="true">
+      <Bar className="h-[13px] w-[124px]" />
+      <Bar className="mt-3 h-[34px] w-[62%] max-w-[300px]" />
+      <Bar className="mt-3.5 h-4 w-[84%] max-w-[380px]" />
+      <div className="mt-8 border-t border-[#e6e9ee] pt-6 sm:mt-10 sm:pt-7">
+        <Bar className="h-4 w-[150px]" />
+        <Bar className="mt-2.5 h-4 w-[240px] max-w-[80%]" />
+        <Bar className="mt-2.5 h-4 w-[190px] max-w-[64%]" />
+      </div>
+      <div className="mt-10 h-[150px] rounded-[12px] bg-[#f6f8fb] sm:mt-12 sm:h-[132px]" />
+      <Bar className="mt-[52px] h-6 w-[230px] max-w-[70%] sm:mt-14" />
+      <Bar className="mt-6 h-4 w-full" />
+      <Bar className="mt-2.5 h-4 w-[92%]" />
+      <Bar className="mt-2.5 h-4 w-[78%]" />
+    </div>
+  </main>
 );

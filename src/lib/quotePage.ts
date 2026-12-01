@@ -39,7 +39,7 @@ export type ScopeBullet =
 export type ScopeBlock = { kind: 'p'; text: string } | { kind: 'ul'; items: ScopeBullet[] };
 
 /** A colon-less bullet up to this length is set in weight. */
-export const SCOPE_STRONG_LIMIT = 90;
+const SCOPE_STRONG_LIMIT = 90;
 
 const BULLET = /^[•·▪-]\s*/;
 

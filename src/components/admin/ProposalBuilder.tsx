@@ -67,7 +67,7 @@ import {
   type JobKind,
 } from "./jobKinds";
 import { ADDON_PRESETS } from "./addonPresets";
-import { defaultPriceConditions } from "./proposalTerms";
+import { defaultPriceConditions, isDefaultPriceConditions } from "./proposalTerms";
 import {
   benefitsFootnote,
   BENEFITS_HEADING,
@@ -83,7 +83,6 @@ import {
   includedExtras,
 } from "./includedExtras";
 import {
-  ANNUAL_MONTHS_CHARGED,
   PRESET_VERSION,
   buildTiers,
   syncFilterService,
@@ -338,9 +337,7 @@ export const ProposalBuilder = ({
   const setJobKind = (kind: JobKind) =>
     setData((p) => {
       const now = p.proposal.priceConditions ?? "";
-      const untouched =
-        now.trim() === "" ||
-        now === defaultPriceConditions(jobKindOf(p.proposal.jobKind));
+      const untouched = isDefaultPriceConditions(now);
       return {
         ...p,
         proposal: {
@@ -609,9 +606,19 @@ export const ProposalBuilder = ({
    * to, or a service address to save against. Neither path can produce a row
    * that is blank in the list.
    */
+  /*
+   * AN UNFILLED TEMPLATE PLACEHOLDER BLOCKS SENDING. "[equipment, e.g. pump,
+   * filter…]" is an instruction to the operator, and it reached the customer
+   * word for word, on the page and in the PDF, as an obviously unfinished
+   * quote. It was a warning; now it is a stop, on both ways out.
+   */
+  const placeholdersFilled = scopePlaceholders.length === 0;
   const canSend = useMemo(
-    () => EMAIL_RE.test(data.customer.email.trim()) && filterAnswered,
-    [data.customer.email, filterAnswered],
+    () =>
+      EMAIL_RE.test(data.customer.email.trim()) &&
+      filterAnswered &&
+      placeholdersFilled,
+    [data.customer.email, filterAnswered, placeholdersFilled],
   );
 
   /**
@@ -620,8 +627,11 @@ export const ProposalBuilder = ({
    * unquotable.
    */
   const canSaveLink = useMemo(
-    () => data.customer.address.trim() !== "" && filterAnswered,
-    [data.customer.address, filterAnswered],
+    () =>
+      data.customer.address.trim() !== "" &&
+      filterAnswered &&
+      placeholdersFilled,
+    [data.customer.address, filterAnswered, placeholdersFilled],
   );
 
   /**
@@ -1398,9 +1408,8 @@ export const ProposalBuilder = ({
                 />
               </FieldShell>
               <p className="-mt-2 text-xs text-gray-500">
-                Appears at the top of the email, under the greeting and above
-                the plan options. The PDF is the formal document and stays
-                clean.
+                Appears in the email, under the heading and above the main
+                paragraph. The PDF is the formal document and stays clean.
               </p>
               {data.proposal.emailNote.trim() && (
                 <div className="rounded-xl border border-white/10 bg-white/5 p-4">
@@ -1830,9 +1839,9 @@ export const ProposalBuilder = ({
                 <p className="flex items-start gap-2 rounded-xl border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-xs leading-relaxed text-amber-200">
                   <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                   <span>
-                    Unfilled placeholder{scopePlaceholders.length > 1 ? "s" : ""}{" "}
-                    still in the scope: {scopePlaceholders.join(", ")}. The
-                    customer sees these exactly as written.
+                    Replace {scopePlaceholders.length > 1 ? "these placeholders" : "this placeholder"}{" "}
+                    in the scope before sending: {scopePlaceholders.join(", ")}.
+                    The customer would see {scopePlaceholders.length > 1 ? "them" : "it"} exactly as written.
                   </span>
                 </p>
               )}
@@ -2262,7 +2271,9 @@ export const ProposalBuilder = ({
               <p className="mt-2 shrink-0 text-center text-xs text-gray-500">
                 {!filterAnswered
                   ? `Answer “${inclusionQuestion(data.pool.filterType)}” to send.`
-                  : "Enter a valid email address to send."}
+                  : !placeholdersFilled
+                    ? "Replace the [bracketed] placeholder in the scope to send."
+                    : "Enter a valid email address to send."}
               </p>
             )}
 
@@ -2295,7 +2306,9 @@ export const ProposalBuilder = ({
               <p className="mt-2 shrink-0 text-center text-xs text-gray-500">
                 {!filterAnswered
                   ? "Answer the filter question to create a link."
-                  : "Enter the service address to create a link."}
+                  : !placeholdersFilled
+                    ? "Replace the [bracketed] placeholder in the scope to create a link."
+                    : "Enter the service address to create a link."}
               </p>
             )}
           </div>

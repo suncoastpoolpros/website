@@ -231,12 +231,11 @@ const BIZ = {
   phoneDisplay: '(727) 295-3621',
   phoneHref: 'tel:+17272953621',
   websiteDisplay: 'suncoastpoolpros.com',
-  websiteHref: 'https://www.suncoastpoolpros.com',
-  logo: 'https://suncoastpoolpros.com/email-logo.png',
-  address: '1701 Central Ave, Unit 279 · St. Petersburg, FL 33713',
-  hours: 'Mon to Sat, 8 AM to 6 PM',
-  serviceAgreementHref: 'https://suncoastpoolpros.com/service-agreement',
-  serviceAgreementDisplay: 'suncoastpoolpros.com/service-agreement',
+  websiteHref: 'https://suncoastpoolpros.com',
+  email: 'service@suncoastpoolpros.com',
+  // The wave mark as a PNG (mail apps do not show SVG), 88x56 for a 44x28 slot.
+  // Images in public/ are cached for a year: a new logo is a NEW file name.
+  mark: 'https://suncoastpoolpros.com/email-mark-v1.png',
 };
 
 // The Suncoast Difference, the value stack and the plan cards used to be
@@ -245,9 +244,6 @@ const BIZ = {
 // are gone rather than left to rot. They live once, in src/components/admin/,
 // and reach the customer through the PDF and the approve page.
 
-
-const hasTiers = (p: SendProposalPayload): boolean =>
-  p.proposal?.pricingMode === 'tiers' && (p.proposal?.tiers?.length ?? 0) > 0;
 
 /**
  * The subject line.
@@ -269,7 +265,7 @@ export const proposalSubject = (p: SendProposalPayload): string => {
   const override = safe(String(p.overrides?.subject ?? '').trim(), 160);
   if (override) return override;
   const n = proposalNumberOrNull(p.proposalNumber);
-  return `Your pool service proposal${n ? ` #${n}` : ''}`;
+  return `Your pool service proposal${n ? ` (#${n})` : ''}`;
 };
 
 // Exported (not just module-local) so the email can be rendered and eyeballed
@@ -307,7 +303,8 @@ export const composeProposalEmail = (
   const proposalNumber = proposalNumberOrNull(p.proposalNumber);
   const name = safe(String(p.customer?.name ?? '').trim(), 120);
   /**
-   * "Hello Jonathan," when we know a first name; "Hello," when we don't.
+   * The first name the heading uses ("Your proposal is ready, Jonathan"), or
+   * none, in which case the heading simply reads "Your proposal is ready".
    *
    * The no-name case is common now, not an edge: a quote can be saved from an
    * address alone, which is the whole point of the texted-lead flow. It used to
@@ -354,139 +351,151 @@ export const composeProposalEmail = (
       : nameMode === 'person'
         ? firstNameOf(explicitFirst)
         : firstNameOf(name);
-  const defaultGreeting = greetName ? `Hello ${greetName},` : 'Hello,';
-  // A blank override means "nothing typed", not "no greeting" — an email that
-  // opens on the customer's own note with no salutation reads as a fragment.
-  const greeting = safe(String(p.overrides?.greeting ?? '').trim(), 120) || defaultGreeting;
-  // Email only — deliberately absent from the PDF, which is the formal document.
+  /**
+   * The heading: "Your proposal is ready, Doug", or without the name for a
+   * company or when there is no first name to use.
+   *
+   * It is the line the review step lets the operator reword (the field is
+   * still called `greeting` on the wire, from when this was "Hello Doug,").
+   * A blank override means "nothing typed", not "no heading".
+   */
+  const defaultGreeting = greetName ? `Your proposal is ready, ${greetName}` : 'Your proposal is ready';
+  const heading = safe(String(p.overrides?.greeting ?? '').trim(), 120) || defaultGreeting;
+  // Email only: deliberately absent from the PDF, which is the formal document.
   const emailNote = safe(String(p.proposal?.emailNote ?? '').trim(), FIELD_MAX);
   const emailNoteParas = emailNote.split(/\n{2,}/).map((x) => x.trim()).filter(Boolean);
-  const numberLabel = proposalNumber ? `Proposal #${proposalNumber}` : 'Your proposal';
-
+  const numberLabel = proposalNumber ? `Proposal #${proposalNumber}` : '';
   /**
    * Without a link there is no way in but the attachment, so the email has to
    * fall back to the reply-to-accept route it always had. Storage being down
    * must never cost the customer a way to say yes.
    */
   const hasLink = acceptLink !== '';
-  /**
-   * "Choose your plan" is only true when the proposal offers more than one. On
-   * a single-price proposal there is nothing to choose, and telling someone to
-   * pick a plan they were never given is the same class of error as promising a
-   * salt cell to a chlorine pool.
-   */
-  const choose = hasTiers(p) ? 'choose your plan and ' : '';
+
+  // No price anywhere in this email: the price lives in the proposal.
+  const body = hasLink
+    ? `Thanks for the chance to quote your pool service. Your proposal covers the scope of work, what’s included in your rate, and the price. When you’re ready, you can approve it from the same page and we’ll be in touch to schedule.`
+    : `Thanks for the chance to quote your pool service. Your proposal is attached to this email as a PDF. It covers the scope of work, what’s included in your rate, and the price.`;
+  const pdfNote = hasLink
+    ? 'A PDF copy is attached to this email.'
+    : `To accept, reply “APPROVED” to this email and we’ll be in touch to schedule.`;
+  const questions = `Questions? Reply to this email or text ${BIZ.phoneDisplay}.`;
 
   const text = [
-    greeting,
-    ``,
-    ...(emailNoteParas.length ? [...emailNoteParas, ``] : []),
-    `We appreciate the opportunity to quote your pool service.`,
-    ``,
-    `Your proposal is ready. It covers the scope of the work, what's included in your rate, and what it costs.`,
-    ``,
-    ...(hasLink
-      ? [
-          `When you're ready to move forward, you can ${choose}approve it from the same link, and we'll be in touch to schedule.`,
-          ``,
-          `Read it here: ${acceptLink}`,
-          ``,
-          `A copy is attached to this email as a PDF.`,
-        ]
-      : [
-          `It's attached to this email as a PDF.`,
-          ``,
-          `To accept, simply reply "APPROVED" to this email and we'll be in touch to schedule.`,
-        ]),
-    ``,
-    `Questions? Just reply to this message.`,
-    ``,
-    `Suncoast Pool Pros`,
-    `${BIZ.phoneDisplay} · ${BIZ.websiteDisplay}`,
-  ]
-    .filter((line) => line !== '')
-    .join('\n');
-
-  /**
-   * The one control in the email, in brand blue #1669AE — the same solid the
-   * site's buttons use.
-   *
-   * SOLID, not the site's blue gradient. Gradients are unreliable across mail
-   * clients and Outlook drops them to a bare background colour, so the single
-   * thing this email exists to get clicked would render differently per inbox.
-   *
-   * The <td> repeats the colour as a fallback for clients that strip background
-   * off an <a>, and this is built OUTSIDE the html template so the reasoning
-   * lives in a TypeScript comment rather than an HTML one — an HTML comment
-   * here would be sent to every customer.
-   */
-  const button = hasLink
-    ? `<tr><td style="padding:0 28px 6px 28px;" align="center">
-          <table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="border-radius:10px;background:#1669AE;">
-            <a href="${escapeHtml(acceptLink)}" style="display:inline-block;background:#1669AE;color:#ffffff;font-size:16px;font-weight:700;text-decoration:none;padding:14px 30px;border-radius:10px;">View your proposal</a>
-          </td></tr></table>
-        </td></tr>`
-    : '';
+    heading,
+    ...emailNoteParas,
+    body,
+    ...(hasLink ? [`View your proposal:\n${acceptLink}`] : []),
+    pdfNote,
+    questions,
+    `${BIZ.name}\n${BIZ.phoneDisplay}  |  ${BIZ.email}\n${BIZ.websiteDisplay}`,
+  ].join('\n\n');
 
   /*
-   * FLUID, NOT 560px FIXED. The card is 100% wide up to 560px, so a phone
-   * shows it at the screen's width with the type at its real size. Fixed at
-   * 560px it was wider than every phone, and mail apps either shrank the whole
-   * message to fit or scrolled it sideways. Outlook on Windows ignores
-   * max-width, so it gets a 560px table of its own (the [if mso] wrapper).
+   * THE HTML. Tables and inline styles throughout, because that is what mail
+   * apps honour; the one <style> block holds only the phone rules, and the
+   * email still fits and reads properly where a mail app throws that block
+   * away (the Gmail app does for non-Gmail accounts).
    *
-   * NO HTML COMMENTS in here except that wrapper: anything else is sent to
-   * the customer in the message source. Layout notes belong in this comment.
-   * The caption under the button and the "Questions?" line are centred to
-   * match the button; body copy stays left-aligned.
+   * FLUID, NOT 560px FIXED. The card is 100% wide up to 560px. Outlook on
+   * Windows ignores max-width, so it gets a 560px table of its own: the
+   * [if mso] wrapper.
+   *
+   * THE HEADER NEVER FORCES THE CARD WIDER THAN THE SCREEN. At normal widths
+   * it is one line. Squeezed (a 320px phone in a mail app that ignores the
+   * phone rules, or a six-digit proposal number), the business name and the
+   * word "Proposal" may fold onto a second line rather than push the card
+   * sideways; "#1017" itself never breaks. With the phone rules applied, the
+   * word "Proposal" drops below 380px and the number alone remains.
+   *
+   * THE LOGO is a PNG at a permanent address (mail apps do not show SVG, and
+   * images in public/ are cached for a year, so a new logo means a new file
+   * name, never a changed file). The name beside it is live text, so it still
+   * shows when a mail app is holding images back.
+   *
+   * THE BUTTON is solid brand blue #1669AE, the quote page's own. Outlook on
+   * Windows draws its own rounded button from the VML block, since it ignores
+   * the padding and radius of a link.
+   *
+   * NO HTML COMMENTS except those Outlook wrappers: anything else is sent to
+   * the customer in the message source. Notes belong in this comment.
    */
+  const FONT = `-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif`;
+  const para = (t: string, last = false): string =>
+    `<p style="margin:0 0 ${last ? 0 : 16}px 0;font-family:${FONT};font-size:16px;line-height:1.6;color:#374151;">${escapeHtml(t)}</p>`;
+  const link = escapeHtml(acceptLink);
+  const button = hasLink
+    ? `<tr><td class="sc-row" align="center" style="padding:24px 32px 0 32px;">
+          <!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="${link}" style="height:48px;v-text-anchor:middle;width:230px;" arcsize="21%" stroke="f" fillcolor="#1669AE"><w:anchorlock/><center style="color:#ffffff;font-family:'Segoe UI',Arial,sans-serif;font-size:16px;font-weight:600;">View your proposal</center></v:roundrect><![endif]-->
+          <!--[if !mso]><!-- --><table role="presentation" class="sc-btn-wrap" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto;"><tr><td align="center" bgcolor="#1669AE" style="border-radius:10px;background:#1669AE;">
+            <a href="${link}" class="sc-btn" style="display:inline-block;height:48px;line-height:48px;padding:0 28px;border-radius:10px;background:#1669AE;font-family:${FONT};font-size:16px;font-weight:600;color:#ffffff;text-decoration:none;white-space:nowrap;">View your proposal</a>
+          </td></tr></table><!--<![endif]-->
+        </td></tr>`
+    : '';
+  const quiet = 'color:#8a95a3;text-decoration:none;';
   const html = `
 <!doctype html>
-<html>
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
-<body style="margin:0;padding:0;background:#eef2f7;">
-  <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#eef2f7;">${escapeHtml(
-    numberLabel,
-  )} from Suncoast Pool Pros: your rate and the full scope, ready to read.</div>
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef2f7;padding:28px 12px;">
-    <tr><td align="center">
-      <!--[if mso]><table role="presentation" width="560" align="center" cellpadding="0" cellspacing="0"><tr><td><![endif]-->
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;max-width:560px;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e3e8ef;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;">
-        <tr><td style="background:#0a1628;padding:22px 28px;">
-          <div style="font-size:12px;letter-spacing:0.16em;text-transform:uppercase;color:#9fb3c8;font-weight:700;">Suncoast Pool Pros</div>
-          <div style="font-size:22px;font-weight:800;color:#ffffff;margin-top:6px;">${escapeHtml(numberLabel)}</div>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="supported-color-schemes" content="light">
+<style>
+@media only screen and (max-width:480px){
+.sc-outer{padding:16px 12px 24px 12px !important}
+.sc-row{padding-left:22px !important;padding-right:22px !important}
+.sc-head{padding-top:18px !important;padding-bottom:18px !important}
+.sc-top{padding-top:26px !important}
+.sc-h1{font-size:22px !important}
+.sc-name{font-size:15px !important}
+.sc-num{font-size:11px !important;padding-left:8px !important}
+.sc-btn-wrap{width:100% !important}
+.sc-btn{display:block !important;height:50px !important;line-height:50px !important;padding:0 !important;text-align:center !important}
+}
+@media only screen and (max-width:379px){
+.sc-word{display:none !important}
+}
+</style>
+</head>
+<body style="margin:0;padding:0;background:#f4f6f9;">
+  <div style="display:none;max-height:0;max-width:0;overflow:hidden;opacity:0;font-size:1px;line-height:1px;color:#f4f6f9;">Your proposal from Suncoast Pool Pros is ready to view.${'&nbsp;&zwnj;'.repeat(60)}</div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f4f6f9" style="background:#f4f6f9;">
+    <tr><td class="sc-outer" align="center" style="padding:32px 12px;">
+      <!--[if mso]><table role="presentation" width="560" align="center" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:560px;background:#ffffff;border:1px solid #e6e9ee;border-radius:12px;border-collapse:separate;">
+        <tr><td class="sc-row sc-head" style="padding:22px 32px;border-bottom:1px solid #e6e9ee;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+            <td align="left" valign="middle">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+                <td valign="middle" style="padding-right:10px;"><a href="${BIZ.websiteHref}" style="color:#0a1628;text-decoration:none;"><img src="${BIZ.mark}" width="44" height="28" alt="Suncoast Pool Pros" style="display:block;border:0;width:44px;height:28px;font-family:${FONT};font-size:10px;line-height:14px;font-weight:700;color:#0a1628;"></a></td>
+                <td valign="middle" class="sc-name" style="font-family:${FONT};font-size:16px;line-height:1.2;font-weight:700;color:#0a1628;"><a href="${BIZ.websiteHref}" style="color:#0a1628;text-decoration:none;">Suncoast Pool Pros</a></td>
+              </tr></table>
+            </td>
+            ${
+              numberLabel
+                ? `<td align="right" valign="middle" class="sc-num" style="padding-left:12px;font-family:${FONT};font-size:12px;line-height:1.2;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#5b6676;"><span class="sc-word">Proposal </span><span style="white-space:nowrap;">#${proposalNumber}</span></td>`
+                : ''
+            }
+          </tr></table>
         </td></tr>
-        <tr><td style="padding:26px 28px 4px 28px;">
-          <p style="margin:0 0 14px 0;font-size:16px;line-height:1.6;color:#0a1628;">${escapeHtml(greeting)}</p>
-          ${emailNoteParas
-            .map(
-              (para) =>
-                `<p style="margin:0 0 14px 0;font-size:15px;line-height:1.65;color:#374151;">${escapeHtml(para)}</p>`,
-            )
-            .join('')}
-          <p style="margin:0 0 14px 0;font-size:15px;line-height:1.65;color:#374151;">We appreciate the opportunity to quote your pool service.</p>
-          <p style="margin:0 0 20px 0;font-size:15px;line-height:1.65;color:#374151;">${
-            hasLink
-              ? `Your proposal is ready. It covers the scope of the work, what&rsquo;s included in your rate, and what it costs. When you&rsquo;re ready to move forward, you can ${choose}approve it from the same link, and we&rsquo;ll be in touch to schedule.`
-              : `Your proposal is attached to this email as a PDF. It covers the scope of the work, what&rsquo;s included in your rate, and what it costs.`
-          }</p>
+        <tr><td class="sc-row sc-top" style="padding:32px 32px 0 32px;">
+          <h1 class="sc-h1" style="margin:0 0 16px 0;font-family:${FONT};font-size:24px;line-height:1.25;font-weight:700;color:#0a1628;">${escapeHtml(heading)}</h1>
+          ${emailNoteParas.map((t) => para(t)).join('')}
+          ${para(body, true)}
         </td></tr>
         ${button}
-        <tr><td style="padding:18px 28px 26px 28px;">
-          <p style="margin:0;font-size:13px;line-height:1.6;color:#6b7280;text-align:center;">${
-            hasLink
-              ? '<span style="font-size:15px;">📎</span>&nbsp;&nbsp;A copy is attached to this email as a PDF.'
-              : 'To accept, simply reply &ldquo;APPROVED&rdquo; to this email and we&rsquo;ll be in touch to schedule.'
-          }</p>
-        </td></tr>
-        <tr><td style="padding:16px 28px 22px 28px;border-top:1px solid #eef2f7;">
-          <p style="margin:0;font-size:13px;line-height:1.6;color:#6b7280;text-align:center;">Questions? Just reply to this message.</p>
-        </td></tr>
+        <tr><td class="sc-row" align="center" style="padding:${hasLink ? 8 : 24}px 32px 30px 32px;font-family:${FONT};font-size:13px;line-height:1.6;color:#5b6676;">${escapeHtml(pdfNote)}</td></tr>
+        <tr><td class="sc-row" align="center" bgcolor="#fafbfc" style="padding:18px 32px;border-top:1px solid #e6e9ee;background:#fafbfc;border-radius:0 0 11px 11px;font-family:${FONT};font-size:14px;line-height:1.6;color:#374151;">Questions? Reply to this email or text <a href="${BIZ.phoneHref}" style="color:#0a1628;font-weight:600;text-decoration:none;white-space:nowrap;">${escapeHtml(BIZ.phoneDisplay)}</a>.</td></tr>
       </table>
       <!--[if mso]></td></tr></table><![endif]-->
-      <div style="font-size:12px;color:#9aa4b2;margin-top:14px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;">
-        Suncoast Pool Pros &middot; ${escapeHtml(BIZ.phoneDisplay)} &middot; ${escapeHtml(BIZ.websiteDisplay)}
-      </div>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:560px;">
+        <tr><td align="center" style="padding:18px 12px 0 12px;font-family:${FONT};font-size:12px;line-height:1.7;color:#8a95a3;">
+          Suncoast Pool Pros<br>
+          <a href="${BIZ.phoneHref}" style="${quiet}white-space:nowrap;">${escapeHtml(BIZ.phoneDisplay)}</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a href="mailto:${BIZ.email}" style="${quiet}">${BIZ.email}</a><br>
+          <a href="${BIZ.websiteHref}" style="${quiet}">${BIZ.websiteDisplay}</a>
+        </td></tr>
+      </table>
     </td></tr>
   </table>
 </body>

@@ -15,10 +15,10 @@
 /api/*  /api/:splat  200
 
 # Quote links. Both rewrite (200, URL unchanged in the bar) to the prerendered
-# approve page, which reads the token and the leading word out of the path:
-#   /quote-1001-k7m2p9x    texted  — opens on the breakdown
-#   /approve-1001-k7m2p9x  emailed — opens on the plans
-# Same secret in both; the word only chooses the first screen.
+# approve page, which reads the token out of the path:
+#   /quote-1001-k7m2p9x    the link in a text
+#   /approve-1001-k7m2p9x  the link in an email
+# Same secret in both, and both open the same one-page quote.
 #
 # These need rules because they are not real routes — there is no
 # dist/quote-1001-k7m2p9x/index.html and never could be, one per quote. This is

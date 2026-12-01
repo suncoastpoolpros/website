@@ -20,9 +20,11 @@
  * priced from an address is the case this builder exists for. So "the condition
  * we quoted" would be a fiction on exactly the quotes that need this most.
  *
- * Hence "assumes the pool is clean and balanced when service begins" rather
- * than any claim about what we saw. It is true whether we surveyed it, glanced
- * at a photo, or only had the address.
+ * Hence "the condition your pool was in when we saw it, or as it was described
+ * to us": true whether we surveyed it, glanced at a photo, or only had the
+ * owner's word and the address. And it names the common case, a pool turning
+ * green while the quote waits, so the reader recognises it as their own risk
+ * rather than as fine print.
  *
  * Backed by the Service Agreement, which excludes "Green-to-Clean recoveries or
  * heavy debris removal required due to … pool neglect prior to start of
@@ -32,11 +34,11 @@
  * promptly, which an invented deadline never does.
  */
 export const PRICING_CONDITION_TERM =
-  'This pricing assumes the pool is clean and in balanced condition when service begins. If it is not — whether it has slipped while the proposal was open, or was not in that condition when we quoted — bringing it up to standard is quoted separately, and always before any work starts.';
+  "This quote is based on the condition your pool was in when we saw it, or as it was described to us. If that changes before service begins, for example the pool turns green while the quote is waiting, we'll quote the cleanup separately and won't start until you've approved it.";
 
 /** The same point, tightened for the PDF, where it sits under the plan terms. */
 export const PRICING_CONDITION_TERM_SHORT =
-  'Pricing assumes the pool is clean and in balanced condition when service begins; bringing a pool up to that standard is quoted separately, and always before any work starts.';
+  "This quote is based on your pool's condition when we saw it, or as it was described to us. If that changes before service begins, we'll quote the cleanup separately and won't start until you've approved it.";
 
 /**
  * The quote page's "Please note" box, as seeded for a new proposal. Recurring
@@ -44,7 +46,17 @@ export const PRICING_CONDITION_TERM_SHORT =
  * to state. Editable per quote, and blank hides the box.
  */
 export const PRICE_CONDITIONS_RECURRING =
-  "Price assumes your pool is clear and swim-ready when we start. If it has turned green by then, we'll quote the clean-up first.";
+  "Price assumes your pool is clear and swim-ready when we start. If it has turned green by then, we'll quote the cleanup first.";
 
 export const defaultPriceConditions = (kind: string): string =>
   kind === 'recurring' ? PRICE_CONDITIONS_RECURRING : '';
+
+/**
+ * Is this "Please note" text a default nobody has edited? Includes the
+ * earlier wording ("clean-up"), which drafts in progress may still carry, so
+ * changing the job type still swaps or clears it instead of keeping it.
+ */
+export const isDefaultPriceConditions = (text: string): boolean =>
+  text.trim() === "" ||
+  text === PRICE_CONDITIONS_RECURRING ||
+  text === "Price assumes your pool is clear and swim-ready when we start. If it has turned green by then, we'll quote the clean-up first.";

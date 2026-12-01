@@ -50,7 +50,6 @@ import {
   extrasIntroFor,
   EXTRAS_COL_YOURS,
   EXTRAS_HEADING,
-  EXTRAS_INCLUDED_LABEL,
   EXTRAS_NOTE,
   includedExtras,
 } from "./includedExtras";
@@ -274,7 +273,6 @@ const styles = StyleSheet.create({
   },
 
   // ----- Scope -----
-  scopeIntro: { fontSize: 8.5, color: INK, marginBottom: 5, lineHeight: 1.35 },
   scopePara: { fontSize: 8.5, color: INK, marginBottom: 5, lineHeight: 1.35 },
   scopeBullet: { fontSize: 8.5, color: INK, marginBottom: 3, lineHeight: 1.35 },
   scopeBulletDot: { color: BRAND_BLUE },
@@ -562,7 +560,6 @@ const TierCard = ({
   cadence?: string;
 }) => {
   const split = splitTierIncludes(tier, baseIncludes);
-  const items = [...split.shared, ...split.extras];
   // Print shows only what this plan ADDS; the base card carries the rest and
   // sits immediately to its left, so the reference is never a forward one.
   const shown = split.extras.length ? split.extras : split.shared;

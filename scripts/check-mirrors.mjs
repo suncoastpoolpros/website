@@ -105,16 +105,11 @@ for (const [token, number] of [
       parsed?.token === token,
       `${fn} does not round-trip [${where}]: "${client}" parsed to "${parsed?.token}"`,
     );
-    check(
-      parsed?.lead === (fn === 'quoteUrl' ? 'breakdown' : 'plans'),
-      `${fn} lost its lead [${where}]: got "${parsed?.lead}"`,
-    );
   }
 }
 // Legacy ?t= links are in customers' inboxes and can never be reissued.
 const legacy = linksMod.parseQuoteLink('/approve/', '?t=kQ7-vZ2x9AbCdEf');
 check(legacy?.token === 'kQ7-vZ2x9AbCdEf', 'legacy ?t= link no longer parses');
-check(legacy?.lead === 'unspecified', 'legacy ?t= link should carry no lead opinion');
 
 // 5b. The token alphabet and length, compared straight from source. These are
 // duplicated because the generator must run in the worker and the parser in the
@@ -140,6 +135,15 @@ check(
   clientTok.length === workerTok.length,
   `TOKEN_LENGTH differs: client ${clientTok.length} vs worker ${workerTok.length}`,
 );
+// parseQuoteLink writes the short-token test out as a pattern (it has to be
+// self-contained: its text is inlined into the quote page's head). That is a
+// third copy of the alphabet and length, so it is pinned to the constants.
+check(
+  readFileSync(path.join(ROOT, 'src/lib/quoteLinks.ts'), 'utf8').includes(
+    `const short = /^[${clientTok.alphabet}]{${clientTok.length}}$/;`,
+  ),
+  'parseQuoteLink\'s short-token pattern no longer matches TOKEN_ALPHABET × TOKEN_LENGTH',
+);
 // A duplicate character would silently bias the generator toward it.
 check(
   new Set(clientTok.alphabet ?? '').size === (clientTok.alphabet ?? '').length,
@@ -161,9 +165,16 @@ const nap = {
   email: literal(contact, 'EMAIL'),
   address: literal(contact, 'ADDRESS_LINE'),
 };
-for (const worker of ['functions/api/admin/send-proposal.ts', 'functions/api/admin/send-inspection.ts']) {
+// Each email is checked for what it prints: the proposal email shows the phone
+// and email address only; the inspection report also prints the street address.
+const napShownBy = {
+  'functions/api/admin/send-proposal.ts': ['phone', 'email'],
+  'functions/api/admin/send-inspection.ts': ['phone', 'email', 'address'],
+};
+for (const [worker, keys] of Object.entries(napShownBy)) {
   const src = await readFile(path.join(ROOT, worker), 'utf8');
-  for (const [key, value] of Object.entries(nap)) {
+  for (const key of keys) {
+    const value = nap[key];
     if (!value) continue;
     check(src.includes(value), `${path.basename(worker)} is out of sync with contact.ts ${key}: "${value}"`);
   }

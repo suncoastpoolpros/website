@@ -27,10 +27,8 @@ import {
   planFilterBullet,
   ALL_FILTER_TERMS,
   type FilterOption,
-  filterServiceLine,
   filterServiceTerms,
   filterServiceValueNote,
-  supportsFilterService,
   excludedFilterValueNote,
   ALL_FILTER_VALUE_NOTES,
 } from "./filterService";
@@ -243,93 +241,11 @@ export const monthlyIncludes = (filter: FilterOption): string[] => [
 export const ANNUAL_EXTRAS = [
   "Your 12th month free — pay for 11, the last one is on us",
   // Narrowed on request: the discount is for equipment upgrades, not for
-  // every repair. Old quotes keep the wording they were sent — see SHORT_FORMS.
+  // every repair. Old quotes keep the wording they were sent.
   "20% off equipment upgrade labor",
   "Cancel any time — unused months refunded",
   "One payment for the year — nothing to remember each month",
 ];
-
-/**
- * Short forms of the plan bullets, for the WEB PAGE only.
- *
- * The long forms earn their length in the PDF, which is read once, carefully,
- * often on paper — there the qualifier after the dash is the part that answers
- * the objection. On the proposal page the same sentences are being scanned, two
- * columns at a time, and the qualifiers turn six quick promises into six
- * paragraphs. The claim is what gets read; the explanation is what makes it
- * slow.
- *
- * EXACT MATCH ONLY, deliberately. A rule like "cut at the em dash" would also
- * cut operator-written bullets, which are the ones most likely to have earned
- * their words. Anything not in this map renders in full.
- *
- * Keyed on the preset strings above — if you reword one of those, reword its
- * key here too, or it simply stops shortening. That failure is visible (a long
- * bullet reappears) rather than silent, which is the right way round.
- */
-const SHORT_FORMS: Record<string, string> = {
-  "All chemicals included in your set monthly rate": "All chemicals included",
-  "All routine chemicals included — chlorine, acid, shock, stabilizer and algaecide":
-    "All routine chemicals included",
-  "Salt-cell acid cleaning included — never a separate invoice":
-    "Salt-cell acid cleaning included",
-  "Phosphate remover and specialty treatments included when needed":
-    "Phosphate remover included",
-  /*
-   * The ✗ rows, shortened to the BARE LABEL of their ✓ twin.
-   *
-   * On the page these sit directly opposite "Cartridge replacements included"
-   * and friends, and the pairing only reads if both rows occupy one line: the
-   * long forms wrapped to three lines and pushed the last two crosses 46 and
-   * 68px below the checks they were meant to sit beside. The mark carries the
-   * meaning here — the qualifier ("quoted at cost when due, approved first")
-   * is in the value note under the same card, and the PDF keeps the long form
-   * where there is room for it.
-   */
-  "Replacement cartridge elements (about $120) — quoted at cost when due, approved first":
-    "Cartridge replacements",
-  "The annual DE split, clean & recharge (about $150) — quoted when due, approved first":
-    "DE split, clean & recharge",
-  "Sand media replacement — quoted at cost when due, approved first":
-    "Sand media replacement",
-  "Replacement filter elements or media — quoted at cost when due, approved first":
-    "Replacement filter parts",
-  "Salt-cell acid cleaning — $25 each time the cell needs it":
-    "Salt-cell acid cleaning",
-  "Phosphate remover and specialty treatments — quoted only if your pool needs them":
-    "Phosphate remover",
-  "Filter care included — never a separate invoice": "Filter care included",
-  "One flat rate — it doesn’t rise in summer": "One flat rate, even in summer",
-  "A GPS-stamped service report after every visit":
-    "GPS-stamped service report after every visit",
-  // Superseded wordings of the same bullet. Both already claim the GPS stamp,
-  // so this is the "photo report" → "service report" swap catching up with
-  // quotes that were sent before it — not a new promise. A quote whose bullet
-  // never mentioned GPS is deliberately absent: upgrading that one would add a
-  // claim the customer's PDF does not make, which is a different thing entirely.
-  "A GPS-stamped photo report after every visit":
-    "GPS-stamped service report after every visit",
-  "GPS-verified service report after every visit":
-    "GPS-stamped service report after every visit",
-  "Cartridge replacements included — never a separate invoice":
-    "Cartridge replacements included",
-  "DE split, clean & recharge included — never a separate invoice":
-    "DE split, clean & recharge included",
-  "Sand media replacement included — never a separate invoice":
-    "Sand media replacement included",
-  "No contract — cancel any time with 30 days notice":
-    "No contract, cancel any time",
-  "Your 12th month free — pay for 11, the last one is on us":
-    "Your 12th month free",
-  // Superseded wording, kept so quotes sent with it still shorten. NOT
-  // upgraded to the new line: that would narrow a promise already made.
-  "20% off repair labour on repairs and upgrades": "20% off repair labour",
-  "20% off equipment upgrade labor": "20% off upgrade labor",
-  "Cancel any time — unused months refunded":
-    "Cancel any time, months refunded",
-  "One payment for the year — nothing to remember each month":
-    "One payment for the year",
-};
 
 /**
  * Taglines we have written before, mapped to what they say now — for the WEB
@@ -366,32 +282,6 @@ const TAGLINE_UPGRADES: Record<string, string> = {
 export const currentTagline = (tagline: string): string => {
   const t = tagline.trim();
   return TAGLINE_UPGRADES[t] ?? t;
-};
-
-/**
- * The page's version of the billing note — the total, and nothing else.
- *
- * The stored note reads "$1,815 billed once — 11 months paid, your 12th free."
- * which wraps to two lines in a card column and repeats a bullet already on
- * the same card ("Your 12th month free"). The disclosure that has to be here
- * is the four-figure total, so that is what stays; the rest is three rows
- * below it.
- *
- * Render-time, like the taglines and short bullets: the PDF keeps what was
- * sent, and quotes already in inboxes tighten up without their stored data
- * moving. Anything hand-written passes through untouched.
- */
-export const shortBillingNote = (note: string): string => {
-  const t = note.trim();
-  if (!t) return "";
-  const m = /^(\$[\d,]+ billed once)\b/.exec(t);
-  return m ? m[1] : t;
-};
-
-/** The page's version of a bullet. Unrecognised text is returned untouched. */
-export const shortBullet = (item: string): string => {
-  const t = item.trim();
-  return SHORT_FORMS[t] ?? t;
 };
 
 /**
@@ -661,18 +551,3 @@ const formatAmount = (n: number): string => {
     : cents.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 };
 
-/**
- * A year of service, quoted per year with the free month applied
- * ("178/mo" → "1,958/yr" at 11 months charged).
- * The "/yr" matters: tierDelta suppresses its "+$X" callout when the two options
- * are quoted in different periods, which is what stops the comparison claiming
- * annual costs "$1,815 more" than monthly.
- *
- * Returns '' when the base isn't a plain number, so a "Call for pricing" base
- * doesn't produce a nonsense annual figure.
- */
-export const annualPrice = (basePrice: string): string => {
-  const n = monthlyAmount(basePrice);
-  if (n === null) return "";
-  return `${formatAmount(n * ANNUAL_MONTHS_CHARGED)}/yr`;
-};

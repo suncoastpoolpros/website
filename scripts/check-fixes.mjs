@@ -32,6 +32,24 @@ const CHECKS = [
    'the quote page must head the scope with its Name, not repeat the old intro line'],
   ['src/components/quote/QuoteProposalPage.tsx', /\.filter\(\(b\) => b !== GUARANTEE_BENEFIT\)/,
    'the money-back line must not repeat inside the Difference panel'],
+  // Opening a quote: one request (started from the page's head), one white
+  // page and header through every state, and a retry before any error.
+  ['src/pages/ApprovePage.tsx', /takeQuotePrefetch\(token\)/,
+   'the quote page must take the head\'s early request, not make a second one (each request counts as a customer view)'],
+  ['src/pages/ApprovePage.tsx', /state\.kind === "loading" && <QuoteSkeleton \/>/,
+   'the loading state must be the white placeholder under the shared header (no grey screen swap)'],
+  ['src/pages/ApprovePage.tsx', /for \(let tries = 0; tries < 2; tries \+= 1\)/,
+   'a quote that does not answer must get one quiet retry before an error is shown'],
+  ['scripts/prerender.mjs', /if \(route === QUOTE_ROUTE\) html = await boostQuotePage\(html, quotePrefetchScript\)/,
+   'the quote page\'s HTML must carry the early request and its chunk preloads'],
+  // The proposal email: fluid on phones (never wider than the screen), with
+  // Outlook's own button; and a quote with an unfilled [placeholder] cannot go.
+  ['functions/api/admin/send-proposal.ts', /width:100%;max-width:560px/,
+   'the proposal email card must be fluid (100% up to 560px), not a fixed 560px'],
+  ['functions/api/admin/send-proposal.ts', /<v:roundrect /,
+   'the proposal email button must keep its Outlook (VML) version'],
+  ['src/components/admin/ProposalBuilder.tsx', /filterAnswered &&\n\s*placeholdersFilled/,
+   'Send and Create link must stay blocked while the scope has an unfilled [placeholder]'],
   // Other audit fixes worth pinning.
   ['src/lib/proposalPdf.tsx', /jobKind: str\(p\.jobKind\)/,
    're-downloaded PDF must keep jobKind'],

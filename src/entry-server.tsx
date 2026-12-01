@@ -135,6 +135,13 @@ export const PRERENDER_ROUTES = [
 // catch-all below, so this just has to be one that never will.
 export const NOT_FOUND_ROUTE = '/__not-found__';
 
+/**
+ * The few lines that start the quote request from the quote page's <head>,
+ * and the route they belong on. prerender.mjs inlines them there.
+ */
+export { quotePrefetchScript } from '@/lib/quotePrefetch';
+export const QUOTE_ROUTE = '/approve';
+
 const Routing = () => (
   <Routes>
     <Route path="/" element={<PoolLandingPage />} />

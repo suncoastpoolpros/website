@@ -1,13 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import {
-  Check,
-  LoaderCircle,
-  AlertCircle,
-  Phone,
-  ArrowLeft,
-  X,
-} from "lucide-react";
-import { usePageMeta } from "@/lib/usePageMeta";
+import { Check, LoaderCircle, AlertCircle, Phone, ArrowLeft, X } from "lucide-react";
+import { usePageMeta, FONTS } from "@/lib/usePageMeta";
+import { fetchQuote, takeQuotePrefetch } from "@/lib/quotePrefetch";
 import { parseQuoteLink } from "@/lib/quoteLinks";
 import { PRICING_CONDITION_TERM } from "@/components/admin/proposalTerms";
 import { jobKindOf, jobKindLabel, showsConditionTerm } from "@/components/admin/jobKinds";
@@ -29,109 +23,44 @@ import {
   renderProposalPdf,
 } from "@/lib/proposalPdf";
 import { PHONE_DISPLAY, PHONE_HREF } from "@/lib/contact";
-import { QuoteProposalPage } from "@/components/quote/QuoteProposalPage";
-import { DownloadProposalButton, QUOTE_FOCUS, QuoteHeader } from "@/components/quote/QuoteHeader";
+import { QuoteProposalPage, type QuoteView } from "@/components/quote/QuoteProposalPage";
+import {
+  DownloadProposalButton,
+  QUOTE_COLUMN,
+  QUOTE_FOCUS,
+  QUOTE_PAGE,
+  QuoteHeader,
+  QuoteSkeleton,
+} from "@/components/quote/QuoteHeader";
 import { billedOnceTotal, formatMoney, parseDisplayPrice, plainDashes } from "@/lib/quotePage";
 
 /**
- * Where a quote link lands. Three URL shapes, one page — see @/lib/quoteLinks:
+ * Where a quote link lands. Three URL shapes, one page (see @/lib/quoteLinks):
  *
- *   /quote-1042-k7m2p9x     texted  — opens on the breakdown (step 0)
- *   /approve-1042-k7m2p9x   emailed — opens on the plans
+ *   /quote-1042-k7m2p9x     the link in a text
+ *   /approve-1042-k7m2p9x   the link in an email
  *   /approve/?t=<token>     legacy, and permanent: these are sitting in
  *                           customers' inboxes and cannot be reissued
  *
- * The last two are prerendered routes; the first two reach here via a rewrite in
+ * /approve/ is the prerendered route; the first two reach it via a rewrite in
  * public/_redirects plus the catch-all in App.tsx, because there can be no
  * static route per quote.
  *
- * Two steps in one route:
- *   1. The proposal — one page (QuoteProposalPage): who it is for, the
- *      guarantee, the scope, the price with Accept and Decline, and the detail
- *      behind disclosures. Accept carries the chosen option forward; it does
- *      not accept anything.
- *   2. Confirm — the service agreement with a typed signature.
+ * One white page and one header, with five things that can sit under it:
+ *   loading   the placeholder (also what the prerendered HTML carries)
+ *   step 1    the proposal (QuoteProposalPage). Its button carries the chosen
+ *             option forward; it does not accept anything.
+ *   step 2    confirm and sign: the terms, the agreement, a typed signature
+ *   accepted  the confirmation, also shown when an accepted link is reopened
+ *   error     not found or expired (final), or could not load (Try again)
  *
- * ACCEPTANCE HAPPENS AT THE END OF STEP 2, not on selecting a plan. The service
+ * ACCEPTANCE HAPPENS AT THE END OF STEP 2, not on choosing a plan. The service
  * agreement treats submission of the onboarding form as legally binding
  * acceptance, so recording it on a plan tap would claim agreement to terms the
  * customer hadn't yet been shown.
- *
- * The token lives in the QUERY STRING rather than the path so this stays an
- * ordinary prerendered route — a /approve/<token> path would need the SPA
- * catch-all that was removed to stop unknown URLs returning 200. Staying on one
- * URL across both steps also keeps the emailed link valid at any point.
  */
-type Tier = {
-  name: string;
-  price: string;
-  /** e.g. "$2,035 billed once — $185 saved". The PDF and email both show this;
-   *  it was missing here, on the page where the decision actually happens. */
-  priceNote?: string;
-  /** The quiet disclosure under the button. */
-  billingNote?: string;
-  /** Leading `includes` that are the shared service; the rest are extras. */
-  sharedCount?: number;
-  /** Legacy: the same split when extras led instead. Read, never written. */
-  extrasCount?: number;
-  tagline: string;
-  includes: string[];
-  recommended: boolean;
-  /** The tailored persuasion line, e.g. why a $120 cartridge bill never lands. */
-  valueNote?: string;
-  /** Exactly what the included filter service does and doesn't cover. */
-  finePrint?: string;
-};
-type Pool = {
-  gallons?: string;
-  length?: string;
-  width?: string;
-  avgDepth?: string;
-  shape?: string;
-  sanitization?: string;
-  filterType?: string;
-  filter?: string;
-  filterServiceIncluded?: string | boolean;
-  pump?: string;
-  heater?: string;
-  equipmentNotes?: string;
-};
-type Quote = {
-  /** Proposal number. Null on quotes sent before numbering existed. */
-  number?: number | null;
-  customerName: string;
-  customerEmail?: string;
-  customerPhone?: string | null;
-  customerAddress?: string | null;
+type Quote = QuoteView & {
   createdAt: string;
-  expiresAt: string;
-  /** The PRICE has passed its validity window. The link itself never dies. */
-  pricingStale?: boolean;
-  pool: Pool;
-  proposal: {
-    tiers?: Tier[];
-    price?: string;
-    scope?: string;
-    includeBenefits?: boolean;
-    /** 'recurring' | 'recovery' | 'repair'. Absent on quotes stored before job
-     *  kinds existed — jobKindOf coerces those to recurring, which is what they
-     *  were built as. */
-    jobKind?: string;
-    /** 'weekly' | 'biweekly'. Absent before the field existed — cadenceOf
-     *  returns null there and the cards print no cadence, deliberately. */
-    cadence?: string;
-    /** 'link' when the quote was never emailed — see the breakdown step. */
-    deliveredBy?: string;
-    /**
-     * 'build' means the customer configures the plan themselves. Absent on
-     * every quote stored before this existed, which is exactly why the
-     * configurator is opt-in: no stored quote can accidentally be in it.
-     */
-    pricingMode?: string;
-    addOns?: Array<{ label?: string; price?: string }>;
-    /** The "Please note" box above the price. Absent on older quotes. */
-    priceConditions?: string;
-  };
   acceptedAt: string | null;
   acceptedPlan: string | null;
 };
@@ -148,7 +77,9 @@ type State =
    * Optional because a quote accepted before this existed has none stored.
    */
   | { kind: "accepted"; plan: string; jobKind?: string }
-  | { kind: "error"; message: string };
+  /** `retry`: the failure may pass (no answer, or a server fault), so offer
+   *  to try again. A quote that is gone or expired has no retry. */
+  | { kind: "error"; message: string; retry?: boolean };
 
 const field =
   "h-12 w-full rounded-xl border border-[#cbd5e1] bg-white px-4 text-[#0a1628] placeholder-[#9aa4b2] focus:border-[#1669AE] focus:outline-none";
@@ -177,6 +108,8 @@ export const ApprovePage = () => {
     ogImage: "https://suncoastpoolpros.com/og-quote-v1.jpg",
     ogImageAlt: "Your pool service proposal from Suncoast Pool Pros",
     noindex: true,
+    // Geist only: the quote paints no Montserrat (the header's name is Geist).
+    fontPreload: [FONTS.geist],
   });
 
   const [state, setState] = useState<State>({ kind: "loading" });
@@ -254,12 +187,7 @@ export const ApprovePage = () => {
   /** Only asked for when the quote carries no address — i.e. it was texted. */
   const [contactEmail, setContactEmail] = useState("");
 
-  /**
-   * The link the customer arrived on. Three shapes are honoured — see
-   * parseQuoteLink — and the word in the path decides which screen opens first:
-   * /quote-… leads with the breakdown, /approve-… and legacy ?t= links lead with
-   * the plans.
-   */
+  /** The link the customer arrived on. Three shapes are honoured: see parseQuoteLink. */
   const link =
     typeof window === "undefined"
       ? null
@@ -268,30 +196,29 @@ export const ApprovePage = () => {
 
   /**
    * This is the one light page on a dark site, and `html, body { background:
-   * #07111c }` is global (it exists so the iOS safe area isn't white — see
+   * #07111c }` is global (it exists so the iOS safe area isn't white: see
    * CLAUDE.md). Left alone, rubber-band overscroll on a phone reveals a band of
    * near-black above and below a white document, which reads as broken.
    *
+   * White for every screen of a quote, so nothing changes colour as it loads.
    * Set while this page is mounted and restored on unmount, so in-app
    * navigation away from here puts the dark site back exactly as it was.
    */
-  // White behind the quote page and the sign screen alike; grey behind the
-  // loading, error and accepted screens.
-  const onProposalPage = state.kind === "ready";
   useEffect(() => {
     const { style } = document.documentElement;
     const body = document.body.style;
     const prevHtml = style.background;
     const prevBody = body.background;
-    const colour = onProposalPage ? "#ffffff" : "#eef2f7";
-    style.background = colour;
-    body.background = colour;
+    style.background = "#ffffff";
+    body.background = "#ffffff";
     return () => {
       style.background = prevHtml;
       body.background = prevBody;
     };
-  }, [onProposalPage]);
+  }, []);
 
+  /** Bumped by "Try again" to load the quote afresh. */
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     if (!token) {
       setState({
@@ -302,49 +229,64 @@ export const ApprovePage = () => {
       return;
     }
     let active = true;
-    fetch(`/api/quote/${encodeURIComponent(token)}`)
-      .then(async (res) => {
-        const data = (await res.json().catch(() => ({}))) as {
-          ok?: boolean;
-          quote?: Quote;
-          error?: string;
-        };
-        if (!active) return;
-        if (res.ok && data.ok && data.quote) {
-          const q = data.quote;
-          if (q.acceptedAt && q.acceptedPlan)
+    /*
+     * The first try takes the request the page's <head> already started (see
+     * quotePrefetch.ts), so the quote is asked for once and arrives sooner.
+     *
+     * A QUOTE THAT DOES NOT ANSWER GETS ONE MORE TRY, quietly. A phone coming
+     * out of a tunnel, or a brief fault at the server, should not put "something
+     * went wrong" in front of a customer who has just tapped the link in our
+     * email. A definite answer (not found, expired) is final and is not retried.
+     */
+    const load = async () => {
+      for (let tries = 0; tries < 2; tries += 1) {
+        try {
+          const started = tries === 0 && attempt === 0 ? takeQuotePrefetch(token) : null;
+          const res = await (started ?? fetchQuote(token));
+          if (!active) return;
+          const data = res.data as { ok?: boolean; quote?: Quote; error?: string };
+          if (res.ok && data.ok && data.quote) {
+            const q = data.quote;
+            if (q.acceptedAt && q.acceptedPlan)
+              setState({
+                kind: "accepted",
+                plan: q.acceptedPlan,
+                jobKind: q.proposal?.jobKind,
+              });
+            else setState({ kind: "ready", quote: q });
+            return;
+          }
+          if (res.status < 500 && res.status !== 429) {
             setState({
-              kind: "accepted",
-              plan: q.acceptedPlan,
-              jobKind: q.proposal?.jobKind,
+              kind: "error",
+              message:
+                data.error === "expired"
+                  ? "This quote has expired. Give us a call and we’ll send a fresh one."
+                  : "We couldn’t find that quote. Please use the button in your email, or give us a call.",
             });
-          else setState({ kind: "ready", quote: q });
-          return;
+            return;
+          }
+        } catch {
+          /* no answer at all: fall through to the second try */
         }
-        setState({
-          kind: "error",
-          message:
-            data.error === "expired"
-              ? "This quote has expired. Give us a call and we’ll send a fresh one."
-              : "We couldn’t find that quote. Please use the button in your email, or give us a call.",
-        });
-      })
-      .catch(
-        () =>
-          active &&
-          setState({
-            kind: "error",
-            message: "Something went wrong loading your quote.",
-          }),
-      );
+        if (!active) return;
+        if (tries === 0) await new Promise((r) => window.setTimeout(r, 800));
+        if (!active) return;
+      }
+      setState({
+        kind: "error",
+        message:
+          "We couldn’t load your quote just now. Check your connection and try again, or give us a call.",
+        retry: true,
+      });
+    };
+    void load();
     return () => {
       active = false;
     };
-  }, [token]);
+  }, [token, attempt]);
 
   const quote = state.kind === "ready" ? state.quote : null;
-  /** The confirm-and-sign screen, which wears the quote page's header. */
-  const signing = !!quote && step === 2;
   /**
    * Old pricing: readable, not signable. The proposal still renders in full —
    * they were sent it and may have saved or forwarded the link — but accepting
@@ -352,13 +294,6 @@ export const ApprovePage = () => {
    * a phone call instead of a signature.
    */
   const pricingStale = !!quote?.pricingStale;
-  /**
-   * Whether the step-1 header row is carrying the desktop contact block. Only
-   * then does the masthead pill stand down on desktop — on step 2, and on the
-   * loading / accepted / error screens, that row isn't rendered and the pill is
-   * the only way to reach a person.
-   */
-  const contactInHeaderRow = !!quote;
   const tiers = quote?.proposal.tiers ?? [];
   /**
    * What a SINGLE-PRICE acceptance is recorded as.
@@ -486,10 +421,45 @@ export const ApprovePage = () => {
     }
   }, [quote, pdfState, token, fetchPhotos]);
 
-  /** Move to the signing step. Used by the chosen card's button and the bar. */
+  /**
+   * Move to the signing step, as its own history entry.
+   *
+   * Without the entry, the phone's Back gesture on the sign screen left the
+   * quote altogether (back to the inbox, or a blank tab), which reads as the
+   * page breaking at the moment someone is about to sign. With it, Back
+   * returns to the quote, the same as the "Back" link.
+   *
+   * The router keeps its own values in history.state, so they are carried over.
+   */
   const goToConfirm = useCallback(() => {
     setStep(2);
+    try {
+      window.history.pushState({ ...(window.history.state ?? {}), scppStep: 2 }, "");
+    } catch {
+      /* no history entry: the Back link still works */
+    }
     window.scrollTo({ top: 0 });
+  }, []);
+
+  /** The sign screen's "Back": undo that entry when there is one. */
+  const backToQuote = useCallback(() => {
+    if (window.history.state?.scppStep === 2) window.history.back();
+    else setStep(1);
+  }, []);
+
+  useEffect(() => {
+    // A reload keeps history.state but starts on the quote, so drop the marker
+    // or the next Back would open the sign screen instead of leaving it.
+    if (window.history.state?.scppStep === 2) {
+      try {
+        window.history.replaceState({ ...window.history.state, scppStep: undefined }, "");
+      } catch {
+        /* nothing to tidy */
+      }
+    }
+    const onPop = () => setStep(window.history.state?.scppStep === 2 ? 2 : 1);
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
   }, []);
 
   /** The proposal page's Accept: carry the chosen option to the sign screen. */
@@ -677,14 +647,79 @@ export const ApprovePage = () => {
         </div>
       ) : null;
 
-  /**
-   * The proposal page. Everything before the sign screen is this one page; the
-   * screens around it (loading, errors, accepted, confirm and sign) keep the
-   * layout below.
+  /*
+   * ONE PAGE AND ONE HEADER FOR EVERY STATE. The white page and the letterhead
+   * are drawn once and stay mounted while what is under them changes: the
+   * loading placeholder, the proposal, the sign screen, the confirmation or an
+   * error. They used to be separate screens with separate headers, so a quote
+   * opened on a grey loading screen and then swapped to the white proposal.
    */
-  if (quote && step === 1)
-    return (
-      <>
+  return (
+    <div className={QUOTE_PAGE}>
+      <QuoteHeader />
+
+      {state.kind === "loading" && <QuoteSkeleton />}
+
+      {state.kind === "error" && (
+        <main className={QUOTE_COLUMN}>
+          <h1 className="sr-only">Your proposal</h1>
+          <div
+            role="alert"
+            className="rounded-[12px] border border-[#f0c8c8] bg-[#fdf1f0] p-6 text-center"
+          >
+            <AlertCircle aria-hidden="true" className="mx-auto mb-3 h-7 w-7 text-[#c0392b]" />
+            <p className="text-[#1f2937]">{state.message}</p>
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+              {state.retry && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setState({ kind: "loading" });
+                    setAttempt((n) => n + 1);
+                  }}
+                  className={`inline-flex h-12 items-center justify-center rounded-[10px] bg-[#1669AE] px-6 font-semibold text-white transition-colors hover:bg-[#135d9b] ${QUOTE_FOCUS}`}
+                >
+                  Try again
+                </button>
+              )}
+              <a
+                href={PHONE_HREF}
+                className={`inline-flex h-12 items-center gap-2 rounded-[10px] border border-[#dce7f2] bg-white px-5 font-semibold text-[#0a1628] transition-colors hover:bg-[#f3f6fb] ${QUOTE_FOCUS}`}
+              >
+                <Phone aria-hidden="true" className="h-4 w-4 text-[#1669AE]" /> {PHONE_DISPLAY}
+              </a>
+            </div>
+          </div>
+        </main>
+      )}
+
+      {state.kind === "accepted" && (
+        <main className={QUOTE_COLUMN}>
+          <div className="rounded-[12px] border border-[#bfe7c6] bg-[#f3fbf5] px-6 py-9 text-center">
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full border border-[#bfe7c6] bg-white">
+              <Check aria-hidden="true" className="h-7 w-7 text-[#1d7a33]" strokeWidth={3} />
+            </div>
+            <h1 className="text-[26px] font-[550] leading-tight tracking-[-0.02em] sm:text-[28px]">
+              You’re all set
+            </h1>
+            <p className="mt-2 text-lg font-semibold">
+              Your <span className="text-[#0f4d80]">{state.plan}</span>{" "}
+              {jobKindOf(state.jobKind) === "recurring" ? "plan" : "job"} is
+              confirmed.
+            </p>
+            <p className="mx-auto mt-3 max-w-md leading-relaxed text-[#374151]">
+              You’ll receive your first invoice on your first scheduled service
+              date. We’ll reach out to confirm that date, and with any questions
+              we have.
+            </p>
+            <p className="mt-5 text-sm text-[#6b7280]">
+              A copy is on its way to your inbox.
+            </p>
+          </div>
+        </main>
+      )}
+
+      {quote && step === 1 && (
         <QuoteProposalPage
           quote={quote}
           serviceName={singlePlanLabel}
@@ -699,9 +734,7 @@ export const ApprovePage = () => {
           declinedNote={
             declined ? (
               <p className="text-[13.5px] leading-relaxed text-[#176a2c]">
-                <span className="font-semibold">
-                  Thank you, that helps.
-                </span>{" "}
+                <span className="font-semibold">Thank you, that helps.</span>{" "}
                 {plainDashes(declineReply(declined))}
               </p>
             ) : null
@@ -709,566 +742,439 @@ export const ApprovePage = () => {
           onDownload={downloadPdf}
           pdfState={pdfState}
         />
-        {declineSheet}
-      </>
-    );
+      )}
 
-  return (
-    <main
-      className={`force-static-motion min-h-dvh text-[#0a1628] ${
-        signing ? "bg-white font-sans" : "bg-[#eef2f7] px-4 py-10 sm:px-6"
-      }`}
-    >
-      {signing && <QuoteHeader />}
-      {/* 1024px, not 768px. At 3xl the two plan cards were ~370px each and every
-          benefit bullet wrapped to two lines, which is what made the page feel
-          cramped. Long PROSE stays narrower — see the max-w-3xl on the note and
-          the scope below; a 1024px-wide paragraph is past a comfortable reading
-          measure even when the cards beside it are not. */}
-      <div
-        className={
-          signing
-            ? "mx-auto w-full max-w-[880px] px-4 pb-[calc(48px+env(safe-area-inset-bottom))] pt-7 sm:px-6 sm:pb-[calc(64px+env(safe-area-inset-bottom))] sm:pt-10"
-            : "mx-auto w-full max-w-5xl"
-        }
-      >
-        {signing && <h1 className="sr-only">Confirm and sign</h1>}
-        {!signing && (
-        <div className="relative mb-8 text-center">
-          <p className="text-[11px] uppercase tracking-[0.2em] text-[#6b7280]">
-            Suncoast Pool Pros
-          </p>
-          <h1 className="mt-1 font-display text-2xl font-bold sm:text-3xl">
-            {state.kind === "accepted"
-              ? "You’re all set"
-              : step === 2
-                ? "Confirm and sign"
-                : "Your proposal"}
-          </h1>
-          {/*
-            A reachable human. Every other word on this page argues for buying;
-            without this the only route to a question was "Call us" in 12px
-            gray-500 under the address — the faintest thing on a page asking
-            someone to commit to a year of service.
-
-            BELOW md ONLY. On desktop the header row below carries a fuller
-            version of this in the space beside the pool, and stacking two phone
-            CTAs in the same corner is exactly the duplication that got the old
-            "Something not right? Call us" line deleted.
-
-            In normal flow under the title, centred, with a 46px tap target —
-            the phone is where it actually gets pressed.
-
-            Hidden on the error state only, which already leads with a
-            full-size phone button; two would just look like a mistake.
-          */}
-          {state.kind !== "error" && (
-            <a
-              href={PHONE_HREF}
-              className={`mt-4 items-center gap-2 rounded-full border border-[#dce7f2] bg-white px-4 py-3 text-sm font-semibold text-[#0a1628] transition-colors hover:border-[#1669AE] hover:bg-[#f3f6fb] ${
-                // The header row carries the phone on every width now, so the
-                // pill only appears on the screens that have no header row:
-                // step 2, loading, accepted, error.
-                contactInHeaderRow
-                  ? "hidden"
-                  : "inline-flex md:absolute md:right-0 md:top-0 md:mt-0 md:py-2"
-              }`}
-            >
-              <Phone className="h-4 w-4 shrink-0 text-[#1669AE]" />
-              {!contactInHeaderRow && (
-                <span className="hidden lg:inline">Questions?</span>
-              )}
-              {PHONE_DISPLAY}
-            </a>
-          )}
-        </div>
-        )}
-
-        {state.kind === "loading" && (
-          <div className="flex justify-center py-16">
-            <LoaderCircle className="h-8 w-8 animate-spin text-[#1669AE]" />
-          </div>
-        )}
-
-        {state.kind === "error" && (
-          <div className="rounded-2xl border border-[#f0c8c8] bg-[#fdf1f0] p-6 text-center">
-            <AlertCircle className="mx-auto mb-3 h-7 w-7 text-[#c0392b]" />
-            <p className="text-[#1f2937]">{state.message}</p>
-            <a
-              href={PHONE_HREF}
-              className="mt-5 inline-flex items-center gap-2 rounded-xl border border-[#dce7f2] bg-white px-5 py-3 font-semibold text-[#0a1628] hover:bg-[#f3f6fb]"
-            >
-              <Phone className="h-4 w-4 text-[#1669AE]" /> {PHONE_DISPLAY}
-            </a>
-          </div>
-        )}
-
-        {state.kind === "accepted" && (
-          <div className="rounded-2xl border border-[#bfe7c6] bg-[#eefaf0] p-8 text-center">
-            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full border border-[#bfe7c6] bg-white">
-              <Check className="h-7 w-7 text-[#1d7a33]" strokeWidth={3} />
-            </div>
-            <p className="text-lg font-semibold">
-              Your <span className="text-[#0f4d80]">{state.plan}</span>{" "}
-              {jobKindOf(state.jobKind) === "recurring" ? "plan" : "job"} is
-              confirmed.
-            </p>
-            <p className="mx-auto mt-3 max-w-md leading-relaxed text-[#374151]">
-              You’ll receive your first invoice on your first scheduled service
-              date. We’ll reach out to confirm that date, and with any questions
-              we have.
-            </p>
-            <p className="mt-5 text-sm text-[#6b7280]">
-              A copy is on its way to your inbox.
-            </p>
-          </div>
-        )}
-
-        {quote && step === 2 && (
-          <>
-            {/* Same header row as step 1 — eyebrow and details on the left,
-                the same two action links on the right — so moving between the
-                steps doesn't feel like moving between two designs. The plan was
-                in a bordered card here, which made it the only card above the
-                fold and read as another thing to act on. */}
-            <div className="mb-8 flex items-start justify-between gap-4 sm:gap-8">
-              <div className="min-w-0">
-                {/* Above the block, not between the label and the value: it's a
-                    back link for the step, and "YOUR PLAN → Pay Annually" is a
-                    label/value pair that shouldn't have a control inside it. */}
-                <button
-                  onClick={() => setStep(1)}
-                  className={`-my-1.5 mb-1 inline-flex min-h-11 items-center gap-1.5 rounded-sm text-[15px] font-medium text-[#0a1628] underline-offset-[3px] hover:underline ${QUOTE_FOCUS}`}
-                >
-                  <ArrowLeft aria-hidden="true" className="h-4 w-4" /> Back
-                </button>
-                {/* Same eyebrow slot as step 1, so the number stays visible on
-                    the screen where they sign. */}
-                {quote.number ? (
-                  <p className="text-[13px] font-[550] uppercase tracking-[0.1em] text-[#4b5563]">
-                    Proposal #{quote.number}
-                  </p>
-                ) : null}
-                {/* One line, no "Your plan" label above it. After "Confirm and
-                    sign", with a Change plan link right there, a label saying
-                    this is the plan is stating the obvious in three lines.
-
-                    The NAME is left exactly as quoted — it's the admin's own
-                    tier name and it's what the PDF, the email and the signed
-                    record all say. Shortening it to "Annual plan" here would
-                    make the page disagree with the document. */}
-                {/* THE PRICE COMES FROM WHICHEVER SHAPE THIS QUOTE IS.
-                    A chosen tier has its own; a configured plan is resolved
-                    from the options; a single-price quote has only
-                    proposal.price — and that last one was missing, so the
-                    signature screen named the job and left the customer to
-                    sign without the number in front of them. */}
-                <p className="mt-1 text-[18px] font-semibold tracking-[-0.01em] text-[#0a1628] sm:text-[19px]">
-                  {plan}
-                  {signingPrice && (
-                    <>
-                      <span className="font-normal text-[#9aa4b2]"> · </span>
-                      <span className="text-[#1669AE]">{signingPrice.amount}</span>
-                      {signingPrice.unit && (
-                        <span className="text-[14px] font-normal text-[#5b6676]">{signingPrice.unit}</span>
-                      )}
-                    </>
-                  )}
+      {quote && step === 2 && (
+        <main className="mx-auto w-full max-w-[880px] px-4 pb-[calc(48px+env(safe-area-inset-bottom))] pt-7 sm:px-6 sm:pb-[calc(64px+env(safe-area-inset-bottom))] sm:pt-10">
+          <h1 className="sr-only">Confirm and sign</h1>
+          {/* The bar under the header: back, the proposal number, what is
+              being signed for and its price, and the download. */}
+          <div className="mb-8 flex items-start justify-between gap-4 sm:gap-8">
+            <div className="min-w-0">
+              <button
+                onClick={backToQuote}
+                className={`-my-1.5 mb-1 inline-flex min-h-11 items-center gap-1.5 rounded-sm text-[15px] font-medium text-[#0a1628] underline-offset-[3px] hover:underline ${QUOTE_FOCUS}`}
+              >
+                <ArrowLeft aria-hidden="true" className="h-4 w-4" /> Back
+              </button>
+              {/* The number stays visible on the screen where they sign. */}
+              {quote.number ? (
+                <p className="text-[13px] font-[550] uppercase tracking-[0.1em] text-[#4b5563]">
+                  Proposal #{quote.number}
                 </p>
-              </div>
-              <DownloadProposalButton onDownload={downloadPdf} pdfState={pdfState} />
-            </div>
-            {pdfState === "error" && (
-              <p role="alert" className="-mt-5 mb-6 text-[13.5px] text-[#b42318]">
-                Couldn’t build the PDF. It’s also attached to the email we sent you.
+              ) : null}
+              {/* The NAME is left exactly as quoted: it is the admin's own tier
+                  name and it is what the PDF, the email and the signed record
+                  all say. Shortening it here would make the page disagree with
+                  the document. */}
+              {/* THE PRICE COMES FROM WHICHEVER SHAPE THIS QUOTE IS.
+                  A chosen tier has its own; a configured plan is resolved
+                  from the options; a single-price quote has only
+                  proposal.price — and that last one was missing, so the
+                  signature screen named the job and left the customer to
+                  sign without the number in front of them. */}
+              <p className="mt-1 text-[18px] font-semibold tracking-[-0.01em] text-[#0a1628] sm:text-[19px]">
+                {plan}
+                {signingPrice && (
+                  <>
+                    <span className="font-normal text-[#9aa4b2]"> · </span>
+                    <span className="text-[#1669AE]">{signingPrice.amount}</span>
+                    {signingPrice.unit && (
+                      <span className="text-[14px] font-normal text-[#5b6676]">{signingPrice.unit}</span>
+                    )}
+                  </>
+                )}
               </p>
-            )}
+            </div>
+            <DownloadProposalButton onDownload={downloadPdf} pdfState={pdfState} />
+          </div>
+          {pdfState === "error" && (
+            <p role="alert" className="-mt-5 mb-6 text-[13.5px] text-[#b42318]">
+              Couldn’t build the PDF. It’s also attached to the email we sent you.
+            </p>
+          )}
 
-            {/* A "Billing address" section lived here — same-as-service vs a
-                different address, with the full address form behind it.
-                Removed: nothing about scheduling or acceptance needs it, and
-                billing details are collected when invoicing is set up. Asking
-                for an address twice is friction on the one screen that should
-                have none. */}
+          {/* A "Billing address" section lived here — same-as-service vs a
+              different address, with the full address form behind it.
+              Removed: nothing about scheduling or acceptance needs it, and
+              billing details are collected when invoicing is set up. Asking
+              for an address twice is friction on the one screen that should
+              have none. */}
 
 
-            <section className="mb-5 rounded-[12px] border border-[#e6e9ee] bg-white p-5 sm:p-6">
-              <h2 className="font-display text-base font-bold">
-                Service agreement
-              </h2>
+          <section className="mb-5 rounded-[12px] border border-[#e6e9ee] bg-white p-5 sm:p-6">
+            <h2 className="font-display text-base font-bold">
+              Service agreement
+            </h2>
 
-              {/* The chosen plan's own terms, on the screen where the signature
-                  happens. They used to sit in a collapsed block on step 1 — a
-                  screen nobody signs anything on — which is the wrong place for
-                  fine print to earn its keep. Here they're in front of someone
-                  at the moment they tick "I've read and agree". */}
-              {/* The condition the PRICE assumes — on RECURRING work only, and
-                  this is the more important of the two places it is gated.
-                  "Pricing assumes the pool is clean and in balanced condition
-                  when service begins" is the LAST thing read before a
-                  signature, and on a green-to-clean — where the pool being
-                  filthy is the entire job — it reads as a trapdoor to raise the
-                  price on arrival. Removing it from the PDF while leaving it
-                  here would have fixed the copy nobody signs and kept it on the
-                  one they do. */}
-              {/* A RULED BLOCK, not a tinted panel.
-                  This card already IS the container. Boxing the terms inside
-                  it made a panel within a panel, and boxing the email field
-                  below made a second one in a different tint — two nested
-                  containers of equal weight, one of which only informs while
-                  the other asks for input. The reader gets no rule for telling
-                  them apart, so the section reads as three competing surfaces
-                  rather than one form.
-                  Fine print earns its quietness from space and a hairline, not
-                  from a fill. */}
-              <div className="mt-5 border-t border-[#eef1f5] pt-5">
-                <h3 className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-[#6b7280]">
-                  {plan ? `${plan}, terms` : "Terms"}
-                </h3>
-                {chosen?.finePrint?.trim() && (
-                  <p className="text-sm leading-relaxed text-[#374151]">
-                    {plainDashes(chosen.finePrint.trim())}
-                  </p>
-                )}
-                {showsConditionTerm(jobKindOf(quote.proposal?.jobKind)) && (
-                  <p
-                    className={`text-sm leading-relaxed text-[#374151] ${chosen?.finePrint?.trim() ? "mt-2" : ""}`}
-                  >
-                    {plainDashes(PRICING_CONDITION_TERM)}
-                  </p>
-                )}
-                <p className="mt-2 text-xs text-[#6b7280]">
-                  The full scope of work is in your proposal.
+            {/* The chosen plan's own terms, in front of someone at the moment
+                they tick "I've read and agree". */}
+            {/* The condition the PRICE assumes — on RECURRING work only, and
+                this is the more important of the two places it is gated.
+                "Pricing assumes the pool is clean and in balanced condition
+                when service begins" is the LAST thing read before a
+                signature, and on a green-to-clean — where the pool being
+                filthy is the entire job — it reads as a trapdoor to raise the
+                price on arrival. Removing it from the PDF while leaving it
+                here would have fixed the copy nobody signs and kept it on the
+                one they do. */}
+            {/* A RULED BLOCK, not a tinted panel.
+                This card already IS the container. Boxing the terms inside
+                it made a panel within a panel, and boxing the email field
+                below made a second one in a different tint — two nested
+                containers of equal weight, one of which only informs while
+                the other asks for input. The reader gets no rule for telling
+                them apart, so the section reads as three competing surfaces
+                rather than one form.
+                Fine print earns its quietness from space and a hairline, not
+                from a fill. */}
+            <div className="mt-5 border-t border-[#eef1f5] pt-5">
+              <h3 className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-[#6b7280]">
+                Before we start
+              </h3>
+              {chosen?.finePrint?.trim() && (
+                <p className="text-sm leading-relaxed text-[#374151]">
+                  {plainDashes(chosen.finePrint.trim())}
                 </p>
-              </div>
-
-              {/* The agreement comes after the terms it refers to. */}
-              <div className="mt-5 border-t border-[#eef1f5] pt-5">
-              {/* ONE box, three consents on the record.
-                  Three separate ticks put four micro-decisions between a
-                  customer who has already chosen a plan and the signature —
-                  and every one is a place to stall at the highest-intent
-                  moment on the whole page. A single consent that NAMES each
-                  document is the standard pattern and is no weaker for it:
-                  what makes consent informed is that the terms were
-                  identified and reachable, not the number of boxes.
-
-                  The stored record is unchanged. accept.ts still requires
-                  agreeRequirements, agreeService and agreePrivacy
-                  independently, and submit() still sends all three — so the
-                  audit trail says exactly what it said before. */}
-              <label className="flex cursor-pointer items-start gap-3 text-sm leading-relaxed text-[#1f2937]">
-                <input
-                  type="checkbox"
-                  checked={agree.all}
-                  onChange={(e) => setAgree({ all: e.target.checked })}
-                  className="mt-0.5 h-4 w-4 shrink-0 accent-brand-blue"
-                />
-                <span>
-                  I&rsquo;ve read and agree to the service requirements, access
-                  to the pool, an operational pump and filter, and a working
-                  outside hose, and to the{" "}
-                  <a
-                    href="/service-agreement/"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-[#0f4d80] underline"
-                  >
-                    Service Agreement
-                  </a>{" "}
-                  and{" "}
-                  <a
-                    href="/privacy-policy/"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-[#0f4d80] underline"
-                  >
-                    Privacy Policy
-                  </a>
-                  .
-                </span>
-              </label>
-              </div>
-
-              {/*
-                A ruled signature line, not another boxed form field.
-
-                Every signed document does it this way — the name sits ON a
-                rule, with "Signature" and the date captioned beneath — and it
-                makes "your typed name IS the signature" legible without a
-                caption explaining the concept. The previous version was a
-                labelled input with a pen icon next to it, which read as a form
-                asking for your name rather than a document being signed.
-
-                Caveat is the site's script face (already used on the homepage)
-                and is declared globally, so it swaps in when step 2 renders
-                rather than being preloaded for a page that may never reach it.
-              */}
-              {/*
-                Shown only when the quote carries no email — a texted lead who
-                never gave one. It sits HERE, directly above the signature,
-                rather than up in "Getting started" where it used to live.
-
-                Two reasons. It is REQUIRED to submit, and that section is
-                headed "(optional)" — a required field inside an optional
-                section is a trap: you fill in what looks like it matters, press
-                the button and get bounced back up the page with no idea why.
-                And an address handed over at the moment of signing reads as
-                part of completing the document, which is what it is, rather
-                than as one more thing being collected.
-              */}
-              {/* An ordinary labelled field, styled like the two in "Getting
-                  started" above — same label weight, same helper line, same
-                  input. It is a question the form is asking, so it should look
-                  like the other questions the form asks; the tinted box made it
-                  look like a notice. */}
-              {needsEmail && (
-                <div className="mt-5 border-t border-[#eef1f5] pt-5">
-                  <label
-                    htmlFor="contact-email"
-                    className="block text-sm font-semibold text-[#1f2937]"
-                  >
-                    Where should we send your signed copy?
-                  </label>
-                  <p className="mt-1 text-xs leading-relaxed text-[#6b7280]">
-                    We don&rsquo;t have an email address for you yet. Your
-                    confirmation and every service report after a visit go here.
-                  </p>
-                  <input
-                    id="contact-email"
-                    className={`${field} mt-2`}
-                    type="email"
-                    inputMode="email"
-                    autoComplete="email"
-                    placeholder="you@example.com"
-                    value={contactEmail}
-                    onChange={(e) => setContactEmail(e.target.value)}
-                  />
-                  {contactEmail.trim() !== "" && !emailOk && (
-                    <p className="mt-1.5 text-xs text-[#c0392b]">
-                      That doesn&rsquo;t look like an email address.
-                    </p>
-                  )}
-                </div>
               )}
+              {showsConditionTerm(jobKindOf(quote.proposal?.jobKind)) && (
+                <p
+                  className={`text-sm leading-relaxed text-[#374151] ${chosen?.finePrint?.trim() ? "mt-2" : ""}`}
+                >
+                  {plainDashes(PRICING_CONDITION_TERM)}
+                </p>
+              )}
+              <p className="mt-2 text-xs text-[#6b7280]">
+                The full scope of work is in your proposal.
+              </p>
+            </div>
 
-              {/* The heavier rule: everything above is the agreement being
-                  read, everything below is it being signed. The hairlines
-                  inside the block separate items; this one separates acts. */}
+            {/* The agreement comes after the terms it refers to. */}
+            <div className="mt-5 border-t border-[#eef1f5] pt-5">
+            {/* ONE box, three consents on the record.
+                Three separate ticks put four micro-decisions between a
+                customer who has already chosen a plan and the signature —
+                and every one is a place to stall at the highest-intent
+                moment on the whole page. A single consent that NAMES each
+                document is the standard pattern and is no weaker for it:
+                what makes consent informed is that the terms were
+                identified and reachable, not the number of boxes.
+
+                The stored record is unchanged. accept.ts still requires
+                agreeRequirements, agreeService and agreePrivacy
+                independently, and submit() still sends all three — so the
+                audit trail says exactly what it said before. */}
+            <label className="flex cursor-pointer items-start gap-3 text-sm leading-relaxed text-[#1f2937]">
+              <input
+                type="checkbox"
+                checked={agree.all}
+                onChange={(e) => setAgree({ all: e.target.checked })}
+                className="mt-0.5 h-4 w-4 shrink-0 accent-brand-blue"
+              />
+              <span>
+                I&rsquo;ve read and agree to the service requirements, access
+                to the pool, an operational pump and filter, and a working
+                outside hose, and to the{" "}
+                <a
+                  href="/service-agreement/"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-[#0f4d80] underline"
+                >
+                  Service Agreement
+                </a>{" "}
+                and{" "}
+                <a
+                  href="/privacy-policy/"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-[#0f4d80] underline"
+                >
+                  Privacy Policy
+                </a>
+                .
+              </span>
+            </label>
+            </div>
+
+            {/*
+              A ruled signature line, not another boxed form field.
+
+              Every signed document does it this way — the name sits ON a
+              rule, with "Signature" and the date captioned beneath — and it
+              makes "your typed name IS the signature" legible without a
+              caption explaining the concept. The previous version was a
+              labelled input with a pen icon next to it, which read as a form
+              asking for your name rather than a document being signed.
+
+              Caveat is the site's script face (already used on the homepage)
+              and is declared globally, so it swaps in when step 2 renders
+              rather than being preloaded for a page that may never reach it.
+            */}
+            {/*
+              Shown only when the quote carries no email — a texted lead who
+              never gave one. It sits HERE, directly above the signature,
+              rather than up in "Getting started" where it used to live.
+
+              Two reasons. It is REQUIRED to submit, and that section is
+              headed "(optional)" — a required field inside an optional
+              section is a trap: you fill in what looks like it matters, press
+              the button and get bounced back up the page with no idea why.
+              And an address handed over at the moment of signing reads as
+              part of completing the document, which is what it is, rather
+              than as one more thing being collected.
+            */}
+            {/* An ordinary labelled field, styled like the two in "Getting
+                started" above — same label weight, same helper line, same
+                input. It is a question the form is asking, so it should look
+                like the other questions the form asks; the tinted box made it
+                look like a notice. */}
+            {needsEmail && (
               <div className="mt-5 border-t border-[#eef1f5] pt-5">
                 <label
-                  htmlFor="signature"
+                  htmlFor="contact-email"
                   className="block text-sm font-semibold text-[#1f2937]"
                 >
-                  Sign to accept
+                  Where should we send your signed copy?
                 </label>
-                <div className="mt-4 border-b-2 border-[#9fb3c8] transition-colors focus-within:border-[#1669AE]">
-                  {/* The empty line is an INSTRUCTION in plain type, never the
-                      customer's name in the handwriting face — a grey "Marjan
-                      Toosi" in script on the signature line read as already
-                      signed. The script face arrives with the first keystroke. */}
-                  <input
-                    id="signature"
-                    className={`h-12 w-full bg-transparent pb-1 text-[#0a1628] placeholder-[#9aa4b2] focus:outline-none ${
-                      signature ? "text-3xl" : "text-base"
-                    }`}
-                    style={
-                      signature
-                        ? { fontFamily: '"Caveat", cursive', fontWeight: 700 }
-                        : undefined
-                    }
-                    value={signature}
-                    onChange={(e) => setSignature(e.target.value)}
-                    placeholder="Type your full name to sign"
-                    autoComplete="name"
-                  />
-                </div>
-                <div className="mt-2 flex items-baseline justify-between gap-4">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#6b7280]">
-                    Signature
-                  </span>
-                  <span className="text-[11px] uppercase tracking-wider text-[#9aa4b2]">
-                    {proposalDateLabel()}
-                  </span>
-                </div>
-                <p className="mt-4 max-w-3xl text-xs leading-relaxed text-[#6b7280]">
-                  Typing your name is your electronic signature. We record it
-                  with the date, time and IP address as proof of acceptance.
+                <p className="mt-1 text-xs leading-relaxed text-[#6b7280]">
+                  We don&rsquo;t have an email address for you yet. Your
+                  confirmation and every service report after a visit go here.
                 </p>
-                {/* Said here, at the moment of signing, because accept.ts texts
-                    the number on the quote straight away. The Privacy Policy
-                    holds the full SMS terms; this is the line nobody has to
-                    open a link to read. */}
-                <p className="mt-2 max-w-3xl text-xs leading-relaxed text-[#6b7280]">
-                  You&rsquo;ll get a welcome text from us at {PHONE_DISPLAY}.
-                  Msg &amp; data rates may apply. Reply STOP to opt out.
-                </p>
-              </div>
-            </section>
-
-            <section className="mb-5 rounded-[12px] border border-[#e6e9ee] bg-white p-5 sm:p-6">
-              {/* Always "(optional)" now. The email field that used to sit in
-                  here was the one REQUIRED thing in an optional section; it has
-                  moved next to the signature. */}
-              <h2 className="mb-3 font-display text-base font-bold">
-                Getting started{" "}
-                <span className="text-sm font-normal text-[#6b7280]">
-                  (optional)
-                </span>
-              </h2>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                {/* Asked as a question, and about how SOON rather than "preferred
-                    start date" — a form label invites a form answer, and this is
-                    the field where someone quietly decides whether they're
-                    starting this week or thinking about next month. */}
-                <label className="text-sm text-[#6b7280]">
-                  How soon would you like us to start?
-                  <input
-                    className={`${field} mt-1`}
-                    type="date"
-                    value={preferredStart}
-                    // A start date in the past isn't a preference, it's a typo.
-                    min={today}
-                    onChange={(e) => setPreferredStart(e.target.value)}
-                  />
-                </label>
-                <label className="text-sm text-[#6b7280]">
-                  Gate code, pets, anything we should know
-                  <input
-                    className={`${field} mt-1`}
-                    value={accessNotes}
-                    onChange={(e) => setAccessNotes(e.target.value)}
-                  />
-                </label>
-              </div>
-              {secondOpen ? (
-                <div className="mt-4 border-t border-[#eef1f5] pt-4">
-                  <p className="text-sm font-semibold text-[#1f2937]">
-                    Another contact
+                <input
+                  id="contact-email"
+                  className={`${field} mt-2`}
+                  type="email"
+                  inputMode="email"
+                  autoComplete="email"
+                  placeholder="you@example.com"
+                  value={contactEmail}
+                  onChange={(e) => setContactEmail(e.target.value)}
+                />
+                {contactEmail.trim() !== "" && !emailOk && (
+                  <p className="mt-1.5 text-xs text-[#c0392b]">
+                    That doesn&rsquo;t look like an email address.
                   </p>
-                  <p className="mt-1 text-xs leading-relaxed text-[#6b7280]">
-                    Someone we can reach about access or a visit. We won&rsquo;t
-                    add them to anything or send them marketing.
-                  </p>
-                  <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-3">
-                    <label className="text-sm text-[#6b7280]">
-                      Name
-                      <input
-                        className={`${field} mt-1`}
-                        autoComplete="off"
-                        value={second.name}
-                        onChange={(e) =>
-                          setSecond((s) => ({ ...s, name: e.target.value }))
-                        }
-                      />
-                    </label>
-                    <label className="text-sm text-[#6b7280]">
-                      Mobile
-                      <input
-                        className={`${field} mt-1`}
-                        type="tel"
-                        inputMode="tel"
-                        autoComplete="off"
-                        value={second.phone}
-                        onChange={(e) =>
-                          setSecond((s) => ({ ...s, phone: e.target.value }))
-                        }
-                      />
-                    </label>
-                    <label className="text-sm text-[#6b7280]">
-                      They&rsquo;re my
-                      <select
-                        className={`${field} mt-1`}
-                        value={second.relationship}
-                        onChange={(e) =>
-                          setSecond((s) => ({
-                            ...s,
-                            relationship: e.target.value,
-                          }))
-                        }
-                      >
-                        <option value="">Choose…</option>
-                        <option>Spouse / partner</option>
-                        <option>Property manager</option>
-                        <option>Family member</option>
-                        <option>Other</option>
-                      </select>
-                    </label>
-                  </div>
-                  {secondDigits.length > 0 && !secondPhoneOk && (
-                    <p className="mt-1.5 text-xs text-[#c0392b]">
-                      That doesn&rsquo;t look like a phone number.
-                    </p>
-                  )}
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  className="mt-3 text-left text-sm font-semibold text-[#1669AE] hover:underline"
-                  onClick={() => setSecondOpen(true)}
-                >
-                  <span className="sm:hidden">+ Add another contact</span>
-                  <span className="hidden sm:inline">
-                    + Add another contact (spouse, property manager…)
-                  </span>
-                </button>
-              )}
-              <p className="mt-3 text-xs text-[#6b7280]">
-                We&rsquo;ll confirm your first visit with you. The sooner you
-                start, the sooner your pool is on a routine.
-              </p>
-            </section>
-
-            {formError && (
-              <div
-                role="alert"
-                className="mb-4 flex items-start gap-3 rounded-xl border border-[#f0c8c8] bg-[#fdf1f0] px-4 py-3 text-sm text-[#8c2f22]"
-              >
-                <AlertCircle className="h-5 w-5 shrink-0 text-[#c0392b]" />
-                {formError}
+                )}
               </div>
             )}
 
-            {pricingStale ? (
-              <div className="rounded-xl border border-[#e0c9a0] bg-[#fdf6e9] p-5 text-center">
-                <p className="font-semibold text-[#0a1628]">
-                  This pricing is from {proposalDateLabel(quote.createdAt)}.
+            {/* The heavier rule: everything above is the agreement being
+                read, everything below is it being signed. The hairlines
+                inside the block separate items; this one separates acts. */}
+            <div className="mt-5 border-t border-[#eef1f5] pt-5">
+              <label
+                htmlFor="signature"
+                className="block text-sm font-semibold text-[#1f2937]"
+              >
+                Sign to accept
+              </label>
+              <div className="mt-4 border-b-2 border-[#9fb3c8] transition-colors focus-within:border-[#1669AE]">
+                {/* The empty line is an INSTRUCTION in plain type, never the
+                    customer's name in the handwriting face — a grey "Marjan
+                    Toosi" in script on the signature line read as already
+                    signed. The script face arrives with the first keystroke. */}
+                <input
+                  id="signature"
+                  className={`h-12 w-full bg-transparent pb-1 text-[#0a1628] placeholder-[#9aa4b2] focus:outline-none ${
+                    signature ? "text-3xl" : "text-base"
+                  }`}
+                  style={
+                    signature
+                      ? { fontFamily: '"Caveat", cursive', fontWeight: 700 }
+                      : undefined
+                  }
+                  value={signature}
+                  onChange={(e) => setSignature(e.target.value)}
+                  placeholder="Type your full name to sign"
+                  autoComplete="name"
+                />
+              </div>
+              <div className="mt-2 flex items-baseline justify-between gap-4">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#6b7280]">
+                  Signature
+                </span>
+                <span className="text-[11px] uppercase tracking-wider text-[#9aa4b2]">
+                  {proposalDateLabel()}
+                </span>
+              </div>
+              <p className="mt-4 max-w-3xl text-xs leading-relaxed text-[#6b7280]">
+                Typing your name is your electronic signature. We record it
+                with the date, time and IP address as proof of acceptance.
+              </p>
+              {/* Said here, at the moment of signing, because accept.ts texts
+                  the number on the quote straight away. The Privacy Policy
+                  holds the full SMS terms; this is the line nobody has to
+                  open a link to read. */}
+              <p className="mt-2 max-w-3xl text-xs leading-relaxed text-[#6b7280]">
+                You&rsquo;ll get a welcome text from us at {PHONE_DISPLAY}.
+                Msg &amp; data rates may apply. Reply STOP to opt out.
+              </p>
+            </div>
+          </section>
+
+          <section className="mb-5 rounded-[12px] border border-[#e6e9ee] bg-white p-5 sm:p-6">
+            {/* Always "(optional)" now. The email field that used to sit in
+                here was the one REQUIRED thing in an optional section; it has
+                moved next to the signature. */}
+            <h2 className="mb-3 font-display text-base font-bold">
+              Getting started{" "}
+              <span className="text-sm font-normal text-[#6b7280]">
+                (optional)
+              </span>
+            </h2>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {/* Asked as a question, and about how SOON rather than "preferred
+                  start date" — a form label invites a form answer, and this is
+                  the field where someone quietly decides whether they're
+                  starting this week or thinking about next month. */}
+              <label className="text-sm text-[#6b7280]">
+                How soon would you like us to start?
+                <input
+                  className={`${field} mt-1`}
+                  type="date"
+                  value={preferredStart}
+                  // A start date in the past isn't a preference, it's a typo.
+                  min={today}
+                  onChange={(e) => setPreferredStart(e.target.value)}
+                />
+              </label>
+              <label className="text-sm text-[#6b7280]">
+                Gate code, pets, anything we should know
+                <input
+                  className={`${field} mt-1`}
+                  value={accessNotes}
+                  onChange={(e) => setAccessNotes(e.target.value)}
+                />
+              </label>
+            </div>
+            {secondOpen ? (
+              <div className="mt-4 border-t border-[#eef1f5] pt-4">
+                <p className="text-sm font-semibold text-[#1f2937]">
+                  Another contact
                 </p>
-                <p className="mt-1.5 text-sm leading-relaxed text-[#6b5836]">
-                  Give us a call and we&rsquo;ll confirm it still stands, or
-                  send you a fresh quote. It only takes a minute.
+                <p className="mt-1 text-xs leading-relaxed text-[#6b7280]">
+                  Someone we can reach about access or a visit. We won&rsquo;t
+                  add them to anything or send them marketing.
                 </p>
-                <a
-                  href={PHONE_HREF}
-                  className={`mt-4 inline-flex h-[52px] items-center justify-center gap-2 rounded-[10px] bg-[#1669AE] px-6 text-[16px] font-semibold text-white transition-colors hover:bg-[#135d9b] ${QUOTE_FOCUS}`}
-                >
-                  <Phone className="h-5 w-5" /> {PHONE_DISPLAY}
-                </a>
+                <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  <label className="text-sm text-[#6b7280]">
+                    Name
+                    <input
+                      className={`${field} mt-1`}
+                      autoComplete="off"
+                      value={second.name}
+                      onChange={(e) =>
+                        setSecond((s) => ({ ...s, name: e.target.value }))
+                      }
+                    />
+                  </label>
+                  <label className="text-sm text-[#6b7280]">
+                    Mobile
+                    <input
+                      className={`${field} mt-1`}
+                      type="tel"
+                      inputMode="tel"
+                      autoComplete="off"
+                      value={second.phone}
+                      onChange={(e) =>
+                        setSecond((s) => ({ ...s, phone: e.target.value }))
+                      }
+                    />
+                  </label>
+                  <label className="text-sm text-[#6b7280]">
+                    They&rsquo;re my
+                    <select
+                      className={`${field} mt-1`}
+                      value={second.relationship}
+                      onChange={(e) =>
+                        setSecond((s) => ({
+                          ...s,
+                          relationship: e.target.value,
+                        }))
+                      }
+                    >
+                      <option value="">Choose…</option>
+                      <option>Spouse / partner</option>
+                      <option>Property manager</option>
+                      <option>Family member</option>
+                      <option>Other</option>
+                    </select>
+                  </label>
+                </div>
+                {secondDigits.length > 0 && !secondPhoneOk && (
+                  <p className="mt-1.5 text-xs text-[#c0392b]">
+                    That doesn&rsquo;t look like a phone number.
+                  </p>
+                )}
               </div>
             ) : (
               <button
-                onClick={submit}
-                disabled={!canSubmit || busy}
-                className={`flex h-[52px] w-full items-center justify-center gap-3 rounded-[10px] bg-[#1669AE] px-6 text-[16px] font-semibold text-white sm:ml-auto sm:h-12 sm:w-fit transition-colors hover:bg-[#135d9b] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-[#1669AE] ${QUOTE_FOCUS}`}
+                type="button"
+                className="mt-3 text-left text-sm font-semibold text-[#1669AE] hover:underline"
+                onClick={() => setSecondOpen(true)}
               >
-                {busy ? (
-                  <LoaderCircle className="h-5 w-5 animate-spin" />
-                ) : null}
-                {busy ? "Confirming…" : "Submit and confirm"}
+                <span className="sm:hidden">+ Add another contact</span>
+                <span className="hidden sm:inline">
+                  + Add another contact (spouse, property manager…)
+                </span>
               </button>
             )}
-            {!pricingStale && !canSubmit && (
-              <p className="mt-2 text-center text-xs text-[#6b7280] sm:text-right">
-                {needsEmail && !emailOk
-                  ? "Add your email, tick the box and type your name to continue."
-                  : "Tick the box and type your name to continue."}
+            <p className="mt-3 text-xs text-[#6b7280]">
+              We&rsquo;ll confirm your first visit with you. The sooner you
+              start, the sooner your pool is on a routine.
+            </p>
+          </section>
+
+          {formError && (
+            <div
+              role="alert"
+              className="mb-4 flex items-start gap-3 rounded-xl border border-[#f0c8c8] bg-[#fdf1f0] px-4 py-3 text-sm text-[#8c2f22]"
+            >
+              <AlertCircle className="h-5 w-5 shrink-0 text-[#c0392b]" />
+              {formError}
+            </div>
+          )}
+
+          {pricingStale ? (
+            <div className="rounded-xl border border-[#e0c9a0] bg-[#fdf6e9] p-5 text-center">
+              <p className="font-semibold text-[#0a1628]">
+                This pricing is from {proposalDateLabel(quote.createdAt)}.
               </p>
-            )}
-          </>
-        )}
-      </div>
+              <p className="mt-1.5 text-sm leading-relaxed text-[#6b5836]">
+                Give us a call and we&rsquo;ll confirm it still stands, or
+                send you a fresh quote. It only takes a minute.
+              </p>
+              <a
+                href={PHONE_HREF}
+                className={`mt-4 inline-flex h-[52px] items-center justify-center gap-2 rounded-[10px] bg-[#1669AE] px-6 text-[16px] font-semibold text-white transition-colors hover:bg-[#135d9b] ${QUOTE_FOCUS}`}
+              >
+                <Phone className="h-5 w-5" /> {PHONE_DISPLAY}
+              </a>
+            </div>
+          ) : (
+            <button
+              onClick={submit}
+              disabled={!canSubmit || busy}
+              className={`flex h-[52px] w-full items-center justify-center gap-3 rounded-[10px] bg-[#1669AE] px-6 text-[16px] font-semibold text-white sm:ml-auto sm:h-12 sm:w-fit transition-colors hover:bg-[#135d9b] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-[#1669AE] ${QUOTE_FOCUS}`}
+            >
+              {busy ? (
+                <LoaderCircle className="h-5 w-5 animate-spin" />
+              ) : null}
+              {busy ? "Confirming…" : "Submit and confirm"}
+            </button>
+          )}
+          {!pricingStale && !canSubmit && (
+            <p className="mt-2 text-center text-xs text-[#6b7280] sm:text-right">
+              {needsEmail && !emailOk
+                ? "Add your email, tick the box and type your name to continue."
+                : "Tick the box and type your name to continue."}
+            </p>
+          )}
+        </main>
+      )}
 
       {declineSheet}
-    </main>
+    </div>
   );
 };

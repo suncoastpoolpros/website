@@ -11,6 +11,7 @@
 import { promises as fs } from 'fs';
 import path from 'path';
 import { pathToFileURL } from 'url';
+import vm from 'node:vm';
 
 const ROOT = path.resolve(process.argv[1], '..', '..');
 const CLIENT_DIST = path.join(ROOT, 'dist');
@@ -328,10 +329,122 @@ async function writeSitemap(entries) {
   console.log(`Wrote dist/sitemap.xml (${entries.length} URLs).`);
 }
 
+/**
+ * Does the inline quote-request script ask for the right quote?
+ *
+ * It is the app's own link parser, turned to text and run with no module
+ * around it, so before it goes into the HTML it is run here, in a bare
+ * sandbox, against each link shape a customer can arrive on. If anything about
+ * the build ever breaks that text (a bundler renaming something it leans on),
+ * this returns false and the script is left out: the page then makes the
+ * request itself, exactly as it did before, only later.
+ */
+function quotePrefetchWorks(script) {
+  const cases = [
+    ['/quote-1001-k7m2p9x', '', '/api/quote/k7m2p9x'],
+    ['/approve-1001-k7m2p9x', '', '/api/quote/k7m2p9x'],
+    ['/quote-K7M2P9X', '', '/api/quote/k7m2p9x'],
+    ['/approve/', '?t=kQ7-vZ2x9AbCdEf', '/api/quote/kQ7-vZ2x9AbCdEf'],
+    ['/approve/', '', null],
+    ['/quote-%', '', '/api/quote/%25'],
+  ];
+  try {
+    for (const [pathname, search, expected] of cases) {
+      const asked = [];
+      const sandbox = {
+        location: { pathname, search },
+        URLSearchParams,
+        encodeURIComponent,
+        decodeURIComponent,
+        fetch: (url) => {
+          asked.push(url);
+          return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({}) });
+        },
+      };
+      sandbox.window = sandbox;
+      vm.runInNewContext(script, sandbox, { timeout: 1000 });
+      const got = asked[0] ?? null;
+      if (got !== expected || asked.length > 1) return false;
+      if (expected && sandbox.__scppQuote?.token !== decodeURIComponent(expected.slice('/api/quote/'.length))) return false;
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The quote page's own speed-ups, applied to its prerendered HTML only.
+ *
+ * 1. THE QUOTE IS REQUESTED FROM THE HEAD. A short inline script, first thing
+ *    in <head>, reads the link and asks the server for the quote while the
+ *    browser is still downloading scripts. (See src/lib/quotePrefetch.ts.)
+ *
+ * 2. THE PAGE'S OWN SCRIPT IS PRELOADED. Routes are lazy, so the browser only
+ *    learned it needed the quote page's chunk after the main script had run:
+ *    a second round trip before anything could draw. Naming the chunk and the
+ *    files it imports here lets them download alongside the main script.
+ *    This is the route's OWN chunk, which it always needs. It is not the
+ *    "prefetch other pages" pattern CLAUDE.md warns against.
+ *
+ * 3. THE FONT AND THE LOGO ARE ASKED FOR EARLY, with the scripts.
+ */
+async function boostQuotePage(html, quotePrefetchScript) {
+  let out = html;
+  // Both go at the very top of <head>, straight after the charset tag (which
+  // must stay within the first 1024 bytes): the stylesheet inlined further down
+  // is large, and anything placed after it is only seen once it has arrived.
+  const early = [];
+
+  const script = quotePrefetchScript?.();
+  if (script && quotePrefetchWorks(script)) {
+    const safe = script.replace(/<\/script/gi, '<\\/script');
+    early.push(`<script>${safe}</script>`);
+  } else {
+    console.warn('⚠ Quote prefetch script failed its check: left out (the page requests the quote itself).');
+  }
+
+  const assetsDir = path.join(CLIENT_DIST, 'assets');
+  const files = await fs.readdir(assetsDir);
+  const chunk = files.find((f) => /^ApprovePage-[\w-]+\.js$/.test(f));
+  if (!chunk) console.warn('⚠ No ApprovePage chunk found: quote page chunk not preloaded.');
+  const source = chunk ? await fs.readFile(path.join(assetsDir, chunk), 'utf8') : '';
+  // Static imports only (`from"./x.js"` and bare `import"./x.js"`); a dynamic
+  // `import("./x.js")` is the PDF engine, fetched on demand, and stays out.
+  const deps = [...source.matchAll(/(?:from|import)\s*"\.\/([\w.-]+\.js)"/g)].map((m) => m[1]);
+  if (chunk) {
+    for (const f of new Set([chunk, ...deps])) {
+      if (!out.includes(`/assets/${f}"`)) early.push(`<link rel="modulepreload" crossorigin href="/assets/${f}">`);
+    }
+  }
+
+  // The font and the header's logo too: their preload tags sit below the
+  // stylesheet, so they were asked for a beat after the scripts and the logo
+  // drew a frame late. Moved up, they are requested with everything else.
+  const preloads = [];
+  out = out.replace(/\s*<link rel="preload" as="(?:font|image)"[^>]*\/?>/g, (tag) => {
+    preloads.push(tag.trim());
+    return '';
+  });
+  early.unshift(...preloads);
+
+  if (early.length) {
+    const charset = /<meta charset="[^"]*"\s*\/?>/i;
+    if (!charset.test(out)) {
+      console.warn('⚠ No charset tag found in the template: quote page speed-ups left out.');
+      return html;
+    }
+    out = out.replace(charset, (tag) => `${tag}\n    ${early.join('\n    ')}`);
+  }
+  return out;
+}
+
 async function run() {
   const template = await fs.readFile(TEMPLATE, 'utf8');
   // Bun-style file URL import for the SSR bundle so Node ESM resolves correctly.
-  const { render, PRERENDER_ROUTES, NOT_FOUND_ROUTE } = await import(pathToFileURL(SERVER_ENTRY).href);
+  const { render, PRERENDER_ROUTES, NOT_FOUND_ROUTE, QUOTE_ROUTE, quotePrefetchScript } = await import(
+    pathToFileURL(SERVER_ENTRY).href
+  );
 
   // Read the build CSS once so we can inline it into every page's <head>
   // (kills the render-blocking stylesheet request). The href in the template
@@ -361,6 +474,7 @@ async function run() {
     html = injectHead(html, meta);
     html = injectBody(html, body);
     if (cssText) html = inlineCss(html, cssHref, cssText);
+    if (route === QUOTE_ROUTE) html = await boostQuotePage(html, quotePrefetchScript);
 
     const outDir = route === '/'
       ? CLIENT_DIST
