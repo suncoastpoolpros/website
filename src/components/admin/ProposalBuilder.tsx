@@ -66,14 +66,7 @@ import {
   type JobKind,
 } from "./jobKinds";
 import { ADDON_PRESETS } from "./addonPresets";
-import {
-  type BuildOptions,
-  PAYMENT_SHORT,
-  defaultChoice,
-  money,
-  offersAnyChoice,
-  resolvePlan,
-} from "./planOptions";
+import { defaultPriceConditions } from "./proposalTerms";
 import {
   benefitsFootnote,
   BENEFITS_HEADING,
@@ -198,6 +191,12 @@ export const ProposalBuilder = ({
     if (upgradedRef.current) return;
     upgradedRef.current = true;
     setData((p) => {
+      /*
+       * "Build your own" was retired too (Dec 2026; never used). A draft saved
+       * in it comes back as a one-price quote on its standard rate.
+       */
+      if ((p.proposal.pricingMode as string) === "build")
+        return { ...p, proposal: { ...p.proposal, pricingMode: "single" } };
       if (p.proposal.pricingMode !== "tiers" || p.proposal.tiers.length === 0)
         return p;
       /*
@@ -329,6 +328,28 @@ export const ProposalBuilder = ({
     [data.proposal.scope],
   );
 
+  /**
+   * Set what this job is, and keep the quote page's "Please note" box in step:
+   * recurring service gets the start-condition default, one-time jobs none.
+   * Only text that is blank or still a default is replaced — anything the
+   * operator wrote stays.
+   */
+  const setJobKind = (kind: JobKind) =>
+    setData((p) => {
+      const now = p.proposal.priceConditions ?? "";
+      const untouched =
+        now.trim() === "" ||
+        now === defaultPriceConditions(jobKindOf(p.proposal.jobKind));
+      return {
+        ...p,
+        proposal: {
+          ...p.proposal,
+          jobKind: kind,
+          priceConditions: untouched ? defaultPriceConditions(kind) : now,
+        },
+      };
+    });
+
   const insertScopeTemplate = (label: string) => {
     const tpl = SCOPE_TEMPLATES.find((t) => t.label === label);
     if (!tpl) return;
@@ -360,7 +381,7 @@ export const ProposalBuilder = ({
     // which is the exact mismatch the question exists to prevent. Only on the
     // FIRST template: once scope has text the operator is combining templates,
     // and the second one should not silently reclassify the document.
-    if (!current) update("proposal", "jobKind", tpl.kind);
+    if (!current) setJobKind(tpl.kind);
     // And the cadence with it, for the same reason and under the same
     // first-template rule. Only the two recurring templates carry one, so
     // inserting a green-to-clean never puts a frequency on a one-off job.
@@ -461,93 +482,22 @@ export const ProposalBuilder = ({
   /**
    * The pricing shape as ONE value, because the operator thinks in one.
    *
-   * Underneath it is pricingMode ('single' | 'tiers' | 'build'); the chips
-   * read and write this instead.
+   * Underneath it is pricingMode ('single' | 'tiers'); the chips read and
+   * write this instead.
    */
-  const planShape: "single" | "two" | "build" =
-    data.proposal.pricingMode === "build"
-      ? "build"
-      : data.proposal.pricingMode !== "tiers"
-        ? "single"
-        : "two";
-
-  /** Declining filter parts (build mode) needs a filter service to leave out. */
-  const canDeclineFilterParts =
-    data.pool.filterServiceIncluded === "yes" &&
-    supportsFilterService(data.pool.filterType);
-
-  /**
-   * The two ends of what a build-mode customer can configure, for the
-   * operator's sanity check above.
-   *
-   * The floor is not simply "every discount at once": the annual saving is a
-   * proportion of the rate and the ACH discount is a flat amount, so which is
-   * cheaper depends on the numbers typed. Computing both and taking the lower
-   * is the only way this line stays true as the deltas change.
-   */
-  const buildRange = useMemo(() => {
-    const opts = data.proposal.buildOptions;
-    // The cheapest configuration DECLINES parts — but only where declining is
-    // on offer. (This read `noParts` and was passed as `filterParts`, i.e. it
-    // held the opposite of its name. The arithmetic was right; the next person
-    // to touch it would have had no reason to think so.)
-    const filterParts = !opts.offerFilter;
-    const monthly = resolvePlan(data.proposal.price, opts, {
-      ...defaultChoice(),
-      filterParts,
-      payment: "ach",
-    });
-    if (monthly.standard === null || monthly.monthly === null) return null;
-    const annual = opts.offerAnnual
-      ? resolvePlan(data.proposal.price, opts, {
-          ...defaultChoice(),
-          filterParts,
-          term: "annual",
-        })
-      : null;
-    const annualMonthly = annual?.monthly ?? null;
-    const annualWins = annualMonthly !== null && annualMonthly < monthly.monthly;
-    const bits = [
-      opts.offerFilter ? "no filter parts" : "",
-      annualWins ? "paid annually" : opts.offerPayment ? PAYMENT_SHORT.ach : "",
-    ].filter(Boolean);
-    return {
-      standard: monthly.standard,
-      floor: annualWins ? (annualMonthly as number) : monthly.monthly,
-      floorLabel: bits.length ? bits.join(", ") : "no options taken",
-    };
-  }, [data.proposal.price, data.proposal.buildOptions]);
+  const planShape: "single" | "two" =
+    data.proposal.pricingMode === "tiers" ? "two" : "single";
 
   /*
-   * No shape touches existing `tiers`: switching to one price or build and
-   * back leaves the cards exactly as they were, so the operator can compare
-   * shapes without paying for it in lost wording. "Two plans" seeds the cards
-   * from the preset only when there are none yet (see setPricingMode).
+   * Neither shape touches existing `tiers`: switching to one price and back
+   * leaves the cards exactly as they were, so the operator can compare shapes
+   * without paying for it in lost wording. "Two plans" seeds the cards from
+   * the preset only when there are none yet (see setPricingMode).
    */
-  const setPlanShape = (next: "single" | "two" | "build") => {
+  const setPlanShape = (next: "single" | "two") => {
     if (next === planShape) return;
-    setPricingMode(next === "two" ? "tiers" : next);
+    setPricingMode(next === "two" ? "tiers" : "single");
   };
-
-  /**
-   * One field of the build-mode option set.
-   *
-   * Deliberately NOT routed through syncTierPrices: these adjustments are
-   * applied to the base rate at render time by resolvePlan, so there is no
-   * derived copy of them anywhere to drift. That is the whole reason the
-   * configurator stores deltas rather than a matrix of finished prices.
-   */
-  const setBuildOption = <K extends keyof BuildOptions>(
-    key: K,
-    value: BuildOptions[K],
-  ) =>
-    setData((p) => ({
-      ...p,
-      proposal: {
-        ...p.proposal,
-        buildOptions: { ...p.proposal.buildOptions, [key]: value },
-      },
-    }));
 
   const updateTier = (idx: number, patch: Partial<Tier>) =>
     setData((p) => ({
@@ -1135,7 +1085,7 @@ export const ProposalBuilder = ({
                       key={k.key}
                       role="radio"
                       aria-checked={picked}
-                      onClick={() => update("proposal", "jobKind", k.key)}
+                      onClick={() => setJobKind(k.key)}
                       className={`group flex flex-col items-center gap-2.5 rounded-xl border px-4 py-5 transition-all ${
                         /* Taller while the chooser has the whole screen: at
                            full width the same padding reads squat. Returns to
@@ -1819,14 +1769,7 @@ export const ProposalBuilder = ({
                 label={
                   data.proposal.pricingMode === "tiers"
                     ? "Base rate — seeds the plans (e.g. 165/mo)"
-                    : data.proposal.pricingMode === "build"
-                      ? /* THE STANDARD RATE, i.e. what someone paying by
-                           check pays. Every option below comes OFF it. Said
-                           plainly here because typing the ACH rate in this
-                           box is the one mistake that prices the whole quote
-                           low without looking wrong anywhere. */
-                        "Standard rate — before options, what a check pays (e.g. 165/mo)"
-                      : "Total price (e.g. $2,400 or $185/mo)"
+                    : "Total price (e.g. $2,400 or $185/mo)"
                 }
               >
                 <input
@@ -1837,6 +1780,26 @@ export const ProposalBuilder = ({
                   onChange={(e) => setBasePrice(e.target.value)}
                 />
               </FieldShell>
+              <FieldShell
+                id="pr-conditions"
+                label="Price conditions (optional)"
+                multiline
+              >
+                <textarea
+                  id="pr-conditions"
+                  rows={2}
+                  className={textareaClass}
+                  placeholder=" "
+                  value={data.proposal.priceConditions ?? ""}
+                  onChange={(e) =>
+                    update("proposal", "priceConditions", e.target.value)
+                  }
+                />
+              </FieldShell>
+              <p className="-mt-2 text-xs text-gray-400">
+                Shown on the quote as a &lsquo;Please note&rsquo; box above the
+                price. Leave blank to hide.
+              </p>
 
               {/* The pricing shapes, one row. */}
               <div className="flex flex-wrap items-center gap-2">
@@ -1844,7 +1807,6 @@ export const ProposalBuilder = ({
                   [
                     { key: "single", label: "One price" },
                     { key: "two", label: "Two plans" },
-                    { key: "build", label: "Build your own" },
                   ] as const
                 ).map(({ key, label }) => {
                   const on = planShape === key;
@@ -1853,11 +1815,6 @@ export const ProposalBuilder = ({
                       key={key}
                       type="button"
                       aria-pressed={on}
-                      title={
-                        key === "build"
-                          ? "The customer picks their own options — filter parts, monthly or annual, and how they pay — and the page prices it live."
-                          : undefined
-                      }
                       onClick={() => setPlanShape(key)}
                       className={`rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors ${
                         on
@@ -1888,164 +1845,6 @@ export const ProposalBuilder = ({
                   started. Reset to preset to pick it up — that replaces both
                   plans, including any edits you made here.
                 </p>
-              )}
-              {/* BUILD-MODE OPTIONS.
-                  Three switches, each with the money it moves. Nothing here
-                  is a finished price: the customer's rate is computed from
-                  the standard rate above minus whichever of these they pick,
-                  which is why there is no matrix of twelve prices to keep in
-                  agreement. See planOptions.ts. */}
-              {data.proposal.pricingMode === "build" && (
-                <div className="space-y-4 rounded-xl border border-white/10 bg-white/5 p-4">
-                  <p className="text-xs leading-relaxed text-gray-400">
-                    The customer picks these on the approve page and sees the
-                    rate update as they do. Every amount below comes{" "}
-                    <span className="font-semibold text-gray-200">off</span>{" "}
-                    the standard rate — leave one blank and that option still
-                    shows, priced the same, which is the honest way to offer a
-                    choice that costs us nothing.
-                  </p>
-
-                  <label className="flex cursor-pointer items-start gap-3">
-                    <input
-                      type="checkbox"
-                      checked={data.proposal.buildOptions.offerFilter}
-                      disabled={!canDeclineFilterParts}
-                      onChange={(e) =>
-                        setBuildOption("offerFilter", e.target.checked)
-                      }
-                      className="mt-0.5 h-4 w-4 accent-brand-blue disabled:opacity-40"
-                    />
-                    <span className="text-sm text-gray-200">
-                      Let them decline filter parts
-                      <span className="block text-xs text-gray-400">
-                        {canDeclineFilterParts
-                          ? "We still service the filter; they buy the elements when due."
-                          : "Needs the filter service included in the monthly price, on a filter type that has parts."}
-                      </span>
-                    </span>
-                  </label>
-                  {data.proposal.buildOptions.offerFilter && (
-                    <FieldShell
-                      id="pr-filter-delta"
-                      label="Comes off when they decline (e.g. 12)"
-                    >
-                      <input
-                        id="pr-filter-delta"
-                        className={fieldClass}
-                        placeholder=" "
-                        inputMode="decimal"
-                        value={data.proposal.buildOptions.filterDelta}
-                        onChange={(e) =>
-                          setBuildOption("filterDelta", e.target.value)
-                        }
-                      />
-                    </FieldShell>
-                  )}
-
-                  <label className="flex cursor-pointer items-start gap-3">
-                    <input
-                      type="checkbox"
-                      checked={data.proposal.buildOptions.offerAnnual}
-                      onChange={(e) =>
-                        setBuildOption("offerAnnual", e.target.checked)
-                      }
-                      className="mt-0.5 h-4 w-4 accent-brand-blue"
-                    />
-                    <span className="text-sm text-gray-200">
-                      Offer the annual prepayment
-                      <span className="block text-xs text-gray-400">
-                        {/* No delta field: the annual saving is the free
-                            twelfth month, which is a term in the signed
-                            agreement rather than a number typed per quote.
-                            Making it editable here would let a proposal
-                            promise a discount the agreement does not. */}
-                        {ANNUAL_MONTHS_CHARGED} months charged, the twelfth
-                        free — the rate the agreement already commits to.
-                      </span>
-                    </span>
-                  </label>
-
-                  <label className="flex cursor-pointer items-start gap-3">
-                    <input
-                      type="checkbox"
-                      checked={data.proposal.buildOptions.offerPayment}
-                      onChange={(e) =>
-                        setBuildOption("offerPayment", e.target.checked)
-                      }
-                      className="mt-0.5 h-4 w-4 accent-brand-blue"
-                    />
-                    <span className="text-sm text-gray-200">
-                      Offer the auto-pay choice
-                      <span className="block text-xs text-gray-400">
-                        ACH, card or check. Monthly only — an annual prepay is
-                        one payment, so there is no collection to automate.
-                      </span>
-                    </span>
-                  </label>
-                  {data.proposal.buildOptions.offerPayment && (
-                    <FieldShell
-                      id="pr-ach-delta"
-                      label="ACH auto-pay discount (e.g. 8)"
-                    >
-                      <input
-                        id="pr-ach-delta"
-                        className={fieldClass}
-                        placeholder=" "
-                        inputMode="decimal"
-                        value={data.proposal.buildOptions.achDelta}
-                        onChange={(e) =>
-                          setBuildOption("achDelta", e.target.value)
-                        }
-                      />
-                    </FieldShell>
-                  )}
-
-                  {/* WHAT THE CUSTOMER WILL ACTUALLY SEE, at both ends of the
-                      range. An operator typing deltas is working in
-                      differences; the customer reads totals. Showing both
-                      floor and ceiling here is what catches a delta typed
-                      into the wrong box. */}
-                  {buildRange && (
-                    <div className="rounded-lg border border-white/10 bg-black/20 p-3 text-xs text-gray-300">
-                      <p className="font-semibold uppercase tracking-wide text-gray-400">
-                        They will see
-                      </p>
-                      <p className="mt-1.5">
-                        Standard, by check:{" "}
-                        <span className="font-semibold tabular-nums text-white">
-                          ${money(buildRange.standard)}/mo
-                        </span>
-                      </p>
-                      <p className="mt-1">
-                        Cheapest they can configure:{" "}
-                        <span className="font-semibold tabular-nums text-white">
-                          ${money(buildRange.floor)}/mo
-                        </span>
-                        <span className="text-gray-500"> — {buildRange.floorLabel}</span>
-                      </p>
-                    </div>
-                  )}
-                  {/* A delta typed into the wrong field — 155 into "comes
-                      off" instead of the rate box — produces a floor of zero
-                      or below, and the customer's page renders it verbatim as
-                      "$-12/mo". Caught here rather than clamped there: a
-                      silently clamped $0 is a quote we would honour. */}
-                  {buildRange && buildRange.floor <= 0 && (
-                    <p className="rounded-lg border border-red-400/40 bg-red-400/10 px-3 py-2 text-xs text-red-200">
-                      Those discounts take the rate to ${money(buildRange.floor)}
-                      /mo. Check the amounts — each one comes off the standard
-                      rate, so they should be small next to it.
-                    </p>
-                  )}
-                  {!offersAnyChoice(data.proposal.buildOptions) && (
-                    <p className="rounded-lg border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-xs text-amber-200">
-                      Every option is switched off, so there is nothing for the
-                      customer to choose. This will send as a plain one-price
-                      quote.
-                    </p>
-                  )}
-                </div>
               )}
               <label
                 className={`flex cursor-pointer items-start gap-3 rounded-xl border border-white/10 bg-white/5 p-4 ${

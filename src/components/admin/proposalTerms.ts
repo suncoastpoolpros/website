@@ -37,3 +37,14 @@ export const PRICING_CONDITION_TERM =
 /** The same point, tightened for the PDF, where it sits under the plan terms. */
 export const PRICING_CONDITION_TERM_SHORT =
   'Pricing assumes the pool is clean and in balanced condition when service begins; bringing a pool up to that standard is quoted separately, and always before any work starts.';
+
+/**
+ * The quote page's "Please note" box, as seeded for a new proposal. Recurring
+ * service only: a one-time cleanup or repair has no "when we start" condition
+ * to state. Editable per quote, and blank hides the box.
+ */
+export const PRICE_CONDITIONS_RECURRING =
+  "Price assumes your pool is clear and swim-ready when we start. If it has turned green by then, we'll quote the clean-up first.";
+
+export const defaultPriceConditions = (kind: string): string =>
+  kind === 'recurring' ? PRICE_CONDITIONS_RECURRING : '';

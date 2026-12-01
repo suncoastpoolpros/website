@@ -15,31 +15,35 @@ import { readFileSync } from 'node:fs';
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 
 const CHECKS = [
-  // The one that was actually lost.
-  ['src/components/ProposalBreakdown.tsx', /const kind = jobKindOf\(jobKind\)/,
-   'breakdown must derive job kind, not just import jobKindOf'],
-  ['src/components/ProposalBreakdown.tsx', /showsExtrasTable\(kind\)/,
-   'breakdown must suppress the value stack on one-time jobs'],
-  ['src/components/ProposalBreakdown.tsx', /: jobAssurances\(kind\)/,
-   'breakdown must swap in one-time assurances'],
-  ['src/pages/ApprovePage.tsx', /jobKind=\{quote\.proposal\?\.jobKind\}/,
-   'approve page must pass jobKind to the breakdown'],
+  // The one that was actually lost (first on the old breakdown step; the
+  // quote page is now one page, QuoteProposalPage, and the gates moved with it).
+  ['src/components/quote/QuoteProposalPage.tsx', /const kind = jobKindOf\(proposal\.jobKind\)/,
+   'quote page must derive job kind, not just import jobKindOf'],
+  ['src/components/quote/QuoteProposalPage.tsx', /showsExtrasTable\(kind\)/,
+   'quote page must suppress the value stack on one-time jobs'],
+  ['src/components/quote/QuoteProposalPage.tsx', /: jobAssurances\(kind\)/,
+   'quote page must swap in one-time assurances'],
+  ['src/components/quote/QuoteProposalPage.tsx', /const guarantee = GUARANTEE\[kind\]/,
+   'the guarantee box must follow the job kind (no money-back promise on one-time jobs)'],
+  ['src/components/quote/QuoteProposalPage.tsx', /\.filter\(\(b\) => b !== GUARANTEE_BENEFIT\)/,
+   'the money-back line must not repeat inside the Difference panel'],
   // Other audit fixes worth pinning.
   ['src/lib/proposalPdf.tsx', /jobKind: str\(p\.jobKind\)/,
    're-downloaded PDF must keep jobKind'],
   ['src/components/admin/ProposalDocument.tsx', /pool\.filterServiceIncluded as unknown\) === true/,
    'PDF must accept the legacy boolean filter answer'],
-  ['src/pages/ApprovePage.tsx', /const opensOnBreakdown =/,
-   'the landing step must have one decision point'],
-  ['src/pages/ApprovePage.tsx', /if \(opensOnBreakdown\(q, link\)\) setStep\(0\)/,
-   'the landing step must use opensOnBreakdown, not leadsWithBreakdown'],
+  // Accept on the proposal page only carries the choice to the sign screen.
+  ['src/pages/ApprovePage.tsx', /onAccept=\{acceptPlan\}/,
+   'the proposal page must hand its Accept to acceptPlan (no acceptance before signing)'],
+  ['src/components/admin/ProposalBuilder.tsx', /\(p\.proposal\.pricingMode as string\) === "build"/,
+   'a restored build-your-own draft must come back as one price'],
   // Three-plan quotes were retired (Dec 2026); a draft saved in that layout
   // must come back as two plans rather than as a card the form cannot edit.
   ['src/components/admin/ProposalBuilder.tsx', /\(t as \{ essentials\?: unknown \}\)\.essentials === true/,
    'a restored three-plan draft must be rebuilt as two plans'],
   // Conversion changes that a refactor could quietly undo.
-  ['src/pages/ApprovePage.tsx', /Pricing held until/,
-   'the plans screen must state when the pricing expires'],
+  ['src/components/quote/QuoteProposalPage.tsx', /Pricing held until/,
+   'the proposal page must state when the pricing expires'],
   ['src/pages/ApprovePage.tsx', /agreeRequirements: agree\.all/,
    'the single consent box must still record all three agreements'],
   ['src/components/admin/ProposalBuilder.tsx', /p\.proposal\.price,\n\s*value,/,
