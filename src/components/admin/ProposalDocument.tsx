@@ -14,6 +14,7 @@ import {
   Document,
   Page,
   Text as PdfText,
+  Link,
   View,
   Image,
   StyleSheet,
@@ -482,6 +483,7 @@ const styles = StyleSheet.create({
     marginBottom: 0,
   },
   acceptText: { fontSize: 8.5, color: GREEN, lineHeight: 1.3 },
+  acceptLink: { color: GREEN, textDecoration: "underline" },
 
   // ----- Footer (every page) -----
   footer: {
@@ -646,6 +648,7 @@ export const ProposalDocument = ({
   photos = [],
   dateLabel,
   proposalNumber,
+  acceptUrl,
 }: {
   data: ProposalData;
   /** Data-URL JPEGs (already downscaled by the builder) to embed in the PDF. */
@@ -654,6 +657,9 @@ export const ProposalDocument = ({
   /** Reserved before this renders. Null on quotes sent before numbering, and
    *  whenever storage is unavailable — the masthead then just omits it. */
   proposalNumber?: number | null;
+  /** The proposal page's link, printed in the closing line. Known only once
+   *  the quote is saved, so present when downloaded from that page. */
+  acceptUrl?: string;
 }) => {
   const { customer, pool, proposal } = data;
   const hasPoolBasics =
@@ -690,24 +696,9 @@ export const ProposalDocument = ({
   const tiers = tiered ? proposal.tiers : [];
   const [baseTier, upgradeTier] = tiers;
   const delta = tierDelta(baseTier, upgradeTier);
-  // With tiers on, the recommended plan's name is the word the customer replies
-  // with, so acceptance can't be ambiguous.
-  const recommended =
-    tiers.find((t) => t.recommended) ?? upgradeTier ?? baseTier;
   const finePrints = tiers
     .map((t) => ({ name: t.name.trim(), text: t.finePrint.trim() }))
     .filter((f) => f.text !== "");
-  const acceptWords = tiers
-    .map((t) => t.name.trim().toUpperCase())
-    .filter(Boolean)
-    // Recommended first — the first option listed is the one most people take.
-    .sort((a, b) =>
-      a === recommended?.name.trim().toUpperCase()
-        ? -1
-        : b === recommended?.name.trim().toUpperCase()
-          ? 1
-          : 0,
-    );
   // The scope's Name heads it; a stored quote's old intro line becomes that
   // heading rather than printing twice (see scopeHeading).
   const heading = scopeHeading(proposal);
@@ -1077,11 +1068,18 @@ export const ProposalDocument = ({
           </View>
         ) : null}
 
+        {/* Every quote is accepted on its proposal page now, not by reply.
+            Downloaded from that page, the full link is printed, so it works
+            on paper and is clickable in the PDF; rendered before the link
+            exists (the admin preview, the owner's copy), it reads without. */}
         <View style={styles.acceptBox} wrap={false}>
           <Text style={styles.acceptText}>
-            {acceptWords.length > 1
-              ? `To accept, simply reply to the email this was attached to with the plan you'd like — ${acceptWords.join(" or ")} — and we'll get you on the schedule.`
-              : 'To accept this proposal, simply reply "APPROVED" to the email it was attached to, and we\'ll get you on the schedule.'}
+            {acceptUrl ? "To accept, open your proposal link and choose your start date: " : "To accept, open your proposal link and choose your start date."}
+            {acceptUrl ? (
+              <Link src={acceptUrl} style={styles.acceptLink}>
+                {acceptUrl}
+              </Link>
+            ) : null}
           </Text>
         </View>
 

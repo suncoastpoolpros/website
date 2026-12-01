@@ -76,6 +76,8 @@ type Proposal = {
   emailNote?: string;
   pricingMode?: string;
   tiers?: Tier[];
+  /** 'recurring' | 'recovery' | 'repair'; absent means recurring. */
+  jobKind?: string;
 };
 
 /**
@@ -187,7 +189,8 @@ export const onRequestPost = async (ctx: AdminContext): Promise<Response> => {
     }
 
     const { html, text } = composeProposalEmail(payload, env, acceptLink);
-    const attachments =
+    const attach = attachesPdf(payload, acceptLink !== '');
+    const pdf =
       typeof payload.pdfBase64 === 'string' && payload.pdfBase64.length > 0
         ? [
             {
@@ -203,16 +206,35 @@ export const onRequestPost = async (ctx: AdminContext): Promise<Response> => {
         from,
         to: toEmail,
         replyTo: replyTo || undefined,
-        bcc: bcc || undefined,
+        // With the PDF attached, the owner's copy is a BCC of this email, as
+        // it always was. Without it, the owner gets their own copy below.
+        bcc: attach ? bcc || undefined : undefined,
         subject: proposalSubject(payload),
         html,
         text,
-        attachments,
+        attachments: attach ? pdf : undefined,
         tags: [{ name: 'source', value: 'admin_proposal' }],
       });
     } catch (err) {
       console.log('[admin/send-proposal] delivery_failed:', String(err).slice(0, 300));
       return json({ ok: false, error: 'delivery_failed', detail: String(err).slice(0, 300) }, 502);
+    }
+
+    /*
+     * The owner's record keeps its PDF. When the customer's email goes without
+     * one, the owner's copy is sent separately, with it: the same email, the
+     * PDF attached. Never allowed to fail the send, which has already happened.
+     */
+    if (!attach && bcc) {
+      await sendViaResend(apiKey, {
+        from,
+        to: bcc,
+        subject: `Your copy: ${proposalSubject(payload)}`,
+        html,
+        text,
+        attachments: pdf,
+        tags: [{ name: 'source', value: 'admin_proposal_owner_copy' }],
+      }).catch((err) => console.log('[admin/send-proposal] owner_copy_failed:', String(err).slice(0, 300)));
     }
 
     /**
@@ -223,7 +245,7 @@ export const onRequestPost = async (ctx: AdminContext): Promise<Response> => {
      * made that indistinguishable from a clean send, so the one case that
      * needs the operator's attention was the one case they never saw.
      */
-    return json({ ok: true, stored: !!token, url: acceptLink || null }, 200);
+    return json({ ok: true, stored: !!token, url: acceptLink || null, attached: attach }, 200);
   } catch (err) {
     console.log('[admin/send-proposal] server_error:', String(err).slice(0, 300));
     return json({ ok: false, error: 'server_error' }, 500);
@@ -233,6 +255,32 @@ export const onRequestPost = async (ctx: AdminContext): Promise<Response> => {
 export const onRequest = (): Response => json({ ok: false, error: 'method_not_allowed' }, 405);
 
 // ----- email body -------------------------------------------------------
+
+/**
+ * Does the customer's proposal email carry the PDF? One switch per kind of
+ * job, so the owner can change a type without touching the code below.
+ *
+ * RECURRING: NO (Dec 2026). The email is deliberately price-free and the PDF
+ * shows the price; an attached PDF goes out of date if the quote is changed;
+ * and the customer reads, downloads and accepts on the proposal page anyway.
+ * One-time cleanups and repairs keep it for now. (Commercial bids are not
+ * emailed from here at all: they are downloaded and handed over.)
+ */
+export const ATTACH_PDF_TO_EMAIL: Record<'recurring' | 'recovery' | 'repair', boolean> = {
+  recurring: false,
+  recovery: true,
+  repair: true,
+};
+
+/**
+ * Whether this email carries the PDF. Always yes when there is no proposal
+ * link (storage was down): the attachment is then the only way to read it.
+ */
+export const attachesPdf = (p: SendProposalPayload, hasLink: boolean): boolean => {
+  const k = p.proposal?.jobKind;
+  const kind = k === 'recovery' || k === 'repair' ? k : 'recurring';
+  return !hasLink || ATTACH_PDF_TO_EMAIL[kind];
+};
 
 
 // The Suncoast Difference, the value stack and the plan cards used to be
@@ -352,8 +400,11 @@ export const composeProposalEmail = (
   const body = hasLink
     ? `Thanks for the chance to quote your pool service. Your proposal covers the scope of work, what’s included in your rate, and the price. When you’re ready, you can approve it from the same page and we’ll be in touch to schedule.`
     : `Thanks for the chance to quote your pool service. Your proposal is attached to this email as a PDF. It covers the scope of work, what’s included in your rate, and the price.`;
+  // Never the "attached" wording on an email without the attachment.
   const pdfNote = hasLink
-    ? 'A PDF copy is attached to this email.'
+    ? attachesPdf(p, true)
+      ? 'A PDF copy is attached to this email.'
+      : 'Want a copy to keep? You can download a PDF from your proposal page.'
     : `To accept, reply “APPROVED” to this email and we’ll be in touch to schedule.`;
 
   const text = [

@@ -784,6 +784,8 @@ export type ProposalPreview = {
   text: string;
   /** What the composer WOULD greet with, so the field can offer it back. */
   defaultGreeting: string;
+  /** The PDF goes with the email (one-time and repair work); recurring: no. */
+  attachesPdf: boolean;
 };
 
 /**
@@ -815,19 +817,25 @@ export async function previewProposal(
     html: res.html,
     text: res.text ?? '',
     defaultGreeting: res.defaultGreeting ?? '',
+    attachesPdf: res.attachesPdf !== false,
   };
 }
 
 /** POST the proposal + PDF to be emailed. Throws on failure (or AbortError if cancelled). */
 /** Result of a send. `stored: false` means it was EMAILED BUT NOT SAVED — the
  *  customer got the PDF, but with no accept link and no row in Sent Quotes. */
-export type SendProposalResult = { stored: boolean; url: string | null };
+export type SendProposalResult = {
+  stored: boolean;
+  url: string | null;
+  /** The customer's email carried the PDF. False: they download it from the page. */
+  attached: boolean;
+};
 
 export async function sendProposal(
   args: SendProposalArgs,
   signal?: AbortSignal,
 ): Promise<SendProposalResult> {
-  const res = await postDocument<{ stored?: boolean; url?: string | null }>(
+  const res = await postDocument<{ stored?: boolean; url?: string | null; attached?: boolean }>(
     '/api/admin/send-proposal',
     {
       customer: args.customer,
@@ -844,7 +852,7 @@ export async function sendProposal(
   );
   // Defaults to "stored" only when the field is absent entirely, which means an
   // older worker — never when it is explicitly false.
-  return { stored: res.stored !== false, url: res.url ?? null };
+  return { stored: res.stored !== false, url: res.url ?? null, attached: res.attached !== false };
 }
 
 export type SendInspectionArgs = InspectionData & {

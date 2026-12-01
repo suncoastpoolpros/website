@@ -398,16 +398,25 @@ export async function updateQuote(
  * no reason, because it is counted.
  *
  * Mirrored in src/components/admin/declineReasons.ts, which owns the labels the
- * customer reads. Only the KEYS have to agree; check-mirrors enforces it.
+ * customer reads. Only the KEYS have to agree; scripts/check-mirrors.mjs
+ * enforces it.
  */
 export const DECLINE_REASONS = [
+  // The current list, as the customer sees it (Dec 2026).
+  'lower_price',
+  'too_expensive',
+  'other_company',
+  'diy',
+  'different_service',
+  'not_ready',
+  'other',
+  // The earlier list. Still accepted (a page open since before the change
+  // may send one) and still read, because stored declines keep their key.
   'price',
   'competitor',
   'timing',
-  'diy',
   'scope',
   'no_longer_needed',
-  'other',
 ] as const;
 
 export type DeclineReason = (typeof DECLINE_REASONS)[number];
@@ -431,7 +440,8 @@ export const isDeclineReason = (v: unknown): v is DeclineReason =>
 export async function recordDecline(
   db: unknown,
   id: string,
-  reason: DeclineReason,
+  /** Optional: declining needs no reason. */
+  reason: DeclineReason | null,
   note: string,
 ): Promise<boolean> {
   if (!isQuoteStorageAvailable(db)) return false;
@@ -861,7 +871,9 @@ export async function acceptQuote(
             SET accepted_at = ?, accepted_plan = ?, accepted_ip = ?, accepted_ua = ?,
                 onboarding_json = ?, terms_version = ?,
                 customer_email = COALESCE(NULLIF(customer_email, ''), ?),
-                customer_name = COALESCE(NULLIF(customer_name, ''), ?)
+                customer_name = COALESCE(NULLIF(customer_name, ''), ?),
+                -- Accepting clears a decline (the reason and note stay as history).
+                declined_at = NULL
           WHERE id = ? AND accepted_at IS NULL`,
       )
       .bind(

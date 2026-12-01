@@ -43,6 +43,7 @@ export const renderProposalPdf = async ({
   photos = [],
   dateLabel,
   proposalNumber,
+  acceptUrl,
 }: {
   data: ProposalData;
   /** Data-URL JPEGs. Only the builder has these; a regenerated copy has none. */
@@ -51,6 +52,8 @@ export const renderProposalPdf = async ({
   /** Must match the number the customer was emailed, or their download is a
    *  different document from the one on record. */
   proposalNumber?: number | null;
+  /** The proposal page's link, printed in the PDF's closing line. */
+  acceptUrl?: string;
 }): Promise<Blob> => {
   const [{ pdf }, { ProposalDocument }] = await Promise.all([
     import('@react-pdf/renderer'),
@@ -62,6 +65,7 @@ export const renderProposalPdf = async ({
       photos={photos}
       dateLabel={dateLabel}
       proposalNumber={proposalNumber}
+      acceptUrl={acceptUrl}
     />,
   ).toBlob();
 };

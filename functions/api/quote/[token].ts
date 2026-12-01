@@ -130,6 +130,9 @@ export const onRequestGet = async (ctx: Ctx): Promise<Response> => {
         // from where.
         acceptedAt: row.accepted_at,
         acceptedPlan: row.accepted_plan,
+        // Declined, and when: the page says so and hides Decline. Accepting
+        // still works, and clears it.
+        declinedAt: row.declined_at ?? null,
       },
     },
     200,

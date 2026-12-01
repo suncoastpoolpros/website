@@ -69,6 +69,25 @@ const CHECKS = [
    'questions must go to the CONTACT_TO_EMAIL setting (the private inbox stays out of the public repo)'],
   ['src/components/quote/QuoteProposalPage.tsx', /<AskQuestion /,
    'the quote page must carry the question box'],
+  // Declining closes the proposal: the reason is optional, a decline that
+  // could not be recorded is an error (the customer is told it is closed),
+  // accepting clears it, and a declined quote hides Decline.
+  ['functions/api/quote/decline.ts', /reason !== '' && !isDeclineReason\(reason\)/,
+   'declining must not require a reason'],
+  ['functions/api/quote/decline.ts', /if \(!recorded\) return json\(\{ ok: false, error: 'record_failed' \}, 500\)/,
+   'a decline that could not be recorded must be reported, not shown as done'],
+  ['functions/api/_quotes.ts', /declined_at = NULL\n\s*WHERE id = \? AND accepted_at IS NULL/,
+   'accepting must clear a decline'],
+  ['src/components/quote/QuoteProposalPage.tsx', /\{!declinedOn && \(/,
+   'a declined quote must hide the Decline button'],
+  // Recurring proposal emails go without the PDF (owner's copy keeps it), and
+  // never say "attached" without an attachment.
+  ['functions/api/admin/send-proposal.ts', /recurring: false,/,
+   'recurring proposal emails must not attach the PDF (ATTACH_PDF_TO_EMAIL)'],
+  ['functions/api/admin/send-proposal.ts', /if \(!attach && bcc\)/,
+   "the owner's copy must still carry the PDF when the customer's does not"],
+  ['functions/api/admin/send-proposal.ts', /\? attachesPdf\(p, true\)\n\s*\? 'A PDF copy is attached to this email\.'/,
+   'the email must only say "attached" when the PDF is attached'],
   // Other audit fixes worth pinning.
   ['src/lib/proposalPdf.tsx', /jobKind: str\(p\.jobKind\)/,
    're-downloaded PDF must keep jobKind'],

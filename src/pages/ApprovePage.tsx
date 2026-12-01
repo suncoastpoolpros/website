@@ -2,14 +2,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Check, LoaderCircle, AlertCircle, Phone, ArrowLeft } from "lucide-react";
 import { usePageMeta, FONTS } from "@/lib/usePageMeta";
 import { fetchQuote, takeQuotePrefetch } from "@/lib/quotePrefetch";
-import { parseQuoteLink } from "@/lib/quoteLinks";
+import { parseQuoteLink, quoteUrl } from "@/lib/quoteLinks";
 import { PRICING_CONDITION_TERM } from "@/components/admin/proposalTerms";
 import { jobKindOf, jobKindLabel, showsConditionTerm } from "@/components/admin/jobKinds";
 import { cadenceLabel } from "@/components/admin/serviceCadence";
-import {
-  declineReply,
-  type DeclineReasonKey,
-} from "@/components/admin/declineReasons";
+import type { DeclineReasonKey } from "@/components/admin/declineReasons";
 
 /** Matches MAX_PHOTOS in the builder's PhotoPicker — the ceiling on how far
  *  the fetch loop below will walk before giving up. */
@@ -24,7 +21,7 @@ import {
 import { PHONE_DISPLAY, PHONE_HREF } from "@/lib/contact";
 import { QuoteProposalPage, type QuoteView } from "@/components/quote/QuoteProposalPage";
 import { DeclineSheet } from "@/components/quote/DeclineSheet";
-import type { AskResult } from "@/components/quote/AskQuestion";
+import type { AskResult, ReplyMethod } from "@/components/quote/AskQuestion";
 import {
   DownloadProposalButton,
   QUOTE_COLUMN,
@@ -60,10 +57,25 @@ import { billedOnceTotal, formatMoney, parseDisplayPrice, plainDashes } from "@/
  * acceptance, so recording it on a plan tap would claim agreement to terms the
  * customer hadn't yet been shown.
  */
+/**
+ * The name to thank them by: "Address this proposal to" when the quote has it,
+ * otherwise a first name ("Timms, Jonathan" reads Jonathan). Blank for none.
+ */
+const greetingName = (q: QuoteView | null): string => {
+  if (!q) return "";
+  if (typeof q.proposal.addressTo === "string") return q.proposal.addressTo.trim();
+  const t = q.customerName.trim();
+  const given = t.includes(",") ? t.slice(t.indexOf(",") + 1).trim() : t;
+  const first = given.split(/\s+/)[0] ?? "";
+  return first.length > 1 ? first : "";
+};
+
 type Quote = QuoteView & {
   createdAt: string;
   acceptedAt: string | null;
   acceptedPlan: string | null;
+  /** When they declined it, if they did. Accepting clears it. */
+  declinedAt?: string | null;
 };
 
 type State =
@@ -116,40 +128,48 @@ export const ApprovePage = () => {
   const [state, setState] = useState<State>({ kind: "loading" });
   /** 1 = the proposal page, 2 = confirm and sign. */
   const [step, setStep] = useState<1 | 2>(1);
-  /** Which reason they gave, once given. Drives the acknowledgement copy. */
-  const [declined, setDeclined] = useState<DeclineReasonKey | null>(null);
+  /**
+   * When they declined, from the server on load or from the popup just now.
+   * Declined: the page says so above the buttons and hides Decline, and
+   * "Choose my start date" still works (until the pricing date).
+   */
+  const [declinedAt, setDeclinedAt] = useState<string | null>(null);
   const [declineOpen, setDeclineOpen] = useState(false);
-  const [declineReason, setDeclineReason] = useState<DeclineReasonKey | null>(
-    null,
-  );
+  const [declineReason, setDeclineReason] = useState<DeclineReasonKey | null>(null);
   const [declineNote, setDeclineNote] = useState("");
   const [decliningBusy, setDecliningBusy] = useState(false);
+  const [declineError, setDeclineError] = useState("");
+  /** The popup is showing its "Proposal declined" confirmation. */
+  const [declineDone, setDeclineDone] = useState(false);
 
   /**
-   * Send it, and close regardless of what the server says.
+   * Decline the proposal. The reason is optional.
    *
-   * A failure is logged but NOT shown. They answered the question we asked;
-   * telling them it did not save would be asking them to do it a second time
-   * for our benefit, and the likeliest outcome is that they simply leave.
+   * A failure IS shown, unlike when this only collected feedback: the
+   * customer is about to be told the proposal is closed, so it has to be.
    */
   const submitDecline = async () => {
-    if (!declineReason || decliningBusy) return;
+    if (decliningBusy) return;
     setDecliningBusy(true);
+    setDeclineError("");
     try {
-      await fetch("/api/quote/decline", {
+      const res = await fetch("/api/quote/decline", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          token,
-          reason: declineReason,
-          note: declineNote.trim(),
-        }),
+        body: JSON.stringify({ token, reason: declineReason ?? "", note: declineNote.trim() }),
       });
+      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; alreadyAccepted?: boolean };
+      if (res.ok && data.ok && data.alreadyAccepted) {
+        setDeclineError(`This proposal has already been accepted. If that’s not right, call or text ${PHONE_DISPLAY}.`);
+      } else if (res.ok && data.ok) {
+        setDeclinedAt(new Date().toISOString());
+        setDeclineDone(true);
+      } else {
+        setDeclineError(`We couldn’t record that just now. Please try again, or call or text ${PHONE_DISPLAY}.`);
+      }
     } catch {
-      /* their answer is worth more than our record of it */
+      setDeclineError(`We couldn’t record that just now. Please try again, or call or text ${PHONE_DISPLAY}.`);
     } finally {
-      setDeclined(declineReason);
-      setDeclineOpen(false);
       setDecliningBusy(false);
     }
   };
@@ -255,7 +275,10 @@ export const ApprovePage = () => {
                 plan: q.acceptedPlan,
                 jobKind: q.proposal?.jobKind,
               });
-            else setState({ kind: "ready", quote: q });
+            else {
+              setDeclinedAt(q.declinedAt ?? null);
+              setState({ kind: "ready", quote: q });
+            }
             return;
           }
           if (res.status < 500 && res.status !== 429) {
@@ -413,6 +436,9 @@ export const ApprovePage = () => {
         // Same number as the emailed copy, or the download would be a different
         // document from the one on record.
         proposalNumber: quote.number,
+        // Printed in the closing line: where to go to accept. Always the
+        // current version: the PDF is rebuilt from the stored quote each time.
+        acceptUrl: quoteUrl(window.location.origin, token, quote.number),
       });
       downloadBlob(blob, proposalFilename(quote.customerName, quote.number));
       setPdfState("idle");
@@ -573,12 +599,12 @@ export const ApprovePage = () => {
 
   /** A question from the box at the foot of the quote (see AskQuestion). */
   const askQuestion = useCallback(
-    async (question: string, replyTo: string): Promise<AskResult> => {
+    async (question: string, method: ReplyMethod, contact: string): Promise<AskResult> => {
       try {
         const res = await fetch("/api/quote/question", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ token, question, replyTo }),
+          body: JSON.stringify({ token, question, method, replyTo: contact }),
         });
         const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
         if (res.ok && data.ok) return "ok";
@@ -593,7 +619,11 @@ export const ApprovePage = () => {
   );
 
   /** The reason sheet behind Decline (see DeclineSheet). */
-  const closeDecline = useCallback(() => setDeclineOpen(false), []);
+  const closeDecline = useCallback(() => {
+    setDeclineOpen(false);
+    setDeclineDone(false);
+    setDeclineError("");
+  }, []);
   const declineSheet = declineOpen ? (
     <DeclineSheet
       reason={declineReason}
@@ -601,6 +631,9 @@ export const ApprovePage = () => {
       note={declineNote}
       onNote={setDeclineNote}
       busy={decliningBusy}
+      error={declineError}
+      done={declineDone}
+      firstName={greetingName(quote)}
       onSubmit={submitDecline}
       onClose={closeDecline}
     />
@@ -690,14 +723,7 @@ export const ApprovePage = () => {
           initialPlan={plan}
           onAccept={acceptPlan}
           onDecline={() => setDeclineOpen(true)}
-          declinedNote={
-            declined ? (
-              <p className="text-[13.5px] leading-relaxed text-[#176a2c]">
-                <span className="font-semibold">Thank you, that helps.</span>{" "}
-                {plainDashes(declineReply(declined))}
-              </p>
-            ) : null
-          }
+          declinedOn={declinedAt ? proposalDateLabel(declinedAt) : null}
           onDownload={downloadPdf}
           pdfState={pdfState}
           onAsk={askQuestion}

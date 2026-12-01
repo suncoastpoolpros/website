@@ -162,7 +162,15 @@ export const EmailReview = ({
             <dt className="text-gray-500">To</dt>
             <dd className="truncate text-gray-200">{toEmail}</dd>
             <dt className="text-gray-500">Attached</dt>
-            <dd className="truncate text-gray-200">{attachmentName}</dd>
+            <dd className="text-gray-200">
+              {preview.attachesPdf ? (
+                <span className="block truncate">{attachmentName}</span>
+              ) : (
+                <span className="text-gray-400">
+                  No PDF. They read and download it on the proposal page; your copy has it attached.
+                </span>
+              )}
+            </dd>
           </dl>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-x-6">

@@ -157,6 +157,25 @@ check(
   `TOKEN_ALPHABET length ${clientTok.alphabet?.length} does not divide 256 — the modulo in newQuoteToken would be biased`,
 );
 
+// 5c. Decline reason keys. The page offers them and Sent Quotes reads them
+// (src/components/admin/declineReasons.ts); the server only accepts the ones
+// it knows (functions/api/_quotes.ts). A key on one side only is either a
+// reason the server rejects, so the customer cannot decline, or a stored
+// decline the list cannot name.
+{
+  const serverSrc = readFileSync(path.join(ROOT, 'functions/api/_quotes.ts'), 'utf8');
+  const clientSrc = readFileSync(path.join(ROOT, 'src/components/admin/declineReasons.ts'), 'utf8');
+  const arr = /export const DECLINE_REASONS = \[([\s\S]*?)\] as const;/.exec(serverSrc)?.[1] ?? '';
+  const serverKeys = new Set([...arr.matchAll(/'([a-z_]+)'/g)].map((m) => m[1]));
+  const unions = [...clientSrc.matchAll(/type (?:DeclineReasonKey|LegacyReasonKey) =([^;]+);/g)].map((m) => m[1]).join(' ');
+  const clientKeys = new Set([...unions.matchAll(/'([a-z_]+)'/g)].map((m) => m[1]));
+  check(serverKeys.size > 0 && clientKeys.size > 0, 'decline reason keys not found in _quotes.ts or declineReasons.ts');
+  const onlyServer = [...serverKeys].filter((k) => !clientKeys.has(k));
+  const onlyClient = [...clientKeys].filter((k) => !serverKeys.has(k));
+  check(!onlyServer.length && !onlyClient.length,
+    `decline reason keys differ: server only [${onlyServer}], page only [${onlyClient}]`);
+}
+
 // 6. Literal NAP constants, compared straight from source.
 const contact = await readFile(path.join(ROOT, 'src/lib/contact.ts'), 'utf8');
 const literal = (src, name) => (new RegExp(`${name}\\s*=\\s*'([^']*)'`).exec(src) || [])[1];

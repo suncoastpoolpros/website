@@ -1,5 +1,13 @@
 /**
- * POST /api/quote/decline — the customer tells us why a quote went away.
+ * POST /api/quote/decline: the customer declines the proposal, with a reason
+ * if they choose to give one.
+ *
+ * DECLINING CLOSES THE PROPOSAL (Dec 2026). The popup tells the customer "we'll
+ * close this proposal and stop following up about it", so a decline is a
+ * status, not just feedback: Sent Quotes shows it as Declined, and nothing
+ * automated may ever follow up on a declined quote. (Nothing automated sends
+ * follow-ups today; anything that does in future must skip declined quotes.)
+ * The reason is optional: declining must never depend on explaining.
  *
  * "Awaiting" was a bucket everything fell into and nothing ever left. A quote
  * opened four times and never accepted looked identical to one sent yesterday,
@@ -19,6 +27,7 @@
  * notified — that is the whole point — but the customer's side ends here.
  */
 import {
+  type DeclineReason,
   getQuote,
   isDeclineReason,
   isThrottled,
@@ -55,7 +64,7 @@ const NOTE_MAX = 2000;
 export const onRequestPost = async (ctx: Ctx): Promise<Response> => {
   const { request, env } = ctx;
 
-  let body: { token?: string; reason?: string; note?: string };
+  let body: { token?: string; reason?: string | null; note?: string };
   try {
     body = (await request.json()) as typeof body;
   } catch {
@@ -64,7 +73,9 @@ export const onRequestPost = async (ctx: Ctx): Promise<Response> => {
 
   const token = String(body.token ?? '').trim();
   const reason = String(body.reason ?? '').trim();
-  if (!token || !isDeclineReason(reason)) return json({ ok: false, error: 'bad_request' }, 400);
+  // No reason is a valid answer; a reason we do not know is not.
+  if (!token || (reason !== '' && !isDeclineReason(reason))) return json({ ok: false, error: 'bad_request' }, 400);
+  const reasonKey = reason === '' ? null : (reason as DeclineReason);
   const note = String(body.note ?? '').slice(0, NOTE_MAX).trim();
 
   /**
@@ -95,50 +106,69 @@ export const onRequestPost = async (ctx: Ctx): Promise<Response> => {
   // A stale price does NOT block a decline. The whole value is hearing why, and
   // "I looked at this three weeks late" is still worth knowing — refusing the
   // one piece of feedback we asked for would be perverse.
-  const recorded = await recordDecline(env.DB, row.id, reason, note);
+  const recorded = await recordDecline(env.DB, row.id, reasonKey, note);
 
-  // After the response, never before it. The customer has done us a favour;
-  // they should not wait on our bookkeeping or our email.
-  if (recorded) ctx.waitUntil?.(notify(env, row, reason, note));
+  // The customer is told the proposal is closed, so it must actually be closed:
+  // a decline that could not be recorded is an error they can retry.
+  if (!recorded) return json({ ok: false, error: 'record_failed' }, 500);
 
-  // `recorded: false` is reported honestly but is NOT an error for the
-  // customer — they answered, and telling them it failed would be asking them
-  // to do it again for our benefit.
-  return json({ ok: true, recorded }, 200);
+  // After the response, never before it: they should not wait on our email.
+  ctx.waitUntil?.(notify(env, row, reasonKey, note));
+  return json({ ok: true, recorded: true }, 200);
 };
 
-/** Tell the business. This is the entire point of the feature. */
+/**
+ * The reason in the customer's own words, for the owner's email. The keys are
+ * what is stored; this is what was tapped. Older keys keep their old wording.
+ */
+const REASON_WORDS: Record<DeclineReason, string> = {
+  lower_price: 'I found a lower price',
+  too_expensive: "It's more than I want to spend",
+  other_company: "I'm going with a different company",
+  diy: "I'll take care of the pool myself",
+  different_service: 'I wanted a different service',
+  not_ready: "I'm not ready to start yet",
+  other: 'Something else',
+  price: "It's more than I wanted to spend",
+  competitor: "I'm going with another company",
+  timing: "The timing isn't right just now",
+  scope: "It isn't quite the service I need",
+  no_longer_needed: "I don't need it any more",
+};
+
+/** Tell the business: who, which proposal, why, and anything they added. */
 async function notify(
   env: Ctx['env'],
-  row: { id: string; number?: number | null; customer_name: string; customer_email: string },
-  reason: string,
+  row: { id: string; number?: number | null; customer_name: string; customer_email: string; customer_address?: string | null },
+  reason: DeclineReason | null,
   note: string,
 ): Promise<void> {
   const apiKey = env.RESEND_API_KEY;
   const to = env.CONTACT_TO_EMAIL || env.PROPOSAL_REPLY_TO;
   const from = env.PROPOSAL_FROM_EMAIL || 'service@suncoastpoolpros.com';
   if (!apiKey || !to) return;
-
   const who = row.customer_name?.trim() || row.customer_email?.trim() || 'A customer';
   const num = row.number ? ` #${row.number}` : '';
+  const why = reason ? REASON_WORDS[reason] : 'No reason given';
+  const address = row.customer_address?.trim() ?? '';
+  const closed =
+    'The proposal is closed: the customer was told we will stop following up about it. The link still works, and they can still accept it.';
   try {
     await sendViaResend(apiKey, {
       from: from.includes('<') ? from : `Suncoast Pool Pros <${from}>`,
       to,
-      // Says the reason in the subject, because the reason IS the news and this
-      // is a notification you want to triage from the lock screen.
-      subject: `Quote${num} declined: ${reason}`,
-      html: `<p><strong>${esc(who)}</strong> declined quote${esc(num)}.</p>
-<p>Reason: <strong>${esc(reason)}</strong></p>
+      subject: `Proposal${num} declined by ${who}`,
+      html: `<p><strong>${esc(who)}</strong> declined proposal${esc(num)}${address ? ` (${esc(address)})` : ''}.</p>
+<p>Reason: <strong>${esc(why)}</strong></p>
 ${note ? `<p>They added:</p><blockquote>${esc(note)}</blockquote>` : '<p>No note left.</p>'}
-<p>The link still works and the quote can still be accepted.</p>`,
+<p>${closed}</p>`,
       text: [
-        `${who} declined quote${num}.`,
+        `${who} declined proposal${num}${address ? ` (${address})` : ''}.`,
         ``,
-        `Reason: ${reason}`,
+        `Reason: ${why}`,
         note ? `They added: ${note}` : `No note left.`,
         ``,
-        `The link still works and the quote can still be accepted.`,
+        closed,
       ].join('\n'),
       tags: [{ name: 'source', value: 'quote_declined' }],
     });

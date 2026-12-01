@@ -108,7 +108,7 @@ type SendStatus =
   | { kind: "sending" }
   | { kind: "saving" }
   /** `stored: false` = emailed, but the quote was NOT saved. See the sent screen. */
-  | { kind: "sent"; stored: boolean; email: string }
+  | { kind: "sent"; stored: boolean; email: string; attached: boolean }
   /** Saved without emailing — the link is the deliverable, so it's shown to copy. */
   | { kind: "saved"; url: string; name: string }
   | { kind: "error"; message: string };
@@ -843,7 +843,7 @@ export const ProposalBuilder = ({
       reservedNumberRef.current = null;
       setPreview(null);
       setOverrides({});
-      setStatus({ kind: "sent", stored: result.stored, email: data.customer.email });
+      setStatus({ kind: "sent", stored: result.stored, email: data.customer.email, attached: result.attached });
       // Sent and saved: clear the form and its draft so the next proposal starts
       // blank. Sent but NOT saved keeps everything — that screen's fix is to
       // send this same proposal again.
@@ -966,7 +966,9 @@ export const ProposalBuilder = ({
           </h2>
           <p className="mt-2 text-gray-300">
             Emailed to <span className="text-white">{status.email}</span>{" "}
-            with the PDF attached. A copy was BCC&apos;d to your inbox.
+            {status.attached
+              ? "with the PDF attached. A copy was BCC\u2019d to your inbox."
+              : "with a link to their proposal page, where they can download the PDF. Your copy, with the PDF attached, is in your inbox."}
           </p>
           {/*
             The send succeeded and the quote did NOT save. Deliberately loud:
@@ -2346,18 +2348,6 @@ const ProposalPreview = ({
   const extras = includedExtras(filterOption, pool.sanitization);
   const tiers = tiered ? proposal.tiers : [];
   const delta = tierDelta(tiers[0], tiers[1]);
-  const recommended =
-    tiers.find((t) => t.recommended) ?? tiers[tiers.length - 1];
-  const acceptWords = tiers
-    .map((t) => t.name.trim().toUpperCase())
-    .filter(Boolean)
-    .sort((a, b) =>
-      a === recommended?.name.trim().toUpperCase()
-        ? -1
-        : b === recommended?.name.trim().toUpperCase()
-          ? 1
-          : 0,
-    );
   return (
     <div className="overflow-hidden rounded-2xl border border-stone-200 bg-white text-stone-800 shadow-xl">
       <div className="flex items-center justify-between border-b-4 border-brand-blue bg-navy px-6 py-5 text-white">
@@ -2648,17 +2638,10 @@ const ProposalPreview = ({
         )}
 
         <div className="rounded-lg border border-[#bfe7c6] bg-[#eefaf0] px-4 py-3 text-[13px] leading-relaxed text-[#1d7a33]">
-          {acceptWords.length > 1 ? (
-            <>
-              To accept, reply to this email with the plan you&rsquo;d like —{" "}
-              <strong>{acceptWords.join(" or ")}</strong>.
-            </>
-          ) : (
-            <>
-              To accept, simply reply <strong>&quot;APPROVED&quot;</strong> to
-              the email this is attached to.
-            </>
-          )}
+          To accept, open your proposal link and choose your start date.
+          <span className="block text-[12px] text-[#2f7a3f]">
+            The PDF they download from their proposal page prints the full link here.
+          </span>
         </div>
 
         {photos.length > 0 && (

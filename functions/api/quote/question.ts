@@ -64,7 +64,7 @@ const phoneE164 = (s: string): string => {
 
 export const onRequestPost = async (ctx: Ctx): Promise<Response> => {
   const { request, env } = ctx;
-  let body: { token?: unknown; question?: unknown; replyTo?: unknown };
+  let body: { token?: unknown; question?: unknown; method?: unknown; replyTo?: unknown };
   try {
     body = (await request.json()) as typeof body;
   } catch {
@@ -75,8 +75,13 @@ export const onRequestPost = async (ctx: Ctx): Promise<Response> => {
   const replyTo = String(body.replyTo ?? '').trim().slice(0, 200);
   const replyPhone = phoneE164(replyTo);
   const replyEmail = EMAIL_RE.test(replyTo) ? replyTo : '';
+  // How they want the answer: Text, Call or Email. A page from before the
+  // choice existed sends none, so it is read from what they typed.
+  const asked = String(body.method ?? '');
+  const method: 'text' | 'call' | 'email' =
+    asked === 'text' || asked === 'call' || asked === 'email' ? asked : replyEmail ? 'email' : 'text';
   if (!token || question.length < 2) return json({ ok: false, error: 'bad_request' }, 400);
-  if (!replyPhone && !replyEmail) return json({ ok: false, error: 'reply_to' }, 400);
+  if (method === 'email' ? !replyEmail : !replyPhone) return json({ ok: false, error: 'reply_to' }, 400);
 
   const ip = request.headers.get('CF-Connecting-IP') ?? '';
   if (await isThrottled(env.DB, ip)) return json({ ok: false, error: 'not_found' }, 429);
@@ -106,13 +111,11 @@ export const onRequestPost = async (ctx: Ctx): Promise<Response> => {
   }
   const who = row.customer_name?.trim() || 'A customer';
   const num = row.number ? `#${row.number}` : '';
-  const answerBy = replyPhone
-    ? `Text or call ${replyTo}`
-    : `Email ${replyEmail}`;
+  const answerBy = method === 'email' ? `Email ${replyEmail}` : `${method === 'text' ? 'Text' : 'Call'} ${replyTo}`;
   const rows: Array<[string, string]> = [
-    ['Reply to', replyTo],
+    ['Reply by', answerBy],
     ['Customer', who],
-    ['Address', row.customer_address ?? ''],
+    ['Service address', row.customer_address ?? ''],
     ['Phone on the quote', row.customer_phone ?? ''],
     ['Email on the quote', row.customer_email ?? ''],
     ['Proposal', [num, plan].filter(Boolean).join(', ')],
@@ -123,13 +126,13 @@ export const onRequestPost = async (ctx: Ctx): Promise<Response> => {
       from: fromEmail.includes('<') ? fromEmail : `Suncoast Pool Pros <${fromEmail}>`,
       to,
       // Hitting Reply answers the customer when they asked for email.
-      ...(replyEmail ? { replyTo: replyEmail } : {}),
+      ...(method === 'email' ? { replyTo: replyEmail } : {}),
       subject: num ? `Question on proposal ${num} from ${who}` : `Question on a proposal from ${who}`,
       html: `<div style="font:15px/1.6 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#0a1628;max-width:560px;">
 <p style="margin:0 0 12px;"><strong>${escapeHtml(who)}</strong> asked a question about ${num ? `proposal ${escapeHtml(num)}` : 'their proposal'}:</p>
 <blockquote style="margin:0 0 16px;padding:12px 16px;background:#f4f8fc;border-left:3px solid #1669AE;white-space:pre-wrap;">${escapeHtml(question)}</blockquote>
-<p style="margin:0 0 16px;"><strong>${escapeHtml(answerBy)}</strong>${
-        replyPhone
+<p style="margin:0 0 16px;">They asked us to reply by: <strong>${escapeHtml(answerBy)}</strong>${
+        method !== 'email'
           ? ` &nbsp;<a href="sms:${replyPhone}">Text</a> &middot; <a href="tel:${replyPhone}">Call</a>`
           : ''
       }</p>
@@ -145,7 +148,7 @@ export const onRequestPost = async (ctx: Ctx): Promise<Response> => {
         '',
         question,
         '',
-        answerBy,
+        `They asked us to reply by: ${answerBy}`,
         '',
         ...rows.map(([k, v]) => `${k}: ${v}`),
       ].join('\n'),
@@ -156,7 +159,7 @@ export const onRequestPost = async (ctx: Ctx): Promise<Response> => {
     return json({ ok: false, error: 'send_failed' }, 502);
   }
 
-  ctx.waitUntil?.(recordQuestion(env.DB, row.id, question, replyTo, ip));
+  ctx.waitUntil?.(recordQuestion(env.DB, row.id, question, answerBy, ip));
   return json({ ok: true }, 200);
 };
 

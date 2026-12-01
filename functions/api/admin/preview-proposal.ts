@@ -29,7 +29,7 @@ import {
   readBoundedText,
   requireSession,
 } from './_shared';
-import { composeProposalEmail, proposalSubject, type SendProposalPayload } from './send-proposal';
+import { attachesPdf, composeProposalEmail, proposalSubject, type SendProposalPayload } from './send-proposal';
 
 /**
  * No PDF and no photos ride on this request, so the cap is sized for the
@@ -78,7 +78,15 @@ export const onRequestPost = async (ctx: AdminContext): Promise<Response> => {
     const { html, text, defaultGreeting } = composeProposalEmail(payload, env, acceptLink);
 
     return json(
-      { ok: true, subject: proposalSubject(payload), html, text, defaultGreeting },
+      {
+        ok: true,
+        subject: proposalSubject(payload),
+        html,
+        text,
+        defaultGreeting,
+        // Whether the PDF goes with it, so the review screen says so truthfully.
+        attachesPdf: attachesPdf(payload, true),
+      },
       200,
     );
   } catch (err) {

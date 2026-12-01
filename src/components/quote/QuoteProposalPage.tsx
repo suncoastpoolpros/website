@@ -1,8 +1,7 @@
 import { useState, type Key, type ReactNode } from "react";
 import { ArrowRight, Check, ChevronDown, Info } from "lucide-react";
-import { EMAIL_HREF, PHONE_DISPLAY, PHONE_HREF, SMS_HREF } from "@/lib/contact";
 import { DownloadProposalButton, QUOTE_COLUMN, QUOTE_FOCUS } from "@/components/quote/QuoteHeader";
-import { AskQuestion, type AskResult } from "@/components/quote/AskQuestion";
+import { AskQuestion, type AskResult, type ReplyMethod } from "@/components/quote/AskQuestion";
 import { jobAssurances, jobKindOf, showsExtrasTable } from "@/components/admin/jobKinds";
 import { benefitsFootnote, GUARANTEE_BENEFIT, includedBenefits } from "@/components/admin/proposalBenefits";
 import {
@@ -93,12 +92,13 @@ type Props = {
   initialPlan: string;
   onAccept: (plan: string) => void;
   onDecline: () => void;
-  /** The thank-you line once they have declined; replaces the Decline button. */
-  declinedNote: ReactNode | null;
+  /** "December 1, 2026" when they have declined: a note above the buttons
+   *  says so and Decline is hidden. Accepting still works. */
+  declinedOn: string | null;
   onDownload: () => void;
   pdfState: "idle" | "working" | "error";
   /** Send a question from the box at the foot of the page. */
-  onAsk: (question: string, replyTo: string) => Promise<AskResult>;
+  onAsk: (question: string, method: ReplyMethod, contact: string) => Promise<AskResult>;
 };
 
 const str = (v: unknown): string => (v === null || v === undefined ? "" : plainDashes(String(v).trim()));
@@ -209,7 +209,7 @@ export const QuoteProposalPage = ({
   initialPlan,
   onAccept,
   onDecline,
-  declinedNote,
+  declinedOn,
   onDownload,
   pdfState,
   onAsk,
@@ -308,7 +308,7 @@ export const QuoteProposalPage = ({
           </h1>
           <DownloadProposalButton onDownload={onDownload} pdfState={pdfState} />
         </div>
-        <p className={`mt-2 text-[16px] ${MUTED} sm:text-[17px]`}>{plainDashes(serviceLineOf(proposal))}</p>
+        <p className={`mt-7 text-[16px] ${MUTED} sm:mt-2 sm:text-[17px]`}>{plainDashes(serviceLineOf(proposal))}</p>
         {pdfState === "error" && (
           <p role="alert" className="mt-2 text-[13.5px] text-[#b42318]">
             Couldn&rsquo;t build the PDF. It&rsquo;s also attached to the email we sent you.
@@ -316,7 +316,7 @@ export const QuoteProposalPage = ({
         )}
 
         {(contactLines.length > 0 || poolRows.length > 0) && (
-          <div className="mt-8 flex flex-col gap-6 border-t border-[#e6e9ee] pt-6 sm:mt-10 sm:flex-row sm:justify-between sm:gap-10 sm:pt-7">
+          <div className="mt-7 flex flex-col gap-6 sm:mt-[52px] sm:flex-row sm:justify-between sm:gap-10">
             {contactLines.length > 0 && (
               <address className="min-w-0 not-italic">
                 {contactLines.map((l, i) => (
@@ -327,7 +327,7 @@ export const QuoteProposalPage = ({
               </address>
             )}
             {poolRows.length > 0 && (
-              <dl className="grid shrink-0 grid-cols-[auto_1fr] gap-x-5 gap-y-1 text-[15px] sm:max-w-[340px]">
+              <dl className="grid shrink-0 grid-cols-[auto_1fr] gap-x-10 gap-y-2.5 text-[15px] sm:max-w-[360px]">
                 {poolRows.map(([label, value]) => (
                   <div key={label} className="contents">
                     <dt className="text-[#6b7280]">{label}</dt>
@@ -365,6 +365,12 @@ export const QuoteProposalPage = ({
             ))}
           </ul>
         </section>
+      )}
+
+      {/* No guarantee box (one-time and repair work): a rule in its place, so
+          the customer details do not run straight into the scope heading. */}
+      {!recurring && (scope.length > 0 || note) && (
+        <hr aria-hidden="true" className="mt-10 border-0 border-t border-[#e6e9ee] sm:mt-12" />
       )}
 
       {/* 3. What is included, under the scope's Name */}
@@ -504,7 +510,12 @@ export const QuoteProposalPage = ({
         {/* Accept first on a phone, Decline beside it on the left from 640px.
             Each visible label starts its button's accessible name, so a
             voice command for the words on screen still finds it. */}
-        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
+        {declinedOn && (
+          <p className={`mt-6 text-center text-[14px] ${MUTED} sm:text-right`}>
+            You declined this proposal on {declinedOn}.
+          </p>
+        )}
+        <div className={`${declinedOn ? "mt-3" : "mt-6"} flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end`}>
           <button
             type="button"
             onClick={accept}
@@ -518,24 +529,18 @@ export const QuoteProposalPage = ({
               strokeWidth={2.25}
             />
           </button>
-          {!declinedNote && (
+          {!declinedOn && (
             <button
               type="button"
               onClick={onDecline}
               data-decline-trigger=""
-              className={`order-2 w-full rounded-[10px] bg-[#f1f4f7] px-5 py-3 text-center transition-colors hover:bg-[#e8ecf1] sm:order-1 sm:flex sm:h-12 sm:w-auto sm:items-center sm:py-0 ${FOCUS}`}
+              className={`order-2 h-12 w-full rounded-[10px] border border-[#dfe4ea] bg-white px-[22px] text-[16px] font-medium ${INK} transition-colors hover:border-[#c3ccd6] hover:bg-[#f6f8fa] sm:order-1 sm:w-auto ${FOCUS}`}
             >
-              <span className="block text-[16px] font-[550] sm:inline sm:text-[15px]">Going a different route?</span>
-              <span className={`mt-0.5 block text-[13.5px] ${MUTED} sm:hidden`}>
-                Please share your feedback.{" "}
-                <span className="whitespace-nowrap">It helps us see where we can improve.</span>
-              </span>
-              <span className={`hidden text-[15px] ${MUTED} sm:inline`}>&nbsp;Share your feedback</span>
-              <span className="sr-only"> Decline this proposal.</span>
+              Decline
+              <span className="sr-only"> this proposal.</span>
             </button>
           )}
         </div>
-        {declinedNote && <div className="mt-4 text-center sm:text-right">{declinedNote}</div>}
       {/* For the customer who is nearly there but has one question: straight
           to the box at the foot of the page. */}
       <p className="mt-3 text-center text-[14px] text-[#5b6472] sm:text-right">
@@ -556,7 +561,7 @@ export const QuoteProposalPage = ({
 
       {/* 5. The detail, behind two disclosures */}
       {(difference.length > 0 || extras.length > 0) && (
-        <div className="mt-12 overflow-hidden rounded-[12px] border border-[#dde3ea] sm:mt-14">
+        <div className="mt-16 overflow-hidden rounded-[12px] border border-[#dde3ea] sm:mt-20">
           {difference.length > 0 && (
             <Disclosure summary={recurring ? "See what makes us different" : "See how this quote works"}>
               <ul className="space-y-2.5">
@@ -606,23 +611,8 @@ export const QuoteProposalPage = ({
         </div>
       )}
 
-      {/* 6. A question, asked here; or a call, text or email */}
-      <AskQuestion defaultReplyTo={str(quote.customerPhone) || str(quote.customerEmail)} onAsk={onAsk} />
-      <p className={`mt-6 text-center text-[15px] ${MUTED}`}>
-        Prefer to talk?{" "}
-        <a href={PHONE_HREF} className={INLINE_LINK}>
-          Call
-        </a>{" "}
-        or{" "}
-        <a href={SMS_HREF} className={INLINE_LINK}>
-          text
-        </a>{" "}
-        <span className="whitespace-nowrap tabular-nums">{PHONE_DISPLAY}</span>, or{" "}
-        <a href={EMAIL_HREF} className={INLINE_LINK}>
-          email us
-        </a>
-        .
-      </p>
+      {/* 6. A question, asked here; or a call, text or email (inside the panel) */}
+      <AskQuestion defaultPhone={str(quote.customerPhone)} defaultEmail={str(quote.customerEmail)} onAsk={onAsk} />
     </main>
   );
 };
