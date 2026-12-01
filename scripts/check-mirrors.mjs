@@ -165,10 +165,11 @@ const nap = {
   email: literal(contact, 'EMAIL'),
   address: literal(contact, 'ADDRESS_LINE'),
 };
-// Each email is checked for what it prints: the proposal email shows the phone
-// and email address only; the inspection report also prints the street address.
+// Each email is checked for what it prints: the customer email layout (proposal
+// and confirmation) shows the phone and email address only; the inspection
+// report also prints the street address.
 const napShownBy = {
-  'functions/api/admin/send-proposal.ts': ['phone', 'email'],
+  'functions/api/_emailLayout.ts': ['phone', 'email'],
   'functions/api/admin/send-inspection.ts': ['phone', 'email', 'address'],
 };
 for (const [worker, keys] of Object.entries(napShownBy)) {

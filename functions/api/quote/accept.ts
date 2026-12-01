@@ -20,6 +20,8 @@ import {
 } from '../_quotes';
 import { sendViaResend } from '../admin/_shared';
 import { onboardInPoolLogic } from '../_poollogic';
+import { composeConfirmationEmail } from '../_confirmEmail';
+import { EMAIL_BIZ as BIZ } from '../_emailLayout';
 
 type Ctx = {
   request: Request;
@@ -35,11 +37,6 @@ type Ctx = {
   waitUntil?: (p: Promise<unknown>) => void;
 };
 
-const BIZ = {
-  name: 'Suncoast Pool Pros',
-  phoneDisplay: '(727) 295-3621',
-  websiteDisplay: 'suncoastpoolpros.com',
-};
 
 const json = (body: unknown, status: number): Response =>
   new Response(JSON.stringify(body), {
@@ -135,6 +132,8 @@ export const onRequestPost = async (ctx: Ctx): Promise<Response> => {
   let proposal: {
     tiers?: Array<{ name?: string; price?: string; billingNote?: string }>;
     price?: string;
+    jobKind?: string;
+    addressTo?: string;
   } = {};
   try {
     proposal = JSON.parse(row.proposal_json);
@@ -369,19 +368,23 @@ export const onRequestPost = async (ctx: Ctx): Promise<Response> => {
     // one just supplied.
     const customerEmail = row.customer_email.trim() || usableEmail;
     if (customerEmail) {
+    const confirmation = composeConfirmationEmail({
+      customerName: row.customer_name.trim() || signature,
+      addressTo: proposal.addressTo,
+      number: row.number ?? null,
+      plan: acceptedPlan ?? plan,
+      recurring: proposal.jobKind !== 'recovery' && proposal.jobKind !== 'repair',
+      proposal,
+      preferredStart: onboarding.preferredStart,
+      signedAt: new Date(),
+    });
     await sendViaResend(apiKey, {
       from,
       to: customerEmail,
       replyTo,
-      subject: `You're all set with ${BIZ.name}`,
-      text: `Hi ${row.customer_name.split(/\s+/)[0] || 'there'},\n\nThanks for accepting the ${acceptedPlan} plan${price ? ` at ${price}` : ''}.\n\nYou'll receive your first invoice on your first scheduled service date. We'll reach out to confirm that date, and with any questions we have.\n\nQuestions in the meantime? Just reply to this email.\n\n${BIZ.name}\n${BIZ.phoneDisplay} · ${BIZ.websiteDisplay}`,
-      html: `<div style="font:16px/1.6 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#111827;max-width:520px;">
-        <p>Hi ${esc(row.customer_name.split(/\s+/)[0] || 'there')},</p>
-        <p>Thanks for accepting the <strong>${esc(acceptedPlan ?? '')}</strong> plan${price ? ` at <strong>${esc(price)}</strong>` : ''}.</p>
-        <p>You&rsquo;ll receive your first invoice on your first scheduled service date. We&rsquo;ll reach out to confirm that date, and with any questions we have.</p>
-        <p style="color:#6b7280;">Questions? Just reply to this email.</p>
-        <p style="color:#6b7280;">${BIZ.name}<br>${BIZ.phoneDisplay} &middot; ${BIZ.websiteDisplay}</p>
-      </div>`,
+      subject: confirmation.subject,
+      text: confirmation.text,
+      html: confirmation.html,
       tags: [{ name: 'source', value: 'quote_accepted_customer' }],
     }).catch((err) => console.log('[quote/accept] customer_notify_failed:', String(err).slice(0, 200)));
     }

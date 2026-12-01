@@ -44,12 +44,23 @@ const CHECKS = [
    'the quote page\'s HTML must carry the early request and its chunk preloads'],
   // The proposal email: fluid on phones (never wider than the screen), with
   // Outlook's own button; and a quote with an unfilled [placeholder] cannot go.
-  ['functions/api/admin/send-proposal.ts', /width:100%;max-width:560px/,
-   'the proposal email card must be fluid (100% up to 560px), not a fixed 560px'],
-  ['functions/api/admin/send-proposal.ts', /<v:roundrect /,
-   'the proposal email button must keep its Outlook (VML) version'],
+  ['functions/api/_emailLayout.ts', /width:100%;max-width:560px/,
+   'the customer email card must be fluid (100% up to 560px), not a fixed 560px'],
+  ['functions/api/_emailLayout.ts', /<v:roundrect /,
+   'the customer email button must keep its Outlook (VML) version'],
+  ['functions/api/admin/send-proposal.ts', /renderEmail\(\{/,
+   'the proposal email must come from the shared email layout'],
   ['src/components/admin/ProposalBuilder.tsx', /filterAnswered &&\n\s*placeholdersFilled/,
    'Send and Create link must stay blocked while the scope has an unfilled [placeholder]'],
+  // No welcome text is sent on signing, so the sign screen must not promise one.
+  ['src/pages/ApprovePage.tsx', /welcome text from us/gi,
+   'the sign screen must not promise a welcome text (none is sent)', 0],
+  // The "you're all set" email shares the proposal email's layout.
+  ['functions/api/quote/accept.ts', /composeConfirmationEmail\(\{/,
+   'the customer confirmation email must come from the shared email layout'],
+  // Decline is a proper dialog: Escape, focus kept inside, focus returned.
+  ['src/components/quote/DeclineSheet.tsx', /e\.key === "Escape"/,
+   'the decline sheet must close on Escape'],
   // Other audit fixes worth pinning.
   ['src/lib/proposalPdf.tsx', /jobKind: str\(p\.jobKind\)/,
    're-downloaded PDF must keep jobKind'],

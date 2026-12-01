@@ -518,6 +518,7 @@ export const QuoteProposalPage = ({
             <button
               type="button"
               onClick={onDecline}
+              data-decline-trigger=""
               className={`order-2 w-full rounded-[10px] bg-[#f1f4f7] px-5 py-3 text-center transition-colors hover:bg-[#e8ecf1] sm:order-1 sm:flex sm:h-12 sm:w-auto sm:items-center sm:py-0 ${FOCUS}`}
             >
               <span className="block text-[16px] font-[550] sm:inline sm:text-[15px]">Going a different route?</span>

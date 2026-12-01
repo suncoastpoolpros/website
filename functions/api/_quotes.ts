@@ -188,7 +188,7 @@ export const cleanEmail = (raw: unknown): string =>
  *
  * Quotes saved before saveQuote reused a number's row can exist several times
  * over, each with its own live link. Signing ANY of them after one was signed
- * would send the welcome text and create the billed customer a second time.
+ * would send the confirmation emails and create the billed customer a second time.
  */
 export async function findSignedSibling(
   db: unknown,
@@ -830,7 +830,7 @@ export async function acceptQuote(
      * accepted_at check happens on a read before this write, so two requests
      * landing together (two tabs, a retried POST) both pass it — and only the
      * `accepted_at IS NULL` here decides which one actually accepted. The loser
-     * must not send the emails or the welcome text a second time.
+     * must not send the emails or create the billed customer a second time.
      */
     const changed = (res as { meta?: { changes?: number } })?.meta?.changes;
     return changed === 0 ? 'already' : 'accepted';

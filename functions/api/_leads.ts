@@ -113,7 +113,7 @@ export const handleLead = async (
   const phone = toE164(lead.phone);
   const [first = '', ...rest] = lead.name.trim().split(/\s+/);
   // A signup is a customer whose quote is already signed — they get the
-  // welcome text from accept.ts, not "thanks for reaching out".
+  // "you're all set" email from accept.ts, not "thanks for reaching out".
   const isSignup = lead.source === 'signup-page';
 
   const ticket = async (): Promise<void> => {

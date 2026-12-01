@@ -11,6 +11,16 @@
  */
 import { cleanEmail, proposalNumberOrNull, quoteUrl, saveQuote, saveQuotePhotos } from '../_quotes';
 import {
+  EMAIL_BIZ as BIZ,
+  EMAIL_CONTACT_TEXT,
+  EMAIL_FONT,
+  EMAIL_QUESTIONS_TEXT,
+  emailButtonRow,
+  escapeHtml,
+  firstNameOf,
+  renderEmail,
+} from '../_emailLayout';
+import {
   type AdminContext,
   type AdminEnv,
   json,
@@ -224,19 +234,6 @@ export const onRequest = (): Response => json({ ok: false, error: 'method_not_al
 
 // ----- email body -------------------------------------------------------
 
-// Business NAP — kept in sync with src/lib/contact.ts (functions can't import
-// from the client src tree, so these are duplicated here intentionally).
-const BIZ = {
-  name: 'Suncoast Pool Pros',
-  phoneDisplay: '(727) 295-3621',
-  phoneHref: 'tel:+17272953621',
-  websiteDisplay: 'suncoastpoolpros.com',
-  websiteHref: 'https://suncoastpoolpros.com',
-  email: 'service@suncoastpoolpros.com',
-  // The wave mark as a PNG (mail apps do not show SVG), 88x56 for a 44x28 slot.
-  // Images in public/ are cached for a year: a new logo is a NEW file name.
-  mark: 'https://suncoastpoolpros.com/email-mark-v1.png',
-};
 
 // The Suncoast Difference, the value stack and the plan cards used to be
 // duplicated here so the EMAIL could render them beside the PDF. The email no
@@ -311,28 +308,8 @@ export const composeProposalEmail = (
    * read "Hi there," — a stranger's cheeriness where a business letter should
    * simply open.
    *
-   * A COMPANY NAME IS NOT SPLIT FOR A FIRST NAME. "Sunset Cove HOA" would greet
-   * "Hello Sunset," which reads like a mail-merge misfire, and commercial
-   * accounts are a real part of the book. Anything carrying a company marker
-   * gets the plain greeting instead — the cost of being wrong is a slightly
-   * formal opening, against addressing a condo association by its first word.
+   * A company name is never split for a first name: see firstNameOf.
    */
-  const COMPANY_MARKER =
-    /\b(llc|inc|incorporated|corp|corporation|company|ltd|limited|lp|llp|hoa|coa|condo|condominium|association|properties|property|management|apartments|realty|resort|trust|group|holdings|rentals|villas|estates)\b/i;
-  const firstNameOf = (full: string): string => {
-    const t = full.trim();
-    if (!t || COMPANY_MARKER.test(t)) return '';
-    // "Timms, Jonathan" is surname-first, so the given name is after the comma.
-    // Splitting on whitespace alone would greet the customer by their surname.
-    const source = t.includes(',') ? t.slice(t.indexOf(',') + 1).trim() : t;
-    const first = source.split(/\s+/)[0].replace(/[,.]+$/, '');
-    // A single initial ("J Timms") is not a name to greet someone by.
-    if (first.length < 2) return '';
-    // Capitalise the first letter only. Lower-casing the rest would turn
-    // McDonald into Mcdonald, and a name typed in a hurry shouldn't reach the
-    // customer as "Hello maria,".
-    return first.charAt(0).toUpperCase() + first.slice(1);
-  };
   /**
    * The builder now STATES what the name is (customer.nameMode), so the
    * marker regex above is only the fallback for quotes sent by an older
@@ -364,7 +341,6 @@ export const composeProposalEmail = (
   // Email only: deliberately absent from the PDF, which is the formal document.
   const emailNote = safe(String(p.proposal?.emailNote ?? '').trim(), FIELD_MAX);
   const emailNoteParas = emailNote.split(/\n{2,}/).map((x) => x.trim()).filter(Boolean);
-  const numberLabel = proposalNumber ? `Proposal #${proposalNumber}` : '';
   /**
    * Without a link there is no way in but the attachment, so the email has to
    * fall back to the reply-to-accept route it always had. Storage being down
@@ -379,7 +355,6 @@ export const composeProposalEmail = (
   const pdfNote = hasLink
     ? 'A PDF copy is attached to this email.'
     : `To accept, reply “APPROVED” to this email and we’ll be in touch to schedule.`;
-  const questions = `Questions? Reply to this email or text ${BIZ.phoneDisplay}.`;
 
   const text = [
     heading,
@@ -387,119 +362,20 @@ export const composeProposalEmail = (
     body,
     ...(hasLink ? [`View your proposal:\n${acceptLink}`] : []),
     pdfNote,
-    questions,
-    `${BIZ.name}\n${BIZ.phoneDisplay}  |  ${BIZ.email}\n${BIZ.websiteDisplay}`,
+    EMAIL_QUESTIONS_TEXT,
+    EMAIL_CONTACT_TEXT,
   ].join('\n\n');
 
-  /*
-   * THE HTML. Tables and inline styles throughout, because that is what mail
-   * apps honour; the one <style> block holds only the phone rules, and the
-   * email still fits and reads properly where a mail app throws that block
-   * away (the Gmail app does for non-Gmail accounts).
-   *
-   * FLUID, NOT 560px FIXED. The card is 100% wide up to 560px. Outlook on
-   * Windows ignores max-width, so it gets a 560px table of its own: the
-   * [if mso] wrapper.
-   *
-   * THE HEADER NEVER FORCES THE CARD WIDER THAN THE SCREEN. At normal widths
-   * it is one line. Squeezed (a 320px phone in a mail app that ignores the
-   * phone rules, or a six-digit proposal number), the business name and the
-   * word "Proposal" may fold onto a second line rather than push the card
-   * sideways; "#1017" itself never breaks. With the phone rules applied, the
-   * word "Proposal" drops below 380px and the number alone remains.
-   *
-   * THE LOGO is a PNG at a permanent address (mail apps do not show SVG, and
-   * images in public/ are cached for a year, so a new logo means a new file
-   * name, never a changed file). The name beside it is live text, so it still
-   * shows when a mail app is holding images back.
-   *
-   * THE BUTTON is solid brand blue #1669AE, the quote page's own. Outlook on
-   * Windows draws its own rounded button from the VML block, since it ignores
-   * the padding and radius of a link.
-   *
-   * NO HTML COMMENTS except those Outlook wrappers: anything else is sent to
-   * the customer in the message source. Notes belong in this comment.
-   */
-  const FONT = `-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif`;
-  const para = (t: string, last = false): string =>
-    `<p style="margin:0 0 ${last ? 0 : 16}px 0;font-family:${FONT};font-size:16px;line-height:1.6;color:#374151;">${escapeHtml(t)}</p>`;
-  const link = escapeHtml(acceptLink);
-  const button = hasLink
-    ? `<tr><td class="sc-row" align="center" style="padding:24px 32px 0 32px;">
-          <!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="${link}" style="height:48px;v-text-anchor:middle;width:230px;" arcsize="21%" stroke="f" fillcolor="#1669AE"><w:anchorlock/><center style="color:#ffffff;font-family:'Segoe UI',Arial,sans-serif;font-size:16px;font-weight:600;">View your proposal</center></v:roundrect><![endif]-->
-          <!--[if !mso]><!-- --><table role="presentation" class="sc-btn-wrap" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto;"><tr><td align="center" bgcolor="#1669AE" style="border-radius:10px;background:#1669AE;">
-            <a href="${link}" class="sc-btn" style="display:inline-block;height:48px;line-height:48px;padding:0 28px;border-radius:10px;background:#1669AE;font-family:${FONT};font-size:16px;font-weight:600;color:#ffffff;text-decoration:none;white-space:nowrap;">View your proposal</a>
-          </td></tr></table><!--<![endif]-->
-        </td></tr>`
-    : '';
-  const quiet = 'color:#8a95a3;text-decoration:none;';
-  const html = `
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="light">
-<meta name="supported-color-schemes" content="light">
-<style>
-@media only screen and (max-width:480px){
-.sc-outer{padding:16px 12px 24px 12px !important}
-.sc-row{padding-left:22px !important;padding-right:22px !important}
-.sc-head{padding-top:18px !important;padding-bottom:18px !important}
-.sc-top{padding-top:26px !important}
-.sc-h1{font-size:22px !important}
-.sc-name{font-size:15px !important}
-.sc-num{font-size:11px !important;padding-left:8px !important}
-.sc-btn-wrap{width:100% !important}
-.sc-btn{display:block !important;height:50px !important;line-height:50px !important;padding:0 !important;text-align:center !important}
-}
-@media only screen and (max-width:379px){
-.sc-word{display:none !important}
-}
-</style>
-</head>
-<body style="margin:0;padding:0;background:#f4f6f9;">
-  <div style="display:none;max-height:0;max-width:0;overflow:hidden;opacity:0;font-size:1px;line-height:1px;color:#f4f6f9;">Your proposal from Suncoast Pool Pros is ready to view.${'&nbsp;&zwnj;'.repeat(60)}</div>
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f4f6f9" style="background:#f4f6f9;">
-    <tr><td class="sc-outer" align="center" style="padding:32px 12px;">
-      <!--[if mso]><table role="presentation" width="560" align="center" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:560px;background:#ffffff;border:1px solid #e6e9ee;border-radius:12px;border-collapse:separate;">
-        <tr><td class="sc-row sc-head" style="padding:22px 32px;border-bottom:1px solid #e6e9ee;">
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
-            <td align="left" valign="middle">
-              <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
-                <td valign="middle" style="padding-right:10px;"><a href="${BIZ.websiteHref}" style="color:#0a1628;text-decoration:none;"><img src="${BIZ.mark}" width="44" height="28" alt="Suncoast Pool Pros" style="display:block;border:0;width:44px;height:28px;font-family:${FONT};font-size:10px;line-height:14px;font-weight:700;color:#0a1628;"></a></td>
-                <td valign="middle" class="sc-name" style="font-family:${FONT};font-size:16px;line-height:1.2;font-weight:700;color:#0a1628;"><a href="${BIZ.websiteHref}" style="color:#0a1628;text-decoration:none;">Suncoast Pool Pros</a></td>
-              </tr></table>
-            </td>
-            ${
-              numberLabel
-                ? `<td align="right" valign="middle" class="sc-num" style="padding-left:12px;font-family:${FONT};font-size:12px;line-height:1.2;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#5b6676;"><span class="sc-word">Proposal </span><span style="white-space:nowrap;">#${proposalNumber}</span></td>`
-                : ''
-            }
-          </tr></table>
-        </td></tr>
-        <tr><td class="sc-row sc-top" style="padding:32px 32px 0 32px;">
-          <h1 class="sc-h1" style="margin:0 0 16px 0;font-family:${FONT};font-size:24px;line-height:1.25;font-weight:700;color:#0a1628;">${escapeHtml(heading)}</h1>
-          ${emailNoteParas.map((t) => para(t)).join('')}
-          ${para(body, true)}
-        </td></tr>
-        ${button}
-        <tr><td class="sc-row" align="center" style="padding:${hasLink ? 8 : 24}px 32px 30px 32px;font-family:${FONT};font-size:13px;line-height:1.6;color:#5b6676;">${escapeHtml(pdfNote)}</td></tr>
-        <tr><td class="sc-row" align="center" bgcolor="#fafbfc" style="padding:18px 32px;border-top:1px solid #e6e9ee;background:#fafbfc;border-radius:0 0 11px 11px;font-family:${FONT};font-size:14px;line-height:1.6;color:#374151;">Questions? Reply to this email or text <a href="${BIZ.phoneHref}" style="color:#0a1628;font-weight:600;text-decoration:none;white-space:nowrap;">${escapeHtml(BIZ.phoneDisplay)}</a>.</td></tr>
-      </table>
-      <!--[if mso]></td></tr></table><![endif]-->
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:560px;">
-        <tr><td align="center" style="padding:18px 12px 0 12px;font-family:${FONT};font-size:12px;line-height:1.7;color:#8a95a3;">
-          Suncoast Pool Pros<br>
-          <a href="${BIZ.phoneHref}" style="${quiet}white-space:nowrap;">${escapeHtml(BIZ.phoneDisplay)}</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a href="mailto:${BIZ.email}" style="${quiet}">${BIZ.email}</a><br>
-          <a href="${BIZ.websiteHref}" style="${quiet}">${BIZ.websiteDisplay}</a>
-        </td></tr>
-      </table>
-    </td></tr>
-  </table>
-</body>
-</html>`.trim();
+  // The look (header, card, button, footer) lives in _emailLayout.ts.
+  const rows = `${hasLink ? emailButtonRow(acceptLink) : ''}
+        <tr><td class="sc-row" align="center" style="padding:${hasLink ? 8 : 24}px 32px 30px 32px;font-family:${EMAIL_FONT};font-size:13px;line-height:1.6;color:#5b6676;">${escapeHtml(pdfNote)}</td></tr>`;
+  const html = renderEmail({
+    preheader: 'Your proposal from Suncoast Pool Pros is ready to view.',
+    number: proposalNumber,
+    heading,
+    intro: [...emailNoteParas, body],
+    rows,
+  });
 
   return { html, text, defaultGreeting };
 };
@@ -508,5 +384,4 @@ const sanitizeFilename = (name: unknown): string =>
   typeof name === 'string' ? name.replace(/[^A-Za-z0-9._-]/g, '_').slice(0, 80) : '';
 
 const safe = (s: string, max: number): string => s.slice(0, max);
-const escapeHtml = (s: string): string =>
-  s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] ?? c));
+

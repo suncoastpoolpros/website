@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Check, LoaderCircle, AlertCircle, Phone, ArrowLeft, X } from "lucide-react";
+import { Check, LoaderCircle, AlertCircle, Phone, ArrowLeft } from "lucide-react";
 import { usePageMeta, FONTS } from "@/lib/usePageMeta";
 import { fetchQuote, takeQuotePrefetch } from "@/lib/quotePrefetch";
 import { parseQuoteLink } from "@/lib/quoteLinks";
@@ -7,7 +7,6 @@ import { PRICING_CONDITION_TERM } from "@/components/admin/proposalTerms";
 import { jobKindOf, jobKindLabel, showsConditionTerm } from "@/components/admin/jobKinds";
 import { cadenceLabel } from "@/components/admin/serviceCadence";
 import {
-  DECLINE_REASONS,
   declineReply,
   type DeclineReasonKey,
 } from "@/components/admin/declineReasons";
@@ -24,6 +23,7 @@ import {
 } from "@/lib/proposalPdf";
 import { PHONE_DISPLAY, PHONE_HREF } from "@/lib/contact";
 import { QuoteProposalPage, type QuoteView } from "@/components/quote/QuoteProposalPage";
+import { DeclineSheet } from "@/components/quote/DeclineSheet";
 import {
   DownloadProposalButton,
   QUOTE_COLUMN,
@@ -158,8 +158,9 @@ export const ApprovePage = () => {
    * The double-submit lock. `busy` is state, so two taps inside one frame both
    * read it as false before React re-renders; a ref flips synchronously. Taken
    * on the first tap and only released if the request FAILED — after a success
-   * the page is done, and a signing must never be sent twice (it fires the
-   * welcome text). The server refuses a second acceptance as well.
+   * the page is done, and a signing must never be sent twice (it creates the
+   * billed customer and sends the emails). The server refuses a second
+   * acceptance as well.
    */
   const submitLock = useRef(false);
   const [formError, setFormError] = useState("");
@@ -569,83 +570,19 @@ export const ApprovePage = () => {
     contactEmail,
   ]);
 
-      {/* The reason sheet.
-          One question, six taps, and an optional note nobody is obliged to
-          fill in. Every extra field here is a reason to close the tab instead,
-          so there is no email box, no signature and no confirmation step: they
-          have already decided, and this is a favour they are doing us. */}
+  /** The reason sheet behind Decline (see DeclineSheet). */
+  const closeDecline = useCallback(() => setDeclineOpen(false), []);
   const declineSheet = declineOpen ? (
-        <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-6"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Tell us why"
-          onMouseDown={(e) => {
-            if (e.target === e.currentTarget) setDeclineOpen(false);
-          }}
-        >
-          <div className="max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-2xl bg-white p-5 shadow-2xl sm:rounded-2xl">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <h2 className="text-lg font-bold text-[#0a1628]">
-                  What made the difference?
-                </h2>
-                <p className="mt-1 text-sm leading-relaxed text-[#6b7280]">
-                  One tap is plenty. Nothing here commits you to anything, and
-                  your quote stays live either way.
-                </p>
-              </div>
-              <button
-                onClick={() => setDeclineOpen(false)}
-                aria-label="Close"
-                className="-mr-1 -mt-1 rounded-lg p-2 text-[#9aa3b0] hover:bg-[#f1f5f9] hover:text-[#0a1628]"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            <div className="mt-4 flex flex-col gap-2">
-              {DECLINE_REASONS.map((r) => (
-                <button
-                  key={r.key}
-                  onClick={() => setDeclineReason(r.key)}
-                  aria-pressed={declineReason === r.key}
-                  className={`rounded-xl border px-4 py-3 text-left text-[15px] transition-colors ${
-                    declineReason === r.key
-                      ? "border-brand-blue bg-[#eef6fb] font-semibold text-[#0a1628]"
-                      : "border-[#e3e8ef] text-[#374151] hover:border-[#c8d4e0] hover:bg-[#f7f9fc]"
-                  }`}
-                >
-                  {r.label}
-                </button>
-              ))}
-            </div>
-
-            <label className="mt-4 block">
-              <span className="text-xs font-semibold uppercase tracking-wider text-[#6b7280]">
-                Anything else? (optional)
-              </span>
-              <textarea
-                rows={3}
-                value={declineNote}
-                onChange={(e) => setDeclineNote(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-[#e3e8ef] p-3 text-[15px] text-[#0a1628] focus:border-brand-blue focus:outline-none focus:ring-1 focus:ring-brand-blue/40"
-              />
-            </label>
-
-            <button
-              onClick={submitDecline}
-              disabled={!declineReason || decliningBusy}
-              className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-brand-blue py-3.5 text-[15px] font-bold text-white hover:bg-brand-blue-dark disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {decliningBusy ? "Sending…" : "Send feedback"}
-            </button>
-            <p className="mt-2 text-center text-xs text-[#9aa3b0]">
-              This doesn&rsquo;t cancel anything. You can still accept later.
-            </p>
-          </div>
-        </div>
-      ) : null;
+    <DeclineSheet
+      reason={declineReason}
+      onReason={setDeclineReason}
+      note={declineNote}
+      onNote={setDeclineNote}
+      busy={decliningBusy}
+      onSubmit={submitDecline}
+      onClose={closeDecline}
+    />
+  ) : null;
 
   /*
    * ONE PAGE AND ONE HEADER FOR EVERY STATE. The white page and the letterhead
@@ -1001,14 +938,6 @@ export const ApprovePage = () => {
               <p className="mt-4 max-w-3xl text-xs leading-relaxed text-[#6b7280]">
                 Typing your name is your electronic signature. We record it
                 with the date, time and IP address as proof of acceptance.
-              </p>
-              {/* Said here, at the moment of signing, because accept.ts texts
-                  the number on the quote straight away. The Privacy Policy
-                  holds the full SMS terms; this is the line nobody has to
-                  open a link to read. */}
-              <p className="mt-2 max-w-3xl text-xs leading-relaxed text-[#6b7280]">
-                You&rsquo;ll get a welcome text from us at {PHONE_DISPLAY}.
-                Msg &amp; data rates may apply. Reply STOP to opt out.
               </p>
             </div>
           </section>
