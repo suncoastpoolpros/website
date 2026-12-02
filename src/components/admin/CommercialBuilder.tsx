@@ -22,11 +22,9 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowRight,
-  ChevronLeft,
   Download,
   Home,
   LoaderCircle,
-  LogOut,
   Plus,
   ShieldCheck,
   Trash2,
@@ -81,14 +79,10 @@ const money = (n: number): string =>
   n > 0 ? `$${n.toLocaleString('en-US', { maximumFractionDigits: 0 })}` : '—';
 
 export const CommercialBuilder = ({
-  onLogout,
-  onBack,
   handoff = null,
   onHandoffApplied,
   onResidential,
 }: {
-  onLogout: () => void;
-  onBack: () => void;
   /** Customer typed into the residential builder before it turned out to be
    *  a commercial property. Null in every other case. */
   handoff?: CustomerInfo | null;
@@ -253,7 +247,7 @@ export const CommercialBuilder = ({
   };
 
   return (
-    <div className="min-h-dvh py-6 md:py-10">
+    <div className="py-6 md:py-10">
       {confirmClear && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(10,22,40,0.45)] px-6"
@@ -286,15 +280,9 @@ export const CommercialBuilder = ({
       )}
 
       <div className={ADMIN_COLUMN}>
-        {/* Top bar */}
+        {/* Title row: Home and Lock are in the shared header. */}
         <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <button
-              onClick={onBack}
-              className="mb-1 inline-flex items-center gap-1 text-sm text-[#5b6676] hover:text-[#0a1628]"
-            >
-              <ChevronLeft className="h-4 w-4" /> All documents
-            </button>
             <h1 className="font-display text-2xl font-bold text-[#0a1628]">Commercial Bid</h1>
             <p className="text-sm text-[#5b6676]">Draft saves automatically as you type.</p>
           </div>
@@ -304,12 +292,6 @@ export const CommercialBuilder = ({
               className="inline-flex items-center gap-2 rounded-[10px] border border-[#e3e8ef] px-3 py-2 text-sm text-[#3d4a5c] hover:bg-[#f6f8fa]"
             >
               <Trash2 className="h-4 w-4" /> Clear
-            </button>
-            <button
-              onClick={onLogout}
-              className="inline-flex items-center gap-2 rounded-[10px] border border-[#e3e8ef] px-3 py-2 text-sm text-[#3d4a5c] hover:bg-[#f6f8fa]"
-            >
-              <LogOut className="h-4 w-4" /> Lock
             </button>
           </div>
         </div>

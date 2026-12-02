@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { LoaderCircle } from 'lucide-react';
 import { usePageMeta } from '@/lib/usePageMeta';
-import { checkSession, type CustomerInfo } from '@/lib/adminApi';
+import { checkSession, logout, type CustomerInfo } from '@/lib/adminApi';
 import { AdminKeypad } from '@/components/admin/AdminKeypad';
 import { AdminHome } from '@/components/admin/AdminHome';
 import { ProposalBuilder } from '@/components/admin/ProposalBuilder';
@@ -9,11 +9,15 @@ import { CommercialBuilder } from '@/components/admin/CommercialBuilder';
 import { InspectionBuilder } from '@/components/admin/InspectionBuilder';
 import { QuotesList } from '@/components/admin/QuotesList';
 import { LeadFinder } from '@/components/admin/LeadFinder';
+import { AdminHeader, type AdminHeaderWidth } from '@/components/admin/adminKit';
 import { LAST_DOC_KEY, type DocKind } from '@/components/admin/docKinds';
 import { ADMIN_PAGE } from '@/components/admin/adminTheme';
 
 type AuthState = 'loading' | 'locked' | 'unlocked';
 
+/** The header spans what the page under it spans (see adminTheme.ts). */
+const headerWidthFor = (doc: DocKind | null): AdminHeaderWidth =>
+  doc === 'inspection' ? 'wide' : doc === 'leads' ? 'full' : 'column';
 
 const readLastDoc = (): DocKind | null => {
   if (typeof window === 'undefined') return null;
@@ -67,6 +71,9 @@ export const AdminPage = () => {
 
   const pickDoc = (kind: DocKind | null) => {
     setDoc(kind);
+    // Home sits in a sticky header now, so it can be pressed from far down a
+    // builder: every screen starts at its top.
+    window.scrollTo(0, 0);
     try {
       if (kind) window.localStorage.setItem(LAST_DOC_KEY, kind);
       else window.localStorage.removeItem(LAST_DOC_KEY);
@@ -75,7 +82,13 @@ export const AdminPage = () => {
     }
   };
 
-  const lock = () => setAuth('locked');
+  /** The session has already ended (the server said 401): show the keypad. */
+  const expired = () => setAuth('locked');
+  /** Lock: end the session on the server too, so a reload asks for the PIN. */
+  const lock = async () => {
+    await logout();
+    setAuth('locked');
+  };
 
   /** Move to the commercial builder carrying whatever has been typed so far. */
   const switchToCommercial = (customer: CustomerInfo) => {
@@ -93,24 +106,21 @@ export const AdminPage = () => {
         </div>
       )}
       {auth === 'locked' && <AdminKeypad onUnlock={() => setAuth('unlocked')} />}
-      {auth === 'unlocked' && doc === null && <AdminHome onPick={pickDoc} onLogout={lock} />}
-      {auth === 'unlocked' && doc === 'proposal' && (
-        <ProposalBuilder onLogout={lock} onBack={backToHome} onCommercial={switchToCommercial} />
+      {auth === 'unlocked' && (
+        <AdminHeader onHome={doc ? backToHome : undefined} onLock={lock} width={headerWidthFor(doc)} />
       )}
+      {auth === 'unlocked' && doc === null && <AdminHome onPick={pickDoc} />}
+      {auth === 'unlocked' && doc === 'proposal' && <ProposalBuilder onCommercial={switchToCommercial} />}
       {auth === 'unlocked' && doc === 'commercial' && (
         <CommercialBuilder
-          onLogout={lock}
-          onBack={backToHome}
           handoff={handoff}
           onHandoffApplied={() => setHandoff(null)}
           onResidential={() => pickDoc('proposal')}
         />
       )}
-      {auth === 'unlocked' && doc === 'inspection' && (
-        <InspectionBuilder onLogout={lock} onBack={backToHome} />
-      )}
-      {auth === 'unlocked' && doc === 'quotes' && <QuotesList onLogout={lock} onBack={backToHome} />}
-      {auth === 'unlocked' && doc === 'leads' && <LeadFinder onLogout={lock} onBack={backToHome} />}
+      {auth === 'unlocked' && doc === 'inspection' && <InspectionBuilder />}
+      {auth === 'unlocked' && doc === 'quotes' && <QuotesList />}
+      {auth === 'unlocked' && doc === 'leads' && <LeadFinder onSessionExpired={expired} />}
     </main>
   );
 };

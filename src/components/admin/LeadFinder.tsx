@@ -29,9 +29,7 @@ import {
   Download,
   ExternalLink,
   Home,
-  LayoutGrid,
   LoaderCircle,
-  Lock,
   MapPin,
   Search,
   Sparkles,
@@ -454,7 +452,7 @@ const DetailRow = ({ label, children }: { label: string; children: React.ReactNo
 
 // ── The page ─────────────────────────────────────────────────────────────────
 
-export const LeadFinder = ({ onLogout, onBack }: { onLogout: () => void; onBack: () => void }) => {
+export const LeadFinder = ({ onSessionExpired }: { onSessionExpired: () => void }) => {
   const [center, setCenter] = useState<Center | null>(() => readStored<Center | null>(CENTER_KEY, null));
   const [settings, setSettings] = useState<Settings>(readSettings);
   const [result, setResult] = useState<
@@ -491,14 +489,14 @@ export const LeadFinder = ({ onLogout, onBack }: { onLogout: () => void; onBack:
         runs?: Run[];
         total?: number;
       };
-      if (res.status === 401) return onLogout();
+      if (res.status === 401) return onSessionExpired();
       if (res.ok && data.ok) {
         setHistory({ kind: 'ready', storage: data.storage !== false, runs: data.runs ?? [], total: data.total ?? 0 });
       } else setHistory({ kind: 'error' });
     } catch {
       setHistory({ kind: 'error' });
     }
-  }, [onLogout]);
+  }, [onSessionExpired]);
 
   useEffect(() => {
     fetchHistory();
@@ -580,7 +578,7 @@ export const LeadFinder = ({ onLogout, onBack }: { onLogout: () => void; onBack:
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ lat: center.lat, lng: center.lng, radius, days: lookbackDays }),
       });
-      if (res.status === 401) return onLogout();
+      if (res.status === 401) return onSessionExpired();
       const data = (await res.json().catch(() => ({}))) as CountyResponse;
       if (!res.ok || !data.ok || !data.sales || !data.today) {
         setResult(null);
@@ -839,14 +837,17 @@ export const LeadFinder = ({ onLogout, onBack }: { onLogout: () => void; onBack:
   // ── Render ─────────────────────────────────────────────────────────────────
 
   return (
-    <div className="flex h-dvh overflow-hidden bg-[#f6f8fb] font-sans text-[13px] tracking-[-0.006em] text-sc-ink tabular-nums antialiased">
+    // The height under the shared admin header (64px and its hairline), so the
+    // shell still fills the screen with only the content area scrolling.
+    <div className="flex h-[calc(100dvh-65px)] overflow-hidden bg-[#f6f8fb] font-sans text-[13px] tracking-[-0.006em] text-sc-ink tabular-nums antialiased">
       {/* Sidebar */}
       <aside className="hidden w-[224px] shrink-0 flex-col bg-sc-ink text-[#c9d6e4] min-[860px]:flex">
-        <div className="flex h-[52px] items-center gap-2.5 px-4">
-          <img src="/icon-mark.svg" alt="" aria-hidden="true" width={37} height={24} className="h-[22px] w-auto" />
+        {/* The logo is in the shared header above; this row names the tool and
+            keeps the sidebar's top edge level with the top bar's. */}
+        <div className="flex h-[52px] items-center px-4">
           <span className="min-w-0 leading-tight">
-            <span className="block truncate text-[13px] font-semibold text-white">Suncoast Pool Pros</span>
-            <span className="block text-[11.5px] text-[#8da1b8]">Lead Finder</span>
+            <span className="block truncate text-[13px] font-semibold text-white">Lead Finder</span>
+            <span className="block text-[11.5px] text-[#8da1b8]">New homeowner leads</span>
           </span>
         </div>
         <nav className="flex-1 space-y-5 overflow-y-auto px-2.5 pt-3">
@@ -881,22 +882,12 @@ export const LeadFinder = ({ onLogout, onBack }: { onLogout: () => void; onBack:
               count={result ? counts.none : null}
             />
           </div>
-          <div>
-            <p className="px-2.5 pb-1.5 text-[11px] font-medium uppercase tracking-[0.06em] text-[#7d92aa]">Admin</p>
-            <NavItem onClick={onBack} icon={<LayoutGrid className="h-4 w-4" />} label="All tools" />
-          </div>
         </nav>
-        <div className="border-t border-white/10 p-2.5">
-          <NavItem onClick={onLogout} icon={<Lock className="h-4 w-4" />} label="Lock admin" />
-        </div>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Top bar */}
         <header className="flex h-[52px] shrink-0 items-center gap-2 border-b border-[#e4e9f0] bg-white px-4 sm:gap-3 sm:px-5">
-          <button type="button" onClick={onBack} aria-label="All tools" className={`${iconBtn} -ml-1 min-[860px]:hidden`}>
-            <img src="/icon-mark.svg" alt="" aria-hidden="true" width={37} height={24} className="h-4 w-auto" />
-          </button>
           <p className="min-w-0 flex-1 truncate text-[13px]">
             <span className="text-[#6b7a8d]">Lead Finder</span>
             <span className="mx-1.5 text-[#c9d1dc]">/</span>
@@ -922,9 +913,6 @@ export const LeadFinder = ({ onLogout, onBack }: { onLogout: () => void; onBack:
           >
             {running ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
             {running ? 'Searching…' : 'Find leads'}
-          </button>
-          <button type="button" onClick={onLogout} aria-label="Lock admin" className={`${iconBtn} min-[860px]:hidden`}>
-            <Lock className="h-3.5 w-3.5" />
           </button>
         </header>
 

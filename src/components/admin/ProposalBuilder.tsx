@@ -1,15 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Send,
-  LoaderCircle,
   CheckCircle,
   Check,
   AlertCircle,
   Trash2,
-  LogOut,
   Calculator,
   FilePlus2,
-  ChevronLeft,
   ChevronDown,
   X,
   Link2,
@@ -24,15 +21,19 @@ import {
   fieldClass,
   selectClass,
   textareaClass,
-} from "./adminFields";
-import { ADMIN_ROW_INPUT } from "./adminTheme";
+  hintClass,
+  labelClass,
+  selectTone,
+} from "./adminStackedFields";
+import { ADMIN_BELOW_HEADER, ADMIN_COLUMN } from "./adminTheme";
+import { BuilderActionBar, LinkButton } from "./BuilderActionBar";
+import { PreviewPanel } from "./PreviewPanel";
 import { useProposalDraft } from "@/lib/useAdminDraft";
 import {
   sendProposal,
   saveQuoteOnly,
   previewProposal,
   reserveProposalNumber,
-  logout,
   formatPrice,
   tierDelta,
   type EmailOverrides,
@@ -97,7 +98,7 @@ import {
 } from "./filterService";
 
 // Plain input (no floating label) for the add-on rows.
-const addonInput = ADMIN_ROW_INPUT;
+const addonInput = fieldClass;
 
 type SendStatus =
   | { kind: "idle" }
@@ -116,12 +117,8 @@ type SendStatus =
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
 export const ProposalBuilder = ({
-  onLogout,
-  onBack,
   onCommercial,
 }: {
-  onLogout: () => void;
-  onBack: () => void;
   /** Hand this quote to the commercial builder, carrying the customer over. */
   onCommercial: (customer: CustomerInfo) => void;
 }) => {
@@ -277,6 +274,12 @@ export const ProposalBuilder = ({
   const [photos, setPhotos] = useState<string[]>([]);
   // Which plan's editor is open, if any. Both start collapsed.
   const [editingTier, setEditingTier] = useState<number | null>(null);
+  // The live preview opens in a panel from the action bar; focus goes back to
+  // its Preview button on close.
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const previewButtonRef = useRef<HTMLButtonElement>(null);
+  // Clear wipes the whole draft, so it asks first.
+  const [confirmClear, setConfirmClear] = useState(false);
 
   // Drop a pre-written service description into the scope field. Appends (with a
   // blank line) when scope already has text, so templates can be combined and
@@ -687,7 +690,7 @@ export const ProposalBuilder = ({
           : reason.includes("payload_too_large")
             ? "Those photos are too large to save. Remove one or two and try again."
             : reason.includes("customer_address_required")
-              ? "Add the service address — a quote needs it to be saved without a name."
+              ? "Add the service address. A quote needs it to be saved without a name."
               : "Couldn’t create the link. Please try again.",
       });
     }
@@ -888,11 +891,6 @@ export const ProposalBuilder = ({
     setStatus(preview ? { kind: "review" } : { kind: "idle" });
   };
 
-  const handleLogout = async () => {
-    await logout();
-    onLogout();
-  };
-
   const startNew = () => {
     clearDraft();
     setPhotos([]);
@@ -908,7 +906,7 @@ export const ProposalBuilder = ({
 
   if (status.kind === "saved") {
     return (
-      <div className="min-h-dvh flex items-center justify-center px-6 py-16">
+      <div className={`${ADMIN_BELOW_HEADER} flex items-center justify-center px-6 py-16`}>
         <div className="w-full max-w-lg text-center">
           <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full border border-[#b9d3ea] bg-[#edf5fc]">
             <Link2 className="h-8 w-8 text-[#1669AE]" />
@@ -918,7 +916,7 @@ export const ProposalBuilder = ({
           </h2>
           <p className="mt-2 text-[#3d4a5c]">
             Nothing was emailed. Send this to{" "}
-            {status.name || "them"} however you like — it opens
+            {status.name || "them"} however you like. It opens
             with the full breakdown of the service, then the plans.
           </p>
           <div className="mt-6 flex items-center gap-2 rounded-xl border border-[#e3e8ef] bg-white p-2 pl-4 text-left">
@@ -956,7 +954,7 @@ export const ProposalBuilder = ({
 
   if (status.kind === "sent") {
     return (
-      <div className="min-h-dvh flex items-center justify-center px-6 py-16">
+      <div className={`${ADMIN_BELOW_HEADER} flex items-center justify-center px-6 py-16`}>
         <div className="w-full max-w-md text-center">
           <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full border border-[#a7f3d0] bg-[#f6fefa]">
             <CheckCircle className="h-8 w-8 text-[#10b981]" />
@@ -1013,8 +1011,41 @@ export const ProposalBuilder = ({
     );
   }
 
+  /** Why Review & send can't be pressed yet ('' when it can): the bar's note. */
+  const sendNote = canSend
+    ? ""
+    : !filterAnswered
+      ? `Answer “${inclusionQuestion(data.pool.filterType)}” to send.`
+      : !placeholdersFilled
+        ? "Replace the [bracketed] placeholder in the scope to send."
+        : "Enter a valid email address to send.";
+  /** Why Create link can't be pressed yet: its tooltip, and the line under it on a phone. */
+  const linkHint = canSaveLink
+    ? ""
+    : !filterAnswered
+      ? "Answer the filter question to create a link."
+      : !placeholdersFilled
+        ? "Replace the [bracketed] placeholder in the scope to create a link."
+        : "Enter the service address to create a link.";
+  const busy =
+    status.kind === "saving" ||
+    status.kind === "preparing" ||
+    status.kind === "sending";
+  const sendAction = {
+    onClick: () => openReview(),
+    disabled: !canSend || status.kind === "preparing" || status.kind === "sending",
+    busy: status.kind === "preparing",
+  };
+  const linkAction = {
+    onClick: handleSaveLink,
+    disabled: !canSaveLink || busy,
+    busy: status.kind === "saving",
+  };
+
   return (
-    <div className="min-h-dvh px-4 py-6 md:px-8 md:py-10">
+    // One column, mobile first. The bottom padding keeps the fixed action bar
+    // (98px on a phone, 76px from 768px) clear of the last section.
+    <div className="pb-[calc(150px+env(safe-area-inset-bottom))] pt-6 md:pb-[calc(120px+env(safe-area-inset-bottom))] md:pt-10">
       {/* The email, before it goes anywhere. Stays mounted through the send so
           the spinner and the Cancel sit where the operator is already looking,
           rather than under a second overlay that hides what they just read. */}
@@ -1037,16 +1068,48 @@ export const ProposalBuilder = ({
         />
       )}
 
-      <div className="mx-auto max-w-6xl">
-        {/* Top bar */}
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <button
-              onClick={onBack}
-              className="mb-1 inline-flex items-center gap-1 text-sm text-[#5b6676] hover:text-[#0a1628]"
-            >
-              <ChevronLeft className="h-4 w-4" /> All documents
-            </button>
+      {confirmClear && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(10,22,40,0.45)] px-6"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Clear this proposal"
+        >
+          <div className="w-full max-w-sm rounded-[12px] border border-[#e3e8ef] bg-[#f6f8fa] p-6">
+            <h2 className="font-display text-lg font-bold text-[#0a1628]">Clear this proposal?</h2>
+            <p className="mt-2 text-sm leading-relaxed text-[#3d4a5c]">
+              Every field and any photos you added go. There&apos;s no undo.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setConfirmClear(false);
+                  startNew();
+                }}
+                className="min-h-11 rounded-[10px] bg-red-600 px-4 text-sm font-bold text-white hover:bg-red-500"
+              >
+                Yes, clear it
+              </button>
+              <button
+                type="button"
+                autoFocus
+                onClick={() => setConfirmClear(false)}
+                className="min-h-11 rounded-[10px] border border-[#e3e8ef] bg-white px-4 text-sm font-semibold text-[#3d4a5c] hover:bg-[#f6f8fa]"
+              >
+                Keep it
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div className={ADMIN_COLUMN}>
+        {/* Title row: Home and Lock are in the shared header. Clear stays on
+            the title's row at every width, and quiet, so it never reads as
+            Lock's twin. */}
+        <div className="mb-6 flex items-start justify-between gap-3 sm:mb-8">
+          <div className="min-w-0">
             <h1 className="font-display text-2xl font-bold text-[#0a1628]">
               New Proposal
             </h1>
@@ -1054,51 +1117,28 @@ export const ProposalBuilder = ({
               Draft saves automatically as you type.
             </p>
           </div>
-          <div className="flex items-center gap-2">
-            <button
-              onClick={startNew}
-              className="inline-flex items-center gap-2 rounded-[10px] border border-[#e3e8ef] px-3 py-2 text-sm text-[#3d4a5c] hover:bg-[#f6f8fa]"
-            >
-              <Trash2 className="h-4 w-4" /> Clear
-            </button>
-            <button
-              onClick={handleLogout}
-              className="inline-flex items-center gap-2 rounded-[10px] border border-[#e3e8ef] px-3 py-2 text-sm text-[#3d4a5c] hover:bg-[#f6f8fa]"
-            >
-              <LogOut className="h-4 w-4" /> Lock
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => setConfirmClear(true)}
+            className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-[10px] px-2.5 py-2 text-[13px] font-medium text-[#5b6676] transition-colors hover:bg-[#fdf1f1] hover:text-[#b42323] sm:text-sm"
+          >
+            <Trash2 className="h-4 w-4" aria-hidden="true" /> Clear
+          </button>
         </div>
 
-        {/* One column until the chooser is answered: the preview is gated on
-            the same condition, and a half-width question beside a blank half
-            reads as a broken page rather than a first step. The grid splits
-            at the exact moment the preview exists to fill the other side. */}
-        <div
-          className={`grid grid-cols-1 gap-8 ${
-            chooserComplete
-              ? "lg:grid-cols-2"
-              : /* Centered in the leftover viewport as well as full width: a
-                   lone question hugging the top of an empty screen reads as
-                   the page having failed to load the rest. The calc leaves
-                   room for the header block above; desktop only, because a
-                   phone has no leftover height to centre in. */
-                "lg:min-h-[calc(100dvh-12rem)] lg:content-center"
-          }`}
-        >
           {/* ---- Form ---- */}
-          <div className="space-y-8">
+          <div className="space-y-3.5 sm:space-y-5">
             {/* FIRST, above the customer, because it decides what the whole
                 document says — not a preference buried near the pricing. The
                 operator answers it once and every downstream section follows.
                 Three rather than two: a repair and a green-to-clean are both
                 "one-time", but they are sold against completely different
                 worries — a price that moves versus a part you did not need. */}
-            <Section title="What are you quoting?">
+            <Section stacked title="What are you quoting?">
               <div
                 role="radiogroup"
                 aria-label="What are you quoting?"
-                className="grid grid-cols-1 gap-3 sm:grid-cols-3"
+                className="grid grid-cols-1 gap-2.5 sm:grid-cols-3"
               >
                 {/* TITLE-ONLY. The three labels explain themselves, and the
                     explanatory sentences made a three-way tap read like a
@@ -1122,28 +1162,22 @@ export const ProposalBuilder = ({
                       role="radio"
                       aria-checked={picked}
                       onClick={() => setJobKind(k.key)}
-                      className={`group flex flex-col items-center gap-2.5 rounded-[12px] border px-4 py-5 transition-[border-color,box-shadow,background-color] ${
-                        /* Taller while the chooser has the whole screen: at
-                           full width the same padding reads squat. Returns to
-                           py-5 when the form opens and the cards share a
-                           column with everything else. */
-                        chooserComplete ? "" : "lg:gap-3.5 lg:py-10"
-                      } ${
+                      className={`group flex min-h-[62px] items-center gap-3 rounded-[12px] border px-3 py-2.5 text-left transition-[border-color,box-shadow,background-color] ${
                         picked
                           ? "border-[#1669AE] bg-[#edf5fc]"
                           : "border-[#e3e8ef] bg-white hover:border-[#cfd7e0] hover:shadow-[0_4px_14px_rgba(10,22,40,0.07)]"
                       }`}
                     >
                       <span
-                        className={`flex h-11 w-11 items-center justify-center rounded-full transition-colors ${
+                        className={`flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-full transition-colors ${
                           picked
                             ? "bg-brand-blue text-white"
                             : "bg-[#f6f8fa] text-[#5b6676] group-hover:text-[#0a1628]"
                         }`}
                       >
-                        <Icon className="h-5 w-5" />
+                        <Icon className="h-[18px] w-[18px]" />
                       </span>
-                      <span className="text-center font-display text-sm font-bold text-[#0a1628]">
+                      <span className="font-display text-[15px] font-bold leading-tight text-[#0a1628]">
                         {k.label}
                       </span>
                     </button>
@@ -1161,11 +1195,9 @@ export const ProposalBuilder = ({
                 <div
                   role="radiogroup"
                   aria-label="How often"
-                  className="flex items-center gap-2"
+                  className="flex flex-wrap items-center gap-x-2 gap-y-1.5"
                 >
-                  <span className="text-xs font-semibold uppercase tracking-wider text-[#5b6676]">
-                    How often
-                  </span>
+                  <span className={`${labelClass} basis-full`}>How often</span>
                   {CADENCES.map((c) => {
                     const picked = cadence === c.key;
                     return (
@@ -1174,7 +1206,7 @@ export const ProposalBuilder = ({
                         role="radio"
                         aria-checked={picked}
                         onClick={() => update("proposal", "cadence", c.key)}
-                        className={`rounded-[10px] border px-3 py-1.5 text-sm transition-colors ${
+                        className={`inline-flex min-h-11 items-center rounded-[10px] border px-4 text-[15px] transition-colors sm:min-h-10 ${
                           picked
                             ? "border-brand-blue bg-[#edf5fc] font-semibold text-[#0a1628]"
                             : "border-[#e3e8ef] bg-white text-[#3d4a5c] hover:border-[#cfd7e0]"
@@ -1200,22 +1232,18 @@ export const ProposalBuilder = ({
                   water, a statutory classification, contract terms. Presenting
                   it as a peer of the other three would imply it is the same
                   kind of choice, and the form cannot honour that. */}
+              {/* One line: it opens the Commercial Bid and carries over
+                  whatever has been typed here. */}
               <button
+                type="button"
                 onClick={() => onCommercial(data.customer)}
-                className="group flex w-full items-start gap-3 rounded-[12px] border border-[#e3e8ef] bg-white px-4 py-3 text-left transition-[border-color,box-shadow,background-color] hover:shadow-[0_4px_14px_rgba(10,22,40,0.06)] hover:border-[#1669AE] hover:bg-[#f6f8fa]"
+                className="group flex min-h-11 w-full items-center gap-3 rounded-[12px] border border-[#e3e8ef] bg-white px-3.5 py-3 text-left transition-[border-color,box-shadow,background-color] hover:border-[#1669AE] hover:bg-[#f6f8fa] hover:shadow-[0_4px_14px_rgba(10,22,40,0.06)]"
               >
-                <Building2 className="mt-0.5 h-5 w-5 shrink-0 text-[#5b6676] group-hover:text-[#1669AE]" />
-                <span className="flex-1">
-                  <span className="block text-sm font-semibold text-[#0a1628]">
-                    An HOA, condo association or commercial pool?
-                  </span>
-                  <span className="mt-0.5 block text-xs leading-relaxed text-[#5b6676]">
-                    That needs the Commercial Bid — every body of water priced
-                    by frequency, the compliance scope and the contract terms a
-                    board reads. Anything typed here comes with you.
-                  </span>
+                <Building2 className="h-5 w-5 shrink-0 text-[#5b6676] group-hover:text-[#1669AE]" aria-hidden="true" />
+                <span className="min-w-0 flex-1 text-sm font-semibold text-[#0a1628]">
+                  An HOA, condo association or commercial pool?
                 </span>
-                <ArrowRight className="mt-0.5 h-4 w-4 shrink-0 text-[#8a95a3] transition-transform group-hover:translate-x-0.5 group-hover:text-[#1669AE]" />
+                <ArrowRight className="h-4 w-4 shrink-0 text-[#8a95a3] transition-[color,translate] group-hover:translate-x-0.5 group-hover:text-[#1669AE]" aria-hidden="true" />
               </button>
               {/* The rest of the form waits for the answer — see
                   chooserComplete above. The hint names the missing step so an
@@ -1231,7 +1259,7 @@ export const ProposalBuilder = ({
 
             {chooserComplete && (
               <>
-            <Section title="Customer">
+            <Section stacked title="Customer">
               {/* WHO this is addressed to. A rental or HOA pool is often
                   managed by a company, and the document should carry the
                   company's name — while the email greeting must NOT then
@@ -1241,11 +1269,9 @@ export const ProposalBuilder = ({
               <div
                 role="radiogroup"
                 aria-label="Prepared for"
-                className="flex items-center gap-2"
+                className="flex flex-wrap items-center gap-x-2 gap-y-1.5"
               >
-                <span className="text-xs font-semibold uppercase tracking-wider text-[#5b6676]">
-                  Prepared for
-                </span>
+                <span className={`${labelClass} basis-full`}>Prepared for</span>
                 {(
                   [
                     { key: "person", label: "Person" },
@@ -1259,7 +1285,7 @@ export const ProposalBuilder = ({
                       role="radio"
                       aria-checked={picked}
                       onClick={() => setNameParts({ nameMode: m.key })}
-                      className={`rounded-[10px] border px-3 py-1.5 text-sm transition-colors ${
+                      className={`inline-flex min-h-11 items-center rounded-[10px] border px-4 text-[15px] transition-colors sm:min-h-10 ${
                         picked
                           ? "border-brand-blue bg-[#edf5fc] font-semibold text-[#0a1628]"
                           : "border-[#e3e8ef] bg-white text-[#3d4a5c] hover:border-[#cfd7e0]"
@@ -1284,7 +1310,7 @@ export const ProposalBuilder = ({
                   />
                 </FieldShell>
               ) : (
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                <div className="grid grid-cols-1 items-end gap-[18px] sm:grid-cols-2">
                   <FieldShell id="c-first" label="First name">
                     <input
                       id="c-first"
@@ -1331,7 +1357,7 @@ export const ProposalBuilder = ({
                   }
                 />
               </FieldShell>
-              <p className="-mt-2 text-xs text-[#5b6676]">
+              <p className={hintClass}>
                 The quote page reads &lsquo;Proposal for{" "}
                 {addressToOf(data).trim() || "…"}&rsquo;. Clear it to show the
                 proposal number alone.
@@ -1352,11 +1378,14 @@ export const ProposalBuilder = ({
                   }
                 />
               </FieldShell>
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+              <div className="grid grid-cols-1 items-end gap-[18px] sm:grid-cols-2">
                 <FieldShell id="c-email" label="Email">
                   <input
                     id="c-email"
                     type="email"
+                    autoCapitalize="off"
+                    autoCorrect="off"
+                    spellCheck={false}
                     className={fieldClass}
                     placeholder=" "
                     autoComplete="off"
@@ -1395,8 +1424,7 @@ export const ProposalBuilder = ({
                   still in mind — right after typing their name. */}
               <FieldShell
                 id="pr-emailnote"
-                label="Personal note — email only, not on the PDF"
-                multiline
+                label="Personal note (email only, not on the PDF)"
               >
                 <textarea
                   id="pr-emailnote"
@@ -1409,7 +1437,7 @@ export const ProposalBuilder = ({
                   }
                 />
               </FieldShell>
-              <p className="-mt-2 text-xs text-[#5b6676]">
+              <p className={hintClass}>
                 Appears in the email, under the heading and above the main
                 paragraph. The PDF is the formal document and stays clean.
               </p>
@@ -1425,324 +1453,14 @@ export const ProposalBuilder = ({
               )}
             </Section>
 
-            {/* Shut by default: quotes are mostly written off site, without
-                the dimensions. Opens itself when a restored draft already has
-                any of them, so collapsing never hides typed data. */}
-            <CollapsibleSection
-              title="Pool — Size & Volume"
-              hint="Optional"
-              defaultOpen={Boolean(
-                data.pool.gallons.trim() ||
-                  data.pool.shape.trim() ||
-                  data.pool.length.trim() ||
-                  data.pool.width.trim() ||
-                  data.pool.avgDepth.trim(),
-              )}
-            >
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                <FieldShell id="p-gal" label="Volume (gallons)">
-                  <input
-                    id="p-gal"
-                    inputMode="numeric"
-                    className={fieldClass}
-                    placeholder=" "
-                    value={data.pool.gallons}
-                    onChange={(e) => update("pool", "gallons", e.target.value)}
-                  />
-                </FieldShell>
-                <FieldShell id="p-shape" label="Shape" floated>
-                  <select
-                    id="p-shape"
-                    className={selectClass}
-                    value={data.pool.shape}
-                    onChange={(e) => update("pool", "shape", e.target.value)}
-                  >
-                    <option value=""></option>
-                    <option>Rectangle</option>
-                    <option>Oval / Freeform</option>
-                    <option>Round</option>
-                    <option>Kidney</option>
-                    <option>L-shape</option>
-                    <option>Other</option>
-                  </select>
-                </FieldShell>
-              </div>
-              <div className="grid grid-cols-3 gap-3">
-                <FieldShell id="p-len" label="Length (ft)">
-                  <input
-                    id="p-len"
-                    inputMode="decimal"
-                    className={fieldClass}
-                    placeholder=" "
-                    value={data.pool.length}
-                    onChange={(e) => update("pool", "length", e.target.value)}
-                  />
-                </FieldShell>
-                <FieldShell id="p-wid" label="Width (ft)">
-                  <input
-                    id="p-wid"
-                    inputMode="decimal"
-                    className={fieldClass}
-                    placeholder=" "
-                    value={data.pool.width}
-                    onChange={(e) => update("pool", "width", e.target.value)}
-                  />
-                </FieldShell>
-                <FieldShell id="p-dep" label="Avg depth (ft)">
-                  <input
-                    id="p-dep"
-                    inputMode="decimal"
-                    className={fieldClass}
-                    placeholder=" "
-                    value={data.pool.avgDepth}
-                    onChange={(e) => update("pool", "avgDepth", e.target.value)}
-                  />
-                </FieldShell>
-              </div>
-              {/* The dimensions above already say what the volume is — so say
-                  it, as a RANGE, and let one tap put it in the field. Never a
-                  bare number: see poolVolume.ts. Never auto-filled either —
-                  the operator stays the author of what the document claims. */}
-              {(() => {
-                const range = suggestGallonsRange(data.pool);
-                if (!range) return null;
-                const label = `${range} gallons`;
-                const applied = data.pool.gallons.trim() === label;
-                return (
-                  <p className="flex flex-wrap items-center gap-2 text-sm text-[#5b6676]">
-                    <span>
-                      These dimensions work out to about{" "}
-                      <span className="font-semibold text-[#0a1628]">
-                        {label}
-                      </span>
-                      .
-                    </span>
-                    {applied ? (
-                      <span className="text-xs text-[#5b6676]">
-                        In the volume field.
-                      </span>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => update("pool", "gallons", label)}
-                        className="rounded-[10px] border border-[#e3e8ef] bg-white px-2.5 py-1 text-xs font-semibold text-[#0a1628] transition-colors hover:border-[#1669AE] hover:bg-[#f6f8fa]"
-                      >
-                        {data.pool.gallons.trim() ? "Replace volume" : "Use it"}
-                      </button>
-                    )}
-                  </p>
-                );
-              })()}
-              <a
-                href="/tools/pool-volume-calculator/"
-                className="inline-flex items-center gap-2 text-sm font-semibold text-[#1669AE] hover:text-[#0a1628]"
-              >
-                <Calculator className="h-4 w-4" /> Open the volume calculator
-                (your draft is saved)
-              </a>
-            </CollapsibleSection>
-
-            <Section title="Pool — Sanitization & Equipment">
-              <FieldShell id="p-san" label="Sanitization" floated>
-                <select
-                  id="p-san"
-                  className={selectClass}
-                  value={data.pool.sanitization}
-                  /* Re-syncs the tiers in the SAME update, the same
-                     one-state-change rule as the filter controls; sync only
-                     touches machine text, so an edited card is still safe. */
-                  onChange={(e) =>
-                    setData((p) => ({
-                      ...p,
-                      pool: { ...p.pool, sanitization: e.target.value },
-                      proposal: {
-                        ...p.proposal,
-                        tiers: syncFilterService(
-                          p.proposal.tiers,
-                          {
-                            type: p.pool.filterType,
-                            included: p.pool.filterServiceIncluded === "yes",
-                          },
-                        ),
-                      },
-                    }))
-                  }
-                >
-                  <option value=""></option>
-                  {SANITIZATION_TYPES.map((t) => (
-                    <option key={t}>{t}</option>
-                  ))}
-                </select>
-              </FieldShell>
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                <FieldShell id="p-pump" label="Pump">
-                  <input
-                    id="p-pump"
-                    className={fieldClass}
-                    placeholder=" "
-                    autoCapitalize="words"
-                    value={data.pool.pump}
-                    onChange={(e) => update("pool", "pump", e.target.value)}
-                    onBlur={(e) =>
-                      update("pool", "pump", toTitleCase(e.target.value))
-                    }
-                  />
-                </FieldShell>
-                <FieldShell id="p-heater" label="Heater">
-                  <input
-                    id="p-heater"
-                    className={fieldClass}
-                    placeholder=" "
-                    autoCapitalize="words"
-                    value={data.pool.heater}
-                    onChange={(e) => update("pool", "heater", e.target.value)}
-                    onBlur={(e) =>
-                      update("pool", "heater", toTitleCase(e.target.value))
-                    }
-                  />
-                </FieldShell>
-                {/* Filter type and its make/model sit together — with five fields
-                    in a two-column grid the model field previously landed beside
-                    Heater, pairing it with the wrong thing. */}
-                <FieldShell id="p-filter-type" label="Filter type" floated>
-                  <select
-                    id="p-filter-type"
-                    className={selectClass}
-                    value={data.pool.filterType}
-                    onChange={(e) => setFilterType(e.target.value)}
-                  >
-                    <option value=""></option>
-                    {FILTER_TYPES.map((t) => (
-                      <option key={t} value={t}>
-                        {t}
-                      </option>
-                    ))}
-                  </select>
-                </FieldShell>
-                <FieldShell id="p-filter" label="Filter make & model">
-                  <input
-                    id="p-filter"
-                    className={fieldClass}
-                    placeholder=" "
-                    autoCapitalize="words"
-                    value={data.pool.filter}
-                    onChange={(e) => update("pool", "filter", e.target.value)}
-                    onBlur={(e) =>
-                      update("pool", "filter", toTitleCase(e.target.value))
-                    }
-                  />
-                </FieldShell>
-              </div>
-              {/* A required choice, not a dropdown with a default. This field
-                  decides whether the quote promises a filter replacement, so it
-                  must be answered deliberately — and two full-width buttons beat
-                  a select on a phone: bigger targets, no truncated option text,
-                  and "unanswered" is visible at a glance. */}
-              {supportsFilterService(data.pool.filterType) && (
-                <div className="space-y-2">
-                  <p className="text-sm font-semibold text-[#0a1628]">
-                    {inclusionQuestion(data.pool.filterType)}
-                  </p>
-                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                    {[
-                      {
-                        value: "yes",
-                        label: "Yes",
-                        hint: "Included in the monthly cost",
-                      },
-                      {
-                        value: "no",
-                        label: "No",
-                        hint: "Quoted separately when needed",
-                      },
-                    ].map((opt) => {
-                      const on = filterAnswer === opt.value;
-                      return (
-                        <button
-                          key={opt.value}
-                          type="button"
-                          aria-pressed={on}
-                          onClick={() => setFilterIncluded(opt.value)}
-                          className={`flex items-start gap-3 rounded-xl border px-4 py-3 text-left transition-colors ${
-                            on
-                              ? "border-[#1669AE] bg-brand-blue text-white ring-2 ring-[#1669AE]/40"
-                              : "border-[#e3e8ef] bg-white text-[#3d4a5c] hover:border-[#1669AE] hover:text-[#0a1628]"
-                          }`}
-                        >
-                          {/* A filled tick, not just a tint: the previous 25%
-                              wash over a navy panel was easy to mistake for the
-                              browser's focus ring. */}
-                          <span
-                            className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
-                              on
-                                ? "border-white bg-white text-brand-blue"
-                                : "border-[#dfe4ea]"
-                            }`}
-                          >
-                            {on && (
-                              <Check className="h-3.5 w-3.5" strokeWidth={3} />
-                            )}
-                          </span>
-                          <span>
-                            <span className="block text-base font-semibold">
-                              {opt.label}
-                            </span>
-                            <span
-                              className={`block text-xs ${on ? "text-[#3d4a5c]" : "text-[#5b6676]"}`}
-                            >
-                              {opt.hint}
-                            </span>
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                  {filterAnswer === "" && (
-                    <p className="text-xs text-[#3d4a5c]">
-                      Pick one — this decides whether the quote promises a
-                      filter replacement.
-                    </p>
-                  )}
-                </div>
-              )}
-
-              {/* Automation had its own field; it's rare enough on a sales
-                  document that it lives here now when it's worth a mention. */}
-              <FieldShell
-                id="p-eqnotes"
-                label="Equipment notes — automation, anything unusual"
-                multiline
-              >
-                <textarea
-                  id="p-eqnotes"
-                  rows={2}
-                  className={textareaClass}
-                  placeholder=" "
-                  value={data.pool.equipmentNotes}
-                  onChange={(e) =>
-                    update("pool", "equipmentNotes", e.target.value)
-                  }
-                />
-              </FieldShell>
-            </Section>
-
-            <Section title="Photos">
-              <PhotoPicker
-                photos={photos}
-                setPhotos={setPhotos}
-                hint="Optional — attach pool or property photos to include in the proposal."
-              />
-            </Section>
-
-            <Section title="Proposal">
+            <Section stacked title="Proposal and price">
               <FieldShell
                 id="pr-template"
                 label="Insert a service template"
-                floated
               >
                 <select
                   id="pr-template"
-                  className={selectClass}
+                  className={`${selectClass} ${selectTone("")}`}
                   value=""
                   onChange={(e) => {
                     if (e.target.value) insertScopeTemplate(e.target.value);
@@ -1786,7 +1504,7 @@ export const ProposalBuilder = ({
                   }
                 />
               </FieldShell>
-              <p className="-mt-2 text-xs text-[#5b6676]">
+              <p className={hintClass}>
                 The heading above the scope on the quote page and the PDF, e.g.
                 &lsquo;Weekly pool cleaning service&rsquo;. Filled in by the
                 template.
@@ -1802,11 +1520,11 @@ export const ProposalBuilder = ({
                   }
                 />
               </FieldShell>
-              <p className="-mt-2 text-xs text-[#5b6676]">
+              <p className={hintClass}>
                 One line under the quote page&rsquo;s title, e.g. &lsquo;Weekly
                 full-service pool care, chemicals included.&rsquo;
               </p>
-              <FieldShell id="pr-scope" label="Scope of work" multiline>
+              <FieldShell id="pr-scope" label="Scope of work">
                 <textarea
                   id="pr-scope"
                   rows={8}
@@ -1827,7 +1545,7 @@ export const ProposalBuilder = ({
                 <p className="flex items-start gap-2 rounded-xl border border-[#b9d3ea] bg-[#f4f8fc] px-3 py-2 text-xs leading-relaxed text-[#3d4a5c]">
                   <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                   <span>
-                    The pool changed after this scope was inserted — it still
+                    The pool changed after this scope was inserted. It still
                     describes a{" "}
                     {scopeStale.filterType || "filter type not yet set"} filter
                     {scopeStale.sanitization
@@ -1851,7 +1569,7 @@ export const ProposalBuilder = ({
                 id="pr-price"
                 label={
                   data.proposal.pricingMode === "tiers"
-                    ? "Base rate — seeds the plans (e.g. 165/mo)"
+                    ? "Base rate, which seeds the plans (e.g. 165/mo)"
                     : "Total price (e.g. $2,400 or $185/mo)"
                 }
               >
@@ -1866,7 +1584,6 @@ export const ProposalBuilder = ({
               <FieldShell
                 id="pr-conditions"
                 label="Price conditions (optional)"
-                multiline
               >
                 <textarea
                   id="pr-conditions"
@@ -1879,7 +1596,7 @@ export const ProposalBuilder = ({
                   }
                 />
               </FieldShell>
-              <p className="-mt-2 text-xs text-[#5b6676]">
+              <p className={hintClass}>
                 Shown on the quote as a &lsquo;Please note&rsquo; box above the
                 price. Leave blank to hide.
               </p>
@@ -1899,7 +1616,7 @@ export const ProposalBuilder = ({
                       type="button"
                       aria-pressed={on}
                       onClick={() => setPlanShape(key)}
-                      className={`rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors ${
+                      className={`inline-flex min-h-11 items-center rounded-full border px-4 text-[15px] font-semibold transition-colors sm:min-h-10 ${
                         on
                           ? "border-[#1669AE] bg-[#edf5fc] text-[#0a1628]"
                           : "border-[#e3e8ef] text-[#3d4a5c] hover:border-[#1669AE] hover:text-[#0a1628]"
@@ -1913,7 +1630,7 @@ export const ProposalBuilder = ({
                   <button
                     type="button"
                     onClick={resetTiers}
-                    className="ml-auto text-sm font-semibold text-[#1669AE] hover:text-[#0a1628]"
+                    className="ml-auto inline-flex min-h-11 items-center text-sm font-semibold text-[#1669AE] hover:text-[#0a1628] sm:min-h-10"
                   >
                     Reset to preset
                   </button>
@@ -1925,7 +1642,7 @@ export const ProposalBuilder = ({
               {presetsOutdated && (
                 <p className="rounded-[10px] border border-[#b9d3ea] bg-[#f4f8fc] px-3 py-2 text-xs text-[#3d4a5c]">
                   The plan wording has been updated since this draft was
-                  started. Reset to preset to pick it up — that replaces both
+                  started. Reset to preset to pick it up. That replaces both
                   plans, including any edits you made here.
                 </p>
               )}
@@ -1946,21 +1663,19 @@ export const ProposalBuilder = ({
                   Show the &ldquo;{trustHeading(jobKind)}&rdquo; panel{" "}
                   <span className="text-[#5b6676]">
                     {data.proposal.pricingMode === "tiers"
-                      ? "(always shown on a tiered proposal — it defines the service both plans include)"
-                      : jobKind === "recurring"
-                        ? "(chemicals, filter and salt-cell cleans — recommended)"
-                        : "(the flat price, what’s included and what you’re not committing to — recommended)"}
+                      ? "(always shown on a tiered proposal, because it defines the service both plans include)"
+                      : "(recommended)"}
                   </span>
                 </span>
               </label>
             </Section>
 
             {data.proposal.pricingMode === "tiers" && (
-              <Section title="Plans">
+              <Section stacked title="Plans">
                 <p className="text-xs leading-relaxed text-[#5b6676]">
                   {`The PDF shows the upgrade as “Everything in ${
                     data.proposal.tiers[0]?.name || "the first plan"
-                  }, plus” its own extras, because both cards sit side by side there. The web page lists everything in each card instead — a phone stacks them with the recommended one first, where a backward reference would point at something not yet read.`}
+                  }, plus” its own extras, because both cards sit side by side there. The web page lists everything in each card instead: a phone stacks them with the recommended one first, where a backward reference would point at something not yet read.`}
                 </p>
                 {data.proposal.tiers.map((tier, i) => (
                   <div
@@ -1977,7 +1692,7 @@ export const ProposalBuilder = ({
                         Plan {i + 1}
                       </span>
                       <span className="font-semibold text-[#0a1628]">
-                        {tier.name.trim() || "—"}
+                        {tier.name.trim() || "Unnamed plan"}
                       </span>
                       {tier.price.trim() && (
                         <span className="text-sm text-[#1669AE]">
@@ -2071,10 +1786,9 @@ export const ProposalBuilder = ({
                           id={`tier-includes-${i}`}
                           label={
                             i === 0
-                              ? "What's included — one per line"
-                              : "What it adds — one per line"
+                              ? "What's included (one per line)"
+                              : "What it adds (one per line)"
                           }
-                          multiline
                         >
                           <textarea
                             id={`tier-includes-${i}`}
@@ -2119,8 +1833,7 @@ export const ProposalBuilder = ({
                         {i > 0 && (
                           <FieldShell
                             id={`tier-value-${i}`}
-                            label="Value note — the break-even line"
-                            multiline
+                            label="Value note (the break-even line)"
                           >
                             <textarea
                               id={`tier-value-${i}`}
@@ -2137,7 +1850,6 @@ export const ProposalBuilder = ({
                         <FieldShell
                           id={`tier-fine-${i}`}
                           label="Fine print / limits"
-                          multiline
                         >
                           <textarea
                             id={`tier-fine-${i}`}
@@ -2157,12 +1869,13 @@ export const ProposalBuilder = ({
               </Section>
             )}
 
-            <Section title="Additional Services (optional)">
+            <Section stacked title="Additional services">
               <p className="-mt-1 text-sm text-[#5b6676]">
-                À-la-carte extras, listed separately on the proposal. Quick-add
-                a common one, then set its price.
+                Extras listed separately on the proposal. Add one, then set its
+                price.
               </p>
-              <div className="flex flex-wrap gap-2">
+              {/* An even grid: three across from 640px, two on a phone. */}
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {ADDON_PRESETS.map((preset) => (
                   <button
                     key={preset.label}
@@ -2170,7 +1883,7 @@ export const ProposalBuilder = ({
                     onClick={() =>
                       addAddOn(preset.label, preset.defaultPrice ?? "")
                     }
-                    className="rounded-full border border-[#e3e8ef] px-3 py-1.5 text-sm text-[#0a1628] transition-colors hover:border-[#1669AE] hover:text-[#0a1628]"
+                    className="flex min-h-11 items-center rounded-[10px] border border-[#dfe4ea] bg-white px-3 py-2 text-left text-[14px] leading-[1.3] text-[#0a1628] transition-colors hover:border-[#1669AE] hover:bg-[#f6f8fa]"
                   >
                     + {preset.label}
                   </button>
@@ -2178,10 +1891,20 @@ export const ProposalBuilder = ({
               </div>
               {data.proposal.addOns.length > 0 && (
                 <div className="space-y-2">
+                  {/* Never wider than the screen: on a phone the name has
+                      its own line and the price shares the next with the
+                      remove button; from 640px it is one row. */}
                   {data.proposal.addOns.map((a, i) => (
-                    <div key={i} className="flex items-center gap-2">
+                    <div
+                      key={i}
+                      className="grid grid-cols-[minmax(0,1fr)_48px] gap-2 sm:grid-cols-[minmax(0,1fr)_140px_40px]"
+                    >
+                      <label htmlFor={`addon-name-${i}`} className="sr-only">
+                        Service {i + 1}
+                      </label>
                       <input
-                        className={addonInput}
+                        id={`addon-name-${i}`}
+                        className={`${addonInput} col-span-2 sm:col-span-1`}
                         placeholder="Service"
                         autoCapitalize="words"
                         value={a.label}
@@ -2192,8 +1915,13 @@ export const ProposalBuilder = ({
                           updateAddOn(i, "label", toTitleCase(e.target.value))
                         }
                       />
+                      <label htmlFor={`addon-price-${i}`} className="sr-only">
+                        Price for service {i + 1}
+                      </label>
                       <input
-                        className={`${addonInput} w-32 shrink-0`}
+                        id={`addon-price-${i}`}
+                        inputMode="decimal"
+                        className={addonInput}
                         placeholder="Price"
                         value={a.price}
                         onChange={(e) =>
@@ -2203,8 +1931,8 @@ export const ProposalBuilder = ({
                       <button
                         type="button"
                         onClick={() => removeAddOn(i)}
-                        aria-label="Remove service"
-                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-[#e3e8ef] text-[#5b6676] hover:bg-[#f6f8fa] hover:text-[#0a1628]"
+                        aria-label={`Remove service ${i + 1}`}
+                        className="flex h-12 w-12 items-center justify-center rounded-[10px] border border-[#dfe4ea] bg-white text-[#5b6676] hover:bg-[#f6f8fa] hover:text-[#0a1628] sm:h-[46px] sm:w-10"
                       >
                         <X className="h-4 w-4" />
                       </button>
@@ -2215,108 +1943,366 @@ export const ProposalBuilder = ({
               <button
                 type="button"
                 onClick={() => addAddOn()}
-                className="text-sm font-semibold text-[#1669AE] hover:text-[#0a1628]"
+                className="inline-flex min-h-11 items-center text-sm font-semibold text-[#1669AE] hover:text-[#0a1628] sm:min-h-10"
               >
                 + Custom line
               </button>
             </Section>
+
+            <Section stacked title="Sanitization and equipment">
+              <FieldShell id="p-san" label="Sanitization">
+                <select
+                  id="p-san"
+                  className={`${selectClass} ${selectTone(data.pool.sanitization)}`}
+                  value={data.pool.sanitization}
+                  /* Re-syncs the tiers in the SAME update, the same
+                     one-state-change rule as the filter controls; sync only
+                     touches machine text, so an edited card is still safe. */
+                  onChange={(e) =>
+                    setData((p) => ({
+                      ...p,
+                      pool: { ...p.pool, sanitization: e.target.value },
+                      proposal: {
+                        ...p.proposal,
+                        tiers: syncFilterService(
+                          p.proposal.tiers,
+                          {
+                            type: p.pool.filterType,
+                            included: p.pool.filterServiceIncluded === "yes",
+                          },
+                        ),
+                      },
+                    }))
+                  }
+                >
+                  <option value="">Select…</option>
+                  {SANITIZATION_TYPES.map((t) => (
+                    <option key={t}>{t}</option>
+                  ))}
+                </select>
+              </FieldShell>
+              <div className="grid grid-cols-1 items-end gap-[18px] sm:grid-cols-2">
+                <FieldShell id="p-pump" label="Pump">
+                  <input
+                    id="p-pump"
+                    className={fieldClass}
+                    placeholder=" "
+                    autoCapitalize="words"
+                    value={data.pool.pump}
+                    onChange={(e) => update("pool", "pump", e.target.value)}
+                    onBlur={(e) =>
+                      update("pool", "pump", toTitleCase(e.target.value))
+                    }
+                  />
+                </FieldShell>
+                <FieldShell id="p-heater" label="Heater">
+                  <input
+                    id="p-heater"
+                    className={fieldClass}
+                    placeholder=" "
+                    autoCapitalize="words"
+                    value={data.pool.heater}
+                    onChange={(e) => update("pool", "heater", e.target.value)}
+                    onBlur={(e) =>
+                      update("pool", "heater", toTitleCase(e.target.value))
+                    }
+                  />
+                </FieldShell>
+                {/* Filter type and its make/model sit together — with five fields
+                    in a two-column grid the model field previously landed beside
+                    Heater, pairing it with the wrong thing. */}
+                <FieldShell id="p-filter-type" label="Filter type">
+                  <select
+                    id="p-filter-type"
+                    className={`${selectClass} ${selectTone(data.pool.filterType)}`}
+                    value={data.pool.filterType}
+                    onChange={(e) => setFilterType(e.target.value)}
+                  >
+                    <option value="">Select…</option>
+                    {FILTER_TYPES.map((t) => (
+                      <option key={t} value={t}>
+                        {t}
+                      </option>
+                    ))}
+                  </select>
+                </FieldShell>
+                <FieldShell id="p-filter" label="Filter make & model">
+                  <input
+                    id="p-filter"
+                    className={fieldClass}
+                    placeholder=" "
+                    autoCapitalize="words"
+                    value={data.pool.filter}
+                    onChange={(e) => update("pool", "filter", e.target.value)}
+                    onBlur={(e) =>
+                      update("pool", "filter", toTitleCase(e.target.value))
+                    }
+                  />
+                </FieldShell>
+              </div>
+              {/* A required choice, not a dropdown with a default. This field
+                  decides whether the quote promises a filter replacement, so it
+                  must be answered deliberately — and two full-width buttons beat
+                  a select on a phone: bigger targets, no truncated option text,
+                  and "unanswered" is visible at a glance. */}
+              {supportsFilterService(data.pool.filterType) && (
+                <div className="space-y-2">
+                  <p className="text-sm font-semibold text-[#0a1628]">
+                    {inclusionQuestion(data.pool.filterType)}
+                  </p>
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    {[
+                      {
+                        value: "yes",
+                        label: "Yes",
+                        hint: "Included in the monthly cost",
+                      },
+                      {
+                        value: "no",
+                        label: "No",
+                        hint: "Quoted separately when needed",
+                      },
+                    ].map((opt) => {
+                      const on = filterAnswer === opt.value;
+                      return (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          aria-pressed={on}
+                          onClick={() => setFilterIncluded(opt.value)}
+                          className={`flex items-start gap-3 rounded-xl border px-4 py-3 text-left transition-colors ${
+                            on
+                              ? "border-[#1669AE] bg-brand-blue text-white ring-2 ring-[#1669AE]/40"
+                              : "border-[#e3e8ef] bg-white text-[#3d4a5c] hover:border-[#1669AE] hover:text-[#0a1628]"
+                          }`}
+                        >
+                          {/* A filled tick, not just a tint: the previous 25%
+                              wash over a navy panel was easy to mistake for the
+                              browser's focus ring. */}
+                          <span
+                            className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
+                              on
+                                ? "border-white bg-white text-brand-blue"
+                                : "border-[#dfe4ea]"
+                            }`}
+                          >
+                            {on && (
+                              <Check className="h-3.5 w-3.5" strokeWidth={3} />
+                            )}
+                          </span>
+                          <span>
+                            <span className="block text-base font-semibold">
+                              {opt.label}
+                            </span>
+                            <span
+                              className={`block text-xs ${on ? "text-white/90" : "text-[#5b6676]"}`}
+                            >
+                              {opt.hint}
+                            </span>
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {filterAnswer === "" && (
+                    <p className="text-xs text-[#3d4a5c]">
+                      Pick one. This decides whether the quote promises a
+                      filter replacement.
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {/* Automation had its own field; it's rare enough on a sales
+                  document that it lives here now when it's worth a mention. */}
+              <FieldShell
+                id="p-eqnotes"
+                label="Equipment notes (automation, anything unusual)"
+              >
+                <textarea
+                  id="p-eqnotes"
+                  rows={2}
+                  className={textareaClass}
+                  placeholder=" "
+                  value={data.pool.equipmentNotes}
+                  onChange={(e) =>
+                    update("pool", "equipmentNotes", e.target.value)
+                  }
+                />
+              </FieldShell>
+            </Section>
+
+            {/* Shut by default: quotes are mostly written off site, without
+                the dimensions. Opens itself when a restored draft already has
+                any of them, so collapsing never hides typed data. */}
+            <CollapsibleSection
+              stacked
+              title="Pool size and volume"
+              hint="Optional"
+              defaultOpen={Boolean(
+                data.pool.gallons.trim() ||
+                  data.pool.shape.trim() ||
+                  data.pool.length.trim() ||
+                  data.pool.width.trim() ||
+                  data.pool.avgDepth.trim(),
+              )}
+            >
+              <div className="grid grid-cols-1 items-end gap-[18px] sm:grid-cols-2">
+                <FieldShell id="p-gal" label="Volume (gallons)">
+                  <input
+                    id="p-gal"
+                    inputMode="numeric"
+                    className={fieldClass}
+                    placeholder=" "
+                    value={data.pool.gallons}
+                    onChange={(e) => update("pool", "gallons", e.target.value)}
+                  />
+                </FieldShell>
+                <FieldShell id="p-shape" label="Shape">
+                  <select
+                    id="p-shape"
+                    className={`${selectClass} ${selectTone(data.pool.shape)}`}
+                    value={data.pool.shape}
+                    onChange={(e) => update("pool", "shape", e.target.value)}
+                  >
+                    <option value="">Select…</option>
+                    <option>Rectangle</option>
+                    <option>Oval / Freeform</option>
+                    <option>Round</option>
+                    <option>Kidney</option>
+                    <option>L-shape</option>
+                    <option>Other</option>
+                  </select>
+                </FieldShell>
+              </div>
+              <div className="grid grid-cols-3 items-end gap-3">
+                <FieldShell id="p-len" label="Length (ft)">
+                  <input
+                    id="p-len"
+                    inputMode="decimal"
+                    className={fieldClass}
+                    placeholder=" "
+                    value={data.pool.length}
+                    onChange={(e) => update("pool", "length", e.target.value)}
+                  />
+                </FieldShell>
+                <FieldShell id="p-wid" label="Width (ft)">
+                  <input
+                    id="p-wid"
+                    inputMode="decimal"
+                    className={fieldClass}
+                    placeholder=" "
+                    value={data.pool.width}
+                    onChange={(e) => update("pool", "width", e.target.value)}
+                  />
+                </FieldShell>
+                <FieldShell id="p-dep" label="Avg depth (ft)">
+                  <input
+                    id="p-dep"
+                    inputMode="decimal"
+                    className={fieldClass}
+                    placeholder=" "
+                    value={data.pool.avgDepth}
+                    onChange={(e) => update("pool", "avgDepth", e.target.value)}
+                  />
+                </FieldShell>
+              </div>
+              {/* The dimensions above already say what the volume is — so say
+                  it, as a RANGE, and let one tap put it in the field. Never a
+                  bare number: see poolVolume.ts. Never auto-filled either —
+                  the operator stays the author of what the document claims. */}
+              {(() => {
+                const range = suggestGallonsRange(data.pool);
+                if (!range) return null;
+                const label = `${range} gallons`;
+                const applied = data.pool.gallons.trim() === label;
+                return (
+                  <p className="flex flex-wrap items-center gap-2 text-sm text-[#5b6676]">
+                    <span>
+                      These dimensions work out to about{" "}
+                      <span className="font-semibold text-[#0a1628]">
+                        {label}
+                      </span>
+                      .
+                    </span>
+                    {applied ? (
+                      <span className="text-xs text-[#5b6676]">
+                        In the volume field.
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => update("pool", "gallons", label)}
+                        className="rounded-[10px] border border-[#e3e8ef] bg-white px-2.5 py-1 text-xs font-semibold text-[#0a1628] transition-colors hover:border-[#1669AE] hover:bg-[#f6f8fa]"
+                      >
+                        {data.pool.gallons.trim() ? "Replace volume" : "Use it"}
+                      </button>
+                    )}
+                  </p>
+                );
+              })()}
+              <a
+                href="/tools/pool-volume-calculator/"
+                className="inline-flex items-center gap-2 text-sm font-semibold text-[#1669AE] hover:text-[#0a1628]"
+              >
+                <Calculator className="h-4 w-4" /> Open the volume calculator
+                (your draft is saved)
+              </a>
+            </CollapsibleSection>
+
+            <Section stacked title="Photos">
+              <PhotoPicker
+                photos={photos}
+                setPhotos={setPhotos}
+                hint="Optional. Add pool or property photos to the proposal."
+                dropZone
+              />
+            </Section>
+            {/* Create link does not fit in a phone's action bar, so on a
+                phone it ends the form, with what it still needs under it. */}
+            <div className="md:hidden">
+              <LinkButton
+                action={linkAction}
+                hint={linkHint}
+                hintId="link-hint-form"
+                className="block"
+              />
+              {linkHint && (
+                <p id="link-hint-form" className="mt-1.5 text-center text-[13px] text-[#5b6676]">
+                  {linkHint}
+                </p>
+              )}
+            </div>
               </>
             )}
           </div>
-
-          {/* ---- Live preview + send ---- */}
-          {/* Sticky column with its OWN scroll: the preview is usually taller than
-              the viewport, and before this the only way to see its foot was to
-              scroll the entire form past it. Only the preview scrolls — the Send
-              button and its validation hint stay pinned below it. */}
-          {chooserComplete && (
-          <div className="lg:sticky lg:top-8 lg:self-start lg:flex lg:max-h-[calc(100dvh-4rem)] lg:flex-col">
-            <div className="admin-scroll lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:pr-1">
-              <ProposalPreview
-                data={data}
-                photos={photos}
-                dateLabel={proposalDateLabel()}
-              />
-            </div>
-
-            {status.kind === "error" && (
-              <div
-                role="alert"
-                className="mt-4 shrink-0 flex items-start gap-3 rounded-xl border border-[#f0c8c8] bg-[#fdf1f0] px-4 py-3 text-sm text-[#d64545]"
-              >
-                <AlertCircle className="h-5 w-5 shrink-0 text-[#d64545]" />
-                <span>{status.message}</span>
-              </div>
-            )}
-
-            <button
-              onClick={() => openReview()}
-              disabled={
-                !canSend ||
-                status.kind === "preparing" ||
-                status.kind === "sending"
-              }
-              className="mt-4 shrink-0 flex w-full items-center justify-center gap-3 rounded-[10px] bg-[#1669AE] hover:bg-[#135d9b] py-4 text-lg font-bold text-white transition-all disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {status.kind === "preparing" ? (
-                <>
-                  <LoaderCircle className="h-5 w-5 animate-spin" /> Preparing
-                  the email…
-                </>
-              ) : (
-                <>
-                  Review &amp; send <Send className="h-5 w-5" />
-                </>
-              )}
-            </button>
-            {!canSend && (
-              <p className="mt-2 shrink-0 text-center text-xs text-[#5b6676]">
-                {!filterAnswered
-                  ? `Answer “${inclusionQuestion(data.pool.filterType)}” to send.`
-                  : !placeholdersFilled
-                    ? "Replace the [bracketed] placeholder in the scope to send."
-                    : "Enter a valid email address to send."}
-              </p>
-            )}
-
-            {/* The second way out, for a lead who texted rather than emailed.
-                Deliberately quieter than Send — it's the exception, and it
-                needs no email address, which is the whole reason it exists. */}
-            <button
-              onClick={handleSaveLink}
-              disabled={
-                !canSaveLink ||
-                status.kind === "saving" ||
-                status.kind === "preparing" ||
-                status.kind === "sending"
-              }
-              className="mt-3 shrink-0 flex w-full items-center justify-center gap-2 rounded-[10px] border border-[#e3e8ef] py-3 text-sm font-semibold text-[#0a1628] transition-colors hover:bg-[#f6f8fa] disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {status.kind === "saving" ? (
-                <>
-                  <LoaderCircle className="h-4 w-4 animate-spin" /> Creating
-                  link…
-                </>
-              ) : (
-                <>
-                  <Link2 className="h-4 w-4" /> Create link only — don&apos;t
-                  email
-                </>
-              )}
-            </button>
-            {!canSaveLink && (
-              <p className="mt-2 shrink-0 text-center text-xs text-[#5b6676]">
-                {!filterAnswered
-                  ? "Answer the filter question to create a link."
-                  : !placeholdersFilled
-                    ? "Replace the [bracketed] placeholder in the scope to create a link."
-                    : "Enter the service address to create a link."}
-              </p>
-            )}
-          </div>
-          )}
-        </div>
       </div>
+
+      {chooserComplete && (
+        <>
+          <BuilderActionBar
+            note={sendNote}
+            error={status.kind === "error" ? status.message : ""}
+            onPreview={() => setPreviewOpen(true)}
+            previewButtonRef={previewButtonRef}
+            send={sendAction}
+            link={linkAction}
+            linkHint={linkHint}
+          />
+          <PreviewPanel
+            open={previewOpen}
+            onClose={() => setPreviewOpen(false)}
+            returnFocusRef={previewButtonRef}
+            label="Proposal preview"
+          >
+            <ProposalPreview
+              data={data}
+              photos={photos}
+              dateLabel={proposalDateLabel()}
+            />
+          </PreviewPanel>
+        </>
+      )}
     </div>
   );
 };

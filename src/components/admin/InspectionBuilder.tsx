@@ -5,18 +5,15 @@ import {
   CheckCircle,
   AlertCircle,
   Trash2,
-  LogOut,
   Calculator,
   FilePlus2,
-  ChevronLeft,
   X,
 } from 'lucide-react';
 import { FieldShell, fieldClass, selectClass, textareaClass } from './adminFields';
-import { ADMIN_ROW_INPUT } from './adminTheme';
+import { ADMIN_BELOW_HEADER, ADMIN_ROW_INPUT, ADMIN_WIDE_COLUMN } from './adminTheme';
 import { useInspectionDraft } from '@/lib/useAdminDraft';
 import {
   sendInspection,
-  logout,
   type InspectionData,
   type Issue,
   type IssueSeverity,
@@ -70,13 +67,7 @@ const filenameFor = (data: InspectionData): string => {
   return `Suncoast-First-Service-Report${name ? '-' + name : ''}.pdf`;
 };
 
-export const InspectionBuilder = ({
-  onLogout,
-  onBack,
-}: {
-  onLogout: () => void;
-  onBack: () => void;
-}) => {
+export const InspectionBuilder = () => {
   const { data, setData, update, clearDraft } = useInspectionDraft();
   const [status, setStatus] = useState<SendStatus>({ kind: 'idle' });
   // Abort controller + a cancelled flag so Cancel actually stops the send: the
@@ -203,11 +194,6 @@ export const InspectionBuilder = ({
     setStatus({ kind: 'idle' });
   };
 
-  const handleLogout = async () => {
-    await logout();
-    onLogout();
-  };
-
   const startNew = () => {
     clearDraft();
     setPhotos([]);
@@ -216,7 +202,7 @@ export const InspectionBuilder = ({
 
   if (status.kind === 'sent') {
     return (
-      <div className="min-h-dvh flex items-center justify-center px-6 py-16">
+      <div className={`${ADMIN_BELOW_HEADER} flex items-center justify-center px-6 py-16`}>
         <div className="w-full max-w-md text-center">
           <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full border border-[#a7f3d0] bg-[#f6fefa]">
             <CheckCircle className="h-8 w-8 text-[#10b981]" />
@@ -246,7 +232,7 @@ export const InspectionBuilder = ({
   }
 
   return (
-    <div className="min-h-dvh px-4 py-6 md:px-8 md:py-10">
+    <div className="py-6 md:py-10">
       {/* Sending overlay — a loading wheel that also locks out the form (the
           backdrop blocks all interaction) so the report can't be double-sent. */}
       {status.kind === 'sending' && (
@@ -274,16 +260,10 @@ export const InspectionBuilder = ({
         </div>
       )}
 
-      <div className="mx-auto max-w-6xl">
-        {/* Top bar */}
+      <div className={ADMIN_WIDE_COLUMN}>
+        {/* Title row: Home and Lock are in the shared header. */}
         <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <button
-              onClick={onBack}
-              className="mb-1 inline-flex items-center gap-1 text-sm text-[#5b6676] hover:text-[#0a1628]"
-            >
-              <ChevronLeft className="h-4 w-4" /> All documents
-            </button>
             <h1 className="font-display text-2xl font-bold text-[#0a1628]">First Service &amp; Inspection</h1>
             <p className="text-sm text-[#5b6676]">Draft saves automatically as you type.</p>
           </div>
@@ -293,12 +273,6 @@ export const InspectionBuilder = ({
               className="inline-flex items-center gap-2 rounded-[10px] border border-[#e3e8ef] px-3 py-2 text-sm text-[#3d4a5c] hover:bg-[#f6f8fa]"
             >
               <Trash2 className="h-4 w-4" /> Clear
-            </button>
-            <button
-              onClick={handleLogout}
-              className="inline-flex items-center gap-2 rounded-[10px] border border-[#e3e8ef] px-3 py-2 text-sm text-[#3d4a5c] hover:bg-[#f6f8fa]"
-            >
-              <LogOut className="h-4 w-4" /> Lock
             </button>
           </div>
         </div>
@@ -644,7 +618,7 @@ export const InspectionBuilder = ({
               the viewport, and before this the only way to see its foot was to
               scroll the entire form past it. Only the preview scrolls — the Send
               button and its validation hint stay pinned below it. */}
-          <div className="lg:sticky lg:top-8 lg:self-start lg:flex lg:max-h-[calc(100dvh-4rem)] lg:flex-col">
+          <div className="lg:sticky lg:top-[97px] lg:self-start lg:flex lg:max-h-[calc(100dvh-129px)] lg:flex-col">
             <p className="mb-2 shrink-0 text-xs font-semibold uppercase tracking-wider text-[#5b6676]">Live preview</p>
             <div className="admin-scroll lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:pr-1">
               <InspectionPreview data={data} photos={photos} dateLabel={dateLabel} />

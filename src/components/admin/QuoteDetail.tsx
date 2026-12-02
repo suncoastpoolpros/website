@@ -274,7 +274,7 @@ export const QuoteDetail = ({ id, onBack }: { id: string; onBack: () => void }) 
 
   if (load.kind === 'loading') {
     return (
-      <div className="min-h-dvh pb-16 pt-6 sm:pt-10">
+      <div className="pb-16 pt-6 sm:pt-10">
         <div className={ADMIN_COLUMN}>
           {back}
           <div className="flex justify-center py-20">
@@ -287,7 +287,7 @@ export const QuoteDetail = ({ id, onBack }: { id: string; onBack: () => void }) 
 
   if (load.kind === 'error' || !quote) {
     return (
-      <div className="min-h-dvh pb-16 pt-6 sm:pt-10">
+      <div className="pb-16 pt-6 sm:pt-10">
         <div className={ADMIN_COLUMN}>
           {back}
           <div className="mt-4 rounded-[12px] border border-[#f0c8c8] bg-[#fdf1f0] p-6 text-center text-[#0a1628]">
@@ -309,7 +309,7 @@ export const QuoteDetail = ({ id, onBack }: { id: string; onBack: () => void }) 
   const acceptedPlan = str(quote.accepted?.plan);
 
   return (
-    <div className="min-h-dvh pb-16 pt-6 sm:pt-10">
+    <div className="pb-16 pt-6 sm:pt-10">
       <div className={ADMIN_COLUMN}>
         {back}
 

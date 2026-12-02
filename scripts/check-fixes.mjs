@@ -117,8 +117,8 @@ const CHECKS = [
   // the Quotes list newest-first with the owner's sort remembered.
   ['src/pages/AdminPage.tsx', /<main className=\{ADMIN_PAGE\}>/,
    'every admin state must sit on the shared white admin page'],
-  ['src/components/admin/ProposalBuilder.tsx', /\} from "\.\/adminFields";/,
-   'the proposal builder must use the admin field skin, not the public site\'s grey fields'],
+  ['src/components/admin/ProposalBuilder.tsx', /\} from "\.\/adminStackedFields";/,
+   'the proposal builder must use the labels-above admin fields, not the public site\'s grey fields'],
   ['src/components/admin/CommercialBuilder.tsx', /\} from '\.\/adminFields';/,
    'the commercial builder must use the admin field skin'],
   ['src/components/admin/InspectionBuilder.tsx', /\} from '\.\/adminFields';/,
@@ -129,6 +129,36 @@ const CHECKS = [
    'the Quotes list must default to newest sent first'],
   ['src/components/admin/QuotesList.tsx', /localStorage\.setItem\(SORT_STORAGE_KEY, next\)/,
    'the Quotes list must remember the chosen sort'],
+  // One shared admin header: Home on every page but the tools page, and Lock
+  // there only, ending the session so a reload asks for the PIN again.
+  ['src/pages/AdminPage.tsx', /<AdminHeader onHome=\{doc \? backToHome : undefined\} onLock=\{lock\}/,
+   'every admin screen must carry the shared header, with Home everywhere but the tools page'],
+  ['src/pages/AdminPage.tsx', /await logout\(\);\n\s*setAuth\('locked'\);/,
+   'Lock must end the session on the server, not only hide the screen'],
+  ['src/components/admin/QuotesList.tsx', /> Lock\b|All documents/g,
+   'the Quotes page must not carry its own Lock or back link (the header has them)', 0],
+  ['src/components/admin/ProposalBuilder.tsx', /> Lock\b|All documents/g,
+   'the proposal builder must not carry its own Lock or back link', 0],
+  ['src/components/admin/CommercialBuilder.tsx', /> Lock\b|All documents/g,
+   'the commercial builder must not carry its own Lock or back link', 0],
+  ['src/components/admin/InspectionBuilder.tsx', /> Lock\b|All documents/g,
+   'the inspection builder must not carry its own Lock or back link', 0],
+  // The New Proposal builder, mobile first (Dec 2026): one column, the actions
+  // in a bottom bar, the sections in the owner's order, nothing wider than a
+  // phone, and no field small enough for iOS to zoom into.
+  ['src/components/admin/ProposalBuilder.tsx', /title="Proposal and price"[\s\S]*title="Additional services"[\s\S]*title="Sanitization and equipment"[\s\S]*title="Pool size and volume"[\s\S]*title="Photos"/,
+   'the proposal sections must run: quote type, customer, proposal and price, additional services, sanitization, pool size, photos'],
+  ['src/components/admin/ProposalBuilder.tsx', /<BuilderActionBar\b/,
+   'the proposal builder must keep its actions in the bottom bar'],
+  ['src/components/admin/ProposalBuilder.tsx', /grid-cols-\[minmax\(0,1fr\)_48px\] gap-2 sm:grid-cols-\[minmax\(0,1fr\)_140px_40px\]/,
+   'an added service line must wrap on a phone (it used to push the page sideways)'],
+  ['src/components/admin/adminStackedFields.tsx', /text-\[16px\] placeholder-\[#8a95a3\] transition-\[border-color,box-shadow\] sm:text-\[15px\]/,
+   'builder fields must be 16px on a phone, or iOS zooms the page on focus'],
+  ['src/components/admin/ProposalBuilder.tsx', /onClick=\{\(\) => setConfirmClear\(true\)\}/,
+   'Clear must ask before wiping the proposal draft'],
+  // The tools page's "awaiting reply" tag counts by the Quotes page's own rule.
+  ['src/components/admin/AdminHome.tsx', /statusOf\(q\) === 'awaiting'/,
+   "the Sent Quotes tag must count awaiting quotes with statusOf, as the Quotes page's tab does"],
 ];
 
 let bad = 0;

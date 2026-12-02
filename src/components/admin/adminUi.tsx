@@ -8,10 +8,28 @@
 import React, { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 
-export const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
-  <section className="border border-[#e3e8ef] bg-white rounded-[12px] p-5 sm:p-6">
-    <h2 className="mb-5 font-display text-base font-bold text-[#0a1628]">{title}</h2>
-    <div className="space-y-5">{children}</div>
+/**
+ * `stacked`: the spacing of a labels-above form (the New Proposal builder):
+ * 24px padding (18px by 16px on a phone) and 18px between rows.
+ */
+const sectionBox = (stacked?: boolean) =>
+  stacked
+    ? 'border border-[#e3e8ef] bg-white rounded-[12px] px-4 py-[18px] sm:p-6'
+    : 'border border-[#e3e8ef] bg-white rounded-[12px] p-5 sm:p-6';
+const sectionRows = (stacked?: boolean) => (stacked ? 'space-y-[18px]' : 'space-y-5');
+
+export const Section = ({
+  title,
+  stacked,
+  children,
+}: {
+  title: string;
+  stacked?: boolean;
+  children: React.ReactNode;
+}) => (
+  <section className={sectionBox(stacked)}>
+    <h2 className={`${stacked ? 'mb-[18px]' : 'mb-5'} font-display text-base font-bold text-[#0a1628]`}>{title}</h2>
+    <div className={sectionRows(stacked)}>{children}</div>
   </section>
 );
 
@@ -31,22 +49,24 @@ export const CollapsibleSection = ({
   title,
   hint,
   defaultOpen = false,
+  stacked,
   children,
 }: {
   title: string;
   /** Muted note beside the chevron while shut, e.g. "Optional". */
   hint?: string;
   defaultOpen?: boolean;
+  stacked?: boolean;
   children: React.ReactNode;
 }) => {
   const [open, setOpen] = useState(defaultOpen);
   return (
-    <section className="border border-[#e3e8ef] bg-white rounded-[12px] p-5 sm:p-6">
+    <section className={sectionBox(stacked)}>
       <button
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="flex w-full items-center justify-between gap-3 text-left"
+        className={`flex w-full items-center justify-between gap-3 text-left ${stacked ? 'min-h-11 -my-2.5' : ''}`}
       >
         <h2 className="font-display text-base font-bold text-[#0a1628]">{title}</h2>
         <span className="flex shrink-0 items-center gap-2">
@@ -56,7 +76,7 @@ export const CollapsibleSection = ({
           />
         </span>
       </button>
-      {open ? <div className="mt-5 space-y-5">{children}</div> : null}
+      {open ? <div className={`${stacked ? 'mt-[18px]' : 'mt-5'} ${sectionRows(stacked)}`}>{children}</div> : null}
     </section>
   );
 };

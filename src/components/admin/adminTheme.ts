@@ -6,8 +6,11 @@
  * THE COLUMN is the customer quote page's (880px with 24px side padding, 16px
  * on a phone), so the left and right edges line up between what the owner
  * sees and what the customer sees. The builders with a live preview beside
- * the form (proposal, commercial bid, inspection) and the Lead Finder's app
- * shell keep their own wider layout: two usable columns do not fit in 832px.
+ * the form (inspection) uses the wide column, because two usable columns do
+ * not fit in 832px; the New Proposal builder is one column with its preview in
+ * a panel, so it is on the standard column. The Lead Finder's app shell runs
+ * full width.
+ * The shared header (adminKit's AdminHeader) takes the width of the page under it.
  *
  * THREE CONTAINERS, and no others: default (white), blue (a selected choice,
  * or a box asking for action) and green (approved or successful). Radius 12px
@@ -35,6 +38,15 @@ export const ADMIN_PAGE = 'min-h-dvh bg-white font-sans text-[#0a1628] antialias
 /** The standard content column: 832px of content, centred. */
 export const ADMIN_COLUMN = 'mx-auto w-full max-w-[880px] px-4 sm:px-6';
 
+/** The builders with a live preview beside the form: 1152px of content, centred. */
+export const ADMIN_WIDE_COLUMN = 'mx-auto w-full max-w-[1216px] px-4 md:px-8';
+
+/**
+ * The height left under the shared header (64px plus its 1px hairline), for a
+ * screen that centres in what remains: a full 100dvh would scroll by 65px.
+ */
+export const ADMIN_BELOW_HEADER = 'min-h-[calc(100dvh-65px)]';
+
 /** The three containers. */
 export const CONTAINER = {
   default: 'rounded-[12px] border border-[#e3e8ef] bg-white',
@@ -54,6 +66,10 @@ export const ADMIN_FOCUS =
  */
 export const ADMIN_CONTROL_SKIN =
   'rounded-[10px] border-[#dfe4ea] bg-white text-[#0a1628] hover:border-[#c3ccd6] focus:border-[#1669AE] focus:outline-none focus:shadow-[0_0_0_3px_rgba(22,105,174,0.16)]';
+
+/** The same paint without a text colour, for a select whose colour shows whether it is answered. */
+export const ADMIN_CONTROL_PAINT =
+  'rounded-[10px] border-[#dfe4ea] bg-white hover:border-[#c3ccd6] focus:border-[#1669AE] focus:outline-none focus:shadow-[0_0_0_3px_rgba(22,105,174,0.16)]';
 
 /** The floating label's colour on an admin field. */
 export const ADMIN_LABEL_TONE = 'text-[#5b6676]';

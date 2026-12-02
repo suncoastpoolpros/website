@@ -7,7 +7,7 @@
  * Finder window or a browser download, and dragging them in is the natural
  * move; the file picker is the slow path there.
  */
-import { useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { ImagePlus, X } from 'lucide-react';
 import { downscaleImage } from '@/lib/adminMedia';
 
@@ -17,11 +17,17 @@ export const PhotoPicker = ({
   photos,
   setPhotos,
   hint,
+  dropZone = false,
 }: {
   photos: string[];
   /** A useState setter — only the functional form is used. */
   setPhotos: (updater: (prev: string[]) => string[]) => void;
   hint: string;
+  /**
+   * One full-width drop area under the thumbnails (the New Proposal builder),
+   * instead of a small "Add" square at the end of the row. Same behaviour.
+   */
+  dropZone?: boolean;
 }) => {
   const [dragging, setDragging] = useState(false);
   // dragenter/dragleave also fire for every CHILD element, so a plain boolean
@@ -53,49 +59,104 @@ export const PhotoPicker = ({
     setDragging(false);
   };
 
+  const dragHandlers = {
+    onDragEnter: (e: React.DragEvent) => {
+      e.preventDefault();
+      if (full) return;
+      dragDepth.current += 1;
+      setDragging(true);
+    },
+    onDragOver: (e: React.DragEvent) => e.preventDefault(),
+    onDragLeave: (e: React.DragEvent) => {
+      e.preventDefault();
+      dragDepth.current -= 1;
+      if (dragDepth.current <= 0) endDrag();
+    },
+    onDrop: (e: React.DragEvent) => {
+      e.preventDefault();
+      endDrag();
+      if (!full) addPhotos(e.dataTransfer.files);
+    },
+  };
+
+  const fileInput = (
+    <input
+      type="file"
+      accept="image/*"
+      multiple
+      className="sr-only"
+      onChange={(e) => {
+        addPhotos(e.target.files);
+        e.currentTarget.value = '';
+      }}
+    />
+  );
+
+  const thumbnails = photos.map((src, i) => (
+    <div key={i} className="relative h-20 w-20 overflow-hidden rounded-[10px] border border-[#e3e8ef]">
+      <img src={src} alt={`Photo ${i + 1}`} className="h-full w-full object-cover" />
+      <button
+        type="button"
+        onClick={() => removePhoto(i)}
+        aria-label="Remove photo"
+        className="absolute right-0.5 top-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/80"
+      >
+        <X className="h-3 w-3" />
+      </button>
+    </div>
+  ));
+
+  const count =
+    photos.length > 0 ? (
+      <p className="text-xs text-[#5b6676]">
+        {photos.length} of {MAX_PHOTOS} added. Photos aren&apos;t saved in the draft, so add them again if
+        you leave this page.
+      </p>
+    ) : null;
+
+  if (dropZone) {
+    return (
+      <>
+        <p className="-mt-1 text-[14px] leading-[1.45] text-[#5b6676]">{hint}</p>
+        <div {...dragHandlers} className="space-y-3">
+          {photos.length > 0 && <div className="flex flex-wrap gap-3">{thumbnails}</div>}
+          {!full && (
+            <label
+              className={`flex h-[88px] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-[12px] border border-dashed text-center transition-colors focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[#1669AE] md:h-24 ${
+                dragging
+                  ? 'border-[#1669AE] bg-[#edf5fc] text-[#0a1628]'
+                  : 'border-[#c3ccd6] bg-white text-[#5b6676] hover:border-[#1669AE] hover:text-[#0a1628]'
+              }`}
+            >
+              <ImagePlus className="h-5 w-5" aria-hidden="true" />
+              <span className="text-[14px] font-medium">
+                <span className="md:hidden">Tap to add photos</span>
+                <span className="hidden md:inline">Drop photos here or click to browse</span>
+              </span>
+              {fileInput}
+            </label>
+          )}
+        </div>
+        {count}
+      </>
+    );
+  }
+
   return (
     <>
       <p className="-mt-1 text-sm text-[#5b6676]">
         {hint} <span className="hidden sm:inline">Drag them in, or tap to browse.</span>
       </p>
       <div
-        onDragEnter={(e) => {
-          e.preventDefault();
-          if (full) return;
-          dragDepth.current += 1;
-          setDragging(true);
-        }}
-        onDragOver={(e) => e.preventDefault()}
-        onDragLeave={(e) => {
-          e.preventDefault();
-          dragDepth.current -= 1;
-          if (dragDepth.current <= 0) endDrag();
-        }}
-        onDrop={(e) => {
-          e.preventDefault();
-          endDrag();
-          if (!full) addPhotos(e.dataTransfer.files);
-        }}
+        {...dragHandlers}
         className={`flex flex-wrap gap-3 rounded-xl border border-dashed p-3 transition-colors ${
           dragging ? 'border-[#1669AE] bg-[#edf5fc]' : 'border-transparent'
         }`}
       >
-        {photos.map((src, i) => (
-          <div key={i} className="relative h-20 w-20 overflow-hidden rounded-[10px] border border-[#e3e8ef]">
-            <img src={src} alt={`Photo ${i + 1}`} className="h-full w-full object-cover" />
-            <button
-              type="button"
-              onClick={() => removePhoto(i)}
-              aria-label="Remove photo"
-              className="absolute right-0.5 top-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/80"
-            >
-              <X className="h-3 w-3" />
-            </button>
-          </div>
-        ))}
+        {thumbnails}
         {!full && (
           <label
-            className={`flex h-20 w-20 cursor-pointer flex-col items-center justify-center gap-1 rounded-[10px] border border-dashed transition-colors ${
+            className={`flex h-20 w-20 cursor-pointer flex-col items-center justify-center gap-1 rounded-[10px] border border-dashed transition-colors focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[#1669AE] ${
               dragging
                 ? 'border-[#1669AE] text-[#0a1628]'
                 : 'border-[#dfe4ea] text-[#5b6676] hover:border-[#1669AE] hover:text-[#0a1628]'
@@ -103,25 +164,11 @@ export const PhotoPicker = ({
           >
             <ImagePlus className="h-5 w-5" />
             <span className="text-[11px]">{dragging ? 'Drop' : 'Add'}</span>
-            <input
-              type="file"
-              accept="image/*"
-              multiple
-              className="hidden"
-              onChange={(e) => {
-                addPhotos(e.target.files);
-                e.currentTarget.value = '';
-              }}
-            />
+            {fileInput}
           </label>
         )}
       </div>
-      {photos.length > 0 && (
-        <p className="text-xs text-[#5b6676]">
-          {photos.length} of {MAX_PHOTOS} added. Photos aren&apos;t saved in the draft — re-add them if
-          you leave this page.
-        </p>
-      )}
+      {count}
     </>
   );
 };

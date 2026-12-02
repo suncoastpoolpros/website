@@ -18,11 +18,9 @@ import {
   Building2,
   Check,
   ChevronDown,
-  ChevronLeft,
   ChevronRight,
   Link2,
   LoaderCircle,
-  LogOut,
   Mail,
   MessageSquare,
   Phone,
@@ -123,7 +121,7 @@ const TABS: Array<[('all' | Status), string]> = [
 // Small buttons with a hit area stretched to 44px by an invisible ::before.
 const SMALL_HIT = "relative before:absolute before:-inset-y-1.5 before:inset-x-0 before:content-['']";
 
-export const QuotesList = ({ onLogout, onBack }: { onLogout: () => void; onBack: () => void }) => {
+export const QuotesList = () => {
   const [load, setLoad] = useState<Load>({ kind: 'loading' });
   const [filter, setFilter] = useState<'all' | Status>('all');
   const [query, setQuery] = useState('');
@@ -237,20 +235,11 @@ export const QuotesList = ({ onLogout, onBack }: { onLogout: () => void; onBack:
   return (
     <div className={`${ADMIN_COLUMN} pb-16 pt-6 sm:pt-10`}>
       <div className="mb-6 sm:mb-8">
-        <button
-          onClick={onBack}
-          className={`-ml-1 mb-1 inline-flex min-h-11 items-center gap-1 rounded-sm px-1 text-[14px] text-[#5b6676] hover:text-[#0a1628] ${ADMIN_FOCUS}`}
-        >
-          <ChevronLeft className="h-4 w-4" aria-hidden="true" /> All documents
-        </button>
         <div className="flex items-center justify-between gap-3">
           <h1 className="text-[26px] font-bold leading-tight tracking-[-0.02em] text-[#0a1628]">Quotes</h1>
           <div className="flex shrink-0 items-center gap-2">
             <button onClick={() => fetchQuotes(true)} className={headerButton}>
               <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} aria-hidden="true" /> Refresh
-            </button>
-            <button onClick={onLogout} className={headerButton}>
-              <LogOut className="h-4 w-4" aria-hidden="true" /> Lock
             </button>
           </div>
         </div>

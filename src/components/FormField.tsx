@@ -14,7 +14,9 @@ const SITE_SKIN =
 
 // Native <select>: the browser chevron sits inconsistently far to the right, so
 // it is hidden and a custom SVG chevron is painted 1.25rem from the right edge.
-const SELECT_CHEVRON = `cursor-pointer appearance-none pr-12 bg-no-repeat bg-[right_1.25rem_center] bg-[length:0.75rem_0.75rem] bg-[image:url("data:image/svg+xml;utf8,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 12 12%27 fill=%27none%27 stroke=%27%23737373%27 stroke-width=%271.75%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27><polyline points=%273 4.5 6 7.5 9 4.5%27/></svg>")]`;
+// The image on its own is exported for selects that place it themselves.
+export const SELECT_CHEVRON_IMAGE = `bg-[image:url("data:image/svg+xml;utf8,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 12 12%27 fill=%27none%27 stroke=%27%23737373%27 stroke-width=%271.75%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27><polyline points=%273 4.5 6 7.5 9 4.5%27/></svg>")]`;
+const SELECT_CHEVRON = `cursor-pointer appearance-none pr-12 bg-no-repeat bg-[right_1.25rem_center] bg-[length:0.75rem_0.75rem] ${SELECT_CHEVRON_IMAGE}`;
 
 /**
  * The input, select and textarea classes for one skin.
