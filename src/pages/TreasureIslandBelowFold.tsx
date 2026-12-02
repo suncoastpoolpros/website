@@ -93,7 +93,7 @@ const AbsenteeOwners = () => (
             Pool service that works when you&rsquo;re not there.
           </h2>
           <p className={`${lead} max-w-[36rem]`}>
-            Most of our Treasure Island customers don&rsquo;t live at the pool we service. Vacation rentals, snowbird
+            Most of our Treasure Island and Madeira Beach customers don&rsquo;t live at the pool we service. Vacation rentals, snowbird
             homes, family beach houses: our weekly service is built around how owning from a distance actually works.
           </p>
         </div>

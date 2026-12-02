@@ -13,7 +13,7 @@ import { breadcrumbSchema } from '@/lib/breadcrumbSchema';
 // Keyword + city first, the brand after the pipe (the homepage's pattern).
 const PAGE_TITLE = 'Pool Cleaning in Treasure Island, FL | Suncoast Pool Pros';
 const PAGE_DESC =
-  'Weekly pool cleaning for Treasure Island rentals, Airbnbs and second homes. Familiar faces on a set day, a photo report every visit, one flat rate.';
+  'Weekly pool cleaning in Treasure Island and Madeira Beach. Most pools $145 to $155 a month, chemicals included. Photo report after every visit. Call (727) 295-3621.';
 const PAGE_URL = 'https://suncoastpoolpros.com/treasure-island-fl/';
 
 // The hero photo: a real canal-front pool in Treasure Island (location data
@@ -82,8 +82,14 @@ const TreasureIslandHero = () => (
         </hgroup>
 
         <p className="mx-auto mt-4 max-w-[22rem] text-pretty text-[15.5px] leading-[1.65] text-sc-navy/[0.7] sm:max-w-[29.5rem] sm:text-lg lg:mx-0 lg:mt-5">
-          Weekly pool cleaning for Treasure Island vacation rentals, Airbnbs and second homes, with a photo report after every visit,
-          wherever you are.
+          Weekly pool cleaning for Treasure Island and Madeira Beach homes, vacation rentals and second homes. Photo report after
+          every visit, wherever you are.
+        </p>
+
+        {/* The price, in the page's small text rather than a badge: what an ad
+            click came to find, said before the button that asks for it. */}
+        <p className="mt-4 text-[14px] leading-relaxed text-sc-navy/70 sm:text-[14.5px]">
+          Most pools run $145 to $155 a month, chemicals included.
         </p>
 
         <div id="get-price" className="relative z-10 mx-auto mt-10 max-w-[34rem] scroll-mt-24 text-center lg:mx-0 lg:max-w-[473px] lg:text-left">
@@ -119,8 +125,9 @@ const TreasureIslandHero = () => (
 
         <p className="mt-6 text-[12.5px] text-sc-navy/55">
           <span className="font-semibold uppercase tracking-[0.12em] text-sc-blue">Serving</span>{' '}
-          <span className="sr-only">Treasure Island neighborhoods: </span>
-          {NEIGHBORHOODS.join(' · ')}
+          {/* Madeira Beach leads this line only. NEIGHBORHOODS also feeds the
+              schema's areaServed as Treasure Island places, which it is not. */}
+          {['Madeira Beach', ...NEIGHBORHOODS].join(' · ')}
         </p>
       </div>
 

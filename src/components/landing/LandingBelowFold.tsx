@@ -38,7 +38,7 @@ import { SERVICE_TILES } from '@/lib/serviceTiles';
  * it here. The wording is written fresh rather than copied: near-duplicate
  * copy across the site's own pages gets discounted by search engines.
  * No reviews, counts or prices that aren't real. The one price is the FAQ's
- * owner-given residential range ($145 to $165 a month), beside its caveats.
+ * owner-given residential range ($145 to $155 a month), beside its caveats.
  *
  * Plain CSS only, no scroll reveal: everything is simply there. Images below
  * the fold are lazy. The FAQ is native <details>, so every answer ships in
@@ -536,7 +536,7 @@ type FaqItem = { q: string; a: string; link?: { text: string; to: string } };
 export const LANDING_FAQS: FaqItem[] = [
   {
     q: 'How much does pool service cost in St. Petersburg?',
-    a: "Most residential pools in St. Petersburg run $145 to $165 a month. It depends on your pool: its size, the trees around it, its surface and its equipment. Send your address or two photos and we'll reply with your exact flat monthly price the same day. Every standard chemical is included in that price.",
+    a: "Most residential pools in St. Petersburg run $145 to $155 a month. It depends on your pool: its size, the trees around it, its surface and its equipment. Send your address or two photos and we'll reply with your exact flat monthly price the same day. Every standard chemical is included in that price.",
   },
   {
     q: 'Do I need to be home for service?',
