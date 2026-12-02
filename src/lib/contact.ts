@@ -17,6 +17,8 @@ export const ADDRESS_LINE = '1701 Central Ave, Unit 279';
 export const ADDRESS_CITY_STATE_ZIP = 'St. Petersburg, FL 33713';
 export const HOURS_DISPLAY = 'Mon–Sat: 8:00 AM – 6:00 PM';
 export const HOURS_SHORT = 'Mon–Sat, 8 AM–6 PM';
+// The same hours written out, for copy that carries no dashes (the Contact page).
+export const HOURS_PLAIN = 'Mon to Sat, 8 AM to 6 PM';
 
 // The Google Business Profile's Maps share link (it opens the business's
 // listing, reviews included; same place as cid 12137895450408901160). Also in
