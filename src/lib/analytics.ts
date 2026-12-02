@@ -14,10 +14,10 @@
 //   - generate_lead when a quote/signup form submits successfully
 //   - a Google Ads conversion (AW-18605160584) alongside generate_lead on every
 //     successful quote request (trackQuoteConversion)
-//   - contact (method: phone) when any tel: link is tapped, via one delegated
-//     click listener so every phone link site-wide is covered
 //   - a Google Ads call conversion plus GA4 phone_click on every tel: tap
 //     (trackCallClick, from one delegated listener in App.tsx)
+//   - contact (method: sms) when any sms: link is tapped, via one delegated
+//     click listener. Phone taps are phone_click only, not contact as well.
 
 const GA_ID = (import.meta.env.VITE_GA_ID as string | undefined) || 'G-X5B7LL8BSV';
 // Google Ads, the second destination on the same gtag.js (one Google tag per
@@ -25,15 +25,8 @@ const GA_ID = (import.meta.env.VITE_GA_ID as string | undefined) || 'G-X5B7LL8BS
 const ADS_ID = 'AW-18605160584';
 const ADS_QUOTE_CONVERSION = `${ADS_ID}/A7dKCJK808IdEIjx0KdF`;
 
-/**
- * The label of the Google Ads conversion action for calls from the site. Fill
- * it in from Google Ads (Goals, Conversions, the call action, Tag setup: the
- * part after "AW-18605160584/" in send_to). Until it is filled in,
- * trackCallClick sends only the GA4 phone_click event, never a conversion to a
- * label that doesn't exist. Typed `string` so the check below still compiles
- * once a real label replaces the placeholder.
- */
-export const CALL_LABEL: string = 'CALL_LABEL';
+/** The label of the Google Ads conversion action for calls from the site. */
+export const CALL_LABEL = 'oyJ5CIjatMMdEIjx0KdF';
 const ADS_CALL_CONVERSION = `${ADS_ID}/${CALL_LABEL}`;
 
 /**
@@ -92,18 +85,19 @@ export function initAnalytics(): void {
   // subsequent SPA route changes are covered by trackPageView as before.
   trackPageView(window.location.pathname + window.location.hash);
 
-  // One delegated listener catches every tel: and sms: link on the site (hero,
-  // footer, sticky CTA, quote chooser, etc.) without wiring each one
-  // individually. A link inside an element with `data-cta="…"` (the location
-  // pages: hero, sticky bar, FAQ, quote section) also reports where it was.
+  // One delegated listener catches every sms: link on the site (the quote
+  // popup's "Text us", etc.) without wiring each one individually. A link
+  // inside an element with `data-cta="…"` (the location pages: hero, sticky
+  // bar, FAQ, quote section) also reports where it was. tel: links are not
+  // counted here: a phone tap is trackCallClick's phone_click (see App.tsx),
+  // and counting it twice in GA4 helped nobody.
   document.addEventListener(
     'click',
     (e) => {
-      const link = (e.target as HTMLElement)?.closest?.('a[href^="tel:"], a[href^="sms:"]');
+      const link = (e.target as HTMLElement)?.closest?.('a[href^="sms:"]');
       if (!link) return;
-      const method = link.getAttribute('href')!.startsWith('sms:') ? 'sms' : 'phone';
       const location = link.closest<HTMLElement>('[data-cta]')?.dataset.cta;
-      trackEvent('contact', location ? { method, location } : { method });
+      trackEvent('contact', location ? { method: 'sms', location } : { method: 'sms' });
     },
     { capture: true },
   );
@@ -161,9 +155,7 @@ export function trackCallClick(details: { location?: string } = {}): void {
     if (typeof window === 'undefined' || NOT_A_CALL_TO_US.test(window.location.pathname)) return;
     initAnalytics();
     if (typeof window.gtag !== 'function') return;
-    if (CALL_LABEL !== 'CALL_LABEL') {
-      window.gtag('event', 'conversion', { send_to: ADS_CALL_CONVERSION });
-    }
+    window.gtag('event', 'conversion', { send_to: ADS_CALL_CONVERSION });
     window.gtag('event', 'phone_click', details.location ? { location: details.location } : {});
   } catch {
     // Blocked or broken tag: the call goes through regardless.
