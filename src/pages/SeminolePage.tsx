@@ -72,6 +72,12 @@ const SeminoleHero = () => (
         included, no contracts.
       </p>
 
+      {/* The price, in the small type of "Free quote, same-day reply" below,
+          not a badge: what an ad click came to find, before the button. */}
+      <p className={`mt-3 text-[13.5px] text-white/85 ${shadowSoft}`}>
+        Most pools run $145 to $155 a month, chemicals included.
+      </p>
+
       {/* Opens the 3-option quote popup: no address to type first. */}
       <div id="get-price" className="relative z-10 mx-auto mt-8 max-w-[26rem] scroll-mt-24 text-center">
         <QuoteButton />

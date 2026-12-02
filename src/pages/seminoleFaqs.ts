@@ -6,7 +6,7 @@
 export const seminoleFaqs = [
   {
     q: 'What does weekly pool service cost in Seminole?',
-    a: "Most Seminole homes land in a flat monthly rate that covers a weekly visit, full chemistry balance, and all standard chemicals — no separate chlorine or 'extra acid' line items. The exact number depends on your pool's size and equipment (salt vs. chlorine, screen enclosure, water features), so we give you a firm quote up front. No contracts, and the rate you're quoted is the rate you pay.",
+    a: "Most Seminole pools run $145 to $155 a month: one flat rate that covers a weekly visit, full chemistry balance, and all standard chemicals, with no separate chlorine or 'extra acid' line items. The exact number depends on your pool's size and equipment (salt vs. chlorine, screen enclosure, water features), so we give you a firm quote up front. No contracts, and the rate you're quoted is the rate you pay.",
   },
   {
     q: 'Do you offer pool cleaning in Seminole, or just chemicals?',

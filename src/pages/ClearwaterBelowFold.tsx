@@ -157,7 +157,7 @@ const TOWN_ROWS: { label: string; beach: TownPoint; mainland: TownPoint; phoneHi
     },
     mainland: {
       icon: Cog,
-      title: 'Older equipment, checked every visit',
+      title: 'Equipment checked every visit',
       body: 'Pump, filter and heater checked every visit. Repair or replace, told straight, with no commission behind it.',
     },
   },
@@ -319,7 +319,7 @@ const SERVICES = [
   },
   {
     title: 'Pool repair',
-    line: 'Pumps, filters and heaters on older pools, quoted before any work.',
+    line: 'Pump, filter and heater repairs, quoted before any work starts.',
     to: '/services/pool-repair/',
   },
   {
