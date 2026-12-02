@@ -1,116 +1,121 @@
-import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { m } from 'motion/react';
+import React, { useId, useState } from 'react';
 import {
-  Workflow,
-  Phone,
-  MessageSquare,
-  Wallet,
-  Receipt,
-  ShieldQuestion,
-  Droplets,
-  FlaskConical,
-  Waves,
-  ClipboardCheck,
-  Plus,
-  Calculator,
   ArrowRight,
+  Check,
+  CreditCard,
+  DollarSign,
+  Droplet,
+  Minus,
+  Phone,
+  Plus,
+  Shield,
+  Sun,
+  Wrench,
 } from 'lucide-react';
-import { QuoteSheetProvider, useQuoteSheet } from '@/components/QuoteSheet';
-import { Navbar } from '@/components/Navbar';
-import { Footer } from '@/components/Footer';
-import { Container } from '@/components/Container';
+import { SmartLink as Link } from '@/components/SmartLink';
+import { QuoteButton } from '@/components/landing/sectionKit';
+import { LightPill, LightShell, gradientText, iconTileTone, lightFocus, navyPanel } from '@/components/landing/lightKit';
 import { PHONE_DISPLAY, PHONE_HREF } from '@/lib/contact';
-import { usePageMeta } from '@/lib/usePageMeta';
+import { usePageMeta, FONTS } from '@/lib/usePageMeta';
 
-// Onboarding steps — also the source for the HowTo JSON-LD below.
+/*
+ * /how-it-works: the light design of the Contact, Treasure Island and
+ * Seminole pages (lightKit). Ads send clicks here: "Get my price" opens the
+ * city pages' quote popup, which reports a finished quote itself, and every
+ * tel: link is counted by the site-wide listener in App.tsx.
+ *
+ * Breakpoints (lightKit): a phone is 640px and below (max-[641px]), a tablet
+ * 641 to 900px (min-[641px]:max-[901px]), desktop 901px up (min-[901px]).
+ */
+
+const PAGE_TITLE = 'How Weekly Pool Service Works in St. Petersburg | Suncoast Pool Pros';
+const PAGE_DESC =
+  'How Suncoast Pool Pros works: same-day quote, one flat monthly rate, month to month. Most pools $145 to $155 a month, chemicals included.';
+
+// Onboarding steps: also the source for the HowTo JSON-LD below, so the
+// schema always says what the page says.
 const ONBOARDING_STEPS = [
   {
     title: 'Reach out',
-    text: `Text photos of your pool and equipment with your address, call ${PHONE_DISPLAY}, or use the quick form. Same-day reply.`,
+    text: `Text your address and two photos of your pool, call ${PHONE_DISPLAY}, or use the quick form. We reply the same day.`,
   },
   {
-    title: 'Get your flat-rate quote',
-    text: 'A clear, flat monthly rate — often without a visit. No pressure, no obligation.',
+    title: 'Get your flat monthly price',
+    text: 'Most pools run $145 to $155 a month. We can usually quote without a visit.',
   },
   {
-    title: 'Approve & sign up',
-    text: 'Month-to-month, no long-term contract. Approve your quote and we set up billing.',
+    title: 'Approve and sign up',
+    text: 'Service is month to month with no contract. Approve the quote and we set up billing.',
   },
   {
-    title: 'We schedule your route',
-    text: 'Routes are concentrated around St. Petersburg and Pinellas — we usually start within days.',
+    title: 'We add you to a route',
+    text: 'Our routes are concentrated in St. Petersburg and Pinellas County, so most pools start within days.',
   },
   {
-    title: 'First visit & report',
-    text: "We service your pool and leave a written report. You don't need to be home — just safe access.",
+    title: 'First visit and report',
+    text: 'We service the pool and send a written report. You do not need to be home. We only need safe access.',
   },
 ];
 
 const BILLING_CARDS = [
   {
-    icon: Wallet,
+    Icon: DollarSign,
     title: 'One flat monthly rate',
-    text: 'Your weekly cleaning and all standard chemicals are bundled into a single flat monthly price — no per-visit chemical surcharges when demand spikes in summer, and no contracts.',
+    text: 'Weekly cleaning and all standard chemicals are in one monthly price. Summer does not add chemical surcharges.',
   },
   {
-    icon: Receipt,
+    Icon: CreditCard,
     title: 'How you pay',
-    text: 'We accept bank transfers (ACH) and all major credit cards. ACH is free; cards include a small processing fee — so ACH is the way to go to avoid any fee.',
+    text: 'Pay by bank transfer (ACH) or any major credit card. ACH is free. Cards carry a small processing fee.',
   },
   {
-    icon: ShieldQuestion,
-    title: "What's billed separately",
-    text: 'Major repairs, replacement parts, green-to-clean recoveries, and major storm cleanups are the only extras — and we always quote and get your approval before any work.',
+    Icon: Wrench,
+    title: 'What is billed separately',
+    text: 'Repairs, replacement parts, green pool recoveries and major storm cleanups. We quote each one and wait for your approval before starting.',
   },
 ];
 
 const CARE_CARDS = [
   {
-    icon: Droplets,
+    Icon: Check,
     title: 'What every visit includes',
-    text: 'Brush walls, steps, and waterline; skim; vacuum; empty baskets. Then we test and balance your chemistry — chlorine, pH, alkalinity, stabilizer — and check the pump, filter, and salt system.',
+    text: 'We brush the walls, steps and waterline, skim, vacuum and empty the baskets. Then we test and balance chlorine, pH, alkalinity and stabilizer, and check the pump, filter and salt system.',
   },
   {
-    icon: FlaskConical,
-    title: 'Stabilizer (CYA) & your chlorine',
-    text: 'CYA is sunscreen for chlorine — essential in Florida sun, but too much "locks up" your chlorine, so a pool can read normal and still go green. We track the ratio every visit and adjust early.',
+    Icon: Sun,
+    title: 'Stabilizer (CYA) and chlorine',
+    text: 'Stabilizer protects chlorine from the Florida sun. Too much of it stops chlorine from working, so a pool can test normal and still turn green. We track the ratio every visit and adjust early.',
   },
   {
-    icon: Waves,
+    Icon: Droplet,
     title: 'Saltwater pools',
-    text: 'A saltwater pool makes its own chlorine from salt. We clean the salt cell, check salinity, and balance the rest of your chemistry — all on the same flat-rate weekly plan.',
+    text: 'A salt system makes chlorine from salt. We clean the salt cell, check salinity and balance the rest of the water on the same flat-rate plan.',
   },
   {
-    icon: ClipboardCheck,
-    title: 'Report & Always Blue Guarantee',
-    text: 'You get a written report with your water readings after every clean — backed by our Always Blue Guarantee: stay on a weekly plan and your water stays clear, or we come back and make it right.',
+    Icon: Shield,
+    title: 'Report and Always Blue Guarantee',
+    text: 'You get a written report with your water readings after every visit. If your water is not clear while you are on a weekly plan, we come back and make it right.',
   },
 ];
 
-// Quick FAQ — condensed, page-specific summaries, deliberately NOT the full
-// answers from faqs.ts. Repeating those verbatim made this page ~43% duplicate
-// with /faq/ in crawl terms; the "See all FAQs" link covers the long versions.
+// Short, page-specific answers; the long versions live on /faq/ (a near copy
+// of those made this page read as a duplicate of it).
 const QUICK_FAQ = [
   {
-    question: 'Do I need to be home for service?',
-    answer:
-      "No — most customers aren't. Give us gate access and every visit runs on schedule, with a written report waiting so you can see exactly what was done.",
+    q: 'Do I need to be home for service?',
+    a: 'No. Most customers are not home. Give us gate access and each visit runs on schedule. A written report shows what was done.',
   },
   {
-    question: 'Do you require a long-term contract?',
-    answer:
-      "No. It's month-to-month with no cancellation penalty — pause for a season or stop anytime with a heads-up.",
+    q: 'Do you require a long-term contract?',
+    a: 'No. Service is month to month with no cancellation penalty. Pause for a season or stop any time with notice.',
   },
   {
-    question: 'Will I have the same technician each week?',
-    answer:
-      'That\'s how we build our routes — a vetted, consistent tech is assigned to your pool, which is how small problems get caught before they turn into big ones.',
+    q: 'Will I have the same technician each week?',
+    a: 'Yes, that is how we build our routes. One vetted technician is assigned to your pool, so small problems get caught early.',
   },
   {
-    question: 'How quickly can you start service?',
-    answer:
-      'Often within days of confirming your quote, since our routes are concentrated around Pinellas. Call or text your address for an exact start date.',
+    q: 'How quickly can you start service?',
+    a: 'Often within days of confirming your quote, because our routes are concentrated in Pinellas County. Call or text your address for an exact start date.',
   },
 ];
 
@@ -119,7 +124,7 @@ const howToSchema = {
   '@type': 'HowTo',
   name: 'How to start pool service with Suncoast Pool Pros in St. Petersburg, FL',
   description:
-    'How weekly flat-rate pool service works with Suncoast Pool Pros — from your first quote to your recurring weekly visit in St. Petersburg and the Tampa Bay area.',
+    'How weekly flat-rate pool service works with Suncoast Pool Pros, from your first quote to your recurring weekly visit in St. Petersburg and the Tampa Bay area.',
   step: ONBOARDING_STEPS.map((s, i) => ({
     '@type': 'HowToStep',
     position: i + 1,
@@ -129,288 +134,329 @@ const howToSchema = {
 };
 
 // Page JSON-LD. Passed through the page-meta hook so it lands in the
-// PRERENDERED head — an effect never runs during renderToString, so the HTML
-// a crawler reads on first fetch would otherwise carry none of these nodes.
+// PRERENDERED head: an effect never runs during renderToString.
 const PAGE_SCHEMA = [howToSchema];
 
-const HowItWorksPageInner = () => {
-  const { open: openQuoteSheet } = useQuoteSheet();
-  const [openFaq, setOpenFaq] = useState<string | null>(null);
+// ── Shared pieces ───────────────────────────────────────────────────────────
 
-  usePageMeta({
-    title: 'How Weekly Pool Service Works in St. Petersburg',
-    description:
-      "From your first quote to a weekly photo report — exactly how flat-rate pool service with Suncoast works, week one through year five. No contracts.",
-    canonicalPath: '/how-it-works/',
-    jsonLd: PAGE_SCHEMA,
-  });
+/** The content column: 1040px (Quick answers 820px), 24px sides, 18px on a phone. */
+const Wrap = ({
+  narrow = false,
+  className = '',
+  children,
+}: {
+  narrow?: boolean;
+  className?: string;
+  children: React.ReactNode;
+}) => (
+  <div className={`mx-auto w-full ${narrow ? 'max-w-[820px]' : 'max-w-[1040px]'} px-6 max-[641px]:px-[18px] ${className}`}>
+    {children}
+  </div>
+);
 
-  const handleQuoteClick = (e: React.MouseEvent) => {
-    e.preventDefault();
-    openQuoteSheet();
-  };
+/** Section padding: 72px, 60px on a tablet, 48px on a phone. */
+const sectionY = 'py-[72px] max-[901px]:py-[60px] max-[641px]:py-12';
+
+// No colour here: navy on the page, white in the closing card.
+const h2Class =
+  'text-[clamp(26px,3.2vw,36px)] font-bold leading-[1.15] tracking-[-0.03em] text-balance max-[641px]:text-[27px]';
+
+const SectionHead = ({ eyebrow, title, sub, id }: { eyebrow: string; title: string; sub: string; id: string }) => (
+  <div>
+    <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#2676b6]">{eyebrow}</p>
+    <h2 id={id} className={`mt-2.5 text-sc-navy ${h2Class}`}>
+      {title}
+    </h2>
+    <p className="mt-3 max-w-[34rem] text-[16.5px] leading-[1.6] text-sc-navy/70">{sub}</p>
+  </div>
+);
+
+const card = 'rounded-[22px] bg-white ring-1 ring-sc-navy/[0.07] max-[641px]:rounded-[20px]';
+
+/** The white outline phone button (the closing card passes its on-dark ring). */
+const PhoneLink = ({ onDark = false }: { onDark?: boolean }) => (
+  <a
+    href={PHONE_HREF}
+    className={`inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-[10px] px-[22px] text-base font-semibold transition max-[641px]:h-[52px] max-[641px]:w-full ${
+      onDark
+        ? 'text-white ring-1 ring-inset ring-white/30 hover:ring-white/55 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
+        : `bg-white text-sc-navy ring-1 ring-inset ring-sc-navy/[0.16] hover:ring-sc-navy/30 ${lightFocus}`
+    }`}
+  >
+    <Phone aria-hidden="true" className={`h-[18px] w-[18px] ${onDark ? 'text-white/70' : 'text-sc-navy/60'}`} strokeWidth={2.25} />
+    {PHONE_DISPLAY}
+  </a>
+);
+
+/** Get my price + the phone: side by side, stacked full width on a phone. */
+const Ctas = ({ onDark = false }: { onDark?: boolean }) => (
+  <div className="mt-7 flex flex-wrap items-center justify-center gap-3 max-[641px]:flex-col max-[641px]:items-stretch max-[641px]:gap-2.5">
+    <QuoteButton className="max-[641px]:h-[52px] max-[641px]:w-full" />
+    <PhoneLink onDark={onDark} />
+  </div>
+);
+
+// ── Sections ────────────────────────────────────────────────────────────────
+
+const Hero = () => (
+  <section className="pb-14 pt-[72px] text-center max-[901px]:pb-11 max-[901px]:pt-14 max-[641px]:py-9">
+    <Wrap>
+      <LightPill>How it works</LightPill>
+      {/* The page's one h1. Line two is its own block so it never shares a
+          line with line one; on a phone line one breaks after "pool", so the
+          heading always reads in three balanced lines there. */}
+      <h1 className="mx-auto mt-5 max-w-[48rem] text-[clamp(34px,4.8vw,54px)] font-bold leading-[1.05] tracking-[-0.035em] text-sc-navy max-[641px]:text-[35px]">
+        <span className="block text-balance">
+          How our pool <br className="min-[641px]:hidden" />
+          service works
+        </span>
+        <span className="block">
+          <span className={gradientText}>in St. Petersburg</span>
+        </span>
+      </h1>
+      <p className="mx-auto mt-4 max-w-[38rem] text-[17px] leading-[1.6] text-sc-navy/70 max-[641px]:text-[16px]">
+        From your first quote to your first weekly visit, here is what to expect.
+      </p>
+      <p className="mt-2.5 text-[14px] text-sc-navy/60">Most pools run $145 to $155 a month, chemicals included.</p>
+      <Ctas />
+    </Wrap>
+  </section>
+);
+
+const GettingStarted = () => (
+  <section aria-labelledby="hiw-steps" className={sectionY}>
+    <Wrap className="grid gap-12 min-[901px]:grid-cols-[0.8fr_1.2fr] max-[901px]:gap-8 max-[641px]:gap-6">
+      {/* Desktop: the heading stays in view while the steps scroll past. */}
+      <div className="min-[901px]:sticky min-[901px]:top-24 min-[901px]:self-start">
+        <SectionHead
+          id="hiw-steps"
+          eyebrow="Getting started"
+          title="Five steps to your first visit"
+          sub="No contract and no obligation. Most pools go from first message to first cleaning within days."
+        />
+      </div>
+      <ol className={`${card} divide-y divide-sc-navy/[0.08] p-8 max-[641px]:p-[22px]`}>
+        {ONBOARDING_STEPS.map((step, i) => (
+          <li
+            key={step.title}
+            className="grid grid-cols-[36px_minmax(0,1fr)] gap-4 py-[22px] first:pt-0 last:pb-0 max-[641px]:grid-cols-[32px_minmax(0,1fr)] max-[641px]:gap-3.5 max-[641px]:py-[18px] max-[641px]:first:pt-0 max-[641px]:last:pb-0"
+          >
+            <span
+              aria-hidden="true"
+              className="grid h-9 w-9 place-items-center rounded-full bg-[linear-gradient(135deg,#2676b6,#3f95cc)] text-[15px] font-bold text-white max-[641px]:h-8 max-[641px]:w-8 max-[641px]:text-[14px]"
+            >
+              {i + 1}
+            </span>
+            <div className="min-w-0 pt-1 max-[641px]:pt-0.5">
+              <h3 className="text-[18px] font-[650] leading-snug text-sc-navy">
+                <span className="sr-only">Step {i + 1}: </span>
+                {step.title}
+              </h3>
+              <p className="mt-1.5 text-[15.5px] leading-[1.6] text-sc-navy/[0.72]">
+                {/* The phone number never breaks at its hyphen. */}
+                {step.text.split(PHONE_DISPLAY).map((part, j, all) => (
+                  <React.Fragment key={j}>
+                    {part}
+                    {j < all.length - 1 && <span className="whitespace-nowrap">{PHONE_DISPLAY}</span>}
+                  </React.Fragment>
+                ))}
+              </p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </Wrap>
+  </section>
+);
+
+/**
+ * An icon card. Desktop: the tile above the title. On a phone the tile sits
+ * on the left with the title and text beside it; `tabletRow` does the same on
+ * a tablet (the billing cards, stacked there as wide rows).
+ */
+const IconCard = ({
+  Icon,
+  title,
+  text,
+  tabletRow = false,
+}: {
+  key?: React.Key;
+  Icon: typeof Check;
+  title: string;
+  text: string;
+  tabletRow?: boolean;
+}) => (
+  <div
+    className={`${card} p-7 max-[641px]:grid max-[641px]:grid-cols-[42px_minmax(0,1fr)] max-[641px]:gap-x-4 max-[641px]:p-[22px] ${
+      tabletRow
+        ? 'min-[641px]:max-[901px]:grid min-[641px]:max-[901px]:grid-cols-[42px_minmax(0,1fr)] min-[641px]:max-[901px]:gap-x-4 min-[641px]:max-[901px]:p-6'
+        : ''
+    }`}
+  >
+    <span className={`grid h-[42px] w-[42px] place-items-center rounded-[12px] ${iconTileTone}`}>
+      <Icon aria-hidden="true" className="h-5 w-5" strokeWidth={2} />
+    </span>
+    <div
+      className={`mt-4 min-w-0 max-[641px]:mt-0 ${tabletRow ? 'min-[641px]:max-[901px]:mt-0' : ''}`}
+    >
+      <h3 className="text-[18px] font-[650] leading-snug text-sc-navy">{title}</h3>
+      <p className="mt-1.5 text-[15px] leading-[1.6] text-sc-navy/[0.72]">{text}</p>
+    </div>
+  </div>
+);
+
+const Billing = () => (
+  <section aria-labelledby="hiw-billing" className={`border-y border-sc-navy/[0.06] bg-white ${sectionY}`}>
+    <Wrap>
+      <SectionHead
+        id="hiw-billing"
+        eyebrow="Billing"
+        title="One flat price each month"
+        sub="Pool care works like any other monthly bill. Nothing gets added at the end of the month."
+      />
+      <div className="mt-9 grid gap-5 min-[901px]:grid-cols-3 max-[901px]:gap-3.5 max-[641px]:mt-7">
+        {BILLING_CARDS.map((c) => (
+          <IconCard key={c.title} {...c} tabletRow />
+        ))}
+      </div>
+    </Wrap>
+  </section>
+);
+
+const WeeklyVisit = () => (
+  <section aria-labelledby="hiw-weekly" className={sectionY}>
+    <Wrap>
+      <SectionHead
+        id="hiw-weekly"
+        eyebrow="Every weekly visit"
+        title="What we do each week"
+        sub="A full cleaning and a careful water balance, so the pool is ready to swim in all week."
+      />
+      <div className="mt-9 grid grid-cols-2 gap-5 max-[641px]:mt-7 max-[641px]:grid-cols-1 max-[641px]:gap-3.5">
+        {CARE_CARDS.map((c) => (
+          <IconCard key={c.title} {...c} />
+        ))}
+      </div>
+
+      {/* Dosing needs the pool's gallons: the calculator is the next step. */}
+      <Link
+        to="/tools/pool-volume-calculator/"
+        className={`group mt-5 flex items-center justify-between gap-4 rounded-[16px] bg-[#eaf3fb] px-6 py-[18px] transition-colors hover:bg-[#e1eef9] max-[641px]:flex-col max-[641px]:items-start max-[641px]:gap-2.5 ${lightFocus}`}
+      >
+        <span className="min-w-0">
+          <span className="block text-[16px] font-bold text-sc-navy">Need your pool volume for dosing?</span>
+          <span className="mt-0.5 block text-[15px] text-sc-navy/70">
+            Free calculator for any pool shape. No email needed.
+          </span>
+        </span>
+        <span className="inline-flex shrink-0 items-center gap-1.5 text-[15px] font-semibold text-[#2676b6] max-[641px]:min-h-11">
+          Open calculator
+          <ArrowRight aria-hidden="true" className="h-4 w-4 transition-transform group-hover:translate-x-0.5" strokeWidth={2.5} />
+        </span>
+      </Link>
+    </Wrap>
+  </section>
+);
+
+/**
+ * A disclosure accordion: each question is a button (aria-expanded,
+ * aria-controls) over its answer, the first open to start. Closed answers use
+ * the hidden attribute, so they stay in the HTML for crawlers.
+ */
+const QuickAnswers = () => {
+  const [open, setOpen] = useState<Set<number>>(() => new Set([0]));
+  const base = useId();
+  const toggle = (i: number) =>
+    setOpen((prev) => {
+      const next = new Set(prev);
+      if (next.has(i)) next.delete(i);
+      else next.add(i);
+      return next;
+    });
 
   return (
-    <div className="force-static-motion min-h-screen bg-[#07111c] relative overflow-x-hidden selection:bg-[#ff720f] selection:text-white">
-      <div className="absolute md:fixed inset-0 bg-mesh opacity-50 pointer-events-none" />
-
-      {/* How-it-works hero — diagonal blue→orange flow, suggesting a journey */}
-      <div className="absolute top-0 inset-x-0 h-[520px] bg-gradient-to-br from-brand-blue/[0.07] via-transparent to-brand-orange/[0.05] pointer-events-none [mask-image:linear-gradient(to_bottom,#000_55%,transparent)] [-webkit-mask-image:linear-gradient(to_bottom,#000_55%,transparent)]" />
-      <div className="absolute top-0 inset-x-0 h-[520px] pointer-events-none overflow-hidden [mask-image:linear-gradient(to_bottom,#000_55%,transparent)] [-webkit-mask-image:linear-gradient(to_bottom,#000_55%,transparent)]">
-        <div className="absolute -left-12 -top-28 w-[620px] h-[520px] rounded-full bg-brand-blue/20 blur-[140px]" />
-        <div className="absolute right-[4%] top-20 w-[460px] h-[460px] rounded-full bg-brand-orange/[0.12] blur-[130px]" />
-      </div>
-
-      <div className="relative z-10">
-        <Navbar />
-
-        {/* Hero */}
-        <section className="page-container max-w-3xl mx-auto px-4 sm:px-6 pt-32 pb-14 text-center">
-          <div className="inline-flex items-center gap-2 mb-5 rounded-full border border-white/10 bg-white/[0.04] backdrop-blur-[10px] px-3.5 py-1.5">
-            <Workflow className="w-3.5 h-3.5 text-brand-orange" />
-            <span className="text-gray-300 font-semibold tracking-wide text-xs">How It Works</span>
-          </div>
-          <h1 className="font-display font-bold text-white text-4xl sm:text-5xl lg:text-[3.5rem] leading-[1.05] tracking-tight mb-5">
-            How our pool service works in St. Petersburg
-          </h1>
-          <p className="text-lg text-gray-400 leading-relaxed max-w-xl mx-auto mb-8">
-            From your first quote to crystal-clear water every week — here's exactly how weekly
-            flat-rate pool care works across Pinellas County and the Tampa Bay area.
-          </p>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-            <a href="#quote" onClick={handleQuoteClick} className="btn btn-orange w-full sm:w-auto">
-              <MessageSquare className="w-[18px] h-[18px]" />
-              Get a Free Quote
-            </a>
-            <a href={PHONE_HREF} className="btn btn-glass w-full sm:w-auto">
-              <Phone className="w-[18px] h-[18px]" />
-              {PHONE_DISPLAY}
-            </a>
-          </div>
-        </section>
-
-        {/* ── 1. Getting started — step timeline ───────────────────── */}
-        <section className="py-16 sm:py-20">
-          <Container>
-            <div className="text-center mb-12 max-w-2xl mx-auto">
-              <span className="text-brand-orange font-bold tracking-[0.2em] uppercase text-xs mb-3 block">
-                Getting Started
-              </span>
-              <h2 className="font-display font-bold text-white text-3xl sm:text-4xl leading-tight mb-3">
-                Quick and easy to get your pool service started
-              </h2>
-              <p className="text-gray-400 leading-relaxed">
-                No contract, no obligation — here's the whole path from first hello to your first
-                weekly visit.
-              </p>
-            </div>
-
-            <ol className="grid gap-4 sm:gap-5 sm:grid-cols-2 lg:grid-cols-5 max-w-6xl mx-auto">
-              {ONBOARDING_STEPS.map((step, i) => (
-                <m.li
-                  key={step.title}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: i * 0.08 }}
-                  className="relative rounded-2xl border border-white/10 bg-white/[0.03] p-5 hover:bg-white/[0.05] transition-colors"
-                >
-                  <span className="inline-flex w-9 h-9 rounded-full bg-brand-orange text-white font-display font-bold items-center justify-center mb-3">
-                    {i + 1}
-                  </span>
-                  <h3 className="text-white font-semibold mb-1.5 leading-snug">{step.title}</h3>
-                  <p className="text-gray-400 text-sm leading-relaxed">{step.text}</p>
-                </m.li>
-              ))}
-            </ol>
-          </Container>
-        </section>
-
-        {/* ── 2. Billing — light band, 3-card grid ─────────────────── */}
-        <section className="py-16 sm:py-20 bg-gradient-to-b from-[#e4e9f0] to-[#d6dde7] relative overflow-hidden">
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[70%] h-[50%] bg-brand-blue/[0.05] rounded-full blur-[140px] pointer-events-none" />
-          <Container className="relative z-10">
-            <div className="text-center mb-12 max-w-2xl mx-auto">
-              <span className="text-brand-blue font-bold tracking-[0.2em] uppercase text-xs mb-3 block">
-                Billing &amp; Invoicing
-              </span>
-              <h2 className="font-display font-bold text-[#0a1628] text-3xl sm:text-4xl leading-tight mb-3">
-                One flat price. No surprises.
-              </h2>
-              <p className="text-slate-600 leading-relaxed">
-                Pool care budgets like any other monthly bill — predictable, with nothing tacked on
-                at the end of the month.
-              </p>
-            </div>
-
-            <div className="grid gap-5 md:grid-cols-3 max-w-5xl mx-auto">
-              {BILLING_CARDS.map((card, i) => (
-                <m.div
-                  key={card.title}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: i * 0.08 }}
-                  className="rounded-2xl bg-white border border-black/5 shadow-sm shadow-black/5 p-6"
-                >
-                  <span className="w-11 h-11 rounded-xl bg-brand-blue/10 flex items-center justify-center mb-4">
-                    <card.icon className="w-5 h-5 text-brand-blue" />
-                  </span>
-                  <h3 className="text-[#0a1628] font-display font-bold text-lg mb-2">{card.title}</h3>
-                  <p className="text-slate-600 text-[15px] leading-relaxed">{card.text}</p>
-                </m.div>
-              ))}
-            </div>
-          </Container>
-        </section>
-
-        {/* ── 3. Chemical care — 2x2 feature grid ──────────────────── */}
-        <section className="py-16 sm:py-20">
-          <Container>
-            <div className="text-center mb-12 max-w-2xl mx-auto">
-              <span className="text-brand-orange font-bold tracking-[0.2em] uppercase text-xs mb-3 block">
-                Chemical Care &amp; Cleaning
-              </span>
-              <h2 className="font-display font-bold text-white text-3xl sm:text-4xl leading-tight mb-3">
-                What happens at every weekly visit
-              </h2>
-              <p className="text-gray-400 leading-relaxed">
-                A full-service clean plus a careful water balance — the difference between a pool
-                that's always swim-ready and one that's a constant battle.
-              </p>
-            </div>
-
-            <div className="grid gap-5 sm:grid-cols-2 max-w-4xl mx-auto">
-              {CARE_CARDS.map((card, i) => (
-                <m.div
-                  key={card.title}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: i * 0.08 }}
-                  className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 hover:bg-white/[0.05] transition-colors"
-                >
-                  <span className="w-11 h-11 rounded-xl bg-brand-orange/15 flex items-center justify-center mb-4">
-                    <card.icon className="w-5 h-5 text-brand-orange" />
-                  </span>
-                  <h3 className="text-white font-display font-bold text-lg mb-2">{card.title}</h3>
-                  <p className="text-gray-400 text-[15px] leading-relaxed">{card.text}</p>
-                </m.div>
-              ))}
-            </div>
-
-            {/* Cross-link: dosing chemicals correctly requires knowing the
-                pool's gallons. The calculator is the natural next step. */}
-            <Link
-              to="/tools/pool-volume-calculator/"
-              className="mt-6 mx-auto max-w-4xl flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/[0.02] hover:bg-white/[0.04] hover:border-white/20 transition-colors p-5 group"
-            >
-              <span className="flex items-center gap-4 min-w-0">
-                <span className="w-11 h-11 rounded-xl bg-brand-blue/15 border border-brand-blue/30 flex items-center justify-center shrink-0">
-                  <Calculator className="w-5 h-5 text-brand-blue-light" />
-                </span>
-                <span className="min-w-0">
-                  <span className="block text-white font-semibold text-[15px] leading-tight">
-                    Need your pool's gallons for dosing?
-                  </span>
-                  <span className="block text-gray-400 text-sm mt-0.5">
-                    Free pool volume calculator — any shape, no email needed.
-                  </span>
-                </span>
-              </span>
-              <ArrowRight className="w-5 h-5 text-gray-500 group-hover:text-brand-orange group-hover:translate-x-0.5 transition-all shrink-0" />
-            </Link>
-          </Container>
-        </section>
-
-        {/* ── Quick answers — mini FAQ accordion ───────────────────── */}
-        <section className="py-16 sm:py-20">
-          <Container>
-            <div className="max-w-2xl mx-auto">
-              <div className="text-center mb-10">
-                <h2 className="font-display font-bold text-white text-2xl sm:text-3xl mb-3">
-                  Quick answers
-                </h2>
-                <p className="text-gray-400">
-                  The questions homeowners ask most.{' '}
-                  <a href="/faq/" className="text-brand-orange hover:text-brand-orange-dark font-semibold">
-                    See all FAQs →
-                  </a>
-                </p>
+    <section aria-labelledby="hiw-faq" className={sectionY}>
+      <Wrap narrow>
+        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+          <h2 id="hiw-faq" className={`text-sc-navy ${h2Class}`}>
+            Quick answers
+          </h2>
+          <Link
+            to="/faq/"
+            className={`group inline-flex min-h-11 items-center gap-1.5 rounded-sm text-[15px] font-semibold text-[#2676b6] hover:text-sc-navy ${lightFocus}`}
+          >
+            See all FAQs
+            <ArrowRight aria-hidden="true" className="h-4 w-4 transition-transform group-hover:translate-x-0.5" strokeWidth={2.5} />
+          </Link>
+        </div>
+        <div className="mt-6 divide-y divide-sc-navy/10 border-y border-sc-navy/10">
+          {QUICK_FAQ.map((f, i) => {
+            const isOpen = open.has(i);
+            const btnId = `${base}-q${i}`;
+            const panelId = `${base}-a${i}`;
+            return (
+              <div key={f.q}>
+                <h3>
+                  <button
+                    id={btnId}
+                    type="button"
+                    aria-expanded={isOpen}
+                    aria-controls={panelId}
+                    onClick={() => toggle(i)}
+                    className={`flex min-h-11 w-full items-center justify-between gap-4 py-[18px] text-left text-[17px] font-semibold text-sc-navy ${lightFocus}`}
+                  >
+                    {f.q}
+                    <span aria-hidden="true" className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#eaf3fb] text-[#2676b6]">
+                      {isOpen ? <Minus className="h-4 w-4" strokeWidth={2.5} /> : <Plus className="h-4 w-4" strokeWidth={2.5} />}
+                    </span>
+                  </button>
+                </h3>
+                <div id={panelId} role="region" aria-labelledby={btnId} hidden={!isOpen}>
+                  <p className="pb-5 pr-11 text-[15.5px] leading-[1.6] text-sc-navy/[0.72]">{f.a}</p>
+                </div>
               </div>
-
-              <div className="rounded-2xl border border-white/10 bg-white/[0.02] divide-y divide-white/[0.08]">
-                {QUICK_FAQ.map((faq) => {
-                  const isOpen = openFaq === faq.question;
-                  return (
-                    <div key={faq.question} className={`faq-item ${isOpen ? 'is-open' : ''}`}>
-                      <button
-                        type="button"
-                        onClick={() => setOpenFaq(isOpen ? null : faq.question)}
-                        aria-expanded={isOpen}
-                        className="w-full flex items-start justify-between gap-4 text-left px-5 sm:px-6 py-4"
-                      >
-                        <span className="font-display font-normal text-white text-[15px] sm:text-base leading-snug">
-                          {faq.question}
-                        </span>
-                        <span
-                          className={`shrink-0 mt-0.5 text-gray-400 transition-transform duration-200 ${
-                            isOpen ? 'rotate-45 text-brand-orange' : ''
-                          }`}
-                        >
-                          <Plus className="w-5 h-5" />
-                        </span>
-                      </button>
-                      <div className="faq-answer">
-                        <div className="faq-answer-inner">
-                          <p className="px-5 sm:px-6 pb-5 -mt-1 text-gray-400 leading-relaxed text-[15px]">
-                            {faq.answer}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </Container>
-        </section>
-
-        {/* Closing CTA */}
-        <section className="page-container max-w-5xl mx-auto px-4 sm:px-6 pb-24 pt-4">
-          <div className="relative overflow-hidden rounded-3xl p-8 sm:p-12 text-center border border-white/10 bg-gradient-to-br from-brand-blue/15 via-white/[0.03] to-brand-orange/10">
-            <div className="absolute -top-24 -right-24 w-64 h-64 rounded-full bg-brand-orange/10 blur-3xl pointer-events-none" />
-            <div className="relative">
-              <h2 className="font-display font-bold text-white text-2xl sm:text-3xl mb-3">
-                Ready for an always-blue pool?
-              </h2>
-              <p className="text-gray-400 mb-7 max-w-md mx-auto">
-                Text us photos of your pool for the fastest flat-rate quote, or give us a call — we
-                answer Monday through Saturday.
-              </p>
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-                <a href="#quote" onClick={handleQuoteClick} className="btn btn-orange w-full sm:w-auto">
-                  <MessageSquare className="w-[18px] h-[18px]" />
-                  Get a Free Quote
-                </a>
-                <a href={PHONE_HREF} className="btn btn-glass w-full sm:w-auto">
-                  <Phone className="w-[18px] h-[18px]" />
-                  {PHONE_DISPLAY}
-                </a>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <Footer />
-      </div>
-
-    </div>
+            );
+          })}
+        </div>
+      </Wrap>
+    </section>
   );
 };
 
-export const HowItWorksPage = () => (
-  <QuoteSheetProvider>
-    <HowItWorksPageInner />
-  </QuoteSheetProvider>
+const Closing = () => (
+  <Wrap className="pb-24">
+    <section
+      aria-labelledby="hiw-closing"
+      className={`relative overflow-hidden rounded-[28px] px-8 py-14 text-center ${navyPanel} max-[641px]:rounded-[22px] max-[641px]:px-[22px] max-[641px]:py-10`}
+    >
+      <h2 id="hiw-closing" className={`${h2Class} text-white`}>
+        Ready for a pool that stays blue?
+      </h2>
+      <p className="mx-auto mt-3 max-w-[34rem] text-[16.5px] leading-[1.6] text-white/75">
+        Text us two photos of your pool for the fastest quote, or call. We answer Monday through Saturday.
+      </p>
+      <Ctas onDark />
+    </section>
+  </Wrap>
 );
+
+export const HowItWorksPage = () => {
+  usePageMeta({
+    title: PAGE_TITLE,
+    description: PAGE_DESC,
+    canonicalPath: '/how-it-works/',
+    fontPreload: [FONTS.geist, FONTS.montserrat],
+    jsonLd: PAGE_SCHEMA,
+  });
+
+  return (
+    <LightShell>
+      <Hero />
+      <GettingStarted />
+      <Billing />
+      <WeeklyVisit />
+      <QuickAnswers />
+      <Closing />
+    </LightShell>
+  );
+};

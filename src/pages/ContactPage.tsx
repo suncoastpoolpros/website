@@ -1,9 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AlertCircle, ArrowRight, CheckCircle, Clock, Mail, MapPin, MessageSquare, Phone } from 'lucide-react';
-import { LandingHeader } from '@/components/landing/LandingHeader';
-import { Footer } from '@/components/Footer';
-import { StickyMobileCta } from '@/components/StickyMobileCta';
-import { LandingQuoteSheetProvider, useLandingQuoteSheet } from '@/components/landing/LandingQuoteSheet';
+import { useLandingQuoteSheet } from '@/components/landing/LandingQuoteSheet';
+import { LightPill, LightShell, gradientText, iconTileTone, lightFocus, navyPanel } from '@/components/landing/lightKit';
 import { amberButton } from '@/components/landing/HeroQuoteForm';
 import { sendContact } from '@/lib/contactSubmit';
 import { trackEvent, trackQuoteConversion } from '@/lib/analytics';
@@ -24,9 +22,8 @@ import {
  * shared light header and footer, the phone bottom bar, and the city pages'
  * quote popup for "Get my price".
  *
- * Breakpoints, from the brief: a phone is 640px and below, a tablet 641 to
- * 900px, desktop 901px up. Tailwind's max-[N] means "narrower than N", hence
- * max-[641px] for a phone and max-[901px] for a tablet. Ads send clicks here, so the form reports a lead
+ * Breakpoints (lightKit): a phone is 640px and below (max-[641px]), a
+ * tablet 641 to 900px (max-[901px]), desktop 901px up. Ads send clicks here, so the form reports a lead
  * like the quote forms, and every tel: and sms: link is counted by the
  * site-wide listeners (App.tsx and analytics.ts), not wired one by one.
  */
@@ -35,10 +32,7 @@ const PAGE_TITLE = 'Contact Suncoast Pool Pros | Pool Service in St. Petersburg,
 const PAGE_DESC =
   'Call or text (727) 295-3621 or send a message. Suncoast Pool Pros replies the same day, Monday through Saturday. Most pools $145 to $155 a month.';
 
-// The Treasure Island H1's blue gradient text.
-const gradientText = 'bg-[linear-gradient(90deg,#2676b6,#3f95cc)] box-decoration-clone bg-clip-text text-transparent';
-
-const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sc-blue';
+const focusRing = lightFocus;
 
 const card = 'rounded-[24px] bg-white ring-1 ring-sc-navy/[0.07] max-[641px]:rounded-[20px]';
 
@@ -56,10 +50,7 @@ const pill = `inline-flex h-[34px] items-center justify-center gap-1.5 rounded-f
 
 const Hero = () => (
   <section className="mx-auto w-full max-w-[1040px] px-6 pb-11 pt-[68px] text-center max-[901px]:pb-9 max-[901px]:pt-14 max-[641px]:px-5 max-[641px]:pb-6 max-[641px]:pt-9">
-    <p className="inline-flex items-center gap-2 rounded-full bg-white py-1.5 pl-3 pr-3.5 text-[13px] font-medium text-sc-navy/80 ring-1 ring-sc-navy/10">
-      <span aria-hidden="true" className="h-[7px] w-[7px] rounded-full bg-[#22c55e]" />
-      We reply the same day
-    </p>
+    <LightPill dot>We reply the same day</LightPill>
 
     {/* The page's one h1. */}
     <h1 className="mt-5 text-[clamp(34px,4.6vw,52px)] font-bold leading-[1.05] tracking-[-0.035em] text-sc-navy max-[641px]:text-[38px]">
@@ -235,8 +226,8 @@ const Row = ({
   children: React.ReactNode;
 }) => (
   <div className="grid grid-cols-[40px_minmax(0,1fr)] items-start gap-3.5 py-4 first:pt-0">
-    <span className="grid h-10 w-10 place-items-center rounded-[11px] bg-[#eaf3fb]">
-      <Icon aria-hidden="true" className="h-[18px] w-[18px] text-[#2676b6]" strokeWidth={2} />
+    <span className={`grid h-10 w-10 place-items-center rounded-[11px] ${iconTileTone}`}>
+      <Icon aria-hidden="true" className="h-[18px] w-[18px]" strokeWidth={2} />
     </span>
     <div className="min-w-0">
       <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-sc-navy/50">{label}</p>
@@ -304,7 +295,7 @@ const PriceCard = () => {
   }, [warm]);
 
   return (
-    <div className="relative flex flex-1 flex-col justify-center overflow-hidden rounded-[24px] bg-[radial-gradient(280px_200px_at_100%_0%,rgba(63,149,204,0.32),transparent_70%),linear-gradient(135deg,#243a55,#1c3350)] px-[30px] py-7 text-white max-[641px]:rounded-[20px] max-[641px]:px-5 max-[641px]:py-6">
+    <div className={`relative flex flex-1 flex-col justify-center overflow-hidden rounded-[24px] ${navyPanel} px-[30px] py-7 max-[641px]:rounded-[20px] max-[641px]:px-5 max-[641px]:py-6`}>
       <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-white/60">Want a price?</p>
       <p className="mt-2 text-[19px] font-semibold leading-[1.35]">
         Send your address or two photos and get a flat monthly price.
@@ -322,9 +313,6 @@ const PriceCard = () => {
   );
 };
 
-// The phone bar's Quote opens the same popup (it needs the provider above it).
-const PopupStickyCta = () => <StickyMobileCta quote={useLandingQuoteSheet()} />;
-
 export const ContactPage = () => {
   usePageMeta({
     title: PAGE_TITLE,
@@ -333,30 +321,21 @@ export const ContactPage = () => {
     fontPreload: [FONTS.geist, FONTS.montserrat],
   });
 
-  // overflow-x-clip, not -hidden: hidden makes the wrapper a scroll
-  // container, and the sticky header would stop sticking.
   return (
-    <LandingQuoteSheetProvider>
-      <div className="landing-canvas force-static-motion relative min-h-screen overflow-x-clip bg-[#f5f9fd] font-sans text-sc-navy antialiased">
-        <LandingHeader />
-        <main className="bg-[radial-gradient(900px_420px_at_50%_-80px,#e3f0fa_0%,transparent_70%)] bg-no-repeat">
-          <Hero />
-          {/* Desktop: form left, contact and price right, equal height. A
-              tablet: the form full width, the two cards side by side under it.
-              A phone: one column, room at the foot for the bottom bar. */}
-          <div className="mx-auto w-full max-w-[1040px] px-6 pb-[104px] max-[901px]:max-w-[720px] max-[901px]:pb-[72px] max-[641px]:px-4 max-[641px]:pb-24">
-            <div className="grid gap-6 min-[901px]:grid-cols-[1.15fr_0.85fr] max-[901px]:gap-5 max-[641px]:gap-4">
-              <ContactForm />
-              <div className="flex flex-col gap-5 min-[641px]:max-[901px]:grid min-[641px]:max-[901px]:grid-cols-[1.3fr_0.7fr] max-[641px]:gap-4">
-                <ContactCard />
-                <PriceCard />
-              </div>
-            </div>
+    <LightShell>
+      <Hero />
+      {/* Desktop: form left, contact and price right, equal height. A
+          tablet: the form full width, the two cards side by side under it.
+          A phone: one column, room at the foot for the bottom bar. */}
+      <div className="mx-auto w-full max-w-[1040px] px-6 pb-[104px] max-[901px]:max-w-[720px] max-[901px]:pb-[72px] max-[641px]:px-4 max-[641px]:pb-24">
+        <div className="grid gap-6 min-[901px]:grid-cols-[1.15fr_0.85fr] max-[901px]:gap-5 max-[641px]:gap-4">
+          <ContactForm />
+          <div className="flex flex-col gap-5 min-[641px]:max-[901px]:grid min-[641px]:max-[901px]:grid-cols-[1.3fr_0.7fr] max-[641px]:gap-4">
+            <ContactCard />
+            <PriceCard />
           </div>
-        </main>
-        <Footer />
-        <PopupStickyCta />
+        </div>
       </div>
-    </LandingQuoteSheetProvider>
+    </LightShell>
   );
 };
