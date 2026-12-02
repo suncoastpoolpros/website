@@ -16,12 +16,32 @@
 //     successful quote request (trackQuoteConversion)
 //   - contact (method: phone) when any tel: link is tapped, via one delegated
 //     click listener so every phone link site-wide is covered
+//   - a Google Ads call conversion plus GA4 phone_click on every tel: tap
+//     (trackCallClick, from one delegated listener in App.tsx)
 
 const GA_ID = (import.meta.env.VITE_GA_ID as string | undefined) || 'G-X5B7LL8BSV';
 // Google Ads, the second destination on the same gtag.js (one Google tag per
 // page). Not secret either.
 const ADS_ID = 'AW-18605160584';
 const ADS_QUOTE_CONVERSION = `${ADS_ID}/A7dKCJK808IdEIjx0KdF`;
+
+/**
+ * The label of the Google Ads conversion action for calls from the site. Fill
+ * it in from Google Ads (Goals, Conversions, the call action, Tag setup: the
+ * part after "AW-18605160584/" in send_to). Until it is filled in,
+ * trackCallClick sends only the GA4 phone_click event, never a conversion to a
+ * label that doesn't exist. Typed `string` so the check below still compiles
+ * once a real label replaces the placeholder.
+ */
+export const CALL_LABEL: string = 'CALL_LABEL';
+const ADS_CALL_CONVERSION = `${ADS_ID}/${CALL_LABEL}`;
+
+/**
+ * Pages where a tel: tap is not a prospect calling us: the admin (its phone
+ * links are customers' numbers) and quote links (no tracking at all there; see
+ * initAnalytics).
+ */
+const NOT_A_CALL_TO_US = /^\/(admin(\/|$)|quote[-/]|approve[-/])/;
 
 // Only send data from the live site — never localhost, the dev server, or
 // *.pages.dev preview deploys.
@@ -122,6 +142,31 @@ export function trackQuoteConversion(): void {
     window.gtag('event', 'conversion', { send_to: ADS_QUOTE_CONVERSION, value: 1.0, currency: 'USD' });
   } catch {
     // Blocked or broken tag: the lead is already sent; nothing to do.
+  }
+}
+
+/**
+ * A tap on a phone link: the Google Ads call conversion and GA4's phone_click.
+ * Called from one delegated click listener in App.tsx, so every tel: link
+ * site-wide counts without wiring each one.
+ *
+ * Like trackQuoteConversion, it starts analytics itself: the listener is live
+ * from the first paint, but gtag loads on first interaction (deferred ~1.2s),
+ * and a visitor who lands from an ad and taps Call at once must still count.
+ * The events queue in dataLayer and go out when gtag.js arrives; a tel: tap
+ * opens the dialer and leaves the page in place. Never throws.
+ */
+export function trackCallClick(details: { location?: string } = {}): void {
+  try {
+    if (typeof window === 'undefined' || NOT_A_CALL_TO_US.test(window.location.pathname)) return;
+    initAnalytics();
+    if (typeof window.gtag !== 'function') return;
+    if (CALL_LABEL !== 'CALL_LABEL') {
+      window.gtag('event', 'conversion', { send_to: ADS_CALL_CONVERSION });
+    }
+    window.gtag('event', 'phone_click', details.location ? { location: details.location } : {});
+  } catch {
+    // Blocked or broken tag: the call goes through regardless.
   }
 }
 

@@ -3,7 +3,7 @@ import { Routes, Route, useLocation } from 'react-router-dom';
 import { MotionConfig } from 'motion/react';
 import { QuoteSheetProvider } from '@/components/QuoteSheet';
 import { ChunkErrorBoundary, clearChunkReloadFlag } from '@/components/ChunkErrorBoundary';
-import { initAnalytics, trackPageView } from '@/lib/analytics';
+import { initAnalytics, trackCallClick, trackPageView } from '@/lib/analytics';
 import { lazyRoute, type PreloadableComponent } from '@/lib/lazyRoute';
 import { parseQuoteLink } from '@/lib/quoteLinks';
 
@@ -251,6 +251,25 @@ export default function App() {
       window.addEventListener(evt, onFirstInteraction, { once: true, passive: true }),
     );
     return () => events.forEach((evt) => window.removeEventListener(evt, onFirstInteraction));
+  }, []);
+
+  // Phone calls: one delegated listener covers every tel: link on the site
+  // (header, hero "or call", footer, city pages, sticky bars) without wiring
+  // each one, and it is live from the first paint, so a visitor's very first
+  // tap counts. Capture phase, so a link whose own handler stops the event
+  // still registers. Where it was tapped comes from the nearest data-cta (the
+  // location pages mark hero, sticky bar and FAQ), else header or footer.
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      const link = (e.target as Element | null)?.closest?.('a[href^="tel:"]');
+      if (!link) return;
+      const location =
+        link.closest<HTMLElement>('[data-cta]')?.dataset.cta ??
+        (link.closest('header') ? 'header' : link.closest('footer') ? 'footer' : undefined);
+      trackCallClick({ location });
+    };
+    document.addEventListener('click', onClick, { capture: true });
+    return () => document.removeEventListener('click', onClick, { capture: true });
   }, []);
   return (
     <QuoteSheetProvider>
