@@ -29,7 +29,6 @@ const MOBILE_NAV = [
   { label: 'FAQ', to: '/faq/' },
   { label: 'Tools', to: '/tools/' },
   { label: 'Pool Care', to: '/pool-care/' },
-  { label: 'Careers', to: '/careers/' },
   { label: 'Contact', to: '/contact/' },
 ];
 

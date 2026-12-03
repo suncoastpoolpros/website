@@ -26,6 +26,13 @@ import { Container, Eyebrow, buttonClass, h2, lead, sectionY } from '@/component
 import { Footer } from '@/components/Footer';
 
 /*
+ * NOT ROUTED: the listing was taken down on 2026-12-02. /careers/ now returns a
+ * real 404, which is how Google for Jobs learns a posting is closed. The page is
+ * kept so a future opening is quick to re-post: put it back in App.tsx,
+ * entry-server.tsx (import, PRERENDER_ROUTES, Route), preloadRoute.ts, the
+ * Careers link in Navbar/LandingHeader/Footer, public/llms.txt and
+ * scripts/sitemap-dates.json, and give it a new POSTED and VALID_THROUGH.
+ *
  * /careers: the open job, on the homepage's light design (as the FAQ page).
  *
  * The posting is also a schema.org JobPosting in the prerendered head, which
