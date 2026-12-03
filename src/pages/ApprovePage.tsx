@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Check, LoaderCircle, AlertCircle, Phone, ArrowLeft } from "lucide-react";
+import { Check, LoaderCircle, AlertCircle, Phone, ArrowLeft, CalendarDays, ChevronDown, X } from "lucide-react";
 import { usePageMeta, FONTS } from "@/lib/usePageMeta";
 import { fetchQuote, takeQuotePrefetch } from "@/lib/quotePrefetch";
 import { parseQuoteLink, quoteUrl } from "@/lib/quoteLinks";
@@ -96,6 +96,80 @@ type State =
 
 const field =
   "h-12 w-full rounded-xl border border-[#cbd5e1] bg-white px-4 text-[#0a1628] placeholder-[#9aa4b2] focus:border-[#1669AE] focus:outline-none";
+
+/**
+ * "How soon would you like us to start?" as a date PICKER, not a text box.
+ *
+ * An empty native date input on iOS is a blank white box, the same as the text
+ * field beside it, so nothing said "tap here for a calendar". The visible
+ * control is a calendar icon, "Choose a date" (or the date chosen) and a
+ * chevron; the real input sits over it, invisible, so a tap still opens the
+ * phone's own date picker. Desktop Chrome only opens its calendar from the
+ * input's icon, hence showPicker() on click.
+ */
+const StartDatePicker = ({
+  id,
+  value,
+  min,
+  onChange,
+}: {
+  id: string;
+  value: string;
+  min: string;
+  onChange: (v: string) => void;
+}) => {
+  // "2026-12-07" read as a LOCAL date: new Date("2026-12-07") is UTC midnight,
+  // which in Florida is the evening before.
+  const label = (() => {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+    if (!m) return "";
+    return new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString("en-US", {
+      weekday: "long",
+      month: "long",
+      day: "numeric",
+    });
+  })();
+  return (
+    <div className="relative mt-1 h-12 rounded-xl border border-[#cbd5e1] bg-white transition-[border-color,box-shadow] hover:border-[#9fb3c8] focus-within:border-[#1669AE] focus-within:shadow-[0_0_0_3px_rgba(22,105,174,0.16)]">
+      <div aria-hidden="true" className="pointer-events-none flex h-full items-center gap-3 pl-3 pr-3.5">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#eaf3fb] text-[#1669AE]">
+          <CalendarDays className="h-[18px] w-[18px]" />
+        </span>
+        <span className={`min-w-0 flex-1 truncate text-[16px] ${label ? "font-medium text-[#0a1628]" : "text-[#5b6676]"}`}>
+          {label || "Choose a date"}
+        </span>
+        {!label && <ChevronDown className="h-4 w-4 shrink-0 text-[#6b7280]" />}
+      </div>
+      {/* 16px, though invisible: iOS zooms the page into a focused field under 16px. */}
+      <input
+        id={id}
+        type="date"
+        value={value}
+        // A start date in the past isn't a preference, it's a typo.
+        min={min}
+        onChange={(e) => onChange(e.target.value)}
+        onClick={(e) => {
+          try {
+            e.currentTarget.showPicker?.();
+          } catch {
+            // Not supported, or already open: the input's own behaviour stands.
+          }
+        }}
+        className="absolute inset-0 h-full w-full cursor-pointer appearance-none rounded-xl text-[16px] opacity-0"
+      />
+      {label && (
+        <button
+          type="button"
+          onClick={() => onChange("")}
+          aria-label="Clear the start date"
+          className={`absolute right-1.5 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-[#6b7280] transition-colors hover:bg-[#f1f5f9] hover:text-[#0a1628] ${QUOTE_FOCUS}`}
+        >
+          <X className="h-4 w-4" aria-hidden="true" />
+        </button>
+      )}
+    </div>
+  );
+};
 
 export const ApprovePage = () => {
   usePageMeta({
@@ -789,6 +863,122 @@ export const ApprovePage = () => {
 
 
           <section className="mb-5 rounded-[12px] border border-[#e6e9ee] bg-white p-5 sm:p-6">
+            {/* Always "(optional)" now. The email field that used to sit in
+                here was the one REQUIRED thing in an optional section; it has
+                moved next to the signature.
+                ABOVE the agreement: the optional details first, then the
+                agreement, then the signature, then Submit. Signing is the
+                last thing done, right above the button that sends it. */}
+            <h2 className="mb-3 font-display text-base font-bold">
+              Getting started{" "}
+              <span className="text-sm font-normal text-[#6b7280]">
+                (optional)
+              </span>
+            </h2>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <label className="text-sm text-[#6b7280]">
+                Gate code, pets, anything we should know
+                <input
+                  className={`${field} mt-1`}
+                  value={accessNotes}
+                  onChange={(e) => setAccessNotes(e.target.value)}
+                />
+              </label>
+              {/* Asked as a question, and about how SOON rather than "preferred
+                  start date" — a form label invites a form answer, and this is
+                  the field where someone quietly decides whether they're
+                  starting this week or thinking about next month. */}
+              <div>
+                <label htmlFor="preferred-start" className="block text-sm text-[#6b7280]">
+                  How soon would you like us to start?
+                </label>
+                <StartDatePicker
+                  id="preferred-start"
+                  value={preferredStart}
+                  min={today}
+                  onChange={setPreferredStart}
+                />
+              </div>
+            </div>
+            {secondOpen ? (
+              <div className="mt-4 border-t border-[#eef1f5] pt-4">
+                <p className="text-sm font-semibold text-[#1f2937]">
+                  Another contact
+                </p>
+                <p className="mt-1 text-xs leading-relaxed text-[#6b7280]">
+                  Someone we can reach about access or a visit. We won&rsquo;t
+                  add them to anything or send them marketing.
+                </p>
+                <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  <label className="text-sm text-[#6b7280]">
+                    Name
+                    <input
+                      className={`${field} mt-1`}
+                      autoComplete="off"
+                      value={second.name}
+                      onChange={(e) =>
+                        setSecond((s) => ({ ...s, name: e.target.value }))
+                      }
+                    />
+                  </label>
+                  <label className="text-sm text-[#6b7280]">
+                    Mobile
+                    <input
+                      className={`${field} mt-1`}
+                      type="tel"
+                      inputMode="tel"
+                      autoComplete="off"
+                      value={second.phone}
+                      onChange={(e) =>
+                        setSecond((s) => ({ ...s, phone: e.target.value }))
+                      }
+                    />
+                  </label>
+                  <label className="text-sm text-[#6b7280]">
+                    They&rsquo;re my
+                    <select
+                      className={`${field} mt-1`}
+                      value={second.relationship}
+                      onChange={(e) =>
+                        setSecond((s) => ({
+                          ...s,
+                          relationship: e.target.value,
+                        }))
+                      }
+                    >
+                      <option value="">Choose…</option>
+                      <option>Spouse / partner</option>
+                      <option>Property manager</option>
+                      <option>Family member</option>
+                      <option>Other</option>
+                    </select>
+                  </label>
+                </div>
+                {secondDigits.length > 0 && !secondPhoneOk && (
+                  <p className="mt-1.5 text-xs text-[#c0392b]">
+                    That doesn&rsquo;t look like a phone number.
+                  </p>
+                )}
+              </div>
+            ) : (
+              <button
+                type="button"
+                className="mt-3 text-left text-sm font-semibold text-[#1669AE] hover:underline"
+                onClick={() => setSecondOpen(true)}
+              >
+                <span className="sm:hidden">+ Add another contact</span>
+                <span className="hidden sm:inline">
+                  + Add another contact (spouse, property manager…)
+                </span>
+              </button>
+            )}
+            <p className="mt-3 text-xs text-[#6b7280]">
+              We&rsquo;ll confirm your first visit with you. The sooner you
+              start, the sooner your pool is on a routine.
+            </p>
+          </section>
+
+          <section className="mb-5 rounded-[12px] border border-[#e6e9ee] bg-white p-5 sm:p-6">
             <h2 className="font-display text-base font-bold">
               Service agreement
             </h2>
@@ -850,13 +1040,22 @@ export const ApprovePage = () => {
                 agreeRequirements, agreeService and agreePrivacy
                 independently, and submit() still sends all three — so the
                 audit trail says exactly what it said before. */}
-            <label className="flex cursor-pointer items-start gap-3 text-sm leading-relaxed text-[#1f2937]">
-              <input
-                type="checkbox"
-                checked={agree.all}
-                onChange={(e) => setAgree({ all: e.target.checked })}
-                className="mt-0.5 h-4 w-4 shrink-0 accent-brand-blue"
-              />
+            {/* A 24px box of our own: the native one is 16px on a phone, too
+                small to find and hit at the one tick that matters. */}
+            <label className="flex cursor-pointer items-start gap-3.5 text-sm leading-relaxed text-[#1f2937]">
+              <span className="relative mt-px flex h-6 w-6 shrink-0">
+                <input
+                  type="checkbox"
+                  checked={agree.all}
+                  onChange={(e) => setAgree({ all: e.target.checked })}
+                  className={`peer h-6 w-6 cursor-pointer appearance-none rounded-[6px] border-2 border-[#9aa4b2] bg-white transition-colors checked:border-[#1669AE] checked:bg-[#1669AE] hover:border-[#1669AE] ${QUOTE_FOCUS}`}
+                />
+                <Check
+                  aria-hidden="true"
+                  strokeWidth={3}
+                  className="pointer-events-none absolute left-1 top-1 h-4 w-4 text-white opacity-0 peer-checked:opacity-100"
+                />
+              </span>
               <span>
                 I&rsquo;ve read and agree to the service requirements, access
                 to the pool, an operational pump and filter, and a working
@@ -989,119 +1188,6 @@ export const ApprovePage = () => {
                 with the date, time and IP address as proof of acceptance.
               </p>
             </div>
-          </section>
-
-          <section className="mb-5 rounded-[12px] border border-[#e6e9ee] bg-white p-5 sm:p-6">
-            {/* Always "(optional)" now. The email field that used to sit in
-                here was the one REQUIRED thing in an optional section; it has
-                moved next to the signature. */}
-            <h2 className="mb-3 font-display text-base font-bold">
-              Getting started{" "}
-              <span className="text-sm font-normal text-[#6b7280]">
-                (optional)
-              </span>
-            </h2>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {/* Asked as a question, and about how SOON rather than "preferred
-                  start date" — a form label invites a form answer, and this is
-                  the field where someone quietly decides whether they're
-                  starting this week or thinking about next month. */}
-              <label className="text-sm text-[#6b7280]">
-                How soon would you like us to start?
-                <input
-                  className={`${field} mt-1`}
-                  type="date"
-                  value={preferredStart}
-                  // A start date in the past isn't a preference, it's a typo.
-                  min={today}
-                  onChange={(e) => setPreferredStart(e.target.value)}
-                />
-              </label>
-              <label className="text-sm text-[#6b7280]">
-                Gate code, pets, anything we should know
-                <input
-                  className={`${field} mt-1`}
-                  value={accessNotes}
-                  onChange={(e) => setAccessNotes(e.target.value)}
-                />
-              </label>
-            </div>
-            {secondOpen ? (
-              <div className="mt-4 border-t border-[#eef1f5] pt-4">
-                <p className="text-sm font-semibold text-[#1f2937]">
-                  Another contact
-                </p>
-                <p className="mt-1 text-xs leading-relaxed text-[#6b7280]">
-                  Someone we can reach about access or a visit. We won&rsquo;t
-                  add them to anything or send them marketing.
-                </p>
-                <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-3">
-                  <label className="text-sm text-[#6b7280]">
-                    Name
-                    <input
-                      className={`${field} mt-1`}
-                      autoComplete="off"
-                      value={second.name}
-                      onChange={(e) =>
-                        setSecond((s) => ({ ...s, name: e.target.value }))
-                      }
-                    />
-                  </label>
-                  <label className="text-sm text-[#6b7280]">
-                    Mobile
-                    <input
-                      className={`${field} mt-1`}
-                      type="tel"
-                      inputMode="tel"
-                      autoComplete="off"
-                      value={second.phone}
-                      onChange={(e) =>
-                        setSecond((s) => ({ ...s, phone: e.target.value }))
-                      }
-                    />
-                  </label>
-                  <label className="text-sm text-[#6b7280]">
-                    They&rsquo;re my
-                    <select
-                      className={`${field} mt-1`}
-                      value={second.relationship}
-                      onChange={(e) =>
-                        setSecond((s) => ({
-                          ...s,
-                          relationship: e.target.value,
-                        }))
-                      }
-                    >
-                      <option value="">Choose…</option>
-                      <option>Spouse / partner</option>
-                      <option>Property manager</option>
-                      <option>Family member</option>
-                      <option>Other</option>
-                    </select>
-                  </label>
-                </div>
-                {secondDigits.length > 0 && !secondPhoneOk && (
-                  <p className="mt-1.5 text-xs text-[#c0392b]">
-                    That doesn&rsquo;t look like a phone number.
-                  </p>
-                )}
-              </div>
-            ) : (
-              <button
-                type="button"
-                className="mt-3 text-left text-sm font-semibold text-[#1669AE] hover:underline"
-                onClick={() => setSecondOpen(true)}
-              >
-                <span className="sm:hidden">+ Add another contact</span>
-                <span className="hidden sm:inline">
-                  + Add another contact (spouse, property manager…)
-                </span>
-              </button>
-            )}
-            <p className="mt-3 text-xs text-[#6b7280]">
-              We&rsquo;ll confirm your first visit with you. The sooner you
-              start, the sooner your pool is on a routine.
-            </p>
           </section>
 
           {formError && (
