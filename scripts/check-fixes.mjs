@@ -156,6 +156,12 @@ const CHECKS = [
    'builder fields must be 16px on a phone, or iOS zooms the page on focus'],
   ['src/components/admin/ProposalBuilder.tsx', /onClick=\{\(\) => setConfirmClear\(true\)\}/,
    'Clear must ask before wiping the proposal draft'],
+  // The send step's email review is on the white admin system (it was left
+  // dark navy when the admin went white, which hid its title and buttons).
+  ['src/components/admin/EmailReview.tsx', /flex max-h-\[94dvh\] w-full max-w-3xl flex-col overflow-hidden rounded-t-\[16px\] bg-white/,
+   'the email review dialog must be a white panel'],
+  ['src/components/admin/EmailReview.tsx', /className=\{fieldClass\}/,
+   'the email review fields must use the stacked admin field (16px on phones, so iOS does not zoom)'],
   // The tools page's "awaiting reply" tag counts by the Quotes page's own rule.
   ['src/components/admin/AdminHome.tsx', /statusOf\(q\) === 'awaiting'/,
    "the Sent Quotes tag must count awaiting quotes with statusOf, as the Quotes page's tab does"],

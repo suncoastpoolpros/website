@@ -44,8 +44,8 @@ const MAX_BODY_BYTES = 512 * 1024;
  *
  * Valid Crockford base32 (the alphabet has no i, l, o or u) so it renders in
  * the same shape the customer will see, and all-zero so it can't be mistaken
- * for a working link. Nothing can follow it: the review step renders this HTML
- * in a fully sandboxed iframe, which blocks navigation outright.
+ * for a working link. Nothing can follow it out of the review step: the HTML
+ * renders in a sandboxed iframe with no scripts, popups or top navigation.
  */
 const SAMPLE_TOKEN = '0000000';
 

@@ -273,6 +273,14 @@ export const ATTACH_PDF_TO_EMAIL: Record<'recurring' | 'recovery' | 'repair', bo
 };
 
 /**
+ * The money-back guarantee's length as the recurring email words it. A copy of
+ * GUARANTEE_BENEFIT's (src/components/admin/proposalBenefits.ts), which
+ * functions/ can't import; scripts/check-mirrors.mjs fails the build if the two
+ * disagree.
+ */
+export const EMAIL_GUARANTEE_TERM = 'two-week';
+
+/**
  * Whether this email carries the PDF. Always yes when there is no proposal
  * link (storage was down): the attachment is then the only way to read it.
  */
@@ -397,9 +405,20 @@ export const composeProposalEmail = (
   const hasLink = acceptLink !== '';
 
   // No price anywhere in this email: the price lives in the proposal.
-  const body = hasLink
-    ? `Thanks for the chance to quote your pool service. Your proposal covers the scope of work, what’s included in your rate, and the price. When you’re ready, you can approve it from the same page and we’ll be in touch to schedule.`
-    : `Thanks for the chance to quote your pool service. Your proposal is attached to this email as a PDF. It covers the scope of work, what’s included in your rate, and the price.`;
+  //
+  // Recurring service names the two things that stop "let me think about it"
+  // right before an approval: no contract, and the money-back guarantee. Both
+  // are on every recurring proposal page already (scripts/check-mirrors.mjs
+  // fails the build if either stops being true there), so the email repeats a
+  // promise; it never makes a new one. One-time jobs have neither, so they
+  // get the plain version.
+  const recurring = !['recovery', 'repair'].includes(String(p.proposal?.jobKind ?? ''));
+  const opener = 'Thanks for the opportunity to earn your business.';
+  const body = !hasLink
+    ? `${opener} Your proposal is attached to this email as a PDF. It covers the scope of work, what’s included in your rate, and the price.`
+    : recurring
+      ? `${opener} Your proposal shows exactly what we do on every visit and your monthly price. There’s no contract, and it’s backed by our ${EMAIL_GUARANTEE_TERM} money-back guarantee. If it looks right, approve it on the same page and we’ll reach out to schedule your first service.`
+      : `${opener} Your proposal covers the work, what’s included, and the price. If it looks right, approve it on the same page and we’ll reach out to get you on the schedule.`;
   // Never the "attached" wording on an email without the attachment.
   const pdfNote = hasLink
     ? attachesPdf(p, true)

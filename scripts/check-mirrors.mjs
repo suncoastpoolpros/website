@@ -176,6 +176,22 @@ check(
     `decline reason keys differ: server only [${onlyServer}], page only [${onlyClient}]`);
 }
 
+// 5d. The promises the recurring proposal EMAIL repeats. It names the
+// money-back guarantee's length and "no contract"; both must still be what the
+// proposal itself says, or the email promises something the page does not.
+{
+  const benefits = readFileSync(path.join(ROOT, 'src/components/admin/proposalBenefits.ts'), 'utf8');
+  const sender = readFileSync(path.join(ROOT, 'functions/api/admin/send-proposal.ts'), 'utf8');
+  const page = readFileSync(path.join(ROOT, 'src/components/quote/QuoteProposalPage.tsx'), 'utf8');
+  const pageTerm = /GUARANTEE_BENEFIT =\s*'A ([a-z-]+) money-back guarantee/.exec(benefits)?.[1];
+  const emailTerm = /EMAIL_GUARANTEE_TERM = '([^']*)'/.exec(sender)?.[1];
+  check(!!pageTerm && !!emailTerm, 'guarantee length not found in proposalBenefits.ts or send-proposal.ts');
+  check(pageTerm === emailTerm,
+    `the proposal email's guarantee ("${emailTerm}") differs from GUARANTEE_BENEFIT ("${pageTerm}")`);
+  check(page.includes('const commitment = recurring ? "No contract'),
+    'the proposal email says "no contract" on recurring service, but the quote page no longer does');
+}
+
 // 6. Literal NAP constants, compared straight from source.
 const contact = await readFile(path.join(ROOT, 'src/lib/contact.ts'), 'utf8');
 const literal = (src, name) => (new RegExp(`${name}\\s*=\\s*'([^']*)'`).exec(src) || [])[1];
