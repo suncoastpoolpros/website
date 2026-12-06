@@ -171,7 +171,9 @@ function injectHead(html, meta) {
     );
   }
   const OG_IMAGE = override || SITEWIDE_OG;
-  const OG_ALT = (override && meta.ogImageAlt) || SITEWIDE_ALT;
+  // ogImageAlt on its own rewords the alt of the sitewide image (the homepage
+  // does this). With an ogImage, it only applies if that image was accepted.
+  const OG_ALT = (meta.ogImage ? override && meta.ogImageAlt : meta.ogImageAlt) || SITEWIDE_ALT;
   replacements.push(`<meta property="og:image" content="${escapeHtml(OG_IMAGE)}" />`);
   replacements.push(`<meta property="og:image:width" content="1200" />`);
   replacements.push(`<meta property="og:image:height" content="630" />`);

@@ -21,7 +21,7 @@ import {
 } from '@/lib/contact';
 import { Container, QuoteButton as KitQuoteButton } from '@/components/landing/sectionKit';
 import { GOOGLE_REVIEWS_URL, REVIEWS } from '@/lib/reviews';
-import { reviewCard, Stars } from '@/components/landing/ReviewCard';
+import { reviewCardStraight, Stars } from '@/components/landing/ReviewCard';
 import { GuaranteeCards } from '@/components/landing/GuaranteeCards';
 import { SERVICE_TILES } from '@/lib/serviceTiles';
 
@@ -186,7 +186,7 @@ const Reviews = () => (
       </div>
 
       <ul className="mt-9 grid gap-3 lg:mt-12 min-[900px]:grid-cols-3">
-        {HOME_REVIEWS.map(reviewCard)}
+        {HOME_REVIEWS.map(reviewCardStraight)}
       </ul>
     </Container>
   </section>
@@ -214,7 +214,7 @@ const REPORT_POINTS = [
   {
     icon: Camera,
     title: 'Photos of your pool',
-    body: 'See how we left your pool, even on days you’re not home.',
+    body: "See how we left your pool, even on days you're not home.",
   },
 ];
 
@@ -287,10 +287,10 @@ const Report = () => {
       <Container className="grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)] lg:gap-20">
         <div>
           <h2 id="report-title" className={`${h2} text-white`}>
-            A pool service report after every weekly visit.
+            A report after every weekly visit.
           </h2>
           <p className={subDark}>
-            Most pool services don’t send a report. Yours arrives before we leave the driveway, and anything that needs
+            Most pool services don't send a report. Yours arrives before we leave the driveway, and anything that needs
             your attention, like low water or an equipment issue, is flagged right there.
           </p>
           {phone ? (
@@ -377,7 +377,7 @@ const Report = () => {
 const STEPS = [
   {
     title: 'Tell us about your pool',
-    body: 'Tap “Get my free quote”, or text two photos: one of the pool, one of the equipment. Same-day reply, Monday to Saturday.',
+    body: 'Tap "Get my free quote", or text two photos: one of the pool, one of the equipment. Same-day reply, Monday to Saturday.',
   },
   {
     title: 'Get your flat monthly rate',
@@ -398,7 +398,7 @@ const HowItWorks = () => (
           Starting pool service takes about a minute.
         </h2>
         <p className={`${sub} max-w-[420px]`}>
-          Three steps. No contract to sign, and you don't need to be home for any of them.
+          You don't sign a contract, and you don't need to be home for any of it.
         </p>
         <div className="mt-8 flex flex-col items-start gap-4 sm:flex-row sm:items-center">
           <QuoteButton />
@@ -432,6 +432,14 @@ const HowItWorks = () => (
 
 // ── 4. Guarantees ───────────────────────────────────────────────────────────
 
+// The homepage's own wording for two of the tiles. Same terms as the shared
+// text (which Clearwater and St. Pete Beach still use), said more plainly.
+const HOME_GUARANTEE_BODIES = {
+  alwaysBlue:
+    'Your water stays clear and balanced all week, including the days between visits. If it drifts under our regular care, we come back and make it right at no charge.',
+  noContract: "Stop any time with 30 days' notice. There's no cancellation penalty.",
+};
+
 // Three equal tiles on a light background (GuaranteeCards, shared with the
 // Clearwater page, which holds the terms).
 const Guarantees = () => (
@@ -439,7 +447,7 @@ const Guarantees = () => (
     <Container>
       <div className="text-center">
         <h2 id="guarantees-title" className={`${h2} text-sc-navy`}>
-          Our pool service guarantees, in writing.
+          Our guarantees, in writing.
         </h2>
         <p className={`${sub} mx-auto`}>
           Every term below is written into our{' '}
@@ -450,7 +458,7 @@ const Guarantees = () => (
         </p>
       </div>
 
-      <GuaranteeCards className="mt-12 min-[900px]:grid-cols-3" />
+      <GuaranteeCards className="mt-12 min-[900px]:grid-cols-3" bodies={HOME_GUARANTEE_BODIES} />
     </Container>
   </section>
 );
@@ -478,11 +486,11 @@ const Areas = () => {
           concentrated here, which is how visits stay on schedule.
         </p>
         <p className="mt-6 text-[15px] text-sc-navy/70">
-          Don’t see your neighborhood?{' '}
+          Don't see your neighborhood?{' '}
           <button type="button" onClick={open} className={inlineLink}>
             Ask us
           </button>{' '}
-          and we’ll confirm.
+          and we'll confirm.
         </p>
       </div>
 
@@ -624,11 +632,10 @@ const FinalCta = () => (
     <Container>
       <div className="cta-depth rounded-[12px] px-6 py-14 text-center sm:px-12 sm:py-[72px]">
         <h2 id="cta-title" className={`${h2} mx-auto max-w-2xl text-white`}>
-          Ready for a pool you never have to think about?
+          Get your flat monthly price today.
         </h2>
         <p className={`${subDark} mx-auto max-w-xl`}>
-          Get your flat monthly price today. Every standard chemical included, no contract, and a 2-week money-back
-          guarantee.
+          Try us for two weeks. If you're not happy, we refund everything you've paid.
         </p>
         <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
           <QuoteButton className="h-[52px] px-7 text-base" />

@@ -1,4 +1,4 @@
-import { Handshake, RotateCcw, ShieldCheck } from 'lucide-react';
+import { Handshake, RotateCcw, ShieldCheck, type LucideIcon } from 'lucide-react';
 
 /*
  * The three written promises ("Our promises, in writing."), shared by the
@@ -10,22 +10,30 @@ import { Handshake, RotateCcw, ShieldCheck } from 'lucide-react';
  * Three equal tiles; the Always Blue Guarantee is the featured one. The fine
  * print sits at the foot of each tile, so the three line up. Each page sets
  * the columns (`className` on the <ul>).
+ *
+ * A page can reword a tile's body (`bodies`) as long as the terms stay the
+ * same. The homepage does; Clearwater and St. Pete Beach use the text below.
  */
 
-const GUARANTEES = [
+type GuaranteeId = 'alwaysBlue' | 'moneyBack' | 'noContract';
+
+const GUARANTEES: { id: GuaranteeId; icon: LucideIcon; title: string; body: string; fine: string }[] = [
   {
+    id: 'alwaysBlue',
     icon: ShieldCheck,
     title: 'Always Blue Guarantee',
     body: 'Your water stays clear and balanced all week, not just on visit day. If it drifts under our regular care, we come back and make it right at no charge.',
     fine: "As long as we're the only ones adding chemicals. Excludes chemical loss from leaks, and problems from failing equipment until it's repaired.",
   },
   {
+    id: 'moneyBack',
     icon: RotateCcw,
     title: '2-week money-back guarantee',
     body: "Not happy in your first two weeks? Tell us before your third weekly visit and we'll refund everything you've paid, in full.",
     fine: 'For new customers on our Service Agreement.',
   },
   {
+    id: 'noContract',
     icon: Handshake,
     title: 'Month-to-month. No contract.',
     body: "We'd rather earn your business every week than lock you in. Stop any time with 30 days' notice and no cancellation penalty.",
@@ -33,9 +41,15 @@ const GUARANTEES = [
   },
 ];
 
-export const GuaranteeCards = ({ className = '' }: { className?: string }) => (
+export const GuaranteeCards = ({
+  className = '',
+  bodies = {},
+}: {
+  className?: string;
+  bodies?: Partial<Record<GuaranteeId, string>>;
+}) => (
   <ul className={`grid gap-3 ${className}`}>
-    {GUARANTEES.map(({ icon: Icon, title, body, fine }, i) => (
+    {GUARANTEES.map(({ id, icon: Icon, title, body, fine }, i) => (
       <li
         key={title}
         className={`flex flex-col rounded-[12px] px-[26px] pb-6 pt-7 ${
@@ -46,7 +60,7 @@ export const GuaranteeCards = ({ className = '' }: { className?: string }) => (
       >
         <Icon aria-hidden="true" className="h-6 w-6 text-[#1f7fdb]" strokeWidth={1.75} />
         <h3 className="mt-4 text-[18px] font-semibold tracking-[-0.02em] text-[#243a55]">{title}</h3>
-        <p className="mt-2 text-[15px] leading-[1.6] text-[rgba(36,58,85,0.74)]">{body}</p>
+        <p className="mt-2 text-[15px] leading-[1.6] text-[rgba(36,58,85,0.74)]">{bodies[id] ?? body}</p>
         <p className="mt-auto pt-5">
           <span className="block border-t border-[rgba(36,58,85,0.1)] pt-4 text-[13px] leading-[1.5] text-[rgba(36,58,85,0.56)]">
             {fine}

@@ -208,6 +208,8 @@ export const PoolLandingPage = () => {
     description:
       'Weekly pool service and cleaning in St. Petersburg, FL. Flat rate with chemicals included. Service report after every visit. No contract. Get a free quote today.',
     canonicalPath: '/',
+    // The sitewide share image, with the homepage's own alt (no dash).
+    ogImageAlt: 'Suncoast Pool Pros: Flat-Rate Weekly Pool Service',
     fontPreload: [FONTS.geist, FONTS.montserrat],
     jsonLd: LANDING_SCHEMA,
   });

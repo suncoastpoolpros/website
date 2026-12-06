@@ -26,7 +26,7 @@ type PageMeta = {
    * Must be an ABSOLUTE url — preview clients do not resolve relative paths.
    */
   ogImage?: string;
-  /** Alt text for ogImage. Ignored unless ogImage is set. */
+  /** Alt text for ogImage, or, without one, for the sitewide share image. */
   ogImageAlt?: string;
   /** Per-page LCP hero to preload (server-injected). Lets each route preload
    *  its own hero rather than the global default in index.html. */
