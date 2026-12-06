@@ -86,12 +86,6 @@ const TreasureIslandHero = () => (
           every visit, wherever you are.
         </p>
 
-        {/* The price, in the page's small text rather than a badge: what an ad
-            click came to find, said before the button that asks for it. */}
-        <p className="mt-4 text-[14px] leading-relaxed text-sc-navy/70 sm:text-[14.5px]">
-          Most pools run $145 to $155 a month, chemicals included.
-        </p>
-
         <div id="get-price" className="relative z-10 mx-auto mt-10 max-w-[34rem] scroll-mt-24 text-center lg:mx-0 lg:max-w-[473px] lg:text-left">
           <QuoteButton />
         </div>

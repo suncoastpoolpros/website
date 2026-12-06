@@ -217,7 +217,6 @@ const Hero = () => (
       <p className="mx-auto mt-4 max-w-[38rem] text-[17px] leading-[1.6] text-sc-navy/70 max-[641px]:text-[16px]">
         From your first quote to your first weekly visit, here is what to expect.
       </p>
-      <p className="mt-2.5 text-[14px] text-sc-navy/60">Most pools run $145 to $155 a month, chemicals included.</p>
       <Ctas />
     </Wrap>
   </section>

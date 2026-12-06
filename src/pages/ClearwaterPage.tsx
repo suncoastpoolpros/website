@@ -97,12 +97,6 @@ const ClearwaterHero = () => {
           Clearwater deserves clear water. One flat monthly rate, every chemical included, no contracts.
         </p>
 
-        {/* The price, in the small white type of "or call" below, not a
-            badge: what an ad click came to find, before the button. */}
-        <p className={`mt-3 text-[15px] font-medium text-white ${shadowSoft}`}>
-          Most pools run $145 to $155 a month, chemicals included.
-        </p>
-
         {/* Opens the 3-option quote popup: no address to type first. The phone
             link sits beside it from 768px, centered under it on phones. */}
         <div
