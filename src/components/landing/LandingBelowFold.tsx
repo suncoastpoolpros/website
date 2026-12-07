@@ -313,8 +313,10 @@ const useMediaQuery = (query: string) => {
   return matches;
 };
 
-// The phone holds one still frame of the report (PhoneReport `still`: the pool
-// photo above the water chemistry) at every width; nothing in it scrolls.
+// The phone holds one still frame of the report at every width: a picture of
+// the real report email (REPORT_IMAGE), pinned at its top (PhoneReport
+// `still`); nothing in it scrolls. The picture's alt text is the only thing in
+// the phone a screen reader announces.
 //
 // From 768px up, the four points are tabs: click, Enter or Space picks one and
 // opens its description. While at least 35% of the section is on screen they
@@ -326,6 +328,13 @@ const useMediaQuery = (query: string) => {
 // The prerendered HTML is the tab version (no window at build time), so the
 // max-width:767px rules on .rp-* in index.css make it LOOK like the list until
 // hydration swaps the markup.
+const REPORT_IMAGE = {
+  src: '/pool-service-report-st-petersburg.webp',
+  alt: 'Sample Suncoast Pool Pros service report email showing chlorine, pH, alkalinity and salt readings, chemicals added, the checklist of cleaning tasks completed, and a photo of the pool',
+  width: 800,
+  height: 4562,
+};
+
 const Report = () => {
   const [step, setStep] = useState(0);
   const [inView, setInView] = useState(false);
@@ -443,7 +452,7 @@ const Report = () => {
         {/* Phones: the phone in a 300px box, centred. */}
         <div className="mx-auto w-full max-w-[440px] max-md:flex max-md:items-center max-md:justify-center">
           <div className="max-md:w-[300px] max-md:shrink-0">
-            <PhoneReport still hideTotalChlorine address="Your address, St. Petersburg, FL" />
+            <PhoneReport still reportImage={REPORT_IMAGE} />
           </div>
         </div>
       </Container>

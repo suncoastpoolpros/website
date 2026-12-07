@@ -318,9 +318,13 @@ type HomeHeroPhoneProps = {
   shadow?: 'dark' | 'light';
   /** A diagonal sheen across the screen (.phone-glare). */
   glare?: boolean;
-  /** Passed to ServiceReport: no Total Chlorine row. */
-  hideTotalChlorine?: boolean;
+  /** A picture of the report in place of the HTML ServiceReport (the
+   *  homepage). It fills the report area's width and scrolls with the
+   *  subject and sender rows like the HTML report. */
+  reportImage?: ReportImage;
 };
+
+export type ReportImage = { src: string; alt: string; width: number; height: number };
 
 export const HomeHeroPhone = ({
   clock,
@@ -333,7 +337,7 @@ export const HomeHeroPhone = ({
   address,
   shadow = 'dark',
   glare = false,
-  hideTotalChlorine = false,
+  reportImage,
 }: HomeHeroPhoneProps) => {
   const light = shadow === 'light';
   // This week's Thursday, at the hero report card's 9:42 AM.
@@ -425,6 +429,7 @@ export const HomeHeroPhone = ({
                     {/* Status bar overlay — bg tracks the Gmail top bar so the
                         seam between iOS chrome and Gmail chrome stays unified. */}
                     <div
+                      aria-hidden="true"
                       className={`absolute top-0 inset-x-0 h-12 px-5 flex justify-between items-center z-20 pointer-events-none transition-colors duration-150 ${
                         gmailScrolled ? 'bg-[#f1f3f4]' : 'bg-white'
                       }`}
@@ -477,6 +482,7 @@ export const HomeHeroPhone = ({
                           the email body has scrolled even slightly (real Gmail).
                           A hairline divider also appears on scroll. */}
                       <div
+                        aria-hidden="true"
                         className={`shrink-0 px-3 pt-2 pb-1.5 flex items-center justify-between transition-colors duration-150 border-b ${
                           gmailScrolled ? 'bg-[#f1f3f4] border-black/20' : 'bg-white border-transparent'
                         }`}
@@ -524,8 +530,11 @@ export const HomeHeroPhone = ({
                           setGmailScrolled((prev) => (prev === scrolled ? prev : scrolled));
                         }}
                       >
-                        {/* Subject line + Inbox label + star */}
-                        <div className="px-3 pt-1.5 pb-2 flex items-start gap-2">
+                        {/* Subject line + Inbox label + star. This, the
+                            sender row, the status bar, the top bar and the
+                            Reply/Forward bar are decorative: aria-hidden, so
+                            a screen reader gets only the report itself. */}
+                        <div aria-hidden="true" className="px-3 pt-1.5 pb-2 flex items-start gap-2">
                           <div className="flex-1 min-w-0">
                             <p className="text-[15px] font-normal text-[#202124] leading-[1.25] tracking-tight">
                               Pool Service Report — {reportDate.long}
@@ -545,7 +554,7 @@ export const HomeHeroPhone = ({
                         </div>
 
                         {/* Sender row */}
-                        <div className="px-3 py-2.5 flex items-center gap-2.5">
+                        <div aria-hidden="true" className="px-3 py-2.5 flex items-center gap-2.5">
                           <img
                             src="/circle-icon.svg"
                             alt=""
@@ -586,14 +595,29 @@ export const HomeHeroPhone = ({
                           </div>
                         </div>
 
-                        {/* Fallback matches .sr-root's #fafafa so there's no
-                            flash while the chunk streams in. The homepage shows
+                        {/* The report: a picture of it (the homepage), or
+                            the HTML ServiceReport. The width and height
+                            reserve its box before it loads, so nothing moves
+                            and the still frame can be measured at once. */}
+                        {reportImage ? (
+                          <img
+                            src={reportImage.src}
+                            alt={reportImage.alt}
+                            width={reportImage.width}
+                            height={reportImage.height}
+                            loading="lazy"
+                            decoding="async"
+                            data-report-image=""
+                            className="block h-auto w-full"
+                          />
+                        ) : (
+                        /* Fallback matches .sr-root's #fafafa so there's no
+                            flash while the chunk streams in. Other pages show
                             the waterfront pool photo in the report (city pages
-                            keep the ServiceReport DEFAULT_PHOTO). */}
+                            keep the ServiceReport DEFAULT_PHOTO). */
                         <ServiceReport
                           inline
                           customerAddress={address}
-                          hideTotalChlorine={hideTotalChlorine}
                           serviceDate={`${reportDate.long} · 9:42 AM`}
                           photo={reportPhoto ?? {
                             base: '/treasure-island-hero',
@@ -606,11 +630,13 @@ export const HomeHeroPhone = ({
                             alt: 'Waterfront infinity pool with palm trees in St. Petersburg, FL — cleaned and chemically balanced by Suncoast Pool Pros',
                           }}
                         />
+                        )}
                       </div>
                     </div>
 
                     {/* Gmail reply/forward bar — pinned to the bottom of the screen */}
                     <div
+                      aria-hidden="true"
                       className="absolute bottom-[6px] left-0 right-0 px-3 z-30 flex items-center gap-2"
                       style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif' }}
                     >
