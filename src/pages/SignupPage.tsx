@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { m, useScroll, useTransform } from 'motion/react';
 import { UserPlus, Send, CheckCircle, Phone, ShieldCheck, AlertCircle } from 'lucide-react';
-import { Navbar } from '@/components/Navbar';
+import { LandingHeader } from '@/components/landing/LandingHeader';
 import { Footer } from '@/components/Footer';
 import { FieldShell, fieldClass, selectClass, textareaClass } from '@/components/FormField';
 import { PHONE_DISPLAY, PHONE_HREF } from '@/lib/contact';
@@ -116,17 +116,17 @@ const SignupPageInner = () => {
   };
 
   return (
-    <div className="force-static-motion min-h-screen bg-[#07111c] relative overflow-x-hidden selection:bg-[#ff720f] selection:text-white">
+    <div className="force-static-motion min-h-screen bg-[#07111c] relative overflow-x-clip selection:bg-[#ff720f] selection:text-white">
       <div className="absolute md:fixed inset-0 bg-mesh opacity-40 pointer-events-none" />
 
       {/* Signup-only shadow overlay: darkens the edges & corners for depth */}
       <div className="signup-shadow-overlay fixed inset-0 pointer-events-none" />
 
       <div className="relative z-10">
-        <Navbar />
+        <LandingHeader />
 
         {/* Hero */}
-        <section className="relative page-container max-w-3xl mx-auto px-4 sm:px-6 pt-32 pb-10 text-center">
+        <section className="relative page-container max-w-3xl mx-auto px-4 sm:px-6 pt-16 pb-10 text-center">
           <m.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}

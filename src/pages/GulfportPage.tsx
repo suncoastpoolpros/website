@@ -665,7 +665,7 @@ export const GulfportPage = () => {
   // container, and the sticky header would stop sticking.
   return (
     <div className="landing-canvas force-static-motion relative min-h-screen overflow-x-clip bg-white font-sans text-sc-navy antialiased max-md:[&_h2]:text-balance">
-      <LandingHeader onQuote={scrollToQuote} quoteLabel="Get my free quote" strongPhone />
+      <LandingHeader onQuote={scrollToQuote} />
       <main>
         <Hero />
         <Conditions />

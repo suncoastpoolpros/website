@@ -1,7 +1,7 @@
 import React from 'react';
 import { m } from 'motion/react';
 import { Phone, Star, MapPin, ShieldCheck, Gem } from 'lucide-react';
-import { Navbar } from '@/components/Navbar';
+import { LandingHeader } from '@/components/landing/LandingHeader';
 import { Footer } from '@/components/Footer';
 import { Glass } from '@/components/Glass';
 import { Container } from '@/components/Container';
@@ -28,7 +28,7 @@ const HeroSection = () => {
   };
 
   return (
-    <div className="relative min-h-dvh flex items-center overflow-hidden pt-24 pb-16">
+    <div className="relative min-h-[calc(100dvh-64px)] flex items-center overflow-hidden pt-8 pb-16">
       {/* Background — established, bayfront-estate feel. Reuses the waterfront
           placeholder via the city hero classes; swap to a dedicated Snell Isle
           photo when one is uploaded (see heroPreload + index.css). */}
@@ -211,10 +211,10 @@ export const SnellIslePage = () => {
   });
 
   return (
-    <div className="force-static-motion min-h-screen bg-[#07111c] relative overflow-x-hidden selection:bg-[#ff720f] selection:text-white">
+    <div className="force-static-motion min-h-screen bg-[#07111c] relative overflow-x-clip selection:bg-[#ff720f] selection:text-white">
       <div className="absolute md:fixed inset-0 bg-mesh opacity-40 pointer-events-none" />
       <div className="relative z-10">
-        <Navbar />
+        <LandingHeader />
         <HeroSection />
         <PhoneShowcaseMobile />
         <SnellIsleBelowFold />

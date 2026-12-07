@@ -21,7 +21,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { QuoteSheetProvider, useQuoteSheet } from '@/components/QuoteSheet';
-import { Navbar } from '@/components/Navbar';
+import { LandingHeader } from '@/components/landing/LandingHeader';
 import { Footer } from '@/components/Footer';
 import { Container } from '@/components/Container';
 import { PHONE_DISPLAY, PHONE_HREF } from '@/lib/contact';
@@ -335,7 +335,7 @@ const PoolCarePageInner = () => {
   };
 
   return (
-    <div className="force-static-motion min-h-screen bg-[#07111c] relative overflow-x-hidden selection:bg-[#ff720f] selection:text-white">
+    <div className="force-static-motion min-h-screen bg-[#07111c] relative overflow-x-clip selection:bg-[#ff720f] selection:text-white">
       <div className="absolute md:fixed inset-0 bg-mesh opacity-50 pointer-events-none" />
 
       {/* Pool Care hero — cool, deep-water glow (distinct from the orange-led Tools hero) */}
@@ -347,10 +347,10 @@ const PoolCarePageInner = () => {
       </div>
 
       <div className="relative z-10">
-        <Navbar />
+        <LandingHeader />
 
         {/* Hero — framed as a library, not a single utility page */}
-        <section className="page-container max-w-3xl mx-auto px-4 sm:px-6 pt-32 pb-12 text-center">
+        <section className="page-container max-w-3xl mx-auto px-4 sm:px-6 pt-16 pb-12 text-center">
           <div className="inline-flex items-center gap-2 mb-5 rounded-full border border-white/10 bg-white/[0.04] backdrop-blur-[10px] px-3.5 py-1.5">
             <BookOpen className="w-3.5 h-3.5 text-brand-orange" />
             <span className="text-gray-300 font-semibold tracking-wide text-xs">The Pool Care Library</span>

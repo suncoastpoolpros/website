@@ -408,7 +408,7 @@ const useMediaQuery = (query: string) => {
 // hydration swaps the markup.
 const REPORT_IMAGE = {
   src: '/pool-service-report-st-petersburg.webp',
-  alt: 'Sample Suncoast Pool Pros service report email showing chlorine, pH, alkalinity and salt readings, chemicals added, the checklist of cleaning tasks completed, and a photo of the pool',
+  alt: 'Sample pool service report for a St. Petersburg, FL pool, showing water chemistry readings, chemicals added, tasks completed and photos',
   width: 800,
   height: 4562,
 };

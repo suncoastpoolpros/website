@@ -22,7 +22,7 @@ import {
   MessageSquare,
 } from 'lucide-react';
 import { QuoteSheetProvider, useQuoteSheet } from '@/components/QuoteSheet';
-import { Navbar } from '@/components/Navbar';
+import { LandingHeader } from '@/components/landing/LandingHeader';
 import { Footer } from '@/components/Footer';
 import { ServiceQuoteForm } from '@/components/ServiceQuoteForm';
 import { Container } from '@/components/Container';
@@ -226,7 +226,7 @@ const GreenPoolRecoveryPageInner = () => {
   };
 
   return (
-    <div className="force-static-motion min-h-screen bg-[#07111c] relative overflow-x-hidden selection:bg-[#ff720f] selection:text-white">
+    <div className="force-static-motion min-h-screen bg-[#07111c] relative overflow-x-clip selection:bg-[#ff720f] selection:text-white">
       <div className="absolute md:fixed inset-0 bg-mesh opacity-40 pointer-events-none" />
 
       <div className="absolute top-0 inset-x-0 h-[520px] pointer-events-none overflow-hidden [mask-image:linear-gradient(to_bottom,#000_55%,transparent)] [-webkit-mask-image:linear-gradient(to_bottom,#000_55%,transparent)]">
@@ -234,10 +234,10 @@ const GreenPoolRecoveryPageInner = () => {
       </div>
 
       <div className="relative z-10">
-        <Navbar />
+        <LandingHeader />
 
         {/* ── Hero ──────────────────────────────────────────────── */}
-        <section className="page-container max-w-3xl mx-auto px-4 sm:px-6 pt-32 pb-14 text-center">
+        <section className="page-container max-w-3xl mx-auto px-4 sm:px-6 pt-16 pb-14 text-center">
           <div className="inline-flex items-center gap-2 mb-5 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5">
             <Sprout className="w-3.5 h-3.5 text-brand-blue-light" />
             <span className="text-gray-300 font-semibold tracking-wide text-xs">

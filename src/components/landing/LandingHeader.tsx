@@ -9,16 +9,19 @@ import { useScrollLock } from '@/lib/useScrollLock';
 import { useQuoteSheet } from '@/components/QuoteSheet';
 
 /*
- * /landing's header: the site Navbar (src/components/Navbar.tsx), ported to a
- * light page. Same layout, type, menus and mobile takeover, so the two read as
- * one brand; only the colors change (navy ink on white instead of white on a
- * dark bar), and every "Get a Quote" goes to the form on this page rather than
- * the site's quote-sheet popup. A page with no form of its own (the FAQ)
- * passes `onQuote` to open the popup instead.
+ * The site header, on every page: white, sticky, hides on scroll down and
+ * comes back on scroll up, with the homepage's "Get my free quote" and its
+ * phone number in semibold navy. Every "Get my free quote" opens the quote
+ * popup; a page with a form of its own (Belleair Beach, Gulfport) passes
+ * `onQuote` to scroll to it instead.
  *
- * Kept as a port rather than a `theme` prop on Navbar: Navbar runs on every
- * other page, and its dark styling is threaded through dozens of classes.
- * When Navbar's structure changes (links, menus), mirror it here.
+ * It takes its 64px in the page flow (it isn't laid over the hero), so a
+ * page's first section needs no room for it. Sticky needs no scroll container
+ * above it: a page wrapper that clips sideways uses overflow-x-clip, not
+ * overflow-x-hidden.
+ *
+ * It began as a light port of the old dark Navbar (src/components/Navbar.tsx),
+ * which only the unrouted old homepage (LandingPage.tsx) still renders.
  */
 
 // Same list and order as Navbar's MOBILE_NAV. "Home" and the Service Areas
@@ -44,11 +47,11 @@ const ALWAYS_SHOW_ABOVE = 80;
 
 export const LandingHeader = ({
   onQuote: onQuoteProp,
-  quoteLabel = 'Get a Quote',
-  strongPhone = false,
+  quoteLabel = 'Get my free quote',
+  strongPhone = true,
 }: {
   onQuote?: () => void;
-  /** The quote buttons' label (the homepage says "Get my free quote"). */
+  /** The quote buttons' label. */
   quoteLabel?: string;
   /** The desktop phone number in semibold navy rather than a nav-link grey. */
   strongPhone?: boolean;

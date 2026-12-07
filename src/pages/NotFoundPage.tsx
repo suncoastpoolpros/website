@@ -26,7 +26,7 @@ export const NotFoundPage = () => {
   return (
     <LandingQuoteSheetProvider>
       <div className="landing-canvas force-static-motion flex min-h-screen flex-col overflow-x-clip bg-white font-sans text-sc-navy antialiased">
-        <LandingHeader quoteLabel="Get my free quote" strongPhone />
+        <LandingHeader />
         <main className="flex flex-1 items-center justify-center px-5 py-24 lg:py-32">
           <div className="max-w-[34rem] text-center">
             <h1 className="text-balance text-[32px] font-semibold leading-[1.1] tracking-[-0.03em] text-[#243a55] lg:text-[40px]">

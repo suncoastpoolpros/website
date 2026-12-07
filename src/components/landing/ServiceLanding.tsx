@@ -396,7 +396,7 @@ export const ServiceLandingPage = ({ c }: { c: ServiceLandingConfig }) => {
   return (
     <LandingQuoteSheetProvider>
       <div className="landing-canvas force-static-motion min-h-screen overflow-x-clip bg-white font-sans text-sc-navy antialiased">
-        <LandingHeader quoteLabel="Get my free quote" strongPhone />
+        <LandingHeader />
         <main>
           <Hero c={c} />
           <Covers c={c} />

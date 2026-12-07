@@ -11,7 +11,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { QuoteSheetProvider, useQuoteSheet } from '@/components/QuoteSheet';
-import { Navbar } from '@/components/Navbar';
+import { LandingHeader } from '@/components/landing/LandingHeader';
 import { Footer } from '@/components/Footer';
 import { PHONE_DISPLAY, PHONE_HREF } from '@/lib/contact';
 import { usePageMeta } from '@/lib/usePageMeta';
@@ -72,7 +72,7 @@ const ToolsPageInner = () => {
   };
 
   return (
-    <div className="force-static-motion min-h-screen bg-[#07111c] relative overflow-x-hidden selection:bg-[#ff720f] selection:text-white">
+    <div className="force-static-motion min-h-screen bg-[#07111c] relative overflow-x-clip selection:bg-[#ff720f] selection:text-white">
       <div className="absolute md:fixed inset-0 bg-mesh opacity-50 pointer-events-none" />
       {/* Tools hero — warm, orange-led glow weighted to the right */}
       <div className="absolute top-0 inset-x-0 h-[460px] bg-gradient-to-b from-brand-orange/[0.06] to-transparent pointer-events-none" />
@@ -82,10 +82,10 @@ const ToolsPageInner = () => {
       </div>
 
       <div className="relative z-10">
-        <Navbar />
+        <LandingHeader />
 
         {/* Hero */}
-        <section className="page-container max-w-3xl mx-auto px-4 sm:px-6 pt-32 pb-12 text-center">
+        <section className="page-container max-w-3xl mx-auto px-4 sm:px-6 pt-16 pb-12 text-center">
           <div className="inline-flex items-center gap-2 mb-5 rounded-full border border-white/10 bg-white/[0.04] backdrop-blur-[10px] px-3.5 py-1.5">
             <Wrench className="w-3.5 h-3.5 text-brand-orange" />
             <span className="text-gray-300 font-semibold tracking-wide text-xs">Free Pool Tools</span>

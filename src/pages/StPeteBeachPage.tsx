@@ -1,6 +1,6 @@
 import React from 'react';
 import { Phone, Star } from 'lucide-react';
-import { Navbar } from '@/components/Navbar';
+import { LandingHeader } from '@/components/landing/LandingHeader';
 import { Footer } from '@/components/Footer';
 import { Glass } from '@/components/Glass';
 import { Container } from '@/components/Container';
@@ -26,7 +26,7 @@ const HeroSection = () => {
   };
 
   return (
-    <div className="relative min-h-dvh flex items-center overflow-hidden pt-24 pb-16">
+    <div className="relative min-h-[calc(100dvh-64px)] flex items-center overflow-hidden pt-8 pb-16">
       {/* Background — bright, open-beach feel. Reuses the Pinellas interlude
           image set via the city hero classes; swap to a dedicated St. Pete
           Beach photo when one is uploaded (see heroPreload + index.css). */}
@@ -168,10 +168,10 @@ export const StPeteBeachPage = () => {
   });
 
   return (
-    <div className="force-static-motion min-h-screen bg-[#07111c] relative overflow-x-hidden selection:bg-[#1f7fdb] selection:text-white">
+    <div className="force-static-motion min-h-screen bg-[#07111c] relative overflow-x-clip selection:bg-[#1f7fdb] selection:text-white">
       <div className="absolute md:fixed inset-0 bg-mesh opacity-40 pointer-events-none" />
       <div className="relative z-10">
-        <Navbar goldCta />
+        <LandingHeader />
         <HeroSection />
         <PhoneShowcaseMobile />
         <StPeteBeachBelowFold />

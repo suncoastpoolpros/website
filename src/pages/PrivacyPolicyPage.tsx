@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Phone, Mail, Printer } from 'lucide-react';
-import { Navbar } from '@/components/Navbar';
+import { LandingHeader } from '@/components/landing/LandingHeader';
 import { Footer } from '@/components/Footer';
 import {
   PHONE_DISPLAY,
@@ -398,10 +398,10 @@ export const PrivacyPolicyPage = () => {
       <div className="absolute md:fixed inset-0 bg-mesh opacity-40 pointer-events-none" />
 
       <div className="relative z-10">
-        <Navbar />
+        <LandingHeader />
 
         {/* Hero */}
-        <section className="page-container max-w-5xl mx-auto px-4 sm:px-6 pt-32 pb-10">
+        <section className="page-container max-w-5xl mx-auto px-4 sm:px-6 pt-16 pb-10">
           <p className="text-brand-blue-light font-semibold tracking-[0.15em] uppercase text-sm mb-2">
             Suncoast Pool Pros LLC
           </p>

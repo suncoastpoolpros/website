@@ -24,7 +24,7 @@ import {
   Phone,
 } from 'lucide-react';
 import { QuoteSheetProvider, useQuoteSheet } from '@/components/QuoteSheet';
-import { Navbar } from '@/components/Navbar';
+import { LandingHeader } from '@/components/landing/LandingHeader';
 import { Footer } from '@/components/Footer';
 import { Container } from '@/components/Container';
 import { PHONE_DISPLAY, PHONE_HREF } from '@/lib/contact';
@@ -198,7 +198,7 @@ const PoolSmellPageInner = () => {
   };
 
   return (
-    <div className="force-static-motion min-h-screen bg-[#07111c] relative overflow-x-hidden selection:bg-[#ff720f] selection:text-white">
+    <div className="force-static-motion min-h-screen bg-[#07111c] relative overflow-x-clip selection:bg-[#ff720f] selection:text-white">
       <div className="absolute md:fixed inset-0 bg-mesh opacity-50 pointer-events-none" />
 
       <div className="absolute top-0 inset-x-0 h-[520px] pointer-events-none overflow-hidden [mask-image:linear-gradient(to_bottom,#000_55%,transparent)] [-webkit-mask-image:linear-gradient(to_bottom,#000_55%,transparent)]">
@@ -207,10 +207,10 @@ const PoolSmellPageInner = () => {
       </div>
 
       <div className="relative z-10">
-        <Navbar />
+        <LandingHeader />
 
         {/* Hero */}
-        <section className="page-container max-w-3xl mx-auto px-4 sm:px-6 pt-32 pb-14 text-center">
+        <section className="page-container max-w-3xl mx-auto px-4 sm:px-6 pt-16 pb-14 text-center">
           <div className="inline-flex items-center gap-2 mb-5 rounded-full border border-white/10 bg-white/[0.04] backdrop-blur-[10px] px-3.5 py-1.5">
             <Wind className="w-3.5 h-3.5 text-brand-orange" />
             <span className="text-gray-300 font-semibold tracking-wide text-xs">Smell &amp; Irritation</span>

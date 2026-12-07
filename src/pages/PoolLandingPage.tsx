@@ -220,7 +220,7 @@ export const PoolLandingPage = () => {
   return (
     <LandingQuoteSheetProvider>
       <div className="landing-canvas force-static-motion min-h-screen bg-white font-sans text-sc-navy antialiased">
-        <LandingHeader quoteLabel="Get my free quote" strongPhone />
+        <LandingHeader />
         <main>
           <Hero />
           <LandingBelowFold />
