@@ -51,6 +51,8 @@ type PhoneReportProps = {
   reportPhoto?: React.ComponentProps<typeof HomeHeroPhone>['reportPhoto'];
   /** One fixed frame: the pool photo above the water chemistry. */
   still?: boolean;
+  /** No Total Chlorine row in the report's water chemistry (the homepage). */
+  hideTotalChlorine?: boolean;
 };
 
 const useBeforePaint = typeof window === 'undefined' ? useEffect : useLayoutEffect;
@@ -91,6 +93,7 @@ export const PhoneReport = ({
   phoneRef,
   reportPhoto = WATERFRONT_REPORT_PHOTO,
   still = false,
+  hideTotalChlorine = false,
 }: PhoneReportProps) => {
   const clock = useLiveClock();
   const [gmailScrolled, setGmailScrolled] = useState(false);
@@ -118,6 +121,7 @@ export const PhoneReport = ({
         address={address}
         shadow={shadow}
         glare={glare}
+        hideTotalChlorine={hideTotalChlorine}
       />
     </div>
   );

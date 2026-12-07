@@ -26,6 +26,14 @@ export const cities: City[] = [
   { slug: 'south-tampa',     name: 'South Tampa',     blurb: 'Hyde Park & Bayshore' },
 ];
 
+/**
+ * Where a city links in the header menus and the footer: its own page, or,
+ * for St. Petersburg, the homepage (which is its page). Undefined for a city
+ * with no page yet. The data keeps St. Petersburg without a `to`, so lists
+ * that treat it as the home base (the homepage's area pills) are unchanged.
+ */
+export const cityPath = (c: City): string | undefined => c.to ?? (c.slug === 'st-petersburg' ? '/' : undefined);
+
 const normalizePlace = (s: string) =>
   s.toLowerCase().replace(/\./g, '').replace(/^saint\b/, 'st').replace(/\s+/g, ' ').trim();
 

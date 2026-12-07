@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { SmartLink as Link } from '@/components/SmartLink';
 import { MapPin } from 'lucide-react';
 import { useQuoteSheet } from '@/components/QuoteSheet';
-import { cities } from '@/lib/cities';
+import { cities, cityPath } from '@/lib/cities';
 // Re-export so existing consumers `from '@/components/ServiceAreasMenu'` keep
 // compiling. New code should import from '@/lib/cities' directly.
 export { cities, type City } from '@/lib/cities';
@@ -78,11 +78,13 @@ export const ServiceAreasMenu = ({ tone = 'dark', onQuote }: HeaderMenuProps = {
                   </div>
                 </>
               );
-              // Cities with a dedicated page link to it; the rest render as
-              // non-interactive labels for now (no page yet — a dead link or a
-              // jump-to-anchor was worse than doing nothing).
-              return city.to ? (
-                <Link key={city.slug} to={city.to} className={cls} {...handlers}>
+              // Cities with a dedicated page link to it (St. Petersburg to the
+              // homepage); the rest render as non-interactive labels for now
+              // (no page yet — a dead link or a jump-to-anchor was worse than
+              // doing nothing).
+              const to = cityPath(city);
+              return to ? (
+                <Link key={city.slug} to={to} className={cls} {...handlers}>
                   {inner}
                 </Link>
               ) : (

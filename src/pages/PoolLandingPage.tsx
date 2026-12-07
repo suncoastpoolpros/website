@@ -98,18 +98,19 @@ const Hero = () => (
   <section className="relative bg-[#f5f9fd]">
     <Container className="grid items-center gap-12 pb-16 pt-10 sm:pt-14 lg:min-h-[calc(100dvh-64px)] lg:grid-cols-[minmax(0,1fr)_minmax(0,clamp(420px,calc(420px_+_(100vw_-_1024px)_*_0.8),496px))] lg:gap-x-[clamp(56px,calc(56px_+_(100vw_-_1024px)_*_0.34),88px)] lg:py-8 lg:portrait:min-h-0 lg:portrait:py-20">
       <div className="min-w-0">
-        {/* The spaces keep the words apart for crawlers and screen readers,
-            which read a <br> as nothing. The breaks are desktop's: on a
-            phone "pool service, one" doesn't fit a line at 40px. */}
-        <h1 className="text-[40px] font-semibold leading-[1.06] tracking-[-0.03em] text-[#243a55] lg:text-[48px] lg:leading-[1.07]">
-          St. Petersburg <br className="max-lg:hidden" />
-          pool service, one <br className="max-lg:hidden" />
-          flat monthly rate.
+        {/* Three lines at every width. The spaces keep the words apart for
+            crawlers and screen readers, which read a <br> as nothing. On
+            phones the size follows the screen (.hero-h1, 40px at most) so the
+            longest line, "Pool cleaning service", never wraps. */}
+        <h1 className="hero-h1 font-semibold leading-[1.06] tracking-[-0.03em] text-[#243a55] lg:text-[43px] lg:leading-[1.07] lg:tracking-[-1px]">
+          Pool cleaning service <br />
+          St. Petersburg, FL <br />
+          Flat monthly rate
         </h1>
 
         <p className="mt-4 text-pretty text-[17px] leading-[1.6] text-[rgba(36,58,85,0.78)] lg:mt-5 lg:max-w-[27rem] lg:text-[18px]">
-          Weekly pool cleaning and maintenance in St.{' '}Petersburg, FL, with every standard chemical included, GPS-verified
-          visits, and no contracts.
+          Weekly pool cleaning and maintenance in St.{' '}Petersburg, FL, with chemicals included, photo service reports,
+          and no contracts.
         </p>
 
         {/* #quote: the old homepage's form anchor, which outside links (the

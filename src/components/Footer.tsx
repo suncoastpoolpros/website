@@ -1,7 +1,7 @@
 import React from 'react';
 import { SmartLink as Link } from '@/components/SmartLink';
 import { Facebook, Phone, Mail, MapPin } from 'lucide-react';
-import { cities } from '@/lib/cities';
+import { cities, cityPath } from '@/lib/cities';
 import { pagedServices } from '@/lib/services';
 import {
   BUSINESS_NAME,
@@ -33,8 +33,11 @@ import {
  * lib/cities, so a new page appears here the moment it gets a `to`.
  */
 
-// Every city with a page, plus St. Petersburg as a label (the homepage is its page).
-const footerCities = cities.filter((c) => c.to || c.slug === 'st-petersburg');
+// Every city with a page, St. Petersburg linking to the homepage (its page).
+const footerCities = cities.flatMap((c) => {
+  const to = cityPath(c);
+  return to ? [{ slug: c.slug, name: c.name, to }] : [];
+});
 
 const companyLinks = [
   { label: 'How It Works', to: '/how-it-works/' },
@@ -137,13 +140,9 @@ export const Footer = () => {
             <ul className={list}>
               {footerCities.map((city) => (
                 <li key={city.slug}>
-                  {city.to ? (
-                    <Link to={city.to} className={linkClass}>
-                      {city.name}
-                    </Link>
-                  ) : (
-                    <span>{city.name}</span>
-                  )}
+                  <Link to={city.to} className={linkClass}>
+                    {city.name}
+                  </Link>
                 </li>
               ))}
               <li>

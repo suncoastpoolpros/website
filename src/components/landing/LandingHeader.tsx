@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { ArrowRight, ChevronDown, Clock, MessageSquare, Phone, X } from 'lucide-react';
 import { SmartLink as Link } from '@/components/SmartLink';
 import { AreasPanel, ServicesPanel } from '@/components/landing/LandingNavMenus';
-import { cities } from '@/lib/cities';
+import { cities, cityPath } from '@/lib/cities';
 import { HOURS_SHORT, PHONE_DISPLAY, PHONE_HREF, SMS_HREF } from '@/lib/contact';
 import { useScrollLock } from '@/lib/useScrollLock';
 import { useQuoteSheet } from '@/components/QuoteSheet';
@@ -362,8 +362,9 @@ export const LandingHeader = ({
                     <div className="overlay-accordion-in grid grid-cols-2 gap-x-4 pb-3">
                       {cities.map((city) => {
                         const cls = 'block truncate py-2 text-[15px] text-sc-navy/60 transition-colors hover:text-sc-navy';
-                        return city.to ? (
-                          <Link key={city.slug} to={city.to} onClick={closeMenu} className={cls}>
+                        const to = cityPath(city);
+                        return to ? (
+                          <Link key={city.slug} to={to} onClick={closeMenu} className={cls}>
                             {city.name}
                           </Link>
                         ) : (

@@ -195,7 +195,12 @@ const Hero = () => (
           <li>
             <GoogleRating />
           </li>
-          <li>Based in St. Petersburg</li>
+          <li>
+            Based in{' '}
+            <Link to="/" className="whitespace-nowrap underline decoration-current/30 decoration-1 underline-offset-[3px] transition-colors hover:text-sc-navy hover:decoration-sc-navy">
+              St. Petersburg
+            </Link>
+          </li>
           <li>No contract</li>
         </ul>
       </div>

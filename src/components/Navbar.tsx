@@ -12,7 +12,7 @@ import {
   Clock,
 } from 'lucide-react';
 import { ServiceAreasMenu } from '@/components/ServiceAreasMenu';
-import { cities } from '@/lib/cities';
+import { cities, cityPath } from '@/lib/cities';
 import { ServicesMenu } from '@/components/ServicesMenu';
 import { Container } from '@/components/Container';
 import { useQuoteSheet } from '@/components/QuoteSheet';
@@ -487,10 +487,11 @@ export const Navbar = ({ goldCta = false }: { goldCta?: boolean } = {}) => {
                       {cities.map((city) => {
                         const cityCls =
                           'block py-2 text-[15px] text-[#0a1628]/60 hover:text-[#0a1628] transition-colors truncate';
-                        return city.to ? (
+                        const to = cityPath(city);
+                        return to ? (
                           <Link
                             key={city.slug}
-                            to={city.to}
+                            to={to}
                             onClick={() => setIsOpen(false)}
                             className={cityCls}
                           >

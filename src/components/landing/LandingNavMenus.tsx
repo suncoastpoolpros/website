@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { SmartLink as Link } from '@/components/SmartLink';
-import { cities } from '@/lib/cities';
+import { cities, cityPath } from '@/lib/cities';
 import { pagedServices } from '@/lib/services';
 
 /*
@@ -14,6 +14,7 @@ import { pagedServices } from '@/lib/services';
 
 // Cities by region, in the order they read on the map. Names and pages come
 // from lib/cities, so a city that gets a page links here on its own.
+// St. Petersburg links to the homepage (cityPath).
 const AREA_GROUPS: [string, string[]][] = [
   ['St. Pete', ['st-petersburg', 'snell-isle', 'gulfport']],
   ['Gulf Beaches', ['st-pete-beach', 'treasure-island', 'belleair-beach']],
@@ -48,8 +49,9 @@ export const AreasPanel = ({ open, onQuote }: { open: boolean; onQuote: () => vo
           {slugs.map((slug) => {
             const city = cities.find((c) => c.slug === slug);
             if (!city) return null;
-            return city.to ? (
-              <Link key={slug} to={city.to} className={`${linkItemClass} px-2.5 py-[7px]`}>
+            const to = cityPath(city);
+            return to ? (
+              <Link key={slug} to={to} className={`${linkItemClass} px-2.5 py-[7px]`}>
                 {city.name}
                 <Arrow />
               </Link>

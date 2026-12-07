@@ -1587,8 +1587,8 @@ input[type="date"]::-webkit-date-and-time-value {
 
 /* ── Homepage service report (Report in LandingBelowFold.tsx) ────────────
    Near-black, with a faint blue light behind the phone. The four points are
-   tabs: the inactive ones dim to their titles, the active one shows its
-   description. Phones and tablets get four progress bars above the list,
+   tabs: the inactive ones dim slightly and show only their titles, the
+   active one shows its description. Phones and tablets get four progress bars above the list,
    the active one filling over its autoplay interval (3.6s, or 9s after a
    pick); paused bars hold still, and reduced motion shows them filled. */
 .report-bg {
@@ -1597,12 +1597,37 @@ input[type="date"]::-webkit-date-and-time-value {
     radial-gradient(900px 520px at 78% 18%, rgba(31, 127, 219, 0.16), rgba(31, 127, 219, 0) 62%),
     linear-gradient(180deg, #0a0d13 0%, #0f1520 100%);
 }
+/* The homepage's closing CTA card: the same near-black, its blue light
+   centred at the top. (.cta-depth, the navy box, stays on Careers and FAQ.) */
+.cta-dark {
+  background-color: #0a0d13;
+  background-image:
+    radial-gradient(900px 520px at 50% 0%, rgba(31, 127, 219, 0.16), rgba(31, 127, 219, 0) 62%),
+    linear-gradient(180deg, #0a0d13 0%, #0f1520 100%);
+  box-shadow: 0 30px 60px -30px rgba(20, 35, 55, 0.55);
+}
+/* The homepage hero h1 below 1024px: 40px, or less on a phone too narrow
+   for its longest line, "Pool cleaning service" (9.71em wide at this
+   tracking; 9.9 leaves a margin), so no line ever wraps. The 32px is the
+   phone gutter. Scoped below 1024px: this is unlayered, and lg:text-[43px]
+   takes over from there. */
+@media (max-width: 1023px) {
+  .hero-h1 {
+    font-size: clamp(28px, calc((100vw - 32px) / 9.9), 40px);
+  }
+}
+/* The pricing card's "$145 to $155" (5.94em wide): 46px, or the size that
+   fits the card (an @container) on small phones and two-column tablets. */
+.price-figure {
+  font-size: 46px;
+  font-size: min(46px, 100cqi / 6.05);
+}
 .rp-item {
-  opacity: 0.45;
+  opacity: 0.82;
   transition: opacity 0.35s ease;
 }
 .rp-item:hover {
-  opacity: 0.7;
+  opacity: 0.92;
 }
 .rp-item[aria-selected='true'] {
   opacity: 1;

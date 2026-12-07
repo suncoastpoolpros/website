@@ -318,6 +318,8 @@ type HomeHeroPhoneProps = {
   shadow?: 'dark' | 'light';
   /** A diagonal sheen across the screen (.phone-glare). */
   glare?: boolean;
+  /** Passed to ServiceReport: no Total Chlorine row. */
+  hideTotalChlorine?: boolean;
 };
 
 export const HomeHeroPhone = ({
@@ -331,6 +333,7 @@ export const HomeHeroPhone = ({
   address,
   shadow = 'dark',
   glare = false,
+  hideTotalChlorine = false,
 }: HomeHeroPhoneProps) => {
   const light = shadow === 'light';
   // This week's Thursday, at the hero report card's 9:42 AM.
@@ -590,6 +593,7 @@ export const HomeHeroPhone = ({
                         <ServiceReport
                           inline
                           customerAddress={address}
+                          hideTotalChlorine={hideTotalChlorine}
                           serviceDate={`${reportDate.long} · 9:42 AM`}
                           photo={reportPhoto ?? {
                             base: '/treasure-island-hero',
