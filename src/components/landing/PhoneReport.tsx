@@ -18,13 +18,13 @@ import { HomeHeroPhone, useLiveClock, type ReportImage } from '@/components/Hero
  *
  * `still`: no scrolling at all. The email holds one frame, the pool photo
  * moved up above the water chemistry (CSS: .report-still in index.css), and
- * is scrolled to it and kept there. Used by Clearwater. With `reportImage`
- * the frame is the top of the picture instead.
+ * is scrolled to it and kept there. Used by Clearwater.
  *
  * `reportImage` (the homepage): a picture of the report in place of the HTML
- * one. The phone is then NOT hidden as a whole: its chrome is aria-hidden
- * (HomeHeroPhone) and the picture's alt text describes the report. It still
- * takes no pointer, and holds nothing focusable.
+ * one, which the homepage scrolls through `scrollRef`. The phone is then NOT
+ * hidden as a whole: its chrome is aria-hidden (HomeHeroPhone) and the
+ * picture's alt text describes the report. It still takes no pointer, and
+ * holds nothing focusable.
  *
  * The handwritten note is off (these pages don't load that script font), and
  * the report shows the homepage's waterfront pool photo. No mobile `.jpg`
@@ -55,8 +55,7 @@ type PhoneReportProps = {
   /** The phone itself, for measuring it on screen. */
   phoneRef?: React.RefObject<HTMLDivElement | null>;
   reportPhoto?: React.ComponentProps<typeof HomeHeroPhone>['reportPhoto'];
-  /** One fixed frame: the pool photo above the water chemistry, or the top
-   *  of reportImage. */
+  /** One fixed frame: the pool photo above the water chemistry. */
   still?: boolean;
   /** A picture of the report in place of the HTML one. */
   reportImage?: ReportImage;
@@ -64,8 +63,7 @@ type PhoneReportProps = {
 
 const useBeforePaint = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
-// `still`: scroll the email to just above the photo (or to the top of the
-// report picture, whose own margin is the gap) and keep it there.
+// `still`: scroll the email to just above the photo and keep it there.
 // Re-measured once fonts load and on resize, since text above it can reflow.
 const STILL_ABOVE_PHOTO = 12;
 const useStillFrame = (bodyRef: React.RefObject<HTMLDivElement | null>, enabled: boolean) => {
@@ -73,13 +71,12 @@ const useStillFrame = (bodyRef: React.RefObject<HTMLDivElement | null>, enabled:
     const body = bodyRef.current;
     if (!enabled || !body) return;
     const pin = () => {
-      const image = body.querySelector('[data-report-image]');
-      const target = image ?? body.querySelector('.sr-photo-wrap');
-      if (!target) return;
+      const photo = body.querySelector('.sr-photo-wrap');
+      if (!photo) return;
       const box = body.getBoundingClientRect();
       const scale = box.height / body.offsetHeight || 1;
-      const y = (target.getBoundingClientRect().top - box.top) / scale + body.scrollTop;
-      body.scrollTop = Math.max(0, y - (image ? 0 : STILL_ABOVE_PHOTO));
+      const y = (photo.getBoundingClientRect().top - box.top) / scale + body.scrollTop;
+      body.scrollTop = Math.max(0, y - STILL_ABOVE_PHOTO);
     };
     pin();
     let live = true;

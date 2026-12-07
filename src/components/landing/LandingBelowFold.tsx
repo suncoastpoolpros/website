@@ -300,6 +300,81 @@ const REPORT_POINTS = [
 const AUTOPLAY_MS = 3600;
 const MANUAL_PAUSE_MS = 9000;
 
+// Where each point sits in the report picture, as a fraction of its rendered
+// height, in REPORT_POINTS order: the top (header and GPS Verify), Water
+// Chemistry, Chemicals Added, Photos. Each lands its heading just inside the
+// top of the phone's screen. Measured from pool-service-report-st-petersburg
+// .webp: if the picture changes, re-measure them.
+const REPORT_STOPS = [0, 0.175, 0.415, 0.69];
+const REPORT_GLIDE_MS = 500;
+
+const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+// Glides an element's scrollTop to `to`, eased. Returns a cancel function.
+const glideScroll = (el: HTMLElement, to: number, ms: number) => {
+  const from = el.scrollTop;
+  const t0 = performance.now();
+  let raf = 0;
+  const tick = (now: number) => {
+    const t = Math.min(1, (now - t0) / ms);
+    el.scrollTop = from + (to - from) * easeInOutCubic(t);
+    if (t < 1) raf = requestAnimationFrame(tick);
+  };
+  raf = requestAnimationFrame(tick);
+  return () => cancelAnimationFrame(raf);
+};
+
+// Scrolls the phone's report area (inside its own screen) to the active
+// point's stop: the picture's offset in the scrolled content plus the stop's
+// fraction of its rendered height, clamped to the most it can scroll. All
+// measured at run time, in the report area's own CSS pixels (the phone is
+// scaled). Nothing moves until the lazy picture has loaded; the first
+// placement is a jump, later ones glide (a jump with reduced motion). A resize
+// or rotation that moves the stop re-places it with a jump.
+const usePhoneScroll = (bodyRef: React.RefObject<HTMLDivElement | null>, step: number, reduced: boolean) => {
+  const placed = useRef(false);
+  useEffect(() => {
+    const body = bodyRef.current;
+    const img = body?.querySelector<HTMLImageElement>('[data-report-image]');
+    if (!body || !img) return;
+    let cancelGlide = () => {};
+    let last = -1;
+    const stopFor = () => {
+      const box = body.getBoundingClientRect();
+      const scale = box.height / body.offsetHeight || 1;
+      const imgTop = (img.getBoundingClientRect().top - box.top) / scale + body.scrollTop;
+      const max = body.scrollHeight - body.clientHeight;
+      return Math.round(Math.max(0, Math.min(max, imgTop + REPORT_STOPS[step] * img.offsetHeight)));
+    };
+    const place = (glide: boolean) => {
+      cancelGlide();
+      last = stopFor();
+      if (glide && !reduced) cancelGlide = glideScroll(body, last, REPORT_GLIDE_MS);
+      else body.scrollTop = last;
+      placed.current = true;
+    };
+    const loaded = () => img.complete && img.naturalWidth > 0;
+    const onLoad = () => place(false);
+    if (loaded()) place(placed.current);
+    else img.addEventListener('load', onLoad, { once: true });
+
+    const onResize = () => {
+      if (loaded() && placed.current && stopFor() !== last) place(false);
+    };
+    const ro = new ResizeObserver(onResize);
+    ro.observe(img);
+    window.addEventListener('resize', onResize);
+    window.addEventListener('orientationchange', onResize);
+    return () => {
+      cancelGlide();
+      img.removeEventListener('load', onLoad);
+      ro.disconnect();
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('orientationchange', onResize);
+    };
+  }, [bodyRef, step, reduced]);
+};
+
 const useMediaQuery = (query: string) => {
   // false until mounted, to match the prerendered HTML.
   const [matches, setMatches] = useState(false);
@@ -313,18 +388,21 @@ const useMediaQuery = (query: string) => {
   return matches;
 };
 
-// The phone holds one still frame of the report at every width: a picture of
-// the real report email (REPORT_IMAGE), pinned at its top (PhoneReport
-// `still`); nothing in it scrolls. The picture's alt text is the only thing in
-// the phone a screen reader announces.
+// The phone shows a picture of the real report email (REPORT_IMAGE) and
+// scrolls it, inside its own screen, to the active point (usePhoneScroll). The
+// picture's alt text is the only thing in the phone a screen reader announces.
 //
-// From 768px up, the four points are tabs: click, Enter or Space picks one and
-// opens its description. While at least 35% of the section is on screen they
-// advance on their own every 3.6s, looping; hovering the list or focusing a tab
-// holds them, and a pick holds them for 9s. No autoplay with reduced motion.
+// From 768px up, the four points are tabs: click, Enter or Space picks one,
+// opens its description and scrolls the phone to it. While at least 35% of the
+// section is on screen they advance on their own every 3.6s, looping; hovering
+// the list or focusing a tab holds them, and a pick holds them for 9s.
 // The section scrolls past like any other: nothing pins.
 //
-// Below 768px it's a plain list, every description showing.
+// Below 768px it's a plain list, every description showing, and the phone
+// advances through the four stops on its own every 3.6s while at least half
+// of it is on screen, pausing when it isn't.
+//
+// No autoplay with reduced motion, at any width.
 // The prerendered HTML is the tab version (no window at build time), so the
 // max-width:767px rules on .rp-* in index.css make it LOOK like the list until
 // hydration swaps the markup.
@@ -345,6 +423,11 @@ const Report = () => {
   const reduced = useMediaQuery('(prefers-reduced-motion: reduce)');
   const phone = useMediaQuery('(max-width: 767px)');
   const sectionRef = useRef<HTMLElement>(null);
+  const phoneBoxRef = useRef<HTMLDivElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const [phoneInView, setPhoneInView] = useState(false);
+
+  usePhoneScroll(bodyRef, step, reduced);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -354,7 +437,16 @@ const Report = () => {
     return () => io.disconnect();
   }, []);
 
-  const running = inView && !hovered && !focused && !reduced && !phone;
+  // Phones: the phone itself must be at least half on screen.
+  useEffect(() => {
+    const box = phoneBoxRef.current;
+    if (!box || !('IntersectionObserver' in window)) return;
+    const io = new IntersectionObserver(([e]) => setPhoneInView(e.intersectionRatio >= 0.5), { threshold: [0, 0.5, 1] });
+    io.observe(box);
+    return () => io.disconnect();
+  }, []);
+
+  const running = !reduced && (phone ? phoneInView : inView && !hovered && !focused);
   const holding = pick > 0;
   useEffect(() => {
     if (!running) return;
@@ -450,9 +542,9 @@ const Report = () => {
           )}
         </div>
         {/* Phones: the phone in a 300px box, centred. */}
-        <div className="mx-auto w-full max-w-[440px] max-md:flex max-md:items-center max-md:justify-center">
+        <div ref={phoneBoxRef} className="mx-auto w-full max-w-[440px] max-md:flex max-md:items-center max-md:justify-center">
           <div className="max-md:w-[300px] max-md:shrink-0">
-            <PhoneReport still reportImage={REPORT_IMAGE} />
+            <PhoneReport scrollRef={bodyRef} reportImage={REPORT_IMAGE} />
           </div>
         </div>
       </Container>
