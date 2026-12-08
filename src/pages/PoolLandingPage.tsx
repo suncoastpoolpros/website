@@ -39,31 +39,44 @@ const quietLink = 'underline-offset-[3px] hover:underline';
 // A waterfront pool and spa under palms (supplied by the owner). To replace
 // it, add files under NEW names (immutable image caching).
 //
-// Phones always get the 800px file: the frame is ~360px wide, so 800 is sharp
-// at any phone density (~107 KB) instead of pulling the 1120 on 3x screens.
-// Wider screens choose by density from `sizes`: 640 at 1x (75 KB), 1120 at 2x.
+// The photo is the page's LCP element. Every width is an AVIF (first choice)
+// and a WebP, made from the 1120px original at AVIF quality 50 / WebP 60 (the
+// phone's 720 is 59 / 69 KiB, about the old 800 WebP's fidelity at its size).
+// `sizes` is the slot's real width: the content width on phones (16px
+// gutters), 560px from there up to 1023px, then the desktop column
+// (420 to 496px, see the Hero grid). Phones choose from 480 to 800 only, so a
+// 3x screen tops out at the 800 and never pulls the 1120. The head preloads
+// the AVIF the phone or wider screen will pick (HERO_PRELOAD, built from the
+// same constants, so it can't drift from the <source>s).
 // visit-report-extras.js finds the img by data-hero-photo.
-const PHOTO_SIZES = '(min-width: 1024px) 496px, 560px';
+const heroSrcSet = (ext: 'avif' | 'webp', widths: number[]) =>
+  widths.map((w) => `/pool-waterfront-hero-${w}.${ext} ${w}w`).join(', ');
+const PHONE_WIDTHS = [480, 640, 720, 800];
+const WIDE_WIDTHS = [640, 1120];
+const PHONE_MEDIA = '(max-width: 767px)';
+const WIDE_MEDIA = '(min-width: 768px)';
+const PHONE_SIZES = '(min-width: 592px) 560px, calc(100vw - 32px)';
+const WIDE_SIZES = '(min-width: 1120px) 496px, (min-width: 1024px) calc(420px + (100vw - 1024px) * 0.8), 560px';
+const HERO_PRELOAD = [
+  { srcSet: heroSrcSet('avif', PHONE_WIDTHS), sizes: PHONE_SIZES, media: PHONE_MEDIA, type: 'image/avif' },
+  { srcSet: heroSrcSet('avif', WIDE_WIDTHS), sizes: WIDE_SIZES, media: WIDE_MEDIA, type: 'image/avif' },
+];
 
 const HeroPhoto = () => (
   <div className="relative mx-auto h-[450px] w-full min-w-0 max-w-[560px] overflow-hidden rounded-[12px] bg-sc-sky/20 shadow-[0_1px_2px_rgba(16,24,40,0.06),0_16px_40px_-16px_rgba(16,24,40,0.22)] lg:h-[520px] lg:max-w-none">
     <picture>
-      <source media="(max-width: 767px)" type="image/webp" srcSet="/pool-waterfront-800.webp" />
-      <source media="(max-width: 767px)" srcSet="/pool-waterfront-800.jpg" />
-      <source
-        type="image/webp"
-        sizes={PHOTO_SIZES}
-        srcSet="/pool-waterfront-640.webp 640w, /pool-waterfront-1120.webp 1120w"
-      />
+      {HERO_PRELOAD.map(({ srcSet, sizes, media, type }) => (
+        <source key={media} media={media} type={type} srcSet={srcSet} sizes={sizes} />
+      ))}
+      <source media={PHONE_MEDIA} type="image/webp" srcSet={heroSrcSet('webp', PHONE_WIDTHS)} sizes={PHONE_SIZES} />
       <img
-        src="/pool-waterfront-1120.jpg"
-        srcSet="/pool-waterfront-640.jpg 640w, /pool-waterfront-1120.jpg 1120w"
-        sizes={PHOTO_SIZES}
+        src="/pool-waterfront-hero-1120.webp"
+        srcSet={heroSrcSet('webp', WIDE_WIDTHS)}
+        sizes={WIDE_SIZES}
         alt="A sparkling blue backyard pool and spa on the water, framed by palm trees"
         width={1120}
         height={1400}
         fetchPriority="high"
-        decoding="async"
         data-hero-photo=""
         data-quote-image="/pool-waterfront-1120.webp"
         className="absolute inset-0 h-full w-full object-cover [filter:brightness(1.04)_saturate(1.16)]"
@@ -125,7 +138,7 @@ const Hero = () => (
             />
           </div>
           <div className="hidden lg:block">
-            <p className="text-[13px] leading-snug text-[rgba(36,58,85,0.62)]">
+            <p className="text-[13px] leading-snug text-[rgba(36,58,85,0.72)]">
               or{' '}
               <a href={PHONE_HREF} className={quietLink}>
                 call
@@ -211,6 +224,7 @@ export const PoolLandingPage = () => {
     canonicalPath: '/',
     // The sitewide share image, with the homepage's own alt (no dash).
     ogImageAlt: 'Suncoast Pool Pros: Flat-Rate Weekly Pool Service',
+    imagePreload: HERO_PRELOAD,
     fontPreload: [FONTS.geist, FONTS.montserrat],
     jsonLd: LANDING_SCHEMA,
   });

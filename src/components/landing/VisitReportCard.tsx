@@ -91,12 +91,12 @@ export const VisitReportCard = memo(() => {
                 <img src="/circle-icon.svg" alt="" width={30} height={30} className="h-[30px] w-[30px]" />
                 <div>
                   <p className="grid text-[14px] font-semibold leading-tight tracking-[-0.01em]">
-                    <span aria-hidden="true" className="rs-progress col-start-1 row-start-1 text-sc-navy/60">
+                    <span aria-hidden="true" className="rs-progress col-start-1 row-start-1 text-sc-navy/[0.72]">
                       Visit in progress…
                     </span>
                     <span className="rs-complete col-start-1 row-start-1 text-[#1c2f47]">Visit complete</span>
                   </p>
-                  <p className="mt-px text-[11.5px] leading-tight text-[rgba(36,58,85,0.55)]">Thu, 9:42 AM · Serviced by Alex</p>
+                  <p className="mt-px text-[11.5px] leading-tight text-[rgba(36,58,85,0.72)]">Thu, 9:42 AM · Serviced by Alex</p>
                 </div>
               </div>
               <span className="rs-badge grid h-5 w-5 shrink-0 place-items-center rounded-full bg-emerald-500 text-white">
@@ -110,7 +110,7 @@ export const VisitReportCard = memo(() => {
               <div className="mt-[13px] grid grid-cols-4 border-t border-[rgba(36,58,85,0.09)]">
                 {READINGS.map((r) => (
                   <div key={r.label} className="min-w-0 py-[11px]">
-                    <p className="truncate text-[10.5px] font-medium leading-tight text-[rgba(36,58,85,0.52)]">{r.label}</p>
+                    <p className="truncate text-[10.5px] font-medium leading-tight text-[rgba(36,58,85,0.72)]">{r.label}</p>
                     <p className="mt-[3px] grid text-[17px] font-semibold leading-[1.1] tracking-[-0.02em] tabular-nums text-[#1c2f47]">
                       <span aria-hidden="true" className="rs-dash col-start-1 row-start-1">
                         –
@@ -122,13 +122,13 @@ export const VisitReportCard = memo(() => {
                   </div>
                 ))}
               </div>
-              <p className="rs-lsi border-t border-[rgba(36,58,85,0.09)] pt-2.5 text-[11.5px] leading-tight text-[rgba(36,58,85,0.6)]">
+              <p className="rs-lsi border-t border-[rgba(36,58,85,0.09)] pt-2.5 text-[11.5px] leading-tight text-[rgba(36,58,85,0.72)]">
                 <span className="font-semibold text-emerald-500">Water balanced</span>
                 <span className="tabular-nums"> · LSI −0.03</span>
               </p>
               <div className="rs-added mt-[7px] flex items-center justify-between gap-2 text-[11.5px] leading-tight">
                 <p className="min-w-0 truncate font-medium">
-                  <span className="text-[rgba(36,58,85,0.52)]">Added</span>{' '}
+                  <span className="text-[rgba(36,58,85,0.72)]">Added</span>{' '}
                   <span className="text-[#1c2f47]">
                     <span className="diagonal-fractions">1/2</span> scoop sodium bicarbonate
                   </span>
@@ -140,7 +140,7 @@ export const VisitReportCard = memo(() => {
             </div>
           </div>
 
-          <p className="rs-footer flex items-center gap-2 whitespace-nowrap border-t border-[rgba(36,58,85,0.09)] bg-white/35 px-4 py-[9px] text-[11.5px] text-[rgba(36,58,85,0.6)]">
+          <p className="rs-footer flex items-center gap-2 whitespace-nowrap border-t border-[rgba(36,58,85,0.09)] bg-white/35 px-4 py-[9px] text-[11.5px] text-[rgba(36,58,85,0.72)]">
             <Mail className="h-3.5 w-3.5 shrink-0 text-sc-blue" strokeWidth={2.25} />
             Sent to you before we leave your driveway
           </p>

@@ -180,7 +180,7 @@ const rowBorder = 'border border-[rgba(36,58,85,0.12)] bg-white shadow-[0_1px_2p
 const featuredCard =
   'rounded-[12px] border border-[#1f7fdb] bg-[rgba(31,127,219,0.045)] shadow-[0_0_0_1px_#1f7fdb,0_1px_2px_rgba(16,24,40,0.04)]';
 const greyPanel = 'rounded-[12px] border border-[rgba(36,58,85,0.08)] bg-[#f7f9fc]';
-const panelLabel = 'text-[13px] font-semibold text-[rgba(36,58,85,0.58)]';
+const panelLabel = 'text-[13px] font-semibold text-[rgba(36,58,85,0.72)]';
 const numberCls = 'text-[24px] font-semibold tracking-[-0.015em] tabular-nums text-[#1c2f47]';
 const smallButton = `inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[10px] border border-[rgba(36,58,85,0.16)] bg-white px-[14px] text-[13.5px] font-semibold text-[#243a55] transition-colors hover:border-[rgba(36,58,85,0.3)] ${focusRing}`;
 const inputBase =
@@ -444,7 +444,7 @@ export const QuotePopup = ({
     <span aria-hidden="true" className={`inline-block h-2 w-2 shrink-0 rounded-full ${open ? 'bg-[#22a35a] shadow-[0_0_0_3px_rgba(34,163,90,0.15)]' : 'bg-[#a3acb8]'}`} />
   );
 
-  const aside = 'shrink-0 text-[13px] tabular-nums text-[rgba(36,58,85,0.55)]';
+  const aside = 'shrink-0 text-[13px] tabular-nums text-[rgba(36,58,85,0.72)]';
 
   const methodRow = (method: 'form' | 'text' | 'call', Icon: typeof Phone, title: string, right: React.ReactNode, featured = false) => (
     <button
@@ -522,7 +522,7 @@ export const QuotePopup = ({
               } ${focusRing} ${on ? featuredCard : `${rowBorder} hover:border-[rgba(36,58,85,0.24)]`}`}
             >
               <span className="block text-[16.5px] font-semibold leading-tight text-[#243a55]">{title}</span>
-              {hint && <span className="mt-0.5 block text-[13px] leading-snug text-[rgba(36,58,85,0.66)]">{hint}</span>}
+              {hint && <span className="mt-0.5 block text-[13px] leading-snug text-[rgba(36,58,85,0.72)]">{hint}</span>}
               {on && (
                 <span aria-hidden="true" className="absolute right-[18px] top-1/2 grid h-[18px] w-[18px] -translate-y-1/2 place-items-center rounded-full bg-[#1f7fdb] text-white">
                   <Check className="h-3 w-3" strokeWidth={3} />
@@ -547,7 +547,7 @@ export const QuotePopup = ({
         setErrors({});
       }}
       className={`flex h-9 flex-1 items-center justify-center gap-2 rounded-[9px] text-[14.5px] font-semibold transition ${focusRing} ${
-        sendBy === value ? 'bg-white text-sc-navy shadow-[0_1px_2px_rgba(36,58,85,0.12),0_4px_10px_-4px_rgba(36,58,85,0.18)]' : 'text-sc-navy/60 hover:text-sc-navy'
+        sendBy === value ? 'bg-white text-sc-navy shadow-[0_1px_2px_rgba(36,58,85,0.12),0_4px_10px_-4px_rgba(36,58,85,0.18)]' : 'text-sc-navy/[0.72] hover:text-sc-navy'
       }`}
     >
       <Icon className="h-4 w-4" strokeWidth={1.75} />

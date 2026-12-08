@@ -117,7 +117,7 @@ const TreasureIslandHero = () => (
           ))}
         </ul>
 
-        <p className="mt-6 text-[12.5px] text-sc-navy/55">
+        <p className="mt-6 text-[12.5px] text-sc-navy/[0.72]">
           <span className="font-semibold uppercase tracking-[0.12em] text-sc-blue">Serving</span>{' '}
           {/* Madeira Beach leads this line only. NEIGHBORHOODS also feeds the
               schema's areaServed as Treasure Island places, which it is not. */}

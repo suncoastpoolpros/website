@@ -31,6 +31,13 @@ type PageMeta = {
   /** Per-page LCP hero to preload (server-injected). Lets each route preload
    *  its own hero rather than the global default in index.html. */
   heroPreload?: { mobile: string; tablet?: string; desktop: string; wide?: string };
+  /** Responsive preloads for an <img>/<picture> LCP hero (heroPreload is for
+   *  CSS backgrounds). Each becomes <link rel="preload" as="image"
+   *  fetchpriority="high" imagesrcset imagesizes [media] [type]> at the top of
+   *  the prerendered head. Its srcset, sizes, media and type must be exactly
+   *  the <source> the browser picks, or it downloads two files: build both
+   *  from the same constants. */
+  imagePreload?: Array<{ srcSet: string; sizes: string; media?: string; type?: string }>;
   /** Per-page above-the-fold font files to preload, so each route preloads only
    *  the weights it actually paints. A string preloads unconditionally; use
    *  `{ href, media }` to scope a font to a viewport (e.g. a desktop-only
@@ -55,7 +62,7 @@ type PageMeta = {
  *  Weight-specific preloading is therefore meaningless now — a page either
  *  paints the family above the fold or it doesn't. */
 const GEIST = '/fonts/geist-var.woff2';
-const MONTSERRAT = '/fonts/montserrat-var.woff2';
+const MONTSERRAT = '/fonts/montserrat-wordmark-700.woff2';
 
 export const FONTS = {
   geist: GEIST,
@@ -120,7 +127,7 @@ export function usePageMeta(metaOrTitle: PageMeta | string, maybeDesc?: string) 
       ? { title: metaOrTitle, description: maybeDesc ?? '' }
       : metaOrTitle;
 
-  const { title, description, canonicalPath, heroPreload, fontPreload, noindex, jsonLd, ogImage, ogImageAlt } =
+  const { title, description, canonicalPath, heroPreload, imagePreload, fontPreload, noindex, jsonLd, ogImage, ogImageAlt } =
     meta;
   const canonicalUrl = `${SITE_ORIGIN}${canonicalPath ?? '/'}`;
 
@@ -133,6 +140,7 @@ export function usePageMeta(metaOrTitle: PageMeta | string, maybeDesc?: string) 
       description,
       canonicalUrl,
       heroPreload,
+      imagePreload,
       fontPreload,
       noindex,
       jsonLd,

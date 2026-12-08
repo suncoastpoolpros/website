@@ -27,6 +27,13 @@ export type SsrMeta = {
     desktop: string;
     wide?: string;
   };
+  /** Responsive preloads for an <img>/<picture> LCP hero (heroPreload is for
+   *  CSS backgrounds). Each becomes <link rel="preload" as="image"
+   *  fetchpriority="high" imagesrcset imagesizes [media] [type]> at the top of
+   *  the prerendered head. Its srcset, sizes, media and type must be exactly
+   *  the <source> the browser picks, or it downloads two files: build both
+   *  from the same constants. */
+  imagePreload?: Array<{ srcSet: string; sizes: string; media?: string; type?: string }>;
   /** Per-page above-the-fold font files to preload. Each route preloads only the
    *  weights it paints above the fold. A string preloads unconditionally; an
    *  `{ href, media }` entry scopes it to a viewport (e.g. desktop-only fonts). */

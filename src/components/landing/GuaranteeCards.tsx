@@ -62,7 +62,7 @@ export const GuaranteeCards = ({
         <h3 className="mt-4 text-[18px] font-semibold tracking-[-0.02em] text-[#243a55]">{title}</h3>
         <p className="mt-2 text-[15px] leading-[1.6] text-[rgba(36,58,85,0.74)]">{bodies[id] ?? body}</p>
         <p className="mt-auto pt-5">
-          <span className="block border-t border-[rgba(36,58,85,0.1)] pt-4 text-[13px] leading-[1.5] text-[rgba(36,58,85,0.56)]">
+          <span className="block border-t border-[rgba(36,58,85,0.1)] pt-4 text-[13px] leading-[1.5] text-[rgba(36,58,85,0.72)]">
             {fine}
           </span>
         </p>

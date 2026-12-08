@@ -121,8 +121,8 @@ export const ShortQuoteForm = ({
         )}
       </button>
 
-      {footnote && <p className="mt-4 text-center text-[13px] leading-[1.5] text-sc-navy/60">{footnote}</p>}
-      <p className="mt-2 text-center text-[11.5px] leading-[1.5] text-sc-navy/55">
+      {footnote && <p className="mt-4 text-center text-[13px] leading-[1.5] text-sc-navy/[0.72]">{footnote}</p>}
+      <p className="mt-2 text-center text-[11.5px] leading-[1.5] text-sc-navy/[0.72]">
         By submitting, you agree to get texts about your request from Suncoast Pool Pros. Msg &amp; data rates may
         apply. Reply STOP to opt out.
       </p>

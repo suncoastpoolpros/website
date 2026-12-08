@@ -150,7 +150,7 @@ const FaqPageInner = () => {
             <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[256px_1fr] lg:gap-12">
               {/* LEFT — category tabs */}
               <aside className="lg:sticky lg:top-24">
-                <p className="mb-3 hidden px-3 text-[11.5px] font-semibold uppercase tracking-[0.16em] text-sc-navy/55 lg:block">
+                <p className="mb-3 hidden px-3 text-[11.5px] font-semibold uppercase tracking-[0.16em] text-sc-navy/[0.72] lg:block">
                   Browse by topic
                 </p>
                 {/* Horizontal scroll on mobile, vertical stack on desktop */}
@@ -184,7 +184,7 @@ const FaqPageInner = () => {
                         <span className="whitespace-nowrap lg:flex-1 lg:whitespace-normal lg:text-left">{cat}</span>
                         <span
                           className={`hidden shrink-0 text-[12px] tabular-nums transition-colors duration-150 lg:block ${
-                            active ? 'font-semibold text-sc-blue' : 'text-sc-navy/40 group-hover:text-sc-navy/60'
+                            active ? 'font-semibold text-sc-blue' : 'text-sc-navy/[0.72] group-hover:text-sc-navy'
                           }`}
                         >
                           {CATEGORY_COUNTS[cat]}
@@ -201,7 +201,7 @@ const FaqPageInner = () => {
                   <h2 className="text-[22px] font-[650] tracking-[-0.025em] text-sc-navy sm:text-[26px]">
                     {query.trim() ? 'Search results' : filter}
                   </h2>
-                  <span className="shrink-0 text-[12px] uppercase tabular-nums tracking-[0.12em] text-sc-navy/50">
+                  <span className="shrink-0 text-[12px] uppercase tabular-nums tracking-[0.12em] text-sc-navy/[0.72]">
                     {shownCount} {shownCount === 1 ? 'question' : 'questions'}
                   </span>
                 </div>

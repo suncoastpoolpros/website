@@ -191,7 +191,7 @@ const RentalGaps = () => (
               </p>
             ))}
             <div className="mt-6 rounded-[14px] bg-sc-mist p-5">
-              <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-sc-navy/60">{g.listTitle}</p>
+              <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-sc-navy/[0.72]">{g.listTitle}</p>
               <ul className="mt-3 grid gap-2">
                 {g.list.map((item) => (
                   <li key={item} className="flex items-start gap-2.5 text-[14.5px] leading-snug text-sc-navy/85">
@@ -331,7 +331,7 @@ const WhatGoesWrong = () => (
         {PAIRS.map((p) => (
           <li key={p.failure} className={`${card} grid overflow-hidden min-[860px]:grid-cols-2`}>
             <div className="border-b border-sc-navy/[0.08] bg-sc-mist/60 p-6 sm:p-7 min-[860px]:border-b-0 min-[860px]:border-r">
-              <p className="flex items-center gap-2 text-[11.5px] font-semibold uppercase tracking-[0.14em] text-sc-navy/50">
+              <p className="flex items-center gap-2 text-[11.5px] font-semibold uppercase tracking-[0.14em] text-sc-navy/[0.72]">
                 <XCircle aria-hidden="true" className="h-4 w-4" />
                 What usually happens
               </p>

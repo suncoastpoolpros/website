@@ -70,7 +70,7 @@ export type ServiceLandingConfig = {
 
 const sectionY = 'py-[76px] lg:py-28';
 const h2 = 'text-balance text-[26px] font-semibold leading-[1.15] tracking-[-0.02em] text-sc-navy md:text-[30px]';
-const sub = 'mt-2.5 max-w-[40rem] text-pretty text-[16px] leading-[1.55] text-[rgba(36,58,85,0.66)] md:text-[17px]';
+const sub = 'mt-2.5 max-w-[40rem] text-pretty text-[16px] leading-[1.55] text-[rgba(36,58,85,0.72)] md:text-[17px]';
 const card = 'rounded-[12px] border border-[rgba(36,58,85,0.1)] bg-white shadow-[0_1px_2px_rgba(16,24,40,0.03)]';
 const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1f7fdb]';
 const fieldLabel = 'mb-1.5 mt-4 block text-[12px] font-semibold text-sc-muted';
@@ -89,7 +89,7 @@ const Hero = ({ c }: { c: ServiceLandingConfig }) => (
   <section className="bg-[#f5f9fd]">
     <Container className="grid items-center gap-10 pb-16 pt-8 sm:pt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,420px)] lg:gap-16 lg:pb-24 lg:pt-14">
       <div className="min-w-0">
-        <nav aria-label="Breadcrumb" className="text-[13px] text-sc-navy/60">
+        <nav aria-label="Breadcrumb" className="text-[13px] text-sc-navy/[0.72]">
           <ol className="flex flex-wrap items-center gap-1">
             <li>
               <Link to="/" className="hover:text-sc-navy hover:underline">

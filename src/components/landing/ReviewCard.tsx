@@ -25,7 +25,7 @@ const card = (review: Review, open: string, close: string, pull = false) => (
     <blockquote className={pull ? PULL_QUOTE : QUOTE}>{open}{review.quote}{close}</blockquote>
     <p className="mt-auto pt-5 text-[13.5px]">
       <span className="font-semibold text-sc-navy">{review.name}</span>
-      <span className="text-sc-navy/[0.66]"> · Google review</span>
+      <span className="text-sc-navy/[0.72]"> · Google review</span>
     </p>
   </li>
 );

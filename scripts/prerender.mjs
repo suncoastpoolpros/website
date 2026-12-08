@@ -110,6 +110,23 @@ function injectHead(html, meta) {
     out = out.replace('</head>', () => `  ${imgPreloads.join('\n    ')}\n  </head>`);
   }
 
+  // Responsive preloads for an <img>/<picture> hero (usePageMeta imagePreload).
+  // Each mirrors one <source>: same srcset, sizes, media and type, so the
+  // browser preloads exactly the file it then paints. hoistEarly() moves them
+  // to the top of the head.
+  if (meta.imagePreload && meta.imagePreload.length) {
+    const tags = meta.imagePreload.map(({ srcSet, sizes, media, type }) => {
+      const attrs = [
+        `imagesrcset="${escapeHtml(srcSet)}"`,
+        `imagesizes="${escapeHtml(sizes)}"`,
+        media ? `media="${escapeHtml(media)}"` : '',
+        type ? `type="${escapeHtml(type)}"` : '',
+      ].filter(Boolean);
+      return `<link rel="preload" as="image" fetchpriority="high" ${attrs.join(' ')} />`;
+    });
+    out = out.replace('</head>', () => `  ${tags.join('\n    ')}\n  </head>`);
+  }
+
   // Per-page font preload. The template ships a default set; if this page
   // declares its own above-the-fold fonts, swap them so the route preloads only
   // the weights it actually paints (and not ones it doesn't, e.g. Caveat off the
@@ -441,6 +458,111 @@ async function boostQuotePage(html, quotePrefetchScript) {
   return out;
 }
 
+/**
+ * Each route's own JavaScript, from the build's chunk map.
+ *
+ * Routes are lazy (CLAUDE.md, non-negotiable 2), so without help the browser
+ * learns a page's chunk only after the main script has downloaded and run, and
+ * the chunks THAT chunk imports one step later still: HTML, then index.js,
+ * then the route and its ~15 small dependencies. main.tsx won't hydrate until
+ * the route chunk is in, so that chain was the time to interactive. Naming the
+ * route chunk and everything it statically imports in the page's own head lets
+ * them all download alongside index.js. Only the route's OWN code: this is not
+ * the "prefetch other pages" pattern CLAUDE.md warns against.
+ *
+ * dist/.vite/chunk-map.json (the chunkMap plugin in vite.config.ts) says which
+ * chunk holds each source module and what each chunk imports. The route ->
+ * page module table is read from src/App.tsx (ROUTE_COMPONENTS and its
+ * lazyRoute imports), so a new page needs nothing here. A route it can't
+ * resolve just goes without, with a warning.
+ */
+async function loadRouteChunks() {
+  let map;
+  try {
+    map = JSON.parse(await fs.readFile(path.join(CLIENT_DIST, '.vite', 'chunk-map.json'), 'utf8'));
+  } catch {
+    console.warn('⚠ No dist/.vite/chunk-map.json (chunkMap in vite.config.ts): routes get no chunk preloads.');
+    return { chunksFor: () => [], featureChunks: [] };
+  }
+  const app = await fs.readFile(path.join(ROOT, 'src', 'App.tsx'), 'utf8');
+  const modules = new Map();
+  for (const m of app.matchAll(/const (\w+) = lazyRoute\(\(\) => import\('@\/([\w/.-]+)'\)/g)) {
+    modules.set(m[1], `src/${m[2]}.tsx`);
+  }
+  const table = app.slice(app.indexOf('export const ROUTE_COMPONENTS'));
+  const routes = new Map();
+  for (const m of table.slice(0, table.indexOf('};')).matchAll(/'([^']+)':\s*(\w+)/g)) {
+    if (modules.has(m[2])) routes.set(m[1], modules.get(m[2]));
+  }
+  // A chunk and every chunk it statically imports, depth first.
+  const walk = (file, seen = new Set()) => {
+    if (!file || seen.has(file) || !map.chunks[file]) return [];
+    seen.add(file);
+    return [`assets/${path.basename(file)}`, ...map.chunks[file].flatMap((f) => walk(f, seen))];
+  };
+  const chunksFor = (route) => {
+    const source = routes.get(route === '/' ? '/' : route.replace(/\/$/, ''));
+    if (!source) return [];
+    const chunk = map.modules[source];
+    if (!chunk) {
+      console.warn(`  ⚠ ${route}: ${source} is in no chunk of this build; no chunk preloads.`);
+      return [];
+    }
+    return walk(chunk);
+  };
+  // Motion's animation features load on demand (main.tsx). A page whose
+  // prerendered HTML has elements Motion hides until it animates them names
+  // the features chunk too, so on desktop its entrance animations start as
+  // soon as the page hydrates; pages without (the homepage) leave it out of
+  // their first load entirely.
+  const featureChunks = walk(map.modules['src/lib/motionFeatures.ts']);
+  if (!featureChunks.length) console.warn('⚠ Motion features chunk not found in the chunk map.');
+  return { chunksFor, featureChunks };
+}
+
+// An element Motion renders hidden, to animate in: its server render puts the
+// `initial` values inline, and every one of the site's starts from opacity 0.
+const MOTION_HIDDEN = /<body[\s\S]*style="[^"]*opacity:0[;"]/;
+
+/**
+ * Put the preloads first in the head, straight after the viewport tag.
+ *
+ * The inlined stylesheet is ~270 KB (~37 KB brotli) and sits above the font
+ * preloads, React's logo-mark preloads and the hero's, so the browser only
+ * found them once that much had arrived. Here they go first, with the route's
+ * own chunk preloads: the hero image (the LCP element) first, then the fonts,
+ * the other images, then the scripts. The same move boostQuotePage() makes for
+ * the quote page, which keeps its own.
+ *
+ * AFTER the viewport tag, not the charset: a preload's `media` is evaluated
+ * when the tag is seen, and before the viewport tag a phone still has the
+ * default 980px layout width, so a phone took the desktop hero's
+ * `(min-width: 768px)` preload too and downloaded both images.
+ */
+function hoistEarly(html, chunkFiles) {
+  const hero = [];
+  const fonts = [];
+  const images = [];
+  let out = html.replace(/\s*<link rel="preload" as="(font|image)"[^>]*\/?>/g, (tag, as) => {
+    const t = tag.trim();
+    if (as === 'font') fonts.push(t);
+    else if (t.includes('fetchpriority="high"')) hero.push(t);
+    else images.push(t);
+    return '';
+  });
+  const scripts = [...new Set(chunkFiles)]
+    .filter((f) => !out.includes(`/${f}"`))
+    .map((f) => `<link rel="modulepreload" crossorigin href="/${f}">`);
+  const early = [...hero, ...fonts, ...images, ...scripts];
+  if (!early.length) return out;
+  const viewport = /<meta name="viewport"[^>]*>/i;
+  if (!viewport.test(out)) {
+    console.warn('⚠ No viewport tag in the template: preloads left where they were.');
+    return html;
+  }
+  return out.replace(viewport, (tag) => `${tag}\n    ${early.join('\n    ')}`);
+}
+
 async function run() {
   const template = await fs.readFile(TEMPLATE, 'utf8');
   // Bun-style file URL import for the SSR bundle so Node ESM resolves correctly.
@@ -458,6 +580,8 @@ async function run() {
   } else {
     console.warn('⚠ No stylesheet <link> found in template — skipping CSS inline.');
   }
+
+  const { chunksFor, featureChunks } = await loadRouteChunks();
 
   let count = 0;
   const sitemapEntries = [];
@@ -477,6 +601,7 @@ async function run() {
     html = injectBody(html, body);
     if (cssText) html = inlineCss(html, cssHref, cssText);
     if (route === QUOTE_ROUTE) html = await boostQuotePage(html, quotePrefetchScript);
+    else html = hoistEarly(html, [...chunksFor(route), ...(MOTION_HIDDEN.test(html) ? featureChunks : [])]);
 
     const outDir = route === '/'
       ? CLIENT_DIST
@@ -507,6 +632,7 @@ async function run() {
     html = html.replace(/\s*<link rel="canonical"[^>]*\/?>/, '');
     html = injectBody(html, body);
     if (cssText) html = inlineCss(html, cssHref, cssText);
+    html = hoistEarly(html, []);
     const outFile = path.join(CLIENT_DIST, '404.html');
     await fs.writeFile(outFile, html);
     console.log(`✓ 404 → ${path.relative(ROOT, outFile)} (${html.length} bytes)`);
@@ -517,8 +643,9 @@ async function run() {
   // Strip build-only assets that Vite copies straight out of public/. These are
   // never referenced by any CSS, HTML or preload — public/fonts/_orig holds the
   // UNSUBSET originals kept purely as the source for scripts/subset-fonts.mjs —
-  // so shipping them just pushes dead weight to the edge on every deploy.
-  for (const dead of ['fonts/_orig']) {
+  // so shipping them just pushes dead weight to the edge on every deploy. The
+  // chunk map (.vite/) was only for loadRouteChunks().
+  for (const dead of ['fonts/_orig', '.vite']) {
     const target = path.join(CLIENT_DIST, dead);
     try {
       await fs.rm(target, { recursive: true, force: true });

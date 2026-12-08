@@ -344,7 +344,7 @@ const WeeklyVisit = () => (
       >
         <span className="min-w-0">
           <span className="block text-[16px] font-bold text-sc-navy">Need your pool volume for dosing?</span>
-          <span className="mt-0.5 block text-[15px] text-sc-navy/70">
+          <span className="mt-0.5 block text-[15px] text-sc-navy/[0.72]">
             Free calculator for any pool shape. No email needed.
           </span>
         </span>

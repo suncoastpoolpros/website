@@ -26,46 +26,56 @@
    Replaced Inter site-wide (Nov 2026); inter-var.woff2 stays on disk for any
    still-cached HTML that preloads it. */
 @font-face { font-family: 'Geist'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('/fonts/geist-var.woff2') format('woff2'); }
-@font-face { font-family: 'Montserrat'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('/fonts/montserrat-var.woff2') format('woff2'); }
+/* Montserrat draws only the SUNCOAST POOL PROS wordmark, always bold, so it
+   ships as a static 700 instance cut to letters, digits and a little
+   punctuation (7.6 KB, from montserrat-var.woff2's 32 KB). montserrat-var
+   stays on disk for any still-cached HTML that preloads it. */
+@font-face { font-family: 'Montserrat'; font-style: normal; font-weight: 700; font-display: swap; src: url('/fonts/montserrat-wordmark-700.woff2') format('woff2'); }
 @font-face { font-family: 'Caveat'; font-style: normal; font-weight: 400 700; font-display: swap; src: url('/fonts/caveat-700.woff2') format('woff2'); }
 
-/* Size-adjusted fallbacks. The LCP element on the homepage is the orange
-   "One Flat Rate" headline (Montserrat 900) — with plain font-display:swap it
-   paints in a default system font whose metrics differ from Montserrat, so the
-   real webfont swap causes a visible reflow/CLS and the headline's "final"
-   paint waits on the woff2. These fallbacks render local system fonts
-   pre-scaled (size-adjust / ascent / descent overrides) to match Montserrat's
-   and Inter's box, so the first paint is already near-pixel-identical and the
-   webfont swap is nearly invisible. Overrides computed against the subset
-   woff2 metrics; tweak size-adjust if the swap shifts noticeably.
+/* Metric-matched fallbacks, so the swap to the webfonts moves nothing (CLS).
+   Until Geist or Montserrat arrives, text renders in a local font scaled to
+   the same width (size-adjust) with the webfont's own line metrics (ascent,
+   descent and line gap overrides), so every line wraps where it will in the
+   real font and the swap only changes the letterforms.
+
+   A local() source that doesn't exist on a device makes its face unavailable
+   and the browser moves to the next family in the stack, so there is one
+   family per platform font: Arial, or its metric clones Liberation Sans and
+   Arimo (Mac, iOS, Windows, most Linux, ChromeOS), then Roboto (Android), then
+   DejaVu Sans (bare Linux). With Arial alone, Android and Linux fell through
+   to an unscaled system font that wraps differently, so the swap could reflow
+   the hero and shift the photo below it.
+
+   Each weight band has its own size-adjust: Geist widens with weight much
+   less than these fonts do, and 550 and up take the true bold. Values are the
+   ratio of each font's total advance over the homepage's visible text (Geist
+   at 400, 500, 600 and 700; the wordmark's own letters for Montserrat 700);
+   the overrides are Geist's 920/-220/100 (Montserrat's 968/-251/0) per 1000
+   units, divided by that face's size-adjust. Re-measure if a font changes.
    Ref: https://developer.mozilla.org/en-US/docs/Web/CSS/@font-face/size-adjust */
-@font-face {
-  font-family: 'Montserrat Fallback';
-  src: local('Arial Bold'), local('Arial');
-  font-weight: 700 900;
-  ascent-override: 87%;
-  descent-override: 22.5%;
-  line-gap-override: 0%;
-  size-adjust: 112%;
-}
-/* Geist's metrics over Arial's: size-adjust from the two fonts' widths over
-   the same sample text (1.06), the overrides from Geist's 920/-220/100 per
-   1000 divided by it. */
-@font-face {
-  font-family: 'Geist Fallback';
-  src: local('Arial');
-  ascent-override: 86.8%;
-  descent-override: 20.8%;
-  line-gap-override: 9.4%;
-  size-adjust: 106%;
-}
+@font-face { font-family: 'Geist Fallback'; font-weight: 100 449; src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('LiberationSans'), local('Arimo'), local('Arimo-Regular'); size-adjust: 105.1%; ascent-override: 87.5%; descent-override: 20.9%; line-gap-override: 9.5%; }
+@font-face { font-family: 'Geist Fallback'; font-weight: 450 549; src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('LiberationSans'), local('Arimo'), local('Arimo-Regular'); size-adjust: 107.3%; ascent-override: 85.7%; descent-override: 20.5%; line-gap-override: 9.3%; }
+@font-face { font-family: 'Geist Fallback'; font-weight: 550 649; src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('LiberationSans-Bold'), local('Arimo Bold'), local('Arimo-Bold'); size-adjust: 102.2%; ascent-override: 90%; descent-override: 21.5%; line-gap-override: 9.8%; }
+@font-face { font-family: 'Geist Fallback'; font-weight: 650 900; src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('LiberationSans-Bold'), local('Arimo Bold'), local('Arimo-Bold'); size-adjust: 104.2%; ascent-override: 88.3%; descent-override: 21.1%; line-gap-override: 9.6%; }
+@font-face { font-family: 'Geist Fallback Roboto'; font-weight: 100 449; src: local('Roboto'), local('Roboto-Regular'), local('Roboto Regular'); size-adjust: 105.9%; ascent-override: 86.9%; descent-override: 20.8%; line-gap-override: 9.4%; }
+@font-face { font-family: 'Geist Fallback Roboto'; font-weight: 450 549; src: local('Roboto'), local('Roboto-Regular'), local('Roboto Regular'); size-adjust: 108.2%; ascent-override: 85%; descent-override: 20.3%; line-gap-override: 9.2%; }
+@font-face { font-family: 'Geist Fallback Roboto'; font-weight: 550 649; src: local('Roboto Bold'), local('Roboto-Bold'); size-adjust: 108.6%; ascent-override: 84.7%; descent-override: 20.3%; line-gap-override: 9.2%; }
+@font-face { font-family: 'Geist Fallback Roboto'; font-weight: 650 900; src: local('Roboto Bold'), local('Roboto-Bold'); size-adjust: 110.8%; ascent-override: 83%; descent-override: 19.9%; line-gap-override: 9%; }
+@font-face { font-family: 'Geist Fallback DejaVu'; font-weight: 100 449; src: local('DejaVu Sans'), local('DejaVuSans'); size-adjust: 92.6%; ascent-override: 99.4%; descent-override: 23.8%; line-gap-override: 10.8%; }
+@font-face { font-family: 'Geist Fallback DejaVu'; font-weight: 450 549; src: local('DejaVu Sans'), local('DejaVuSans'); size-adjust: 94.6%; ascent-override: 97.3%; descent-override: 23.3%; line-gap-override: 10.6%; }
+@font-face { font-family: 'Geist Fallback DejaVu'; font-weight: 550 649; src: local('DejaVu Sans Bold'), local('DejaVuSans-Bold'); size-adjust: 85.6%; ascent-override: 107.5%; descent-override: 25.7%; line-gap-override: 11.7%; }
+@font-face { font-family: 'Geist Fallback DejaVu'; font-weight: 650 900; src: local('DejaVu Sans Bold'), local('DejaVuSans-Bold'); size-adjust: 87.3%; ascent-override: 105.4%; descent-override: 25.2%; line-gap-override: 11.5%; }
+@font-face { font-family: 'Montserrat Fallback'; font-weight: 100 900; src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('LiberationSans-Bold'), local('Arimo Bold'), local('Arimo-Bold'); size-adjust: 104.5%; ascent-override: 92.6%; descent-override: 24%; line-gap-override: 0%; }
+@font-face { font-family: 'Montserrat Fallback Roboto'; font-weight: 100 900; src: local('Roboto Bold'), local('Roboto-Bold'); size-adjust: 113.6%; ascent-override: 85.2%; descent-override: 22.1%; line-gap-override: 0%; }
+@font-face { font-family: 'Montserrat Fallback DejaVu'; font-weight: 100 900; src: local('DejaVu Sans Bold'), local('DejaVuSans-Bold'); size-adjust: 95.3%; ascent-override: 101.6%; descent-override: 26.3%; line-gap-override: 0%; }
 
 @theme {
-  --font-sans: "Geist", "Geist Fallback", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Geist", "Geist Fallback", "Geist Fallback Roboto", "Geist Fallback DejaVu", ui-sans-serif, system-ui, sans-serif;
   /* Headings: Geist too, so the whole site reads in one clean typeface. */
-  --font-display: "Geist", "Geist Fallback", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Geist", "Geist Fallback", "Geist Fallback Roboto", "Geist Fallback DejaVu", ui-sans-serif, system-ui, sans-serif;
   /* The SUNCOAST POOL PROS wordmark only: it's the logo, so it keeps Montserrat. */
-  --font-brand: "Montserrat", "Montserrat Fallback", ui-sans-serif, system-ui, sans-serif;
+  --font-brand: "Montserrat", "Montserrat Fallback", "Montserrat Fallback Roboto", "Montserrat Fallback DejaVu", ui-sans-serif, system-ui, sans-serif;
   
   /* === Brand color tokens (global reference) === */
   /* Orange */

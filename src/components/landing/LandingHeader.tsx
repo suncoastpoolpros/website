@@ -171,18 +171,24 @@ export const LandingHeader = ({
       >
         <div className="page-container mx-auto w-full px-4 sm:px-8">
           <div className="flex h-16 items-center justify-between">
-            <Link to="/" aria-label="Suncoast Pool Pros home" className="flex shrink-0 items-center gap-2">
+            <Link to="/" className="flex shrink-0 items-center gap-2">
               {/* The logo at every width: wave mark + stacked wordmark (the
                   site header's phone lockup, in navy), a little larger from
                   md up. The two lines' sizes and tracking scale together, so
-                  "POOL PROS" stays the width of "SUNCOAST". */}
-              <img src="/icon-mark.svg" alt="Suncoast Pool Pros" width={37} height={24} className="h-7 w-auto md:h-[30px]" />
+                  "POOL PROS" stays the width of "SUNCOAST". The link's name is
+                  its visible wordmark plus a hidden "home" (an aria-label that
+                  differs from the visible text fails WCAG 2.5.3, Label in
+                  Name), so the mark is decorative and the space between the
+                  stacked lines, which a column layout doesn't render, keeps
+                  the words apart. */}
+              <img src="/icon-mark.svg" alt="" width={37} height={24} className="h-7 w-auto md:h-[30px]" />
               <span className={`flex flex-col font-brand font-bold uppercase ${INK}`}>
-                <span className="text-[15px] leading-none tracking-[0.02em] md:text-[16px]">Suncoast</span>
+                <span className="text-[15px] leading-none tracking-[0.02em] md:text-[16px]">Suncoast</span>{' '}
                 <span className="mt-[3px] text-[9px] leading-none tracking-[0.405em] md:mt-[3.25px] md:text-[9.6px]">
                   Pool Pros
                 </span>
               </span>
+              <span className="sr-only"> home</span>
             </Link>
 
             {/* Inline links: lg+ only, as on the site header (they don't fit
@@ -364,7 +370,7 @@ export const LandingHeader = ({
                   {areasExpanded && (
                     <div className="overlay-accordion-in grid grid-cols-2 gap-x-4 pb-3">
                       {cities.map((city) => {
-                        const cls = 'block truncate py-2 text-[15px] text-sc-navy/60 transition-colors hover:text-sc-navy';
+                        const cls = 'block truncate py-2 text-[15px] text-sc-navy/[0.72] transition-colors hover:text-sc-navy';
                         const to = cityPath(city);
                         return to ? (
                           <Link key={city.slug} to={to} onClick={closeMenu} className={cls}>
@@ -405,7 +411,7 @@ export const LandingHeader = ({
                   {quoteLabel}
                   <ArrowRight className="h-[18px] w-[18px]" />
                 </button>
-                <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-sc-navy/50">
+                <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-sc-navy/[0.72]">
                   <Clock className="h-3.5 w-3.5" />
                   Open {HOURS_SHORT}
                 </p>

@@ -16,7 +16,7 @@ import { buttonClass } from '@/components/landing/sectionKit';
 export const sectionY = 'py-14 md:py-[72px] lg:py-28';
 export const h2 = 'text-balance text-[26px] font-semibold leading-[1.15] tracking-[-0.02em] md:text-[30px]';
 const leadBase = 'mt-2.5 max-w-[40rem] text-pretty text-[16px] leading-[1.55] md:text-[17px]';
-export const lead = `${leadBase} text-[rgba(36,58,85,0.66)]`;
+export const lead = `${leadBase} text-[rgba(36,58,85,0.72)]`;
 export const leadDark = `${leadBase} text-white/[0.72]`;
 export const h3 = 'text-[18px] font-semibold tracking-[-0.02em] text-[#243a55]';
 export const body = 'text-[15.5px] leading-[1.6] text-sc-navy/[0.78]';
@@ -25,7 +25,7 @@ export const card =
 export const listCard =
   'divide-y divide-sc-navy/10 rounded-[12px] bg-white px-5 shadow-[0_0_0_1px_rgba(36,58,85,0.08)] sm:px-6';
 // A label INSIDE a card (never above a heading).
-export const smallCaps = 'text-[12px] font-semibold uppercase tracking-[0.08em] text-[rgba(36,58,85,0.5)]';
+export const smallCaps = 'text-[12px] font-semibold uppercase tracking-[0.08em] text-[rgba(36,58,85,0.72)]';
 export const inlineLink =
   'font-semibold underline decoration-current/30 decoration-1 underline-offset-[3px] transition hover:decoration-current';
 

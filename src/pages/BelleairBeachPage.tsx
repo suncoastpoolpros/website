@@ -83,13 +83,13 @@ const ReportCard = ({ large = false }: { large?: boolean }) => (
       </p>
       <Tick />
     </div>
-    <p className={`mt-0.5 text-[rgba(36,58,85,0.55)] ${large ? 'text-[13px]' : 'text-[11.5px]'}`}>
+    <p className={`mt-0.5 text-[rgba(36,58,85,0.72)] ${large ? 'text-[13px]' : 'text-[11.5px]'}`}>
       Belleair Beach · Thu, 11:42 AM · Alex
     </p>
     <dl className={`grid grid-cols-4 gap-2 border-t border-sc-navy/[0.08] ${large ? 'mt-5 pt-5' : 'mt-3 pt-3'}`}>
       {READINGS.map(([label, value]) => (
         <div key={label} className="min-w-0">
-          <dt className={`text-[rgba(36,58,85,0.55)] ${large ? 'text-[12px]' : 'text-[10.5px]'}`}>{label}</dt>
+          <dt className={`text-[rgba(36,58,85,0.72)] ${large ? 'text-[12px]' : 'text-[10.5px]'}`}>{label}</dt>
           <dd
             className={`mt-0.5 font-semibold tracking-[-0.02em] text-[#1c2f47] ${large ? 'text-[22px]' : 'text-[17px]'}`}
           >
@@ -99,7 +99,7 @@ const ReportCard = ({ large = false }: { large?: boolean }) => (
       ))}
     </dl>
     <p
-      className={`border-t border-sc-navy/[0.08] text-[rgba(36,58,85,0.62)] ${
+      className={`border-t border-sc-navy/[0.08] text-[rgba(36,58,85,0.72)] ${
         large ? 'mt-5 pt-4 text-[13.5px]' : 'mt-3 pt-2.5 text-[11.5px]'
       }`}
     >
@@ -142,7 +142,7 @@ const Hero = () => (
             <QuoteLink className="h-[54px] w-full px-[22px] text-[17px] md:h-12 md:w-auto md:px-6 md:text-base" />
           </div>
           <div className="hidden md:block">
-            <p className="text-[13px] leading-snug text-[rgba(36,58,85,0.62)]">prefer the phone?</p>
+            <p className="text-[13px] leading-snug text-[rgba(36,58,85,0.72)]">prefer the phone?</p>
             <a
               href={PHONE_HREF}
               className="block text-[17px] font-semibold leading-snug tracking-[-0.01em] text-[#243a55] underline-offset-[3px] hover:underline"

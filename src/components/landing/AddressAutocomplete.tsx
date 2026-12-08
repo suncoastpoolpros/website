@@ -183,11 +183,11 @@ export const AddressAutocomplete = ({
             <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-sc-navy/40" />
             <span className="min-w-0">
               <span className="block truncate text-[15px] font-semibold text-sc-navy">{s.line1}</span>
-              {s.line2 && <span className="block truncate text-[13px] text-sc-navy/60">{s.line2}</span>}
+              {s.line2 && <span className="block truncate text-[13px] text-sc-navy/[0.72]">{s.line2}</span>}
             </span>
           </li>
         ))}
-        <li role="presentation" className="px-3 pb-1 pt-1.5 text-right text-[11px] text-sc-navy/40">
+        <li role="presentation" className="px-3 pb-1 pt-1.5 text-right text-[11px] text-sc-navy/[0.72]">
           © Mapbox
         </li>
       </ul>

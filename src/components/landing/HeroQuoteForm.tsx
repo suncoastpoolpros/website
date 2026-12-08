@@ -230,7 +230,7 @@ export const HeroQuoteForm = ({
       {step === 'details' && (
         <form ref={detailsRef} onSubmit={handleSubmit} className={cardClass}>
           <div className="flex items-center justify-between gap-3">
-            <p className="text-[12.5px] font-semibold uppercase tracking-[0.06em] text-sc-navy/55">Step 2 of 2</p>
+            <p className="text-[12.5px] font-semibold uppercase tracking-[0.06em] text-sc-navy/[0.72]">Step 2 of 2</p>
             <span aria-hidden="true" className="flex gap-1">
               <span className="h-1 w-7 rounded-full bg-sc-blue" />
               <span className="h-1 w-7 rounded-full bg-sc-blue" />
@@ -354,11 +354,11 @@ export const HeroQuoteForm = ({
               </>
             )}
           </button>
-          <p className="mt-3 text-[12px] leading-relaxed text-sc-navy/55">
+          <p className="mt-3 text-[12px] leading-relaxed text-sc-navy/[0.72]">
             By submitting, you agree to get texts about your request from Suncoast Pool Pros. Msg &amp; data
             rates may apply. Reply STOP to opt out.
           </p>
-          <p className="mt-2 flex items-center gap-1.5 text-[13px] text-sc-navy/65">
+          <p className="mt-2 flex items-center gap-1.5 text-[13px] text-sc-navy/[0.72]">
             <Lock className="h-3.5 w-3.5" />
             No spam, no obligation.
           </p>
@@ -378,7 +378,7 @@ export const HeroQuoteForm = ({
           </p>
 
           <div className="mt-5 border-t border-sc-navy/10 pt-5">
-            <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-sc-navy/55">What happens next</p>
+            <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-sc-navy/[0.72]">What happens next</p>
             <ol className="mt-3 space-y-3">
               <NextStep marker={<Check className="h-3.5 w-3.5" strokeWidth={3} />} done title="Confirmation text">
                 Within about 90 seconds

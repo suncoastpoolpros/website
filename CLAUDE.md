@@ -30,8 +30,8 @@ Quick reference for keeping the marketing site fast on **mobile** (Slow 4G, real
 
 **First visit (cold cache):**
 1. Browser requests `/faq` → Cloudflare edge serves `/faq/index.html` (prerendered, ~30 KB brotli ~7 KB)
-2. Browser parses HTML, sees `<link rel="modulepreload">` for react.js, motion.js, router.js, icons.js, and the entry script. Fetches in parallel.
-3. Hero image and 3 fonts preload from `<link rel="preload">` in head.
+2. Right after the viewport tag, the head lists the hero image preload, the font preloads and `<link rel="modulepreload">` for the route's OWN chunk and every chunk it imports (prerender `hoistEarly()` + `loadRouteChunks()`), plus Vite's react/router/icons/site/entry links. All fetch in parallel, ahead of the ~37 KB (brotli) inline stylesheet. Preloads go AFTER the viewport tag: before it a phone has a 980px layout width, so `media` preloads matched desktop.
+3. Motion's animation features are NOT in the first load: `LazyMotion` loads `src/lib/motionFeatures.ts` on mount. Pages whose prerendered body has Motion-hidden elements (`style="opacity:0`) get that chunk modulepreloaded too; the homepage doesn't.
 4. React 19 `hydrateRoot()` runs over the existing DOM. No re-render. No white screen.
 
 **Subsequent nav in the same session:**
@@ -39,7 +39,7 @@ Quick reference for keeping the marketing site fast on **mobile** (Slow 4G, real
 2. `usePageMeta` updates `<title>` and meta in the DOM head.
 3. `ScrollToTop` scrolls to top.
 
-**Critical chain on first visit:** HTML → CSS → react.js → motion.js + router.js + icons.js (parallel) → entry chunk → fonts → hero image. Anything blocking that chain hurts FCP/LCP. Anything else can be deferred (third-party scripts, Turnstile, etc.).
+**Critical chain on first visit:** HTML (with inline CSS) → hero image + fonts + every script the route needs, all in parallel from the head. Anything blocking that chain hurts FCP/LCP. Anything else can be deferred (third-party scripts, Turnstile, Motion's features, etc.). The biggest remaining cost is the inline CSS itself (~270 KB raw, every page's utilities).
 
 ## Per-page above-the-fold preloading
 
@@ -61,7 +61,7 @@ Every page preloads **only the hero image and font weights it actually paints ab
 **The helpers** (`src/lib/usePageMeta.ts`): `FONTS` maps named weights → woff2 paths; `NAV_FONTS` = the weights every page needs for the Navbar (`inter-600` + `montserrat-700`). Pages spread `NAV_FONTS` then add hero-specific weights.
 
 **Current per-page sets:**
-- **Homepage**: St-Pete hero + Inter 400/600, Montserrat 700/900, **Caveat 700** (the only page with the script accent).
+- **Homepage**: its `<picture>` hero via `imagePreload` (AVIF, `imagesrcset`/`imagesizes`/`media` built from the same constants as the `<source>`s in PoolLandingPage, so they can't drift) + Geist + the Montserrat wordmark file. `heroPreload` is for CSS-background heroes; `imagePreload` is for `<img>`/`<picture>` heroes.
 - **Belleair**: its own `belleair-beach-hero*` photo (an `<img>` in a card, not a CSS background) + the homepage's Geist/Montserrat set.
 - **Gulfport**: Treasure Island's hero as a stand-in (mobile/tablet/desktop/wide) + the homepage's Geist/Montserrat set.
 - **Treasure Island**: its *own* `treasure-island-hero-*` + Inter 400/600, Montserrat 700/900.
@@ -115,7 +115,7 @@ Both overlays must open **instantly and slide smoothly on a real iPhone** — th
 - `src/lib/usePageMeta.ts` + `src/lib/serverMeta.ts` — populate per-page `<title>`, description, canonical, OG, **and `heroPreload`/`fontPreload`** into the SSR'd HTML head (and update the DOM on client-side route changes). `usePageMeta` also exports `FONTS` + `NAV_FONTS` (see Per-page preloading).
 - `src/lib/turnstile.ts` — deferred-load Turnstile so the Quote popup paints instantly.
 - `public/_headers` — Cloudflare cache config. Hashed assets get `immutable`, HTML gets `max-age=0, must-revalidate` (browser always revalidates with edge — fast 304).
-- `vite.config.ts` — `manualChunks` keep `react`, `motion`, `router`, `lucide-react` in separate chunks so each is hashed-and-cached independently.
+- `vite.config.ts` — `manualChunks` keep `react`, `router`, `lucide-react` (icons) and the small shared `src/lib` helpers (`site`) in their own chunks. No `motion` group: it put every Motion API in front of every page. The `chunkMap` plugin writes `dist/.vite/chunk-map.json` for the prerender's per-route modulepreloads (deleted after). `experimentalMinChunkSize` was tried and rejected: it folded shared helpers into chunks like adminApi/NotFoundPage, so the homepage downloaded admin code.
 - `src/lib/useScrollLock.ts` + `src/lib/useOverlayTransition.ts` — overlay primitives (iOS-safe scroll-lock; CSS mount/visibility timing). See "Overlays".
 - `scripts/trace-drawer.mjs` + `scripts/trace-timing.mjs` — CPU-throttled drawer-open trace (puppeteer-core + system Chrome). Run against the **live** site to catch main-thread blocks on tap (analytics, mount cost) that the lab misses.
 
@@ -139,7 +139,8 @@ Below-the-fold homepage sections (FeatureGrid, ServiceAreas, Process, Services, 
 3. **React 19's `renderToString` aborts on Suspense.** Any `lazy()` import inside a prerendered route produces `<template data-msg="Switched to client rendering...">` and breaks SSR for that route. The workaround for true streaming is `renderToPipeableStream` + `onAllReady`, but for a 13-page marketing site, just don't suspend during render.
 4. **Cloudflare Email Address Obfuscation rewrites SSR'd `mailto:` links.** The fix: disable in CF dashboard (preferred), or wrap with `<!--email_off-->...<!--/email_off-->`. We also render email links in an effect to skip the issue entirely if the dashboard setting drifts.
 5. **Inline style colors break hydration.** Move them to CSS classes; the browser normalizes inline `style="background-color:#1669AE"` to `rgb(...)` only on the client.
-6. **Font weight count matters.** Trimmed from 5 weights per family to 3. Saved ~140 KB off first-load.
+6. **Font weight count matters.** Trimmed from 5 weights per family to 3. Saved ~140 KB off first-load. Montserrat now ships only as the wordmark's static 700 cut (`montserrat-wordmark-700.woff2`, 7.6 KB vs 32 KB).
+6b. **Fallback fonts must exist on the device.** `local('Arial')` alone is missing on Android and Linux (PageSpeed's Chrome), so text fell to an unscaled system font and the swap re-wrapped the hero (H1 to 4 lines, photo down 35-65px). `index.css` now has a metric-matched fallback family per platform font (Arial/Liberation/Arimo, Roboto, DejaVu Sans) and per weight band; re-measure their size-adjust if a font file changes.
 7. **`font-display: swap` on every `@font-face`.** Without it, text doesn't paint until the woff2 arrives.
 8. **`backdrop-filter` blur was the #1 cause of real-iPhone jank** — far worse than the static glow orbs. On iOS each blurred surface re-rasters everything behind it; toggling one (drawer/popup/sticky-CTA close) blanked and repainted the page ("blank, then fades back in"). Killing all blur on mobile was the single biggest perceived-speed win. TBT stayed 0ms throughout — GPU cost is invisible to it. See non-negotiable #10.
 9. **City pages had wrong prerendered SEO** because their meta ran in a client-only `useEffect`. The static HTML Google sees shipped the homepage title + canonical → `/`. Fixed by moving them to `usePageMeta`. See non-negotiable #9.

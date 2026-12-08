@@ -71,7 +71,7 @@ const Hero = () => (
         <span className="font-semibold">5.0 on Google</span>
       </span>
       <span aria-hidden="true" className="h-1 w-1 rounded-full bg-sc-navy/25 max-[641px]:hidden" />
-      <span className="text-sc-navy/65 max-[641px]:hidden">Locally owned in St. Petersburg</span>
+      <span className="text-sc-navy/[0.72] max-[641px]:hidden">Locally owned in St. Petersburg</span>
     </p>
 
     {/* Phones only: the two fastest ways to reach us, one tap each. */}
@@ -149,7 +149,7 @@ const ContactForm = () => {
       ) : (
         <>
           <h2 className="text-[22px] font-bold leading-tight text-sc-navy">Send us a message</h2>
-          <p className="mt-1.5 text-[14.5px] text-sc-navy/[0.62]">Most pools run $145 to $155 a month, chemicals included.</p>
+          <p className="mt-1.5 text-[14.5px] text-sc-navy/[0.72]">Most pools run $145 to $155 a month, chemicals included.</p>
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-[18px]">
             <div>
@@ -206,7 +206,7 @@ const ContactForm = () => {
               )}
             </button>
 
-            <p className="text-center text-[11.5px] leading-[1.5] text-sc-navy/[0.42]">
+            <p className="text-center text-[11.5px] leading-[1.5] text-sc-navy/[0.72]">
               By sending, you agree to get texts about your message from Suncoast Pool Pros. Msg &amp; data rates may apply. Reply STOP to opt out.
             </p>
           </form>
@@ -230,7 +230,7 @@ const Row = ({
       <Icon aria-hidden="true" className="h-[18px] w-[18px]" strokeWidth={2} />
     </span>
     <div className="min-w-0">
-      <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-sc-navy/50">{label}</p>
+      <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-sc-navy/[0.72]">{label}</p>
       <div className="mt-0.5 text-[16px] font-medium leading-[1.45] text-sc-navy">{children}</div>
     </div>
   </div>
@@ -264,7 +264,7 @@ const ContactCard = () => (
       </Row>
       <Row Icon={Clock} label="Hours">
         {HOURS_PLAIN}
-        <span className="block text-sc-navy/55">Sunday closed</span>
+        <span className="block text-sc-navy/[0.72]">Sunday closed</span>
       </Row>
       <Row Icon={MapPin} label="Office">
         {ADDRESS_LINE}

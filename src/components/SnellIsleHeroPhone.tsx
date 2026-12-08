@@ -5,9 +5,13 @@ import { ServiceReport } from '@/components/ServiceReport';
 const formatClock = (d: Date) =>
   d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AP]M/i, '');
 
+// SSR-safe: starts empty so the prerendered HTML matches the first client
+// render (a build-time clock caused React error #418). The real time is set
+// on mount, then ticked every 10s.
 const useLiveClock = () => {
-  const [time, setTime] = useState(() => formatClock(new Date()));
+  const [time, setTime] = useState('');
   useEffect(() => {
+    setTime(formatClock(new Date()));
     const id = window.setInterval(() => setTime(formatClock(new Date())), 10000);
     return () => window.clearInterval(id);
   }, []);

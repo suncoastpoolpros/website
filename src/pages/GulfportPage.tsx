@@ -107,7 +107,7 @@ const TimelineCard = () => (
                 last ? 'bg-white shadow-[inset_0_0_0_2px_#2676b6]' : 'bg-emerald-500'
               }`}
             />
-            <p className="text-[12px] leading-none text-sc-navy/55">{time}</p>
+            <p className="text-[12px] leading-none text-sc-navy/[0.72]">{time}</p>
             <p className="mt-1.5 text-[15px] leading-[1.4] text-sc-navy">{text}</p>
           </li>
         );
@@ -254,7 +254,7 @@ const Conditions = () => (
           >
             <span
               aria-hidden="true"
-              className="row-span-2 text-[30px] font-semibold leading-none tracking-[-0.03em] text-[rgba(36,58,85,0.28)] lg:row-span-1 lg:text-[40px]"
+              className="row-span-2 text-[30px] font-semibold leading-none tracking-[-0.03em] text-[rgba(36,58,85,0.56)] lg:row-span-1 lg:text-[40px]"
             >
               {String(i + 1).padStart(2, '0')}
             </span>
@@ -308,7 +308,7 @@ const Plan = () => (
           <p className={smallCaps}>Priced separately, before any work starts</p>
           <ul className="mt-3 space-y-2">
             {SEPARATE.map((item) => (
-              <li key={item} className="text-[15px] leading-[1.5] text-sc-navy/[0.62]">
+              <li key={item} className="text-[15px] leading-[1.5] text-sc-navy/[0.72]">
                 {item}
               </li>
             ))}
@@ -460,7 +460,7 @@ const SampleReport = () => (
               </li>
             ))}
           </ul>
-          <p className="mt-4 text-[13.5px] text-sc-navy/60">Taken when the work is finished.</p>
+          <p className="mt-4 text-[13.5px] text-sc-navy/[0.72]">Taken when the work is finished.</p>
         </div>
       </div>
     </Container>

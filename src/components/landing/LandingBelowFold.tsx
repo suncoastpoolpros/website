@@ -62,7 +62,7 @@ const softLink =
 const sectionY = 'py-[76px] lg:py-28';
 const h2 = 'text-balance text-[26px] font-semibold leading-[1.15] tracking-[-0.02em] md:text-[30px]';
 const subBase = 'mt-2.5 max-w-[40rem] text-pretty text-[16px] leading-[1.55] md:text-[17px]';
-const sub = `${subBase} text-[rgba(36,58,85,0.66)]`;
+const sub = `${subBase} text-[rgba(36,58,85,0.72)]`;
 const subDark = `${subBase} text-white/[0.72]`;
 
 // Every quote button below the hero: the flat gold, opening the quote popup.
@@ -140,8 +140,10 @@ const TrialGuarantee = () => (
 //
 // The descriptions and the two shortened names are the homepage's own:
 // SERVICE_TILES is shared with the service pages' "other services" row,
-// which keeps its names.
-const TILE_COPY: Record<string, { name?: string; line: string }> = {
+// which keeps its names. Each "Learn more" link ends in screen-reader-only
+// text naming its service ("Learn more about pool repair"), so all eight
+// links read differently; `about` overrides the lowercased name there.
+const TILE_COPY: Record<string, { name?: string; about?: string; line: string }> = {
   '/services/weekly-pool-service/': { line: 'Cleaning, water testing and every standard chemical, on a set day.' },
   '/services/saltwater-pool-service/': {
     name: 'Saltwater pool service',
@@ -154,6 +156,7 @@ const TILE_COPY: Record<string, { name?: string; line: string }> = {
   '/services/hoa-pool-service/': { line: 'A set schedule and a report for your board after every visit.' },
   '/services/recreation-therapy-pools/': {
     name: 'Rec and therapy pools',
+    about: 'recreation and therapy pools',
     line: 'Warm, indoor and heavy-use pools, with visits up to daily.',
   },
 };
@@ -174,6 +177,8 @@ const ServicesSection = () => (
         {SERVICE_TILES.map(({ icon: Icon, name: tileName, to }, i) => {
           const copy = to ? TILE_COPY[to] : undefined;
           const name = copy?.name ?? tileName;
+          // "Weekly pool service" -> "weekly pool service"; "HOA ..." stays.
+          const about = copy?.about ?? name.replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase());
           const featured = i === 0;
           const focus = `focus-visible:outline-2 ${featured ? 'focus-visible:outline-white' : 'focus-visible:outline-[#1f7fdb]'}`;
           return (
@@ -215,12 +220,11 @@ const ServicesSection = () => (
                 <div className="mt-auto pt-4">
                   <Link
                     to={to}
-                    aria-label={`Learn more about ${name}`}
                     className={`-mx-5 block rounded-b-[11px] border-t px-5 pb-3.5 pt-3 text-center text-[14px] leading-[1.5] underline-offset-[3px] hover:underline focus-visible:-outline-offset-2 ${focus} ${
                       featured ? 'border-white/[0.14] text-white/[0.78]' : 'border-[rgba(36,58,85,0.08)] text-sc-muted'
                     }`}
                   >
-                    Learn more
+                    Learn more<span className="sr-only"> about {about}</span>
                   </Link>
                 </div>
               )}
@@ -600,7 +604,7 @@ const Pricing = () => (
         </div>
 
         <div className={`${priceCard} @container`}>
-          <p className="text-[12px] font-semibold uppercase tracking-[0.09em] text-sc-navy/60">
+          <p className="text-[12px] font-semibold uppercase tracking-[0.09em] text-sc-navy/[0.72]">
             Most residential pools in St. Petersburg
           </p>
           <p className="mt-3 flex flex-wrap items-baseline gap-x-2.5 gap-y-1 text-sc-navy">
@@ -615,7 +619,7 @@ const Pricing = () => (
           </p>
           <div className="mt-auto pt-8">
             <QuoteButton className="h-12 w-full px-6 text-base sm:w-auto" />
-            <p className="mt-3 text-[13.5px] text-sc-navy/60">No contract. Often no site visit needed.</p>
+            <p className="mt-3 text-[13.5px] text-sc-navy/[0.72]">No contract. Often no site visit needed.</p>
           </div>
         </div>
       </div>

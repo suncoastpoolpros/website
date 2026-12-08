@@ -1,10 +1,16 @@
 import {StrictMode} from 'react';
 import {createRoot, hydrateRoot} from 'react-dom/client';
 import {BrowserRouter} from 'react-router-dom';
-import {LazyMotion, MotionConfig, domAnimation} from 'motion/react';
+import {LazyMotion, MotionConfig} from 'motion/react';
 import App, { ROUTE_COMPONENTS, preloadCatchAll } from './App.tsx';
 import { preloadRoute } from './lib/lazyRoute';
 import './index.css';
+
+// Motion's animation features, fetched when LazyMotion mounts instead of
+// shipping in the main script (see src/lib/motionFeatures.ts). Until they
+// arrive, every m.* element renders its `initial` state, which is exactly what
+// the server rendered, so hydration still matches.
+const loadMotionFeatures = () => import('./lib/motionFeatures').then((mod) => mod.default);
 
 const tree = (
   <StrictMode>
@@ -14,7 +20,7 @@ const tree = (
           short-circuits to 0-duration transitions when set, with no per-
           component plumbing needed. */}
       <MotionConfig reducedMotion="user">
-        <LazyMotion features={domAnimation} strict>
+        <LazyMotion features={loadMotionFeatures} strict>
           <App />
         </LazyMotion>
       </MotionConfig>
