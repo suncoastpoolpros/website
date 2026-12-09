@@ -46,10 +46,14 @@ export const QuoteHeader = () => (
 );
 
 /**
- * "Download full proposal": an outlined button, the same style as Decline, so
- * the page has two button styles only. A 44px outlined square with the icon
- * on a phone; icon and text from 640px. Shared by the quote page and the
- * confirm and sign screen.
+ * "Download full proposal" (its accessible name): a "PDF" badge, "Save", a
+ * hairline and the download icon, outlined like Decline (the same border and
+ * hover). Shared by the quote page and the confirm and sign screen; each
+ * places it.
+ *
+ * From 640px: 44px tall. Phones: a 30px chip with the badge and the icon only,
+ * whose tap area a transparent ::before stretches to 44px tall without
+ * changing what shows. On hover the icon turns blue and drops 2px.
  */
 export const DownloadProposalButton = ({
   onDownload,
@@ -65,14 +69,22 @@ export const DownloadProposalButton = ({
     onClick={onDownload}
     disabled={pdfState === "working"}
     aria-label="Download full proposal"
-    className={`inline-flex h-11 w-11 shrink-0 items-center justify-center gap-2 rounded-[10px] border border-[#dfe4ea] bg-white text-[#0a1628] transition-colors hover:border-[#c3ccd6] hover:bg-[#f6f8fa] disabled:opacity-60 sm:w-auto sm:pl-[14px] sm:pr-4 sm:text-[15px] sm:font-[550] ${QUOTE_FOCUS} ${className}`}
+    className={`group relative inline-flex h-[30px] shrink-0 items-center gap-[7px] rounded-[8px] border border-[#dfe4ea] bg-white pl-[5px] pr-[9px] text-[#0a1628] transition-colors duration-150 before:absolute before:inset-x-0 before:-inset-y-2 before:content-[''] hover:border-[#c3ccd6] hover:bg-[#f6f8fa] disabled:opacity-60 sm:h-11 sm:gap-2.5 sm:rounded-[10px] sm:pl-2.5 sm:pr-[14px] sm:text-[15px] sm:font-semibold sm:before:hidden ${QUOTE_FOCUS} ${className}`}
   >
+    <span className="rounded-[5px] bg-[linear-gradient(var(--color-sc-azure-light),var(--color-sc-azure-dark))] px-1.5 py-[3px] text-[10.5px] font-bold leading-none tracking-[0.03em] text-white sm:text-[11px]">
+      PDF
+    </span>
+    <span className="hidden sm:inline">{pdfState === "working" ? "Preparing your PDF…" : "Save"}</span>
+    {/* 10px gap plus 2px: 12px between the hairline and the icon. */}
+    <span aria-hidden="true" className="hidden h-5 w-px bg-[#dfe4ea] sm:mr-0.5 sm:block" />
     {pdfState === "working" ? (
-      <LoaderCircle aria-hidden="true" className="h-5 w-5 animate-spin sm:h-[18px] sm:w-[18px]" />
+      <LoaderCircle aria-hidden="true" className="h-4 w-4 animate-spin sm:h-[18px] sm:w-[18px]" />
     ) : (
-      <Download aria-hidden="true" className="h-5 w-5 sm:h-[18px] sm:w-[18px]" />
+      <Download
+        aria-hidden="true"
+        className="h-4 w-4 text-[#0a1628] transition-[translate,color] duration-[180ms] ease-[ease] group-hover:translate-y-0.5 group-hover:text-sc-azure sm:h-[18px] sm:w-[18px]"
+      />
     )}
-    <span className="hidden sm:inline">{pdfState === "working" ? "Preparing your PDF…" : "Download full proposal"}</span>
   </button>
 );
 

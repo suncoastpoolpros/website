@@ -131,8 +131,6 @@ const ShieldMark = () => (
   </svg>
 );
 
-const Tick = () => <Check aria-hidden="true" className={`h-4 w-4 shrink-0 ${INK}`} strokeWidth={2.75} />;
-
 const Dot = () => (
   <span aria-hidden="true" className="mt-[0.62em] h-[5px] w-[5px] shrink-0 rounded-full bg-[#9aa4b2]" />
 );
@@ -233,6 +231,8 @@ export const QuoteProposalPage = ({
   const addressTo = str(proposal.addressTo ?? name.split(/\s+/)[0] ?? "");
   const number = quote.number ?? null;
   const title = addressTo ? `Proposal for ${addressTo}` : number ? `Proposal #${number}` : "Your proposal";
+  // "Proposal #N" over the h1, when the h1 is the customer's name.
+  const eyebrow = Boolean(addressTo && number);
 
   const address = str(quote.customerAddress);
   const contactLines = [name, address, str(quote.customerEmail), str(quote.customerPhone)].filter(Boolean);
@@ -294,19 +294,31 @@ export const QuoteProposalPage = ({
     <main className={`${QUOTE_COLUMN} text-[16px] leading-[1.55]`}>
       {/* 1. Who it is for */}
       <section aria-labelledby="qp-title">
-        {addressTo && number && (
-          <p className="mb-2 text-[13px] font-[550] uppercase tracking-[0.1em] text-[#4b5563] sm:text-[13.5px]">
-            Proposal #{number}
-          </p>
-        )}
-        <div className="flex items-center justify-between gap-3">
+        {/* Eyebrow and h1 on the left, the download button on the right.
+            From 640px the button spans both rows, its top level with the
+            eyebrow's. On a phone it is a small chip on the eyebrow line, so
+            the h1 gets the full width, and the eyebrow sits as far above the
+            h1 as the subtitle sits below it. With no eyebrow, the button
+            stays beside the h1. */}
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 sm:items-start">
+          {eyebrow && (
+            <p className="col-start-1 row-start-1 text-[13px] font-[550] uppercase tracking-[0.1em] text-[#4b5563] sm:text-[13.5px]">
+              Proposal #{number}
+            </p>
+          )}
           <h1
             id="qp-title"
-            className={`min-w-0 break-words text-[28px] font-[550] leading-[1.15] tracking-[-0.03em] ${INK} sm:text-[32px]`}
+            className={`min-w-0 break-words text-[28px] font-[550] leading-[1.15] tracking-[-0.03em] ${INK} sm:text-[32px] ${
+              eyebrow ? "col-span-2 row-start-2 mt-[23px] sm:col-span-1 sm:mt-2" : "col-start-1 row-start-1"
+            }`}
           >
             {title}
           </h1>
-          <DownloadProposalButton onDownload={onDownload} pdfState={pdfState} />
+          <DownloadProposalButton
+            onDownload={onDownload}
+            pdfState={pdfState}
+            className={`col-start-2 row-start-1 justify-self-end ${eyebrow ? "sm:row-span-2" : ""} sm:self-start`}
+          />
         </div>
         <p className={`mt-7 text-[16px] ${MUTED} sm:mt-2 sm:text-[17px]`}>{plainDashes(serviceLineOf(proposal))}</p>
         {pdfState === "error" && (
@@ -327,7 +339,7 @@ export const QuoteProposalPage = ({
               </address>
             )}
             {poolRows.length > 0 && (
-              <dl className="grid shrink-0 grid-cols-[auto_1fr] gap-x-10 gap-y-2.5 text-[15px] sm:max-w-[360px]">
+              <dl className="grid shrink-0 grid-cols-[auto_1fr] gap-x-10 gap-y-2.5 text-[15px] sm:max-w-[360px] sm:gap-y-0 sm:leading-[24.8px]">
                 {poolRows.map(([label, value]) => (
                   <div key={label} className="contents">
                     <dt className="text-[#6b7280]">{label}</dt>
@@ -344,22 +356,27 @@ export const QuoteProposalPage = ({
       {recurring && (
         <section
           aria-labelledby="qp-guarantee"
-          className="mt-10 rounded-[12px] border-[1.5px] border-[#8fd3ad] bg-[#fafdfb] px-5 pb-[22px] pt-6 text-center sm:mt-12 sm:px-8 sm:py-7"
+          className="mt-10 rounded-[12px] border-[1.5px] border-[#8fd3ad] bg-[#fafdfb] px-5 pb-[22px] pt-6 sm:mt-12 sm:px-8 sm:py-7 sm:text-center"
         >
-          <div className="flex items-center justify-center gap-2.5">
+          {/* Phones: everything starts at one left edge, the checks in one
+              column under a hairline, with green ticks. From 640px: centred,
+              14px between the headline, the sentence and the row of checks. */}
+          <div className="flex items-center gap-2.5 sm:justify-center">
             <ShieldMark />
-            <h2 id="qp-guarantee" className={`text-[18px] font-[550] leading-snug ${INK} sm:text-[19px]`}>
-              Two-week money-back guarantee
+            <h2 id="qp-guarantee" className={`text-[19px] font-[550] leading-snug ${INK} sm:text-[21px]`}>
+              Our satisfaction guarantee
             </h2>
           </div>
-          <p className="mt-2.5">
-            <span className={`block ${MUTED} sm:inline`}>Not happy in your first two weeks?</span>{" "}
-            <span className="block sm:inline">We refund every penny.</span>
+          <p className="mt-2.5 text-[16px] sm:mt-[14px]">
+            <span className={MUTED}>If you're not happy in your first two weeks,</span>{" "}
+            <span className={`font-semibold ${INK}`}>we refund every penny.</span>
           </p>
-          <ul className="mt-5 grid grid-cols-2 gap-x-4 gap-y-2.5 border-t-[1.5px] border-[#cfeadb] pt-4 text-[14.5px] sm:mt-4 sm:flex sm:justify-center sm:gap-x-7 sm:border-0 sm:pt-0">
-            {["All chemicals included", "No contract", "Photo reports"].map((c, i) => (
-              <li key={c} className={`flex items-center justify-center gap-1.5 ${i === 0 ? "col-span-2" : ""}`}>
-                <Tick />
+          <ul
+            className={`mt-[14px] grid gap-[9px] border-t border-[#e5e8ec] pt-[14px] text-[16px] ${MUTED} sm:flex sm:justify-center sm:gap-x-7 sm:border-0 sm:pt-0`}
+          >
+            {["All chemicals included", "No contract", "Photo reports"].map((c) => (
+              <li key={c} className="flex items-center gap-1.5 sm:justify-center">
+                <Check aria-hidden="true" className="h-4 w-4 shrink-0 text-[#12a65a] sm:text-[#5b6472]" strokeWidth={2.75} />
                 {c}
               </li>
             ))}
@@ -507,19 +524,26 @@ export const QuoteProposalPage = ({
           </div>
         )}
 
-        {/* Accept first on a phone, Decline beside it on the left from 640px.
-            Each visible label starts its button's accessible name, so a
-            voice command for the words on screen still finds it. */}
+        {/* Phones, top to bottom: Accept (full width), "Have a question
+            first?", then Decline as a quiet text link. From 640px: Decline
+            (outlined) beside Accept on the right, the question line under
+            both. One Decline button styled per width, so its name is
+            "Decline this proposal" once, and the decline sheet hands focus
+            back to it ([data-decline-trigger]). Each visible label starts its
+            button's accessible name, so a voice command for the words on
+            screen still finds it. */}
         {declinedOn && (
           <p className={`mt-6 text-center text-[14px] ${MUTED} sm:text-right`}>
             You declined this proposal on {declinedOn}.
           </p>
         )}
-        <div className={`${declinedOn ? "mt-3" : "mt-6"} flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end`}>
+        <div
+          className={`${declinedOn ? "mt-3" : "mt-6"} flex flex-col gap-3 sm:grid sm:grid-cols-[auto_auto] sm:items-center sm:justify-end`}
+        >
           <button
             type="button"
             onClick={accept}
-            className="btn-primary order-1 h-12 w-full gap-2 px-6 sm:order-2 sm:w-auto"
+            className="btn-primary order-1 h-12 w-full gap-2 px-6 sm:col-start-2 sm:row-start-1 sm:w-auto"
           >
             {recurring ? "Choose my start date" : "Get started"}
             <span className="sr-only"> and accept this proposal</span>
@@ -529,34 +553,34 @@ export const QuoteProposalPage = ({
               strokeWidth={2.25}
             />
           </button>
+          {/* For the customer who is nearly there but has one question: straight
+              to the box at the foot of the page. */}
+          <p className="order-2 text-center text-[14px] text-[#5b6472] sm:col-span-2 sm:row-start-2 sm:text-right">
+            Have a question first?{" "}
+            <a
+              href="#qp-ask"
+              onClick={(e) => {
+                e.preventDefault();
+                document.getElementById("qp-ask")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                window.setTimeout(() => document.querySelector<HTMLTextAreaElement>("#qp-ask textarea")?.focus({ preventScroll: true }), 450);
+              }}
+              className={INLINE_LINK}
+            >
+              Ask us here
+            </a>
+          </p>
           {!declinedOn && (
             <button
               type="button"
               onClick={onDecline}
               data-decline-trigger=""
-              className={`order-2 h-12 w-full rounded-[10px] border border-[#dfe4ea] bg-white px-[22px] text-[16px] font-medium ${INK} transition-colors hover:border-[#c3ccd6] hover:bg-[#f6f8fa] sm:order-1 sm:w-auto ${FOCUS}`}
+              className={`order-3 mx-auto inline-flex min-h-11 items-center justify-center text-[14.5px] font-medium text-[#5b6676] underline decoration-[#c3ccd6] underline-offset-[3px] sm:col-start-1 sm:row-start-1 sm:mx-0 sm:h-12 sm:w-auto sm:rounded-[10px] sm:border sm:border-[#dfe4ea] sm:bg-white sm:px-[22px] sm:text-[16px] sm:text-[#0a1628] sm:no-underline sm:transition-colors sm:hover:border-[#c3ccd6] sm:hover:bg-[#f6f8fa] ${FOCUS}`}
             >
               Decline
-              <span className="sr-only"> this proposal.</span>
+              <span className="sr-only max-sm:not-sr-only max-sm:whitespace-pre"> this proposal</span>
             </button>
           )}
         </div>
-      {/* For the customer who is nearly there but has one question: straight
-          to the box at the foot of the page. */}
-      <p className="mt-3 text-center text-[14px] text-[#5b6472] sm:text-right">
-        Have a question first?{" "}
-        <a
-          href="#qp-ask"
-          onClick={(e) => {
-            e.preventDefault();
-            document.getElementById("qp-ask")?.scrollIntoView({ behavior: "smooth", block: "start" });
-            window.setTimeout(() => document.querySelector<HTMLTextAreaElement>("#qp-ask textarea")?.focus({ preventScroll: true }), 450);
-          }}
-          className={INLINE_LINK}
-        >
-          Ask us here
-        </a>
-      </p>
       </section>
 
       {/* 5. The detail, behind two disclosures */}
