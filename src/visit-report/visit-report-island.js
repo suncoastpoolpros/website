@@ -106,12 +106,15 @@
     rafs.push(requestAnimationFrame(tick));
   });
 
+  // The swap blurs and slides; its opacity only dips to .5, never 0. White at
+  // .5 over the card's #0b0b0f is still ~5.3:1, so the label passes a contrast
+  // check (Lighthouse) at any moment of the swap: at 0 it sampled ~4:1.
   function swapText(txt, at, color) {
     later(at, () => {
-      A(step, [{ opacity: 1, filter: 'blur(0)', transform: 'none' }, { opacity: 0, filter: 'blur(4px)', transform: 'translateY(-6px)' }], { duration: 160, easing: 'ease-in' })
+      A(step, [{ opacity: 1, filter: 'blur(0)', transform: 'none' }, { opacity: 0.5, filter: 'blur(4px)', transform: 'translateY(-6px)' }], { duration: 160, easing: 'ease-in' })
         .finished.then(() => {
           step.textContent = txt; step.style.color = color || '';
-          A(step, [{ opacity: 0, filter: 'blur(4px)', transform: 'translateY(6px)' }, { opacity: 1, filter: 'blur(0)', transform: 'none' }], { duration: 320, easing: OUT });
+          A(step, [{ opacity: 0.5, filter: 'blur(4px)', transform: 'translateY(6px)' }, { opacity: 1, filter: 'blur(0)', transform: 'none' }], { duration: 320, easing: OUT });
         }).catch(() => {});
     });
   }
