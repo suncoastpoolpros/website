@@ -10,12 +10,11 @@ import ClearwaterBelowFold from '@/pages/ClearwaterBelowFold';
 import { usePageMeta, FONTS } from '@/lib/usePageMeta';
 import { breadcrumbSchema } from '@/lib/breadcrumbSchema';
 
-// Keyword + city first, the brand after the pipe (the homepage's pattern).
-const PAGE_TITLE = 'Pool Service in Clearwater, FL | Suncoast Pool Pros';
-// Leads with the local keyword, spans the beach and the mainland with real
-// place names, then the click-drivers.
+// Keyword first, the city after the pipe (the homepage's pattern).
+const PAGE_TITLE = 'Weekly pool cleaning service | Clearwater Florida';
+// Leads with the local keyword, then the click-drivers.
 const PAGE_DESC =
-  'Weekly pool service in Clearwater, FL. One flat monthly rate, no extra chemical charges, no contract. Not happy in 2 weeks? Full refund. Free same-day quote.';
+  'Weekly pool cleaning in Clearwater, FL for one flat monthly rate. Chemicals included. Not happy in 2 weeks? Full refund. Get a free same-day quote today.';
 
 // The hero photo: Treasure Island's, as a placeholder until a Clearwater one
 // is shot. To swap it, change these paths; heroPreload reads them too, so the

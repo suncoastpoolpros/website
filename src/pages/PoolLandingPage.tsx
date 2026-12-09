@@ -214,9 +214,9 @@ const LANDING_SCHEMA = [
 
 export const PoolLandingPage = () => {
   usePageMeta({
-    title: 'St. Petersburg Pool Service — One Flat Monthly Rate',
+    title: 'Weekly pool cleaning service | St Petersburg Florida',
     description:
-      'Weekly pool service and cleaning in St. Petersburg, FL. Flat rate with chemicals included. Service report after every visit. No contract. Get a free quote today.',
+      'Weekly pool cleaning in St. Pete with no surprises. Chemicals included in our flat monthly rate. Service report after every visit. Free same-day quote.',
     canonicalPath: '/',
     // The sitewide share image, with the homepage's own alt (no dash).
     ogImageAlt: 'Suncoast Pool Pros: Flat-Rate Weekly Pool Service',

@@ -10,10 +10,10 @@ import SeminoleBelowFold, { NEIGHBORHOODS, ZIPS } from '@/pages/SeminoleBelowFol
 import { usePageMeta, FONTS } from '@/lib/usePageMeta';
 import { breadcrumbSchema } from '@/lib/breadcrumbSchema';
 
-// Keyword + city first, the brand after the pipe (the homepage's pattern).
-const PAGE_TITLE = 'Pool Cleaning in Seminole, FL | Suncoast Pool Pros';
+// Keyword first, the city after the pipe (the homepage's pattern).
+const PAGE_TITLE = 'Weekly pool cleaning service | Seminole Florida';
 const PAGE_DESC =
-  'Weekly pool cleaning in Seminole, FL, from Bardmoor to Bay Pines. Familiar faces on a set day, one flat rate with chemicals included, photo report every visit.';
+  'Weekly pool cleaning in Seminole, FL for one flat monthly rate. Chemicals included, service report after every visit. Get a free same-day quote today.';
 const PAGE_URL = 'https://suncoastpoolpros.com/seminole-fl/';
 
 // The hero photo: a real screened, tree-shaded Seminole pool (location data
