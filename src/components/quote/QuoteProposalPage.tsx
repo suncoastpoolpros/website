@@ -481,10 +481,14 @@ export const QuoteProposalPage = ({
             })}
           </fieldset>
         ) : (
-          <div className="mt-6 rounded-[12px] border-[1.5px] border-[#b9d3ea] bg-[#f4f8fc] px-[18px] pb-5 pt-[22px] text-center sm:flex sm:items-center sm:justify-between sm:gap-6 sm:px-7 sm:py-6 sm:text-left">
+          <div className="mt-6 rounded-[12px] border-[1.5px] border-[#b9d3ea] bg-[#f4f8fc] px-[18px] pb-5 pt-[22px] text-center sm:flex sm:flex-row-reverse sm:items-center sm:justify-between sm:gap-6 sm:px-7 sm:py-6 sm:text-left">
+            {/* Phones: the price centred, the commitment under it. From 640px
+                the sides swap: the commitment on the left, and the price block
+                right-aligned on the right, so the price ends straight above
+                "Choose my start date". */}
             {single.amount ? (
               <>
-                <div className="min-w-0">
+                <div className="min-w-0 sm:text-right">
                   <p className={`text-quote-small ${MUTED}`}>{singleLabel}</p>
                   <p className="mt-1 break-words tabular-nums">
                     <span
@@ -504,7 +508,7 @@ export const QuoteProposalPage = ({
                     )}
                   </p>
                 </div>
-                <p className={`mt-2.5 text-quote-small ${MUTED} sm:mt-0 sm:shrink-0 sm:text-right`}>{commitment}</p>
+                <p className={`mt-2.5 text-quote-small ${MUTED} sm:mt-0 sm:shrink-0`}>{commitment}</p>
               </>
             ) : (
               <p>Your price is in the proposal attached to your email.</p>
