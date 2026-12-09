@@ -1,4 +1,3 @@
-import { Check } from 'lucide-react';
 import { LandingHeader } from '@/components/landing/LandingHeader';
 import { QuoteButton } from '@/components/landing/sectionKit';
 import { Footer } from '@/components/Footer';
@@ -27,10 +26,16 @@ const HERO_IMG = {
 };
 
 const shadowSoft = '[text-shadow:0_1px_8px_rgba(8,16,28,0.5)]';
-const focusRing = 'rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white';
 
-// "Dark photo, centered", as on Clearwater: the homepage's type and address
-// bar over the photo, the neighborhoods along the bottom edge (md+).
+// Phones (640px and below): the hero's two buttons at one width, 52px tall,
+// 16px text. Same override as the Clearwater hero's.
+const phoneButton = 'max-[641px]:h-[52px] max-[641px]:w-[min(100%,330px)] max-[641px]:text-[16px]';
+
+// "Dark photo, centered": Clearwater's hero (same classes and breakpoints)
+// with Seminole's copy, photo and neighborhoods along the bottom edge (md+).
+// Spacing between the h1, the sentence, the buttons and the trust row: 22px
+// on phones, 28px from 641px; the "Free quote" line sits 12px under the
+// buttons.
 const SeminoleHero = () => (
   // The photo layer clips itself (overflow-hidden), not the section.
   <section className="relative flex min-h-[calc(100svh-64px)] items-center justify-center bg-[#1D304A] text-center">
@@ -53,50 +58,40 @@ const SeminoleHero = () => (
 
     {/* z-20: above the neighborhood bar (z-10), so open suggestions paint over it. */}
     <div className="page-container relative z-20 mx-auto w-full max-w-[50rem] px-5 pb-14 pt-10 sm:px-8 md:pb-[110px]">
-      {/* The page's one h1, set as a label; the big line below is a <p>. */}
-      <h1
-        className={`flex items-center justify-center gap-3 text-[12px] font-semibold uppercase tracking-[0.12em] text-sc-ice sm:text-[13px] sm:tracking-[0.16em] ${shadowSoft}`}
-      >
-        <span aria-hidden="true" className="hidden h-px w-7 shrink-0 bg-sc-ice/60 sm:block" />
-        Pool Cleaning &amp; Weekly Service in Seminole, FL
-        <span aria-hidden="true" className="hidden h-px w-7 shrink-0 bg-sc-ice/60 sm:block" />
+      {/* The page's one h1. Phones (640px and below): two lines, sized to the screen. */}
+      <h1 className="text-[clamp(29px,8.3vw,36px)] font-bold leading-[1.08] tracking-[-0.04em] text-balance text-white [text-shadow:0_2px_30px_rgba(8,16,28,0.35)] min-[641px]:text-[54px] min-[641px]:leading-[1.03] lg:text-[66px]">
+        Weekly pool cleaning{' '}
+        <br />
+        <span className="whitespace-nowrap">in Seminole, FL</span>
       </h1>
 
-      <p className="mt-[18px] text-[40px] font-bold leading-[1.03] tracking-[-0.04em] text-white [text-shadow:0_2px_30px_rgba(8,16,28,0.35)] sm:text-[54px] lg:text-[66px]">
-        Swim-ready every day, <br />
-        <span className="text-[#9AD0F0]">not just service day.</span>
+      <p className="mx-auto mt-[22px] max-w-[330px] text-pretty text-[16.5px] leading-[1.5] text-white [text-shadow:0_1px_12px_rgba(8,16,28,0.55)] min-[641px]:mt-7 min-[641px]:max-w-[600px] min-[641px]:text-balance min-[641px]:text-[19px] min-[641px]:leading-[1.55]">
+        Weekly service for Seminole pools, from Bardmoor to Bay Pines. One flat monthly rate, every chemical included,
+        and a photo report after every visit.
       </p>
 
-      <p className="mx-auto mt-[18px] max-w-[34rem] text-pretty text-[16.5px] leading-[1.55] text-white [text-shadow:0_1px_12px_rgba(8,16,28,0.55)] sm:text-[19px]">
-        Weekly pool cleaning for full-time Seminole homes, from Bardmoor to Bay Pines. One flat rate, every chemical
-        included, no contracts.
-      </p>
-
-      {/* Opens the 3-option quote popup: no address to type first. */}
-      <div id="get-price" className="relative z-10 mx-auto mt-8 max-w-[26rem] scroll-mt-24 text-center">
-        <QuoteButton />
+      {/* Opens the 3-option quote popup: no address to type first. The Call
+          button sits beside it from 641px; on phones the two stack, one width
+          (min(100%, 330px)), 52px tall at 16px. */}
+      <div
+        id="get-price"
+        className="relative z-10 mx-auto mt-[22px] flex scroll-mt-24 flex-col items-center gap-3 min-[641px]:mt-7 min-[641px]:flex-row min-[641px]:justify-center min-[641px]:gap-4"
+      >
+        <QuoteButton className={phoneButton} />
+        <a href={PHONE_HREF} className={`btn-white ${phoneButton}`}>
+          Call {PHONE_DISPLAY}
+        </a>
       </div>
 
-      <p className={`mt-3 text-[13.5px] text-white/85 ${shadowSoft}`}>
-        Free quote, same-day reply. Prefer to talk?{' '}
-        <a
-          href={PHONE_HREF}
-          className={`-my-3 inline-block whitespace-nowrap py-3 font-semibold text-white underline decoration-white/60 underline-offset-[3px] hover:decoration-white ${focusRing}`}
-        >
-          {PHONE_DISPLAY}
-        </a>
-      </p>
+      <p className={`mt-3 text-[13.5px] text-white/85 ${shadowSoft}`}>Free quote, same-day reply.</p>
 
-      <ul
-        className={`mt-7 flex flex-col items-center gap-2.5 text-[14px] font-medium text-white sm:flex-row sm:flex-wrap sm:justify-center sm:gap-x-[26px] ${shadowSoft}`}
-      >
-        <li className="inline-flex items-center gap-2 rounded-full bg-white/12 py-1.5 pl-2 pr-3 ring-1 ring-inset ring-white/18">
-          <span
-            aria-hidden="true"
-            className="grid h-5 w-5 place-items-center rounded-full bg-white text-[12px] font-bold text-sc-blue [text-shadow:none]"
-          >
-            G
-          </span>
+      {/* From 641px one centered row, a 1px divider with 16px either side
+          between items. Phones: two centered rows, the rating alone, then
+          "No contract | Not happy..." (13px with 9px divider spacing under
+          380px). Under 345px that second row no longer fits, so the three
+          items stack, with no divider at a row's start. */}
+      <ul className="mt-[22px] flex flex-wrap items-center justify-center gap-y-2 text-[14px] font-medium text-white/[0.92] [text-shadow:0_1px_12px_rgba(9,16,29,0.7)] max-[379px]:text-[13px] min-[641px]:mt-7 min-[641px]:text-[14.5px]">
+        <li className="inline-flex items-center justify-center gap-2 max-[641px]:basis-full">
           <span aria-hidden="true" className="text-[12px] tracking-[-0.02em] text-[#FFC226]">
             ★★★★★
           </span>
@@ -104,13 +99,10 @@ const SeminoleHero = () => (
             <span className="sr-only">Rated </span>5.0<span className="sr-only"> out of 5</span> on Google
           </span>
         </li>
-        {/* Techs alternate, so the promise sits on the day, not the person. */}
-        {['Familiar faces, locked-in day', 'Photo report every visit'].map((t) => (
-          <li key={t} className="flex items-center gap-2">
-            <Check className="h-4 w-4 shrink-0 text-[#9AD0F0]" strokeWidth={2.5} />
-            {t}
-          </li>
-        ))}
+        <li className="min-[641px]:ml-4 min-[641px]:border-l min-[641px]:border-white/35 min-[641px]:pl-4">No contract</li>
+        <li className="ml-4 border-l border-white/35 pl-4 max-[379px]:ml-[9px] max-[379px]:pl-[9px] max-[345px]:ml-0 max-[345px]:basis-full max-[345px]:border-l-0 max-[345px]:pl-0">
+          Not happy in 2 weeks? Full refund.
+        </li>
       </ul>
     </div>
 
