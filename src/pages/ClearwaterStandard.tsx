@@ -1,20 +1,21 @@
 import React, { useEffect, useLayoutEffect, useRef } from 'react';
 import { Check } from 'lucide-react';
-import { PhoneReport } from '@/components/landing/PhoneReport';
+import { ReportPhoneImage } from '@/components/landing/ReportPhoneImage';
 import { QuoteButton } from '@/components/landing/sectionKit';
 
 /*
  * The weekly standard: six weekly steps around the sample report email, on
- * every city page built on Clearwater's design (Clearwater, Palm Harbor).
- * Each passes its own heading, intro and sample-report address. The six steps
+ * every city page built on Clearwater's design (Clearwater, Largo, Palm
+ * Harbor). Each passes its own heading, intro and the report picture's alt
+ * text (`reportAlt`, naming its location). The six steps
  * default to the weekly visit's standard list; a page can pass its own
  * (`steps`, Largo's equipment-led list) and its own line beside the closing
  * button (`footnote`). Styles: .cs-* in index.css.
  *
  * Desktop (1000px and up): three steps either side of the phone. Below that,
  * the six steps first, then the phone, cropped to its top 400px and faded
- * out. The email inside the phone never scrolls: PhoneReport `still` holds
- * one frame, the pool photo above the water chemistry.
+ * out. The phone is a picture (ReportPhoneImage, `clearwater`): one frame of
+ * the report email, the pool photo above the water chemistry.
  *
  * Two opt-in layouts (Clearwater uses both): `splitOnTablet` sets the steps
  * as two lists of three side by side, above the phone, from 768 to 999px,
@@ -89,8 +90,9 @@ type StandardProps = {
   eyebrow?: string;
   title: React.ReactNode;
   lead: string;
-  /** The sample report's address line. */
-  address: string;
+  /** Alt text for the report picture: "Sample pool service report for a
+   *  {Location} pool on a phone, showing ...". */
+  reportAlt: string;
   /** The heading's id (the section's accessible name). */
   titleId?: string;
   /** 768–999px: two lists of three side by side, instead of one column. */
@@ -107,7 +109,7 @@ export const ClearwaterStandard = ({
   eyebrow,
   title,
   lead,
-  address,
+  reportAlt,
   titleId = 'cw-standard-title',
   splitOnTablet = false,
   footerFromTablet = false,
@@ -131,8 +133,13 @@ export const ClearwaterStandard = ({
         <div ref={stageRef} className={`cs-stage${splitOnTablet ? ' cs-stage--split' : ''}`}>
           <div aria-hidden="true" className="cs-glow" />
           <StepList steps={steps.left} side="l" />
+          {/* The centering wrapper stays inside .cs-phone: below 1000px that
+              box is capped at 400px, and as a flex box itself it would squash
+              the phone's 654px box and shift the 90% scale. */}
           <div className="cs-phone">
-            <PhoneReport interactive shadow="light" glare time="10:14" address={address} still />
+            <div className="flex justify-center">
+              <ReportPhoneImage location="clearwater" shadow="light" alt={reportAlt} />
+            </div>
           </div>
           <StepList steps={steps.right} side="r" />
         </div>

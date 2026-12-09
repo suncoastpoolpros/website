@@ -1,4 +1,3 @@
-import { Phone } from 'lucide-react';
 import { LandingHeader } from '@/components/landing/LandingHeader';
 import { QuoteButton } from '@/components/landing/sectionKit';
 import { Footer } from '@/components/Footer';
@@ -12,11 +11,11 @@ import { usePageMeta, FONTS } from '@/lib/usePageMeta';
 import { breadcrumbSchema } from '@/lib/breadcrumbSchema';
 
 // Keyword + city first, the brand after the pipe (the homepage's pattern).
-const PAGE_TITLE = 'Pool Service & Cleaning in Clearwater, FL | Suncoast Pool Pros';
+const PAGE_TITLE = 'Pool Service in Clearwater, FL | Suncoast Pool Pros';
 // Leads with the local keyword, spans the beach and the mainland with real
 // place names, then the click-drivers.
 const PAGE_DESC =
-  'Weekly pool service in Clearwater, FL, from Clearwater Beach to Countryside. Flat monthly rate, chemicals included, no contract. Free same-day quote.';
+  'Weekly pool service in Clearwater, FL. One flat monthly rate, no extra chemical charges, no contract. Not happy in 2 weeks? Full refund. Free same-day quote.';
 
 // The hero photo: Treasure Island's, as a placeholder until a Clearwater one
 // is shot. To swap it, change these paths; heroPreload reads them too, so the
@@ -48,8 +47,10 @@ const NEIGHBORHOODS: { name: string; to?: string }[] = [
   { name: 'Skycrest' },
 ];
 
-const shadowSoft = '[text-shadow:0_1px_8px_rgba(8,16,28,0.5)]';
 const focusRing = 'rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white';
+// Phones (640px and below): the hero's two buttons at one width, 52px tall,
+// 16px text (a deliberate override of the shared sizes, this hero only).
+const phoneButton = 'max-[641px]:h-[52px] max-[641px]:w-[min(100%,330px)] max-[641px]:text-[16px]';
 
 // "Dark photo, centered": the homepage's type and address bar, set over the
 // photo. Layers: photo (a slow settle-in zoom, desktop only), a tint darkest
@@ -86,48 +87,51 @@ const ClearwaterHero = () => {
       {/* z-20: above the neighborhood bar (z-10), so open suggestions paint
           over it. */}
       <div className="page-container relative z-20 mx-auto w-full max-w-[50rem] px-5 pb-14 pt-10 sm:px-8 md:pb-[110px]">
-        {/* The page's one h1. */}
-        <h1 className="text-[40px] font-bold leading-[1.03] tracking-[-0.04em] text-white [text-shadow:0_2px_30px_rgba(8,16,28,0.35)] sm:text-[54px] lg:text-[66px]">
+        {/* The page's one h1. Phones (640px and below): two lines, sized to the
+            screen. Spacing between the h1, the sentence, the buttons and the
+            trust line: 22px on phones, 28px from 641px (each block's own
+            margin-top, and nothing else). */}
+        <h1 className="text-[clamp(29px,8.3vw,36px)] font-bold leading-[1.08] tracking-[-0.04em] text-balance text-white [text-shadow:0_2px_30px_rgba(8,16,28,0.35)] min-[641px]:text-[54px] min-[641px]:leading-[1.03] lg:text-[66px]">
           Weekly pool service{' '}
           <br />
-          <span className="whitespace-nowrap text-[#9AD0F0]">in Clearwater, FL</span>
+          <span className="whitespace-nowrap">in Clearwater, FL</span>
         </h1>
 
-        <p className="mx-auto mt-[18px] max-w-[34rem] text-pretty text-[16.5px] leading-[1.55] text-white [text-shadow:0_1px_12px_rgba(8,16,28,0.55)] sm:text-[19px]">
-          Clearwater deserves clear water. One flat monthly rate, every chemical included, no contracts.
+        <p className="mx-auto mt-[22px] max-w-[330px] text-pretty text-[16.5px] leading-[1.5] text-white [text-shadow:0_1px_12px_rgba(8,16,28,0.55)] min-[641px]:mt-7 min-[641px]:max-w-[600px] min-[641px]:text-balance min-[641px]:text-[19px] min-[641px]:leading-[1.55]">
+          One flat monthly rate with every chemical included, and a service report with a photo and chemical readings
+          after every visit.
         </p>
 
-        {/* Opens the 3-option quote popup: no address to type first. The phone
-            link sits beside it from 768px, centered under it on phones. */}
+        {/* Opens the 3-option quote popup: no address to type first. The Call
+            button sits beside it from 641px; on phones the two stack, one
+            width (min(100%, 330px)), 52px tall at 16px. */}
         <div
           id="get-price"
-          className="relative z-10 mx-auto mt-8 flex scroll-mt-24 flex-col items-center gap-2 md:flex-row md:justify-center md:gap-6"
+          className="relative z-10 mx-auto mt-[22px] flex scroll-mt-24 flex-col items-center gap-3 min-[641px]:mt-7 min-[641px]:flex-row min-[641px]:justify-center min-[641px]:gap-4"
         >
-          <QuoteButton />
-          {/* Padding stretches the tap target to 44px. */}
-          <a
-            href={PHONE_HREF}
-            className={`inline-flex items-center gap-2 whitespace-nowrap py-3 text-[15px] font-medium text-white underline decoration-white/60 underline-offset-[3px] hover:decoration-white ${shadowSoft} ${focusRing}`}
-          >
-            <Phone aria-hidden="true" className="h-4 w-4 shrink-0" strokeWidth={2.25} />
-            or call {PHONE_DISPLAY}
+          <QuoteButton className={phoneButton} />
+          <a href={PHONE_HREF} className={`btn-white ${phoneButton}`}>
+            Call {PHONE_DISPLAY}
           </a>
         </div>
 
-        <ul className={`mt-5 flex justify-center text-[14px] font-medium text-white md:mt-7 ${shadowSoft}`}>
-          <li className="inline-flex items-center gap-2 rounded-full bg-white/12 py-1.5 pl-2 pr-3 ring-1 ring-inset ring-white/18">
-            <span
-              aria-hidden="true"
-              className="grid h-5 w-5 place-items-center rounded-full bg-white text-[12px] font-bold text-sc-blue [text-shadow:none]"
-            >
-              G
-            </span>
+        {/* From 641px one centered row, a 1px divider with 16px either side
+            between items. Phones: two centered rows, the rating alone, then
+            "No contract | Not happy..." (13px with 9px divider spacing under
+            380px). Under 345px that second row no longer fits, so the three
+            items stack, with no divider at a row's start. */}
+        <ul className="mt-[22px] flex flex-wrap items-center justify-center gap-y-2 text-[14px] font-medium text-white/[0.92] [text-shadow:0_1px_12px_rgba(9,16,29,0.7)] max-[379px]:text-[13px] min-[641px]:mt-7 min-[641px]:text-[14.5px]">
+          <li className="inline-flex items-center justify-center gap-2 max-[641px]:basis-full">
             <span aria-hidden="true" className="text-[12px] tracking-[-0.02em] text-[#FFC226]">
               ★★★★★
             </span>
             <span>
               <span className="sr-only">Rated </span>5.0<span className="sr-only"> out of 5</span> on Google
             </span>
+          </li>
+          <li className="min-[641px]:ml-4 min-[641px]:border-l min-[641px]:border-white/35 min-[641px]:pl-4">No contract</li>
+          <li className="ml-4 border-l border-white/35 pl-4 max-[379px]:ml-[9px] max-[379px]:pl-[9px] max-[345px]:ml-0 max-[345px]:basis-full max-[345px]:border-l-0 max-[345px]:pl-0">
+            Not happy in 2 weeks? Full refund.
           </li>
         </ul>
       </div>

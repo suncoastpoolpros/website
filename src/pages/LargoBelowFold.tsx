@@ -696,7 +696,7 @@ const LargoBelowFold = () => (
     <ClearwaterStandard
       title="What happens at every Largo pool visit"
       lead="The pool gets cleaned and the equipment gets checked. You get the report by email before the truck pulls away."
-      address="Harbor Bluffs · Largo, FL 33770"
+      reportAlt="Sample pool service report for a Largo pool on a phone, showing the visit time and water chemistry readings"
       titleId="lg-visit-title"
       steps={VISIT_STEPS}
       footnote="Every visit, one flat rate."

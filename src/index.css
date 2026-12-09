@@ -1090,8 +1090,9 @@ input[type="date"]::-webkit-date-and-time-value {
      .btn-primary-lg  hero and section CTAs, forms, sticky bars, the menu
      .btn-primary-sm  the header's button (no icon)
    Each use keeps only its layout classes (width, margins, flex/grid
-   placement); never add height, padding, text size, color or focus
-   utilities to it, or they override this (utilities beat components).
+   placement). Height, padding, text size, color or focus utilities override
+   this (utilities beat components), so add one only as a deliberate,
+   commented exception (the Clearwater hero's phone buttons).
    A trailing lucide ArrowRight nudges 3px right on hover. */
 @layer components {
   .btn-primary {
@@ -1154,6 +1155,44 @@ input[type="date"]::-webkit-date-and-time-value {
     gap: 8px;
     padding: 0 16px;
     font-size: 14px;
+  }
+  /* The solid white button beside the primary one in a dark photo hero (the
+     hero's Call button: St. Pete Beach, Clearwater). The primary's large size;
+     no icon, no text-shadow, no backdrop blur. Layout classes only on top. */
+  .btn-white {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 48px;
+    padding: 0 20px;
+    border: 1px solid #fff;
+    border-radius: 8px;
+    background: #fff;
+    color: #1c2f47;
+    font-size: 15.5px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    line-height: 1.2;
+    white-space: nowrap;
+    text-decoration: none;
+    text-shadow: none;
+    box-shadow:
+      inset 0 -1px 0 rgba(28, 47, 71, 0.12),
+      0 1px 2px rgba(9, 16, 29, 0.35),
+      0 4px 12px -4px rgba(9, 16, 29, 0.45);
+    transition: background-color 0.15s, transform 0.05s;
+  }
+  @media (hover: hover) {
+    .btn-white:hover {
+      background: #eaf2ff;
+    }
+  }
+  .btn-white:active {
+    transform: translateY(1px);
+  }
+  .btn-white:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
   }
   /* The numbered/icon step circles on the city pages' dark "how it works"
      sections: the primary button's blue, so they match the CTA beside them. */
@@ -1497,9 +1536,6 @@ input[type="date"]::-webkit-date-and-time-value {
   line-height: 1.5;
   color: #5f6368;
 }
-.cs-phone ::-webkit-scrollbar {
-  display: none;
-}
 .cs-footer {
   margin-top: 64px;
   display: flex;
@@ -1575,19 +1611,6 @@ input[type="date"]::-webkit-date-and-time-value {
   .cs-footer--from-tablet {
     display: none;
   }
-}
-/* PhoneReport `still` (homepage, Palm Harbor): one fixed frame of the
-   report, the pool photo moved up over the water chemistry (its "Photos"
-   label dropped). */
-.report-still .sr-card {
-  display: flex;
-  flex-direction: column;
-}
-.report-still .sr-header { order: -3; }
-.report-still .sr-hero { order: -2; }
-.report-still .sr-photo-wrap { order: -1; }
-.report-still .sr-section:has(+ .sr-photo-wrap) {
-  display: none;
 }
 /* Steps fade up as the stage comes on screen, in alternating order (L1, R1,
    L2, ...). Hidden only once the script has armed the stage. */

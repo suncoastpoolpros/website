@@ -11,7 +11,7 @@
 export const clearwaterFaqs = [
   {
     q: 'How much does pool service cost in Clearwater?',
-    a: "It depends on your pool: its size, the trees around it, its surface and its equipment. Send your address or two photos and we'll reply with your exact flat monthly price the same day. Every standard chemical is included in that price.",
+    a: "Weekly pool service in Clearwater averages about $150 a month, with every standard chemical included. Your exact price depends on your pool: its size, the trees around it, its surface and its equipment. Send your address or two photos and we'll reply with your flat monthly price the same day.",
   },
   {
     q: 'How does the flat monthly rate work?',

@@ -73,12 +73,13 @@ const TrustBand = () => (
     <Container>
       <div className="grid gap-8 rounded-[20px] bg-sc-mist px-6 py-7 shadow-[0_0_0_1px_rgba(36,58,85,0.06)] sm:px-9 sm:py-8 md:grid-cols-[1.2fr_1fr] md:items-center md:gap-10">
         <figure className="flex items-start gap-4">
+          {/* The reviewer's initial and the Google "G" are drawn by CSS
+              (content), not text, so they stay out of the page text. */}
           <span
             aria-hidden="true"
-            className="cw-tile grid h-11 w-11 shrink-0 place-items-center rounded-full text-[17px] font-semibold text-white"
-          >
-            {REVIEW.name.charAt(0)}
-          </span>
+            data-initial={REVIEW.name.charAt(0)}
+            className="cw-tile grid h-11 w-11 shrink-0 place-items-center rounded-full text-[17px] font-semibold text-white before:content-[attr(data-initial)]"
+          />
           <div>
             <p role="img" aria-label="Rated 5 out of 5" className="text-[14px] leading-none tracking-[0.06em] text-sc-gold">
               ★★★★★
@@ -87,10 +88,8 @@ const TrustBand = () => (
             <figcaption className={`mt-3 flex items-center gap-2 text-[13.5px] ${muted}`}>
               <span
                 aria-hidden="true"
-                className="grid h-5 w-5 place-items-center rounded-full bg-white text-[11px] font-bold text-sc-blue shadow-[0_0_0_1px_rgba(36,58,85,0.1)]"
-              >
-                G
-              </span>
+                className="grid h-5 w-5 place-items-center rounded-full bg-white text-[11px] font-bold text-sc-blue shadow-[0_0_0_1px_rgba(36,58,85,0.1)] before:content-['G']"
+              />
               {REVIEW.name} · Google review
             </figcaption>
           </div>
@@ -262,12 +261,11 @@ const TwoTowns = () => (
       </div>
 
       <div className="cw-dark relative mt-14 grid items-center gap-6 overflow-hidden rounded-[24px] px-6 py-8 sm:px-12 sm:py-11 min-[860px]:grid-cols-[1fr_auto]">
+        {/* Decorative watermark, drawn by CSS (content) so it isn't page text. */}
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute -bottom-[0.3em] right-[-0.04em] select-none text-[180px] font-extrabold leading-none tracking-[-0.06em] text-white/5"
-        >
-          clear
-        </span>
+          className="pointer-events-none absolute -bottom-[0.3em] right-[-0.04em] select-none text-[180px] font-extrabold leading-none tracking-[-0.06em] text-white/5 before:content-['clear']"
+        />
         <div className="relative">
           <h3 className="text-[24px] font-[650] leading-[1.15] tracking-[-0.03em] text-white sm:text-[28px]">
             Two very different pools. One clear-water standard.
@@ -339,6 +337,10 @@ const SERVICES = [
   },
 ];
 
+// Each card's title is its link (link text = the service name), stretched over
+// the whole card by its ::after, so the card stays one tap target. "Learn
+// more" is only a visual cue (aria-hidden). The card shows the hover border
+// and the keyboard focus ring.
 const Services = () => (
   <section aria-labelledby="cw-services-title" className={`bg-white ${sectionY}`}>
     <Container>
@@ -347,27 +349,25 @@ const Services = () => (
           Pool services in Clearwater, beyond the weekly visit.
         </h2>
         <p className={`${lead} mx-auto max-w-[36rem]`}>
-          One local team for weekly cleaning and for everything your pool needs between visits.
+          One local team for weekly pool cleaning and maintenance, and for everything your pool needs between visits.
         </p>
       </div>
       <ul className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:mt-12">
         {SERVICES.map((svc) => (
           <li key={svc.to} className="flex">
-            <Link
-              to={svc.to}
-              className="group flex w-full flex-col rounded-[14px] border border-[rgba(36,58,85,0.14)] bg-white p-4 transition-colors hover:border-sc-blue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sc-blue sm:p-6"
-            >
-              <span className="block text-[15.5px] font-[650] leading-snug text-sc-navy sm:text-[17px]">{svc.title}</span>
+            <div className="group relative flex w-full flex-col rounded-[14px] border border-[rgba(36,58,85,0.14)] bg-white p-4 transition-colors hover:border-sc-blue has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-sc-blue sm:p-6">
+              <Link
+                to={svc.to}
+                className="block text-[15.5px] font-[650] leading-snug text-sc-navy outline-none after:absolute after:inset-0 after:rounded-[14px] sm:text-[17px]"
+              >
+                {svc.title}
+              </Link>
               <span className={`mt-1.5 block flex-1 text-[13.5px] leading-[1.5] sm:text-[14.5px] ${muted}`}>{svc.line}</span>
-              <span className="mt-4 inline-flex items-center gap-1 text-[14px] font-semibold text-sc-blue">
+              <span aria-hidden="true" className="mt-4 inline-flex items-center gap-1 text-[14px] font-semibold text-sc-blue">
                 Learn more
-                <ArrowRight
-                  aria-hidden="true"
-                  className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-[3px]"
-                  strokeWidth={2.25}
-                />
+                <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-[3px]" strokeWidth={2.25} />
               </span>
-            </Link>
+            </div>
           </li>
         ))}
       </ul>
@@ -496,7 +496,7 @@ const ServiceArea = () => (
           Clearwater neighborhoods we serve, on a set day.
         </h2>
         <p className={lead}>
-          Our trucks cross the Memorial Causeway and work the mainland every week, from Belcher out to the beach and
+          Our pool cleaning routes cross the Memorial Causeway and work the mainland every week, from Belcher out to the beach and
           Sunset Point down to Belleair Road.
         </p>
         <p className={`mt-[22px] text-[15px] leading-[1.6] ${muted}`}>
@@ -666,7 +666,8 @@ const QuoteSection = () => {
             Clearwater pool service at one flat rate.
           </h2>
           <p className={`${leadOnDark} max-w-[36rem]`}>
-            Tell us where your pool is and what it runs on. We&rsquo;ll send one flat monthly price the same day.
+            Weekly service in Clearwater averages about $150 a month with chemicals included. Tell us where your pool is
+            and what it runs on, and we'll send your flat monthly price the same day.
           </p>
           <ul className="mt-6 grid gap-3">
             {[
@@ -882,7 +883,7 @@ const ClearwaterBelowFold = () => (
     <ClearwaterStandard
       title="Weekly pool cleaning in Clearwater: what's included"
       lead="Six things, every visit, beach or mainland. A photo report hits your inbox before we leave the driveway."
-      address="Sand Key · Clearwater Beach, FL 33767"
+      reportAlt="Sample pool service report for a Clearwater pool on a phone, showing the visit time and water chemistry readings"
       splitOnTablet
       footerFromTablet
     />

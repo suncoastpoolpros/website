@@ -21,10 +21,6 @@ const PAGE_DESC =
 const REPORT_ALT =
   'Sample pool service report for a St. Pete Beach pool on a phone, showing the visit time and water chemistry readings';
 
-// Solid white, beside the primary button. No backdrop blur.
-const callButton =
-  'inline-flex h-12 items-center justify-center rounded-[8px] border border-white bg-white px-5 text-[15.5px] font-semibold tracking-[-0.005em] text-[#1c2f47] shadow-[inset_0_-1px_0_rgba(28,47,71,0.12),0_1px_2px_rgba(9,16,29,0.35),0_4px_12px_-4px_rgba(9,16,29,0.45)] transition-colors hover:bg-[#eaf2ff] active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white';
-
 // The trust line's items after the rating, each behind a 1px divider with 16px
 // either side. The list is pulled 33px left inside an overflow-hidden box, so
 // the divider of whichever item starts a line (when it wraps on a phone) sits
@@ -98,7 +94,7 @@ const HeroSection = () => {
               <a href="#quote" onClick={handleQuote} className="btn-primary btn-primary-lg">
                 Get a Free Quote
               </a>
-              <a href={`tel:${PHONE}`} className={callButton}>
+              <a href={`tel:${PHONE}`} className="btn-white">
                 Call {PHONE_DISPLAY}
               </a>
             </div>
@@ -115,7 +111,7 @@ const HeroSection = () => {
                   <span className="text-white/[0.88]">on Google</span>
                 </li>
                 <li className={trustItem}>No contract</li>
-                <li className={trustItem}>2-week money-back guarantee</li>
+                <li className={trustItem}>Not happy in 2 weeks? Full refund.</li>
               </ul>
             </div>
           </div>

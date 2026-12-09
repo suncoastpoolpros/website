@@ -849,7 +849,7 @@ const PalmHarborBelowFold = () => (
     <ClearwaterStandard
       title="What you get every week"
       lead="Six things, every visit. A photo report hits your inbox before we leave the driveway."
-      address="Lansbrook · Palm Harbor, FL 34685"
+      reportAlt="Sample pool service report for a Palm Harbor pool on a phone, showing the visit time and water chemistry readings"
       titleId="ph-standard-title"
     />
     <GulfAndLake />
