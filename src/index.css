@@ -112,6 +112,24 @@
   --color-sc-azure-border: #1553c4;
   --color-sc-ice: #8ecbff; /* labels and text accents on dark (was gold) */
 
+  /* The customer quote pages' type (QuoteProposalPage and its parts). Sizes
+     only, no line heights, so each element keeps the line height it sets or
+     inherits; "-desktop" is the size from 640px. Weights are Tailwind's
+     font-normal / -medium / -semibold; one ink, one gray. Vertical spacing
+     there uses only 8, 12, 24 and 48px (Tailwind's 2, 3, 6 and 12). */
+  --text-quote-price: 46px; /* the price figure */
+  --text-quote-price-desktop: 40px;
+  --text-quote-title: 28px; /* the h1 */
+  --text-quote-title-desktop: 32px;
+  --text-quote-heading: 20px; /* section headings, the guarantee headline */
+  --text-quote-heading-desktop: 22px;
+  --text-quote-body: 16px; /* body, lists, buttons, accordion titles */
+  --text-quote-small: 14px; /* secondary text, form labels */
+  --text-quote-caption: 13px; /* captions and fine print */
+  --text-quote-badge: 11px; /* the PDF badge */
+  --color-quote-ink: #0a1628;
+  --color-quote-muted: #5b6472;
+
   /* Aliases kept for existing references */
   --color-primary: #ff720f;
   --color-primary-dark: #e06000;

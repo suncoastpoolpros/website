@@ -47,8 +47,8 @@ const METHODS: Array<{ key: ReplyMethod; label: string }> = [
 ];
 
 const FIELD =
-  "block w-full rounded-[10px] border border-[#cdd9e5] bg-white px-3.5 text-[16px] text-[#0a1628] placeholder-[#6b7787] transition-[border-color,box-shadow] focus:border-[#1669AE] focus:outline-none focus:shadow-[0_0_0_3px_rgba(22,105,174,0.16)]";
-const LINK = `-my-3 inline-block rounded-sm py-3 font-semibold text-[#0a1628] underline decoration-[#c3cad4] decoration-1 underline-offset-[3px] hover:decoration-[#0a1628] ${QUOTE_FOCUS}`;
+  "block w-full rounded-[10px] border border-[#cdd9e5] bg-white px-3.5 text-quote-body text-quote-ink placeholder-quote-muted transition-[border-color,box-shadow] focus:border-[#1669AE] focus:outline-none focus:shadow-[0_0_0_3px_rgba(22,105,174,0.16)]";
+const LINK = `-my-3 inline-block rounded-sm py-3 font-semibold text-quote-ink underline decoration-[#c3cad4] decoration-1 underline-offset-[3px] hover:decoration-[#0a1628] ${QUOTE_FOCUS}`;
 
 type FieldSpec = {
   type: string;
@@ -139,7 +139,7 @@ export const AskQuestion = ({ defaultPhone, defaultEmail, onAsk }: Props) => {
     <section
       id="qp-ask"
       aria-labelledby="qp-ask-title"
-      className="mt-16 scroll-mt-6 rounded-[12px] border-[1.5px] border-[#b9d3ea] bg-[#f4f8fc] px-[18px] pb-[22px] pt-6 text-[#0a1628] sm:mt-20 sm:px-8 sm:pb-[26px] sm:pt-8"
+      className="mt-12 scroll-mt-6 rounded-[12px] border-[1.5px] border-[#b9d3ea] bg-[#f4f8fc] px-[18px] pb-[22px] pt-6 text-quote-ink sm:px-8 sm:pb-[26px] sm:pt-8"
     >
       <h2 id="qp-ask-title" className="sr-only">
         Have a question?
@@ -151,7 +151,7 @@ export const AskQuestion = ({ defaultPhone, defaultEmail, onAsk }: Props) => {
             ref={done}
             tabIndex={-1}
             role="status"
-            className="rounded-[10px] border border-[#cfeadb] bg-[#f3fbf5] px-4 py-3.5 text-[15px] text-[#176a2c] focus:outline-none"
+            className="rounded-[10px] border border-[#cfeadb] bg-[#f3fbf5] px-4 py-3.5 text-quote-body text-[#176a2c] focus:outline-none"
           >
             <span className="font-semibold">Thanks, we&rsquo;ve got your question.</span>{" "}
             {FIELD_FOR[sent.method].done} <span className="whitespace-nowrap font-semibold">{sent.contact}</span>.
@@ -159,7 +159,7 @@ export const AskQuestion = ({ defaultPhone, defaultEmail, onAsk }: Props) => {
           <button
             type="button"
             onClick={() => setSent(null)}
-            className={`mt-2 inline-flex min-h-11 items-center rounded-sm text-[15px] font-semibold text-[#0f4d80] underline-offset-[3px] hover:underline ${QUOTE_FOCUS}`}
+            className={`mt-2 inline-flex min-h-11 items-center rounded-sm text-quote-body font-semibold text-[#0f4d80] underline-offset-[3px] hover:underline ${QUOTE_FOCUS}`}
           >
             Ask another question
           </button>
@@ -187,13 +187,13 @@ export const AskQuestion = ({ defaultPhone, defaultEmail, onAsk }: Props) => {
           </label>
 
           <fieldset className="mt-[18px]">
-            <legend className="text-[14px] font-[550]">How should we reply?</legend>
+            <legend className="text-quote-small font-semibold">How should we reply?</legend>
             {/* Native radios: arrow keys move between them, as a radio group should. */}
             <div className="mt-2 flex w-full rounded-[10px] border border-[#d3e0ec] bg-[#e4edf5] p-[3px] sm:inline-flex sm:w-auto">
               {METHODS.map((m) => (
                 <label
                   key={m.key}
-                  className="relative flex-1 cursor-pointer rounded-[7px] py-[9px] text-center text-[15px] font-medium text-[#5b6472] transition-colors before:absolute before:inset-x-0 before:-inset-y-1 before:content-[''] has-[:checked]:bg-white has-[:checked]:font-semibold has-[:checked]:text-[#0a1628] has-[:checked]:shadow-[0_1px_2px_rgba(10,22,40,0.12)] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-1 has-[:focus-visible]:outline-[#1669AE] sm:flex-none sm:px-4 sm:py-1.5 sm:text-[14px] sm:before:-inset-y-1.5"
+                  className="relative flex-1 cursor-pointer rounded-[7px] py-[9px] text-center text-quote-body font-medium text-quote-muted transition-colors before:absolute before:inset-x-0 before:-inset-y-1 before:content-[''] has-[:checked]:bg-white has-[:checked]:font-semibold has-[:checked]:text-quote-ink has-[:checked]:shadow-[0_1px_2px_rgba(10,22,40,0.12)] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-1 has-[:focus-visible]:outline-[#1669AE] sm:flex-none sm:px-4 sm:py-1.5 sm:before:-inset-y-1.5"
                 >
                   <input
                     type="radio"
@@ -232,18 +232,18 @@ export const AskQuestion = ({ defaultPhone, defaultEmail, onAsk }: Props) => {
                 className={`${FIELD} h-[50px]`}
               />
             </label>
-            <p className="mt-1.5 text-[13px] text-[#5b6472] sm:col-start-1 sm:row-start-2">
+            <p className="mt-1.5 text-quote-caption text-quote-muted sm:col-start-1 sm:row-start-2">
               We&rsquo;ll only use it to answer your question.
             </p>
             {error && (
-              <p role="alert" className="mt-2 text-[14px] text-[#b42318] sm:col-span-2 sm:col-start-1 sm:row-start-3">
+              <p role="alert" className="mt-2 text-quote-small text-[#b42318] sm:col-span-2 sm:col-start-1 sm:row-start-3">
                 {error}
               </p>
             )}
             <button
               type="submit"
               disabled={busy}
-              className="btn-primary mt-4 flex h-[50px] w-full px-6 text-[16px] disabled:cursor-not-allowed sm:col-start-2 sm:row-start-1 sm:mt-0 sm:w-auto sm:justify-self-end"
+              className="btn-primary mt-4 flex h-[50px] w-full px-6 text-quote-body disabled:cursor-not-allowed sm:col-start-2 sm:row-start-1 sm:mt-0 sm:w-auto sm:justify-self-end"
             >
               {busy ? "Sending…" : "Send question"}
             </button>
@@ -251,7 +251,7 @@ export const AskQuestion = ({ defaultPhone, defaultEmail, onAsk }: Props) => {
         </form>
       )}
 
-      <p className="mt-[22px] border-t border-[#d6e3ef] pt-[18px] text-left text-[14.5px] text-[#5b6472] sm:mt-[26px] sm:pt-5">
+      <p className="mt-[22px] border-t border-[#d6e3ef] pt-[18px] text-left text-quote-small text-quote-muted sm:mt-[26px] sm:pt-5">
         Prefer to talk?{" "}
         <a href={PHONE_HREF} className={LINK}>
           Call

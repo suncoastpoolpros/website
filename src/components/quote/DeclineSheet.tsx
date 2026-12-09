@@ -115,7 +115,7 @@ export const DeclineSheet = ({ reason, onReason, note, onNote, busy, error, done
           armed.current = true;
         }}
         onClickCapture={guard}
-        className="max-h-[92dvh] w-full max-w-[480px] overflow-y-auto rounded-t-[16px] bg-white px-5 pb-[max(20px,env(safe-area-inset-bottom))] pt-5 font-sans text-[#0a1628] shadow-[0_-8px_32px_rgba(10,22,40,0.18)] antialiased focus:outline-none sm:max-h-[calc(100dvh-32px)] sm:rounded-[12px] sm:px-6 sm:pb-5 sm:pt-5 sm:shadow-[0_16px_48px_rgba(10,22,40,0.22)]"
+        className="max-h-[92dvh] w-full max-w-[480px] overflow-y-auto rounded-t-[16px] bg-white px-5 pb-[max(20px,env(safe-area-inset-bottom))] pt-5 font-sans text-quote-ink shadow-[0_-8px_32px_rgba(10,22,40,0.18)] antialiased focus:outline-none sm:max-h-[calc(100dvh-32px)] sm:rounded-[12px] sm:px-6 sm:pb-5 sm:pt-5 sm:shadow-[0_16px_48px_rgba(10,22,40,0.22)]"
       >
         {done ? (
           <div className="pb-1 pt-3 text-center">
@@ -126,19 +126,19 @@ export const DeclineSheet = ({ reason, onReason, note, onNote, busy, error, done
               id="decline-done-title"
               ref={doneTitle}
               tabIndex={-1}
-              className="mt-4 text-[20px] font-semibold leading-tight tracking-[-0.01em] focus:outline-none"
+              className="mt-4 text-quote-heading font-semibold leading-tight tracking-[-0.01em] focus:outline-none sm:text-quote-heading-desktop"
             >
               Proposal declined
             </h2>
-            <p className="mx-auto mt-3 max-w-[38ch] text-[15px] leading-[1.6] text-[#374151]">
+            <p className="mx-auto mt-3 max-w-[38ch] text-quote-body leading-[1.6] text-quote-muted">
               {firstName ? `Thanks for letting us know, ${firstName}.` : "Thanks for letting us know."} We&rsquo;ve
               closed this proposal and you won&rsquo;t hear from us about it again. We don&rsquo;t pester.
             </p>
-            <p className="mx-auto mt-3 max-w-[38ch] text-[15px] leading-[1.6] text-[#374151]">
+            <p className="mx-auto mt-3 max-w-[38ch] text-quote-body leading-[1.6] text-quote-muted">
               If you ever need a hand with your pool, just reach out. Call or text{" "}
               <a
                 href={PHONE_HREF}
-                className={`whitespace-nowrap rounded-sm font-semibold text-[#0a1628] underline-offset-[3px] hover:underline ${QUOTE_FOCUS}`}
+                className={`whitespace-nowrap rounded-sm font-semibold text-quote-ink underline-offset-[3px] hover:underline ${QUOTE_FOCUS}`}
               >
                 {PHONE_DISPLAY}
               </a>
@@ -147,7 +147,7 @@ export const DeclineSheet = ({ reason, onReason, note, onNote, busy, error, done
             <button
               type="button"
               onClick={onClose}
-              className={`mt-6 h-12 w-full rounded-[10px] border border-[#dfe4ea] bg-white text-[16px] font-medium text-[#0a1628] transition-colors hover:border-[#c3ccd6] hover:bg-[#f6f8fa] ${QUOTE_FOCUS}`}
+              className={`mt-6 h-12 w-full rounded-[10px] border border-[#dfe4ea] bg-white text-quote-body font-semibold text-quote-ink transition-colors hover:border-[#c3ccd6] hover:bg-[#f6f8fa] ${QUOTE_FOCUS}`}
             >
               Close
             </button>
@@ -156,10 +156,10 @@ export const DeclineSheet = ({ reason, onReason, note, onNote, busy, error, done
           <>
             <div className="flex items-start justify-between gap-4">
               <div className="min-w-0">
-                <h2 id="decline-title" className="text-[20px] font-[550] leading-tight tracking-[-0.02em]">
+                <h2 id="decline-title" className="text-quote-heading font-semibold leading-tight tracking-[-0.02em] sm:text-quote-heading-desktop">
                   Decline this proposal
                 </h2>
-                <p className="mt-1 text-[15px] leading-[1.5] text-[#5b6472]">
+                <p className="mt-1 text-quote-body leading-[1.5] text-quote-muted">
                   No hard feelings. If you have a moment, tell us why. Your feedback helps our small business
                   improve.
                 </p>
@@ -168,7 +168,7 @@ export const DeclineSheet = ({ reason, onReason, note, onNote, busy, error, done
                 type="button"
                 onClick={onClose}
                 aria-label="Close"
-                className={`-mr-2.5 -mt-2 grid h-11 w-11 shrink-0 place-items-center rounded-[10px] text-[#5b6472] transition-colors hover:bg-[#f1f4f7] hover:text-[#0a1628] ${QUOTE_FOCUS}`}
+                className={`-mr-2.5 -mt-2 grid h-11 w-11 shrink-0 place-items-center rounded-[10px] text-quote-muted transition-colors hover:bg-[#f1f4f7] hover:text-quote-ink ${QUOTE_FOCUS}`}
               >
                 <X aria-hidden="true" className="h-5 w-5" />
               </button>
@@ -184,9 +184,9 @@ export const DeclineSheet = ({ reason, onReason, note, onNote, busy, error, done
                     role="radio"
                     aria-checked={on}
                     onClick={() => onReason(r.key)}
-                    className={`flex min-h-11 w-full items-center gap-3 rounded-[10px] border px-4 py-[9px] text-left text-[15px] leading-snug transition-colors ${
+                    className={`flex min-h-11 w-full items-center gap-3 rounded-[10px] border px-4 py-[9px] text-left text-quote-body leading-snug transition-colors ${
                       on
-                        ? "border-[#1669AE] bg-[#f4f8fc] font-[550]"
+                        ? "border-[#1669AE] bg-[#f4f8fc] font-semibold"
                         : "border-[#e6e9ee] hover:border-[#b9c6d4] hover:bg-[#f8fafc]"
                     } ${QUOTE_FOCUS}`}
                   >
@@ -205,19 +205,19 @@ export const DeclineSheet = ({ reason, onReason, note, onNote, busy, error, done
             </div>
 
             <label className="mt-3.5 block">
-              <span className="text-[14px] font-[550]">
-                Anything you&rsquo;d like us to know? <span className="font-normal text-[#5b6472]">(optional)</span>
+              <span className="text-quote-small font-semibold">
+                Anything you&rsquo;d like us to know? <span className="font-normal text-quote-muted">(optional)</span>
               </span>
               <textarea
                 value={note}
                 onChange={(e) => onNote(e.target.value)}
                 maxLength={2000}
-                className={`mt-1.5 block h-16 w-full resize-none rounded-[10px] border border-[#cdd5df] px-3.5 py-2.5 text-[16px] leading-[1.45] text-[#0a1628] transition-colors ${FOCUS_RING}`}
+                className={`mt-1.5 block h-16 w-full resize-none rounded-[10px] border border-[#cdd5df] px-3.5 py-2.5 text-quote-body leading-[1.45] text-quote-ink transition-colors ${FOCUS_RING}`}
               />
             </label>
 
             {error && (
-              <p role="alert" className="mt-3 text-[14px] text-[#b42318]">
+              <p role="alert" className="mt-3 text-quote-small text-[#b42318]">
                 {error}
               </p>
             )}
@@ -226,11 +226,11 @@ export const DeclineSheet = ({ reason, onReason, note, onNote, busy, error, done
               type="button"
               onClick={onSubmit}
               disabled={busy}
-              className="btn-primary mt-3.5 flex h-12 w-full px-6 text-[16px] disabled:cursor-not-allowed"
+              className="btn-primary mt-3.5 flex h-12 w-full px-6 text-quote-body disabled:cursor-not-allowed"
             >
               {busy ? "Declining…" : "Decline proposal"}
             </button>
-            <p className="mt-2 text-center text-[13px] text-[#6b7280]">
+            <p className="mt-2 text-center text-quote-caption text-quote-muted">
               We&rsquo;ll close this proposal and stop following up about it.
             </p>
           </>

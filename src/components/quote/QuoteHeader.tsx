@@ -10,7 +10,7 @@ import { PHONE_DISPLAY, PHONE_HREF } from "@/lib/contact";
 
 /** The white page every quote screen sits on. */
 export const QUOTE_PAGE =
-  "force-static-motion min-h-dvh bg-white font-sans text-[#0a1628] antialiased";
+  "force-static-motion min-h-dvh bg-white font-sans text-quote-ink antialiased";
 
 /** The reading column under the letterhead. */
 export const QUOTE_COLUMN =
@@ -31,13 +31,13 @@ export const QuoteHeader = () => (
       <div className="flex items-center justify-between gap-4 py-4 sm:border-b sm:border-[#e6e9ee] sm:py-5">
         <span className="flex items-center gap-2.5 sm:gap-3">
           <img src="/icon-mark.svg" alt="" width={34} height={22} className="h-[22px] w-[34px] sm:h-[30px] sm:w-[46px]" />
-          <span className="text-[15px] font-[550] tracking-[-0.01em] text-[#0a1628] sm:text-[18px]">Suncoast Pool Pros</span>
+          <span className="text-quote-body font-semibold tracking-[-0.01em] text-quote-ink">Suncoast Pool Pros</span>
         </span>
         <a
           href={PHONE_HREF}
-          className={`-my-3 inline-flex min-h-11 items-center gap-1.5 rounded-sm py-3 text-[14px] font-medium text-[#0a1628] underline-offset-[3px] hover:underline sm:gap-2 sm:text-[16px] ${QUOTE_FOCUS}`}
+          className={`-my-3 inline-flex min-h-11 items-center gap-1.5 rounded-sm py-3 text-quote-small font-medium text-quote-ink underline-offset-[3px] hover:underline sm:gap-2 ${QUOTE_FOCUS}`}
         >
-          <span className="hidden text-[#5b6472] sm:inline">Text or call</span>
+          <span className="hidden text-quote-muted sm:inline">Text or call</span>
           <span className="tabular-nums">{PHONE_DISPLAY}</span>
         </a>
       </div>
@@ -69,9 +69,9 @@ export const DownloadProposalButton = ({
     onClick={onDownload}
     disabled={pdfState === "working"}
     aria-label="Download full proposal"
-    className={`group relative inline-flex h-[30px] shrink-0 items-center gap-[7px] rounded-[8px] border border-[#dfe4ea] bg-white pl-[5px] pr-[9px] text-[#0a1628] transition-colors duration-150 before:absolute before:inset-x-0 before:-inset-y-2 before:content-[''] hover:border-[#c3ccd6] hover:bg-[#f6f8fa] disabled:opacity-60 sm:h-11 sm:gap-2.5 sm:rounded-[10px] sm:pl-2.5 sm:pr-[14px] sm:text-[15px] sm:font-semibold sm:before:hidden ${QUOTE_FOCUS} ${className}`}
+    className={`group relative inline-flex h-[30px] shrink-0 items-center gap-[7px] rounded-[8px] border border-[#dfe4ea] bg-white pl-[5px] pr-[9px] text-quote-ink transition-colors duration-150 before:absolute before:inset-x-0 before:-inset-y-2 before:content-[''] hover:border-[#c3ccd6] hover:bg-[#f6f8fa] disabled:opacity-60 sm:h-11 sm:gap-2.5 sm:rounded-[10px] sm:pl-2.5 sm:pr-[14px] sm:text-quote-body sm:font-semibold sm:before:hidden ${QUOTE_FOCUS} ${className}`}
   >
-    <span className="rounded-[5px] bg-[linear-gradient(var(--color-sc-azure-light),var(--color-sc-azure-dark))] px-1.5 py-[3px] text-[10.5px] font-bold leading-none tracking-[0.03em] text-white sm:text-[11px]">
+    <span className="rounded-[5px] bg-[linear-gradient(var(--color-sc-azure-light),var(--color-sc-azure-dark))] px-1.5 py-[3px] text-quote-badge font-semibold leading-none tracking-[0.03em] text-white">
       PDF
     </span>
     <span className="hidden sm:inline">{pdfState === "working" ? "Preparing your PDF…" : "Save"}</span>
@@ -82,7 +82,7 @@ export const DownloadProposalButton = ({
     ) : (
       <Download
         aria-hidden="true"
-        className="h-4 w-4 text-[#0a1628] transition-[translate,color] duration-[180ms] ease-[ease] group-hover:translate-y-0.5 group-hover:text-sc-azure sm:h-[18px] sm:w-[18px]"
+        className="h-4 w-4 text-quote-ink transition-[translate,color] duration-[180ms] ease-[ease] group-hover:translate-y-0.5 group-hover:text-sc-azure sm:h-[18px] sm:w-[18px]"
       />
     )}
   </button>

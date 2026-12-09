@@ -107,9 +107,9 @@ const str = (v: unknown): string => (v === null || v === undefined ? "" : plainD
 const sentence = (s: string): string => (/[.!?]$/.test(s) ? s : `${s}.`);
 
 // Design tokens, as classes.
-const INK = "text-[#0a1628]";
-const MUTED = "text-[#5b6472]";
-const H2 = `text-[21px] font-[550] leading-tight tracking-[-0.02em] ${INK} sm:text-[23px]`;
+const INK = "text-quote-ink";
+const MUTED = "text-quote-muted";
+const H2 = `text-quote-heading font-semibold leading-tight tracking-[-0.02em] ${INK} sm:text-quote-heading-desktop`;
 const FOCUS = QUOTE_FOCUS;
 // Inline links in a sentence: padding stretches the tap target to 44px and the
 // negative margin keeps the line where it was.
@@ -140,11 +140,11 @@ const ScopeItem = ({ item }: { item: ScopeBullet; key?: Key }) => (
   <li className="flex gap-3">
     <Dot />
     <span className="min-w-0">
-      {item.kind === "strong" && <span className={`font-[550] ${INK}`}>{item.text}</span>}
+      {item.kind === "strong" && <span className={`font-semibold ${INK}`}>{item.text}</span>}
       {item.kind === "plain" && item.text}
       {item.kind === "split" && (
         <>
-          <span className={`font-[550] ${INK}`}>{item.lead}</span> <span className={MUTED}>{item.rest}</span>
+          <span className={`font-semibold ${INK}`}>{item.lead}</span> <span className={MUTED}>{item.rest}</span>
         </>
       )}
     </span>
@@ -156,15 +156,15 @@ const ScopeBody = ({ blocks }: { blocks: ScopeBlock[] }) => (
   <>
     {blocks.map((b, i) => {
       const prev = blocks[i - 1];
-      // 22px before a paragraph that follows a list (the closing line), 16px
+      // 24px before a paragraph that follows a list (the closing line), 16px
       // before a list, 12px between paragraphs.
-      const gap = !prev ? "" : b.kind === "p" ? (prev.kind === "ul" ? "mt-[22px]" : "mt-3") : "mt-4";
+      const gap = !prev ? "" : b.kind === "p" ? (prev.kind === "ul" ? "mt-6" : "mt-3") : "mt-4";
       // A short line ending in a colon, straight above a list, names that
       // list: the second template on a two-job quote ("Weekly pool cleaning
       // service:"). It is set as a sub-heading, without the colon.
       if (b.kind === "p" && blocks[i + 1]?.kind === "ul" && /:$/.test(b.text) && b.text.length <= 80)
         return (
-          <h3 key={i} className={`${prev ? "mt-8" : ""} text-[17px] font-[550] tracking-[-0.01em] ${INK}`}>
+          <h3 key={i} className={`${prev ? "mt-8" : ""} text-quote-body font-semibold tracking-[-0.01em] ${INK}`}>
             {b.text.replace(/:$/, "")}
           </h3>
         );
@@ -186,7 +186,7 @@ const ScopeBody = ({ blocks }: { blocks: ScopeBlock[] }) => (
 const Disclosure = ({ summary, children }: { summary: string; children: ReactNode }) => (
   <details className="group border-b border-[#dde3ea] last:border-b-0">
     <summary
-      className={`flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-[18px] py-4 text-[16px] font-[550] ${INK} sm:px-6 [&::-webkit-details-marker]:hidden ${FOCUS}`}
+      className={`flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-[18px] py-4 text-quote-body font-semibold ${INK} sm:px-6 [&::-webkit-details-marker]:hidden ${FOCUS}`}
     >
       {summary}
       <ChevronDown
@@ -291,25 +291,27 @@ export const QuoteProposalPage = ({
   const accept = () => onAccept(tiers.length ? selected : serviceName);
 
   return (
-    <main className={`${QUOTE_COLUMN} text-[16px] leading-[1.55]`}>
+    <main className={`${QUOTE_COLUMN} text-quote-body leading-[1.55]`}>
       {/* 1. Who it is for */}
       <section aria-labelledby="qp-title">
         {/* Eyebrow and h1 on the left, the download button on the right.
             From 640px the button spans both rows, its top level with the
             eyebrow's. On a phone it is a small chip on the eyebrow line, so
             the h1 gets the full width, and the eyebrow sits as far above the
-            h1 as the subtitle sits below it. With no eyebrow, the button
+            h1 as the subtitle sits below it (24px). The chip's -5px margins
+            keep its 30px from making the eyebrow line taller, so that 24px is
+            measured from the eyebrow itself. With no eyebrow, the button
             stays beside the h1. */}
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 sm:items-start">
           {eyebrow && (
-            <p className="col-start-1 row-start-1 text-[13px] font-[550] uppercase tracking-[0.1em] text-[#4b5563] sm:text-[13.5px]">
+            <p className="col-start-1 row-start-1 text-quote-caption font-semibold uppercase tracking-[0.1em] text-quote-muted">
               Proposal #{number}
             </p>
           )}
           <h1
             id="qp-title"
-            className={`min-w-0 break-words text-[28px] font-[550] leading-[1.15] tracking-[-0.03em] ${INK} sm:text-[32px] ${
-              eyebrow ? "col-span-2 row-start-2 mt-[23px] sm:col-span-1 sm:mt-2" : "col-start-1 row-start-1"
+            className={`min-w-0 break-words text-quote-title font-semibold leading-[1.15] tracking-[-0.03em] ${INK} sm:text-quote-title-desktop ${
+              eyebrow ? "col-span-2 row-start-2 mt-6 sm:col-span-1 sm:mt-2" : "col-start-1 row-start-1"
             }`}
           >
             {title}
@@ -317,32 +319,32 @@ export const QuoteProposalPage = ({
           <DownloadProposalButton
             onDownload={onDownload}
             pdfState={pdfState}
-            className={`col-start-2 row-start-1 justify-self-end ${eyebrow ? "sm:row-span-2" : ""} sm:self-start`}
+            className={`col-start-2 row-start-1 -my-[5px] justify-self-end ${eyebrow ? "sm:row-span-2" : ""} sm:my-0 sm:self-start`}
           />
         </div>
-        <p className={`mt-7 text-[16px] ${MUTED} sm:mt-2 sm:text-[17px]`}>{plainDashes(serviceLineOf(proposal))}</p>
+        <p className={`mt-6 text-quote-body ${MUTED} sm:mt-2`}>{plainDashes(serviceLineOf(proposal))}</p>
         {pdfState === "error" && (
-          <p role="alert" className="mt-2 text-[13.5px] text-[#b42318]">
+          <p role="alert" className="mt-2 text-quote-caption text-[#b42318]">
             Couldn&rsquo;t build the PDF. It&rsquo;s also attached to the email we sent you.
           </p>
         )}
 
         {(contactLines.length > 0 || poolRows.length > 0) && (
-          <div className="mt-7 flex flex-col gap-6 sm:mt-[52px] sm:flex-row sm:justify-between sm:gap-10">
+          <div className="mt-6 flex flex-col gap-6 sm:mt-12 sm:flex-row sm:justify-between sm:gap-10">
             {contactLines.length > 0 && (
               <address className="min-w-0 not-italic">
                 {contactLines.map((l, i) => (
-                  <span key={i} className={`block break-words ${i === 0 && name ? "font-[550]" : ""}`}>
+                  <span key={i} className={`block break-words ${i === 0 && name ? "font-semibold" : ""}`}>
                     {l}
                   </span>
                 ))}
               </address>
             )}
             {poolRows.length > 0 && (
-              <dl className="grid shrink-0 grid-cols-[auto_1fr] gap-x-10 gap-y-2.5 text-[15px] sm:max-w-[360px] sm:gap-y-0 sm:leading-[24.8px]">
+              <dl className="grid shrink-0 grid-cols-[auto_1fr] gap-x-10 text-quote-body sm:max-w-[360px]">
                 {poolRows.map(([label, value]) => (
                   <div key={label} className="contents">
-                    <dt className="text-[#6b7280]">{label}</dt>
+                    <dt className={MUTED}>{label}</dt>
                     <dd className="min-w-0 break-words">{value}</dd>
                   </div>
                 ))}
@@ -356,27 +358,27 @@ export const QuoteProposalPage = ({
       {recurring && (
         <section
           aria-labelledby="qp-guarantee"
-          className="mt-10 rounded-[12px] border-[1.5px] border-[#8fd3ad] bg-[#fafdfb] px-5 pb-[22px] pt-6 sm:mt-12 sm:px-8 sm:py-7 sm:text-center"
+          className="mt-12 rounded-[12px] border-[1.5px] border-[#8fd3ad] bg-[#fafdfb] px-5 pb-[22px] pt-6 sm:px-8 sm:py-7 sm:text-center"
         >
           {/* Phones: everything starts at one left edge, the checks in one
               column under a hairline, with green ticks. From 640px: centred,
               14px between the headline, the sentence and the row of checks. */}
           <div className="flex items-center gap-2.5 sm:justify-center">
             <ShieldMark />
-            <h2 id="qp-guarantee" className={`text-[19px] font-[550] leading-snug ${INK} sm:text-[21px]`}>
+            <h2 id="qp-guarantee" className={`text-quote-heading font-semibold leading-snug ${INK} sm:text-quote-heading-desktop`}>
               Our satisfaction guarantee
             </h2>
           </div>
-          <p className="mt-2.5 text-[16px] sm:mt-[14px]">
+          <p className="mt-2.5 text-quote-body sm:mt-[14px]">
             <span className={MUTED}>If you're not happy in your first two weeks,</span>{" "}
             <span className={`font-semibold ${INK}`}>we refund every penny.</span>
           </p>
           <ul
-            className={`mt-[14px] grid gap-[9px] border-t border-[#e5e8ec] pt-[14px] text-[16px] ${MUTED} sm:flex sm:justify-center sm:gap-x-7 sm:border-0 sm:pt-0`}
+            className={`mt-[14px] grid gap-[9px] border-t border-[#e5e8ec] pt-[14px] text-quote-body ${MUTED} sm:flex sm:justify-center sm:gap-x-7 sm:border-0 sm:pt-0`}
           >
             {["All chemicals included", "No contract", "Photo reports"].map((c) => (
               <li key={c} className="flex items-center gap-1.5 sm:justify-center">
-                <Check aria-hidden="true" className="h-4 w-4 shrink-0 text-[#12a65a] sm:text-[#5b6472]" strokeWidth={2.75} />
+                <Check aria-hidden="true" className="h-4 w-4 shrink-0 text-[#12a65a] sm:text-quote-muted" strokeWidth={2.75} />
                 {c}
               </li>
             ))}
@@ -387,23 +389,23 @@ export const QuoteProposalPage = ({
       {/* No guarantee box (one-time and repair work): a rule in its place, so
           the customer details do not run straight into the scope heading. */}
       {!recurring && (scope.length > 0 || note) && (
-        <hr aria-hidden="true" className="mt-10 border-0 border-t border-[#e6e9ee] sm:mt-12" />
+        <hr aria-hidden="true" className="mt-12 border-0 border-t border-[#e6e9ee]" />
       )}
 
       {/* 3. What is included, under the scope's Name */}
       {(scope.length > 0 || note) && (
-        <section aria-labelledby="qp-scope" className="mt-[52px] sm:mt-14">
-          <h2 id="qp-scope" className={`${H2} mb-6 sm:mb-7`}>
+        <section aria-labelledby="qp-scope" className="mt-12">
+          <h2 id="qp-scope" className={`${H2} mb-6`}>
             {plainDashes(heading.title)}
           </h2>
           <ScopeBody blocks={scope} />
           {note && (
             <div
-              className={`${scope.length ? "mt-7" : ""} flex gap-3 rounded-[12px] border border-[#e3e8ef] bg-[#f6f8fb] px-4 py-3.5 text-[15px] sm:px-5`}
+              className={`${scope.length ? "mt-6" : ""} flex gap-3 rounded-[12px] border border-[#e3e8ef] bg-[#f6f8fb] px-4 py-3.5 text-quote-body sm:px-5`}
             >
               <Info aria-hidden="true" className={`mt-0.5 h-[18px] w-[18px] shrink-0 ${MUTED}`} />
               <p>
-                <span className="font-[550]">Please note:</span> {note}
+                <span className="font-semibold">Please note:</span> {note}
               </p>
             </div>
           )}
@@ -411,16 +413,16 @@ export const QuoteProposalPage = ({
       )}
 
       {/* 4. Pricing. No rule above it on a phone, the gap does that job. */}
-      <section aria-labelledby="qp-price" className="mt-10 sm:mt-12 sm:border-t sm:border-[#e6e9ee] sm:pt-12">
+      <section aria-labelledby="qp-price" className="mt-12 sm:border-t sm:border-[#e6e9ee] sm:pt-12">
         <h2 id="qp-price" className={H2}>
           {serviceName}
         </h2>
         {heldUntil && (
-          <p className={`mt-1 text-[14px] ${MUTED} sm:text-[15px]`}>Pricing held until {heldUntil}.</p>
+          <p className={`mt-2 text-quote-small ${MUTED}`}>Pricing held until {heldUntil}.</p>
         )}
 
         {tiers.length > 0 ? (
-          <fieldset className="mt-5 divide-y-[1.5px] divide-[#d5e3f0] overflow-hidden rounded-[12px] border-[1.5px] border-[#b9d3ea] bg-[#f4f8fc]">
+          <fieldset className="mt-6 divide-y-[1.5px] divide-[#d5e3f0] overflow-hidden rounded-[12px] border-[1.5px] border-[#b9d3ea] bg-[#f4f8fc]">
             <legend className="sr-only">Choose how you&rsquo;d like to pay</legend>
             {tiers.map((t) => {
               const total = billedOnceTotal(t);
@@ -462,47 +464,47 @@ export const QuoteProposalPage = ({
                     {on && <span className="h-2.5 w-2.5 rounded-full bg-[#1669AE]" />}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block font-[550]">{plainDashes(planRowName(t.name, total !== null))}</span>
-                    {detail && <span className={`block text-[13.5px] ${MUTED} sm:text-[14px]`}>{detail}</span>}
+                    <span className="block font-semibold">{plainDashes(planRowName(t.name, total !== null))}</span>
+                    {detail && <span className={`block text-quote-small ${MUTED}`}>{detail}</span>}
                   </span>
                   <span className="shrink-0 text-right tabular-nums">
                     {perMonth !== null && regularMonthly !== null && perMonth < regularMonthly && (
-                      <span className="mr-2 hidden text-[15px] text-[#6b7280] line-through sm:inline">
+                      <span className={`mr-2 hidden text-quote-body ${MUTED} line-through sm:inline`}>
                         {formatMoney(regularMonthly)}
                       </span>
                     )}
-                    <span className="text-[21px] font-semibold tracking-[-0.02em] sm:text-[24px]">{amount}</span>
-                    {unit && <span className={`${unit.startsWith("/") ? "" : "ml-1.5"} text-[14px] ${MUTED}`}>{unit}</span>}
+                    <span className="text-quote-heading font-semibold tracking-[-0.02em] sm:text-quote-heading-desktop">{amount}</span>
+                    {unit && <span className={`${unit.startsWith("/") ? "" : "ml-1.5"} text-quote-small ${MUTED}`}>{unit}</span>}
                   </span>
                 </label>
               );
             })}
           </fieldset>
         ) : (
-          <div className="mt-5 rounded-[12px] border-[1.5px] border-[#b9d3ea] bg-[#f4f8fc] px-[18px] pb-5 pt-[22px] text-center sm:flex sm:items-center sm:justify-between sm:gap-6 sm:px-7 sm:py-6 sm:text-left">
+          <div className="mt-6 rounded-[12px] border-[1.5px] border-[#b9d3ea] bg-[#f4f8fc] px-[18px] pb-5 pt-[22px] text-center sm:flex sm:items-center sm:justify-between sm:gap-6 sm:px-7 sm:py-6 sm:text-left">
             {single.amount ? (
               <>
                 <div className="min-w-0">
-                  <p className={`text-[14px] ${MUTED}`}>{singleLabel}</p>
+                  <p className={`text-quote-small ${MUTED}`}>{singleLabel}</p>
                   <p className="mt-1 break-words tabular-nums">
                     <span
-                      className={`font-[650] tracking-[-0.03em] ${
+                      className={`font-semibold tracking-[-0.03em] ${
                         single.value === null
-                          ? "text-[26px] leading-tight sm:text-[28px]"
-                          : "text-[46px] leading-none sm:text-[40px]"
+                          ? "text-quote-title leading-tight"
+                          : "text-quote-price leading-none sm:text-quote-price-desktop"
                       }`}
                     >
                       {plainDashes(single.amount)}
                     </span>
                     {/* "One-time price" above it already says so: no second "one-time". */}
                     {single.unit && single.unit !== "one-time" && (
-                      <span className={`${single.unit.startsWith("/") ? "ml-0.5" : "ml-2"} text-[16px] ${MUTED}`}>
+                      <span className={`${single.unit.startsWith("/") ? "ml-0.5" : "ml-2"} text-quote-body ${MUTED}`}>
                         {single.unit}
                       </span>
                     )}
                   </p>
                 </div>
-                <p className={`mt-2.5 text-[14px] ${MUTED} sm:mt-0 sm:shrink-0 sm:text-right`}>{commitment}</p>
+                <p className={`mt-2.5 text-quote-small ${MUTED} sm:mt-0 sm:shrink-0 sm:text-right`}>{commitment}</p>
               </>
             ) : (
               <p>Your price is in the proposal attached to your email.</p>
@@ -511,13 +513,13 @@ export const QuoteProposalPage = ({
         )}
 
         {addOns.length > 0 && (
-          <div className="mt-5">
-            <h3 className="text-[15px] font-[550]">Optional add-ons, priced separately</h3>
+          <div className="mt-6">
+            <h3 className="text-quote-body font-semibold">Optional add-ons, priced separately</h3>
             <ul className="mt-2 divide-y divide-[#e6e9ee] border-y border-[#e6e9ee]">
               {addOns.map((a, i) => (
-                <li key={i} className="flex items-start justify-between gap-4 py-2.5 text-[15px]">
+                <li key={i} className="flex items-start justify-between gap-4 py-2.5 text-quote-body">
                   <span className="min-w-0 break-words">{a.name}</span>
-                  {a.price && <span className="shrink-0 font-[550] tabular-nums">{a.price}</span>}
+                  {a.price && <span className="shrink-0 font-semibold tabular-nums">{a.price}</span>}
                 </li>
               ))}
             </ul>
@@ -533,7 +535,7 @@ export const QuoteProposalPage = ({
             button's accessible name, so a voice command for the words on
             screen still finds it. */}
         {declinedOn && (
-          <p className={`mt-6 text-center text-[14px] ${MUTED} sm:text-right`}>
+          <p className={`mt-6 text-center text-quote-small ${MUTED} sm:text-right`}>
             You declined this proposal on {declinedOn}.
           </p>
         )}
@@ -555,7 +557,7 @@ export const QuoteProposalPage = ({
           </button>
           {/* For the customer who is nearly there but has one question: straight
               to the box at the foot of the page. */}
-          <p className="order-2 text-center text-[14px] text-[#5b6472] sm:col-span-2 sm:row-start-2 sm:text-right">
+          <p className={`order-2 text-center text-quote-small ${MUTED} sm:col-span-2 sm:row-start-2 sm:text-right`}>
             Have a question first?{" "}
             <a
               href="#qp-ask"
@@ -574,7 +576,7 @@ export const QuoteProposalPage = ({
               type="button"
               onClick={onDecline}
               data-decline-trigger=""
-              className={`order-3 mx-auto inline-flex min-h-11 items-center justify-center text-[14.5px] font-medium text-[#5b6676] underline decoration-[#c3ccd6] underline-offset-[3px] sm:col-start-1 sm:row-start-1 sm:mx-0 sm:h-12 sm:w-auto sm:rounded-[10px] sm:border sm:border-[#dfe4ea] sm:bg-white sm:px-[22px] sm:text-[16px] sm:text-[#0a1628] sm:no-underline sm:transition-colors sm:hover:border-[#c3ccd6] sm:hover:bg-[#f6f8fa] ${FOCUS}`}
+              className={`order-3 mx-auto inline-flex min-h-11 items-center justify-center text-quote-small font-medium text-quote-muted underline decoration-[#c3ccd6] underline-offset-[3px] sm:col-start-1 sm:row-start-1 sm:mx-0 sm:h-12 sm:w-auto sm:rounded-[10px] sm:border sm:border-[#dfe4ea] sm:bg-white sm:px-[22px] sm:text-quote-body sm:font-semibold sm:text-quote-ink sm:no-underline sm:transition-colors sm:hover:border-[#c3ccd6] sm:hover:bg-[#f6f8fa] ${FOCUS}`}
             >
               Decline
               <span className="sr-only max-sm:not-sr-only max-sm:whitespace-pre"> this proposal</span>
@@ -585,7 +587,7 @@ export const QuoteProposalPage = ({
 
       {/* 5. The detail, behind two disclosures */}
       {(difference.length > 0 || extras.length > 0) && (
-        <div className="mt-16 overflow-hidden rounded-[12px] border border-[#dde3ea] sm:mt-20">
+        <div className="mt-12 overflow-hidden rounded-[12px] border border-[#dde3ea]">
           {difference.length > 0 && (
             <Disclosure summary={recurring ? "See what makes us different" : "See how this quote works"}>
               <ul className="space-y-2.5">
@@ -596,7 +598,7 @@ export const QuoteProposalPage = ({
                   </li>
                 ))}
               </ul>
-              {footnote && <p className="mt-4 text-[13.5px] text-[#6b7280]">{footnote}</p>}
+              {footnote && <p className={`mt-4 text-quote-caption ${MUTED}`}>{footnote}</p>}
             </Disclosure>
           )}
           {extras.length > 0 && (
@@ -604,24 +606,25 @@ export const QuoteProposalPage = ({
               <p>{plainDashes(extrasIntroFor(filter.included))}</p>
               <div
                 aria-hidden="true"
-                className="mt-4 hidden justify-end gap-6 pb-2 text-[12px] uppercase tracking-wider text-[#6b7280] sm:flex"
+                className={`mt-4 hidden justify-end gap-6 pb-2 text-quote-caption uppercase tracking-wider ${MUTED} sm:flex`}
               >
-                <span className="w-28 text-right">{EXTRAS_COL_THEIRS}</span>
-                <span className="w-24 text-right">{EXTRAS_COL_YOURS}</span>
+                {/* One line each: at 13px "Others charge" is a touch wider than its column. */}
+                <span className="w-28 whitespace-nowrap text-right">{EXTRAS_COL_THEIRS}</span>
+                <span className="w-24 whitespace-nowrap text-right">{EXTRAS_COL_YOURS}</span>
               </div>
               <ul className="mt-4 divide-y divide-[#e6e9ee] border-y border-[#e6e9ee] sm:mt-0">
                 {extras.map((x) => (
                   <li key={x.label} className="py-3 sm:flex sm:items-center sm:gap-6">
                     <span className="block min-w-0 sm:flex-1">
-                      <span className="block font-[550]">{plainDashes(x.label)}</span>
-                      <span className="block text-[13.5px] text-[#6b7280]">{plainDashes(x.basis)}</span>
+                      <span className="block font-semibold">{plainDashes(x.label)}</span>
+                      <span className={`block text-quote-caption ${MUTED}`}>{plainDashes(x.basis)}</span>
                     </span>
-                    <span className="mt-1.5 flex items-center justify-between gap-4 text-[15px] sm:contents">
-                      <span className="text-[#6b7280] sm:w-28 sm:shrink-0 sm:text-right">
+                    <span className="mt-1.5 flex items-center justify-between gap-4 text-quote-body sm:contents">
+                      <span className={`${MUTED} sm:w-28 sm:shrink-0 sm:text-right`}>
                         <span className="sm:sr-only">{EXTRAS_COL_THEIRS} </span>
                         <span className="line-through">{plainDashes(x.typical)}</span>
                       </span>
-                      <span className="flex items-center gap-1.5 font-[550] text-[#12a65a] sm:w-24 sm:shrink-0 sm:justify-end">
+                      <span className="flex items-center gap-1.5 font-semibold text-[#12a65a] sm:w-24 sm:shrink-0 sm:justify-end">
                         <Check aria-hidden="true" className="h-4 w-4 shrink-0" strokeWidth={3} />
                         {EXTRAS_INCLUDED_LABEL}
                       </span>
@@ -629,7 +632,7 @@ export const QuoteProposalPage = ({
                   </li>
                 ))}
               </ul>
-              <p className="mt-3 text-[13.5px] text-[#6b7280]">{plainDashes(EXTRAS_NOTE)}</p>
+              <p className={`mt-3 text-quote-caption ${MUTED}`}>{plainDashes(EXTRAS_NOTE)}</p>
             </Disclosure>
           )}
         </div>
