@@ -5,7 +5,7 @@ import { MapPin } from 'lucide-react';
 // no other city page has. Reinforces the "we cover your whole town, weekly"
 // angle with glowing neighborhood pins + animated route lines. Pure SVG/CSS so
 // it ships no map tiles or third-party script. Shown on wide screens only, in
-// the Seminole page's service-area section, on the site's navy and gold.
+// the Seminole page's service-area section, on the site's navy and sky blue.
 
 type Pin = {
   name: string;
@@ -42,13 +42,13 @@ export const SeminoleCoverageMap = () => (
       {/* Header */}
       <div className="flex items-center justify-between px-5 pt-4 pb-3 border-b border-white/[0.06]">
         <div className="flex items-center gap-2">
-          <MapPin className="w-4 h-4 text-sc-gold" />
+          <MapPin className="w-4 h-4 text-sc-ice" />
           <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-white/80">
             Seminole Service Area
           </span>
         </div>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-sc-gold/10 border border-sc-gold/25 px-2.5 py-1 text-[10px] font-semibold text-sc-gold">
-          <span className="w-1.5 h-1.5 rounded-full bg-sc-gold scpp-glow" /> Weekly routes
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-sc-ice/10 border border-sc-ice/25 px-2.5 py-1 text-[10px] font-semibold text-sc-ice">
+          <span className="w-1.5 h-1.5 rounded-full bg-sc-ice scpp-glow" /> Weekly routes
         </span>
       </div>
 
@@ -75,7 +75,7 @@ export const SeminoleCoverageMap = () => (
         <polyline
           points="86,86 176,192 270,120"
           fill="none"
-          stroke="#ffc226"
+          stroke="#8ecbff"
           strokeOpacity="0.55"
           strokeWidth="1.5"
           strokeLinecap="round"
@@ -84,7 +84,7 @@ export const SeminoleCoverageMap = () => (
         <polyline
           points="176,192 96,244"
           fill="none"
-          stroke="#ffc226"
+          stroke="#8ecbff"
           strokeOpacity="0.55"
           strokeWidth="1.5"
           strokeLinecap="round"
@@ -94,8 +94,8 @@ export const SeminoleCoverageMap = () => (
         {/* Pins */}
         {PINS.map((p) => (
           <g key={p.name}>
-            <circle cx={p.x} cy={p.y} r="15" fill="#ffc226" className="scpp-glow" style={{ animationDelay: p.delay }} />
-            <circle cx={p.x} cy={p.y} r="5" fill="#ffc405" stroke="#ffffff" strokeWidth="1.5" />
+            <circle cx={p.x} cy={p.y} r="15" fill="#8ecbff" className="scpp-glow" style={{ animationDelay: p.delay }} />
+            <circle cx={p.x} cy={p.y} r="5" fill="#8ecbff" stroke="#ffffff" strokeWidth="1.5" />
             <text
               x={p.x + p.labelDx}
               y={p.y + 4}

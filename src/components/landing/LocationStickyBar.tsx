@@ -5,7 +5,7 @@ import { QUOTE_ID, scrollToQuote } from '@/components/landing/locationKit';
 
 /*
  * The location pages' bottom bar (Belleair Beach, Gulfport), below 1024px:
- * Call, Text and a gold "Get my free quote" that scrolls to the page's quote
+ * Call, Text and a "Get my free quote" (the primary button) that scrolls to the page's quote
  * section. It stays down while the hero's primary button (#get-price) is on
  * screen or above the fold, and steps aside again while the quote section is
  * on screen. 250ms transform in and out.
@@ -22,7 +22,7 @@ import { QUOTE_ID, scrollToQuote } from '@/components/landing/locationKit';
  */
 
 const small =
-  'flex h-[52px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-[10px] bg-white text-[12.5px] font-semibold text-[#243a55] shadow-[0_0_0_1px_rgba(36,58,85,0.18)] w-[68px] md:w-[120px] md:flex-row md:gap-2 md:text-[16px]';
+  'flex h-12 shrink-0 flex-col items-center justify-center gap-0.5 rounded-[10px] bg-white text-[12.5px] font-semibold text-[#243a55] shadow-[0_0_0_1px_rgba(36,58,85,0.18)] w-[68px] md:w-[120px] md:flex-row md:gap-2 md:text-[16px]';
 
 export const LocationStickyBar = ({ textLabel = 'Text' }: { textLabel?: string }) => {
   const [pastHero, setPastHero] = useState(false);
@@ -66,7 +66,7 @@ export const LocationStickyBar = ({ textLabel = 'Text' }: { textLabel?: string }
         <button
           type="button"
           onClick={scrollToQuote}
-          className="inline-flex h-[52px] min-w-0 flex-1 items-center justify-center gap-2 rounded-[10px] bg-[#f7b500] text-[16px] font-semibold text-[#1c2f47] shadow-[0_1px_2px_rgba(16,24,40,0.14)] md:w-[300px] md:flex-none"
+          className="btn-primary btn-primary-lg min-w-0 flex-1 md:w-[300px] md:flex-none"
         >
           Get my free quote
           <ArrowRight aria-hidden="true" className="h-[18px] w-[18px]" strokeWidth={2.5} />

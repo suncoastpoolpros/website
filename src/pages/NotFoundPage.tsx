@@ -37,7 +37,7 @@ export const NotFoundPage = () => {
             </p>
             <Link
               to="/"
-              className="mt-8 inline-flex h-12 items-center justify-center rounded-lg bg-[#f7b500] px-[22px] text-base font-semibold text-[#1c2f47] shadow-[0_1px_2px_rgba(16,24,40,0.14)] transition-colors hover:bg-[#ffc01f]"
+              className="btn-primary btn-primary-lg mt-8"
             >
               Go to the homepage
             </Link>

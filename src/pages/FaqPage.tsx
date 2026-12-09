@@ -150,7 +150,7 @@ const FaqPageInner = () => {
             <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[256px_1fr] lg:gap-12">
               {/* LEFT — category tabs */}
               <aside className="lg:sticky lg:top-24">
-                <p className="mb-3 hidden px-3 text-[11.5px] font-semibold uppercase tracking-[0.16em] text-sc-navy/[0.72] lg:block">
+                <p className="mb-3 hidden px-3 text-[11.5px] font-semibold uppercase tracking-[0.16em] text-sc-azure-dark lg:block">
                   Browse by topic
                 </p>
                 {/* Horizontal scroll on mobile, vertical stack on desktop */}
@@ -264,7 +264,7 @@ const FaqPageInner = () => {
                                 )}
                                 {faq.quoteCta && (
                                   <div className="mt-5">
-                                    <button type="button" onClick={openQuoteSheet} className={buttonClass.gold}>
+                                    <button type="button" onClick={openQuoteSheet} className={buttonClass.primary}>
                                       Get a Free Quote
                                       <ArrowRight className="h-[18px] w-[18px] transition-transform duration-150 group-hover:translate-x-[3px]" strokeWidth={2.5} />
                                     </button>
@@ -310,7 +310,7 @@ const FaqPageInner = () => {
                 we answer Monday through Saturday.
               </p>
               <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-                <button type="button" onClick={openQuoteSheet} className={`${buttonClass.gold} h-[52px] w-full px-7 sm:w-auto`}>
+                <button type="button" onClick={openQuoteSheet} className={`${buttonClass.primary} w-full sm:w-auto`}>
                   Get a Free Quote
                   <ArrowRight className="h-[18px] w-[18px] transition-transform duration-150 group-hover:translate-x-[3px]" strokeWidth={2.5} />
                 </button>

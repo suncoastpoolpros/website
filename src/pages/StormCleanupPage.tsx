@@ -232,7 +232,7 @@ const StormCleanupPageInner = () => {
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-            <a href="#quote" onClick={handleQuoteClick} className="btn btn-orange w-full sm:w-auto">
+            <a href="#quote" onClick={handleQuoteClick} className="btn-primary btn-primary-lg w-full sm:w-auto">
               <MessageSquare className="w-[18px] h-[18px]" />
               Get a Cleanup Quote
             </a>
@@ -767,7 +767,7 @@ const StormCleanupPageInner = () => {
                   its own card below the FAQ, which put the ask a full section
                   away from the reason to say yes. */}
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mb-6">
-                <a href="#quote" onClick={handleQuoteClick} className="btn btn-orange w-full sm:w-auto">
+                <a href="#quote" onClick={handleQuoteClick} className="btn-primary btn-primary-lg w-full sm:w-auto">
                   <MessageSquare className="w-[18px] h-[18px]" />
                   Get a Cleanup Quote
                 </a>

@@ -76,7 +76,7 @@ export const StickyQuoteBar = ({
     >
       <a
         href={PHONE_HREF}
-        className={`flex h-[50px] w-[34%] shrink-0 items-center justify-center gap-2 rounded-[10px] border text-[16px] font-semibold ${
+        className={`flex h-12 w-[34%] shrink-0 items-center justify-center gap-2 rounded-[10px] border text-[16px] font-semibold ${
           dark ? 'border-white/35 text-white' : 'border-[rgba(36,58,85,0.18)] bg-white text-[#243a55]'
         }`}
       >
@@ -86,9 +86,7 @@ export const StickyQuoteBar = ({
       <button
         type="button"
         onClick={onQuote}
-        className={`h-[50px] min-w-0 flex-1 rounded-[10px] bg-[#f7b500] text-[16px] font-semibold ${
-          dark ? 'text-[#243a55]' : 'text-[#1c2f47]'
-        }`}
+        className="btn-primary btn-primary-lg min-w-0 flex-1"
       >
         {label}
       </button>

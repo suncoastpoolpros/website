@@ -120,11 +120,7 @@ const Hero = ({ c }: { c: ServiceLandingConfig }) => (
         </p>
         <div className="mt-7 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6 lg:mt-8">
           <div id="get-price" className="scroll-mt-24">
-            <QuoteButton
-              variant="flat"
-              label="Get my free quote"
-              className="h-[54px] w-full px-[22px] text-[17px] sm:h-12 sm:w-auto sm:text-base"
-            />
+            <QuoteButton label="Get my free quote" className="w-full sm:w-auto" />
           </div>
           <a
             href={PHONE_HREF}
@@ -295,7 +291,7 @@ const QuoteForm = ({ c }: { c: ServiceLandingConfig }) => {
                 </p>
               )}
 
-              <button type="submit" disabled={loading} className={`${buttonClass.flat} mt-5 h-[50px] w-full text-[16px] disabled:cursor-wait disabled:opacity-70`}>
+              <button type="submit" disabled={loading} className={`${buttonClass.primary} mt-5 w-full disabled:cursor-wait`}>
                 {loading ? 'Sending…' : 'Get my free quote'}
               </button>
               <p className="mt-3 text-[11.5px] leading-relaxed text-sc-muted">

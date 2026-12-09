@@ -149,7 +149,7 @@ const cardShadow = 'shadow-[0_0_0_1px_rgba(36,58,85,0.08),0_10px_24px_-16px_rgba
 const iconRing = 'flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] ring-1 ring-inset ring-sc-navy/[0.12]';
 
 const ApplyButton = ({ label = 'Apply by email', className = '' }: { label?: string; className?: string }) => (
-  <a href={APPLY_HREF} className={`${buttonClass.gold} ${className}`}>
+  <a href={APPLY_HREF} className={`${buttonClass.primary} ${className}`}>
     <Mail className="h-[18px] w-[18px]" />
     {label}
   </a>
@@ -266,7 +266,7 @@ export const CareersPage = () => {
             <article className={`overflow-hidden rounded-[20px] bg-white ${cardShadow}`}>
               <header className="flex flex-col gap-6 bg-sc-navy px-6 py-8 text-white sm:px-10 sm:py-10 md:flex-row md:items-end md:justify-between">
                 <div>
-                  <Eyebrow gold>Open role</Eyebrow>
+                  <Eyebrow ice>Open role</Eyebrow>
                   <h2 id="role-title" className="mt-3 text-[28px] font-[650] leading-[1.12] tracking-[-0.03em] sm:text-[36px]">
                     {ROLE}
                   </h2>
@@ -392,7 +392,7 @@ export const CareersPage = () => {
                 application and reply to the ones that are a fit.
               </p>
               <div className="mt-8 flex justify-center">
-                <a href={APPLY_HREF} className={`${buttonClass.gold} h-[52px] w-full px-7 sm:w-auto`}>
+                <a href={APPLY_HREF} className={`${buttonClass.primary} w-full sm:w-auto`}>
                   Email {EMAIL}
                   <ArrowRight
                     className="h-[18px] w-[18px] transition-transform duration-150 group-hover:translate-x-[3px]"

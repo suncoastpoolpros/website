@@ -191,7 +191,7 @@ const RentalGaps = () => (
               </p>
             ))}
             <div className="mt-6 rounded-[14px] bg-sc-mist p-5">
-              <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-sc-navy/[0.72]">{g.listTitle}</p>
+              <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-sc-azure-dark">{g.listTitle}</p>
               <ul className="mt-3 grid gap-2">
                 {g.list.map((item) => (
                   <li key={item} className="flex items-start gap-2.5 text-[14.5px] leading-snug text-sc-navy/85">
@@ -235,7 +235,7 @@ const HowItRuns = () => (
   <section aria-labelledby="ti-runs-title" className={`cw-dark relative overflow-hidden ${sectionY}`}>
     <div aria-hidden="true" className="cw-dark-glow absolute inset-0" />
     <Container className="relative">
-      <Eyebrow gold>How weekly service runs</Eyebrow>
+      <Eyebrow ice>How weekly service runs</Eyebrow>
       <h2 id="ti-runs-title" className={`${h2} text-white`}>
         You don&rsquo;t manage it. We do.
       </h2>
@@ -331,7 +331,7 @@ const WhatGoesWrong = () => (
         {PAIRS.map((p) => (
           <li key={p.failure} className={`${card} grid overflow-hidden min-[860px]:grid-cols-2`}>
             <div className="border-b border-sc-navy/[0.08] bg-sc-mist/60 p-6 sm:p-7 min-[860px]:border-b-0 min-[860px]:border-r">
-              <p className="flex items-center gap-2 text-[11.5px] font-semibold uppercase tracking-[0.14em] text-sc-navy/[0.72]">
+              <p className="flex items-center gap-2 text-[11.5px] font-semibold uppercase tracking-[0.14em] text-sc-azure-dark">
                 <XCircle aria-hidden="true" className="h-4 w-4" />
                 What usually happens
               </p>
@@ -352,7 +352,7 @@ const WhatGoesWrong = () => (
 
       <div className="cw-dark relative mt-12 grid items-center gap-6 overflow-hidden rounded-[24px] px-6 py-8 sm:px-12 sm:py-11 min-[860px]:grid-cols-[1fr_auto]">
         <div className="relative">
-          <Eyebrow gold>Off your plate</Eyebrow>
+          <Eyebrow ice>Off your plate</Eyebrow>
           <h3 className="mt-3 text-[24px] font-[650] leading-[1.15] tracking-[-0.03em] text-white sm:text-[28px]">
             Guest-ready. Protected. Handled.
           </h3>
@@ -526,7 +526,7 @@ const QuoteSection = () => {
     <section id="quote" aria-labelledby="ti-quote-title" className={`cw-dark scroll-mt-24 ${sectionY}`}>
       <Container className="grid items-center gap-12 min-[960px]:grid-cols-2 min-[960px]:gap-14">
         <div>
-          <Eyebrow gold>Your Treasure Island quote</Eyebrow>
+          <Eyebrow ice>Your Treasure Island quote</Eyebrow>
           <h2 id="ti-quote-title" className={`${h2} text-white`}>
             Guest-ready pool service, priced before you book.
           </h2>
@@ -648,7 +648,7 @@ const QuoteSection = () => {
                 </p>
               )}
 
-              <button type="submit" disabled={loading} className={`${buttonClass.gold} mt-5 w-full`}>
+              <button type="submit" disabled={loading} className={`${buttonClass.primary} mt-5 w-full disabled:cursor-wait`}>
                 {loading ? 'Sending…' : 'Get my price'}
                 {!loading && (
                   <ArrowRight

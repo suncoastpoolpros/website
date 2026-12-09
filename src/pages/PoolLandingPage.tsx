@@ -131,11 +131,7 @@ const Hero = () => (
             button the phone's sticky bar waits to see scroll away. */}
         <div id="quote" className="mt-[26px] scroll-mt-24 lg:mt-8 lg:flex lg:items-center lg:gap-6">
           <div id="get-price" className="scroll-mt-24">
-            <QuoteButton
-              variant="flat"
-              label="Get my free quote"
-              className="h-[54px] w-full px-[22px] text-[17px] lg:h-12 lg:w-auto lg:text-base"
-            />
+            <QuoteButton label="Get my free quote" className="w-full lg:w-auto" />
           </div>
           <div className="hidden lg:block">
             <p className="text-[13px] leading-snug text-[rgba(36,58,85,0.72)]">

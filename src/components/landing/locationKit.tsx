@@ -25,7 +25,7 @@ export const card =
 export const listCard =
   'divide-y divide-sc-navy/10 rounded-[12px] bg-white px-5 shadow-[0_0_0_1px_rgba(36,58,85,0.08)] sm:px-6';
 // A label INSIDE a card (never above a heading).
-export const smallCaps = 'text-[12px] font-semibold uppercase tracking-[0.08em] text-[rgba(36,58,85,0.72)]';
+export const smallCaps = 'text-[12px] font-semibold uppercase tracking-[0.08em] text-sc-azure';
 export const inlineLink =
   'font-semibold underline decoration-current/30 decoration-1 underline-offset-[3px] transition hover:decoration-current';
 
@@ -40,12 +40,12 @@ export const scrollToQuote = () => {
 };
 
 /**
- * The homepage's flat gold button with its arrow, as a link to #quote: it
- * works before hydration (a plain jump) and scrolls smoothly after.
+ * The primary button with its arrow, as a link to #quote: it works before
+ * hydration (a plain jump) and scrolls smoothly after.
  */
 export const QuoteLink = ({
   label = 'Get my free quote',
-  className = 'h-12 px-6 text-base',
+  className = '',
 }: {
   label?: string;
   className?: string;
@@ -56,7 +56,7 @@ export const QuoteLink = ({
       e.preventDefault();
       scrollToQuote();
     }}
-    className={`${buttonClass.flat} ${className}`}
+    className={`${buttonClass.primary} ${className}`}
   >
     {label}
     <ArrowRight aria-hidden="true" className="h-[18px] w-[18px]" strokeWidth={2.5} />

@@ -292,14 +292,12 @@ export const LandingHeader = ({
                 )}
               </div>
 
-              {/* Navy, not the site's orange: on this page the one warm color
-                  is the form's amber button, and an orange beside it would
-                  compete. */}
+              {/* The site's primary button in its small header size (no icon). */}
               <span className="hidden md:inline-flex">
                 <button
                   type="button"
                   onClick={() => onQuote()}
-                  className="inline-flex h-[38px] items-center whitespace-nowrap rounded-[10px] bg-sc-navy px-4 text-[13.5px] font-semibold text-white transition-colors hover:bg-[#1c2f46]"
+                  className="btn-primary btn-primary-sm"
                 >
                   {quoteLabel}
                 </button>
@@ -406,7 +404,7 @@ export const LandingHeader = ({
                     // After the scroll lock lets go, or the scroll lands on a pinned body.
                     setTimeout(onQuote, 0);
                   }}
-                  className="btn w-full bg-sc-navy text-white hover:bg-[#1c2f46]"
+                  className="btn-primary btn-primary-lg w-full"
                 >
                   {quoteLabel}
                   <ArrowRight className="h-[18px] w-[18px]" />

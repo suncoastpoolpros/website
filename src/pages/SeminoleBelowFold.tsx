@@ -297,7 +297,7 @@ const HowItRuns = () => (
   <section aria-labelledby="sem-runs-title" className={`cw-dark relative overflow-hidden ${sectionY}`}>
     <div aria-hidden="true" className="cw-dark-glow absolute inset-0" />
     <Container className="relative">
-      <Eyebrow gold>How it runs</Eyebrow>
+      <Eyebrow ice>How it runs</Eyebrow>
       <h2 id="sem-runs-title" className={`${h2} text-white`}>
         Set it up once, then forget it.
       </h2>
@@ -310,7 +310,7 @@ const HowItRuns = () => (
       <ol className="relative mt-14 grid gap-10 min-[960px]:grid-cols-3 min-[960px]:gap-8">
         <span
           aria-hidden="true"
-          className="absolute left-[22px] right-[22px] top-[22px] hidden h-px bg-[linear-gradient(90deg,rgba(255,194,38,0.6),rgba(255,194,38,0.15))] min-[960px]:block"
+          className="absolute left-[22px] right-[22px] top-[22px] hidden h-px bg-[linear-gradient(90deg,rgba(142,203,255,0.6),rgba(142,203,255,0.15))] min-[960px]:block"
         />
         {STEPS.map((s, i) => (
           <li key={s.title} className="relative">
@@ -500,7 +500,7 @@ const QuoteSection = () => {
     <section id="quote" aria-labelledby="sem-quote-title" className={`cw-dark scroll-mt-24 ${sectionY}`}>
       <Container className="grid items-center gap-12 min-[960px]:grid-cols-2 min-[960px]:gap-14">
         <div>
-          <Eyebrow gold>Your Seminole quote</Eyebrow>
+          <Eyebrow ice>Your Seminole quote</Eyebrow>
           <h2 id="sem-quote-title" className={`${h2} text-white`}>
             For the pool you actually swim in.
           </h2>
@@ -622,7 +622,7 @@ const QuoteSection = () => {
                 </p>
               )}
 
-              <button type="submit" disabled={loading} className={`${buttonClass.gold} mt-5 w-full`}>
+              <button type="submit" disabled={loading} className={`${buttonClass.primary} mt-5 w-full disabled:cursor-wait`}>
                 {loading ? 'Sending…' : 'Get my price'}
                 {!loading && (
                   <ArrowRight

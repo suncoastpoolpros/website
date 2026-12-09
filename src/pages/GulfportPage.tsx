@@ -169,7 +169,7 @@ const Hero = () => (
         {/* #get-price: the bottom bar waits for this button to scroll away. */}
         <div className="mt-[26px] md:flex md:flex-wrap md:items-center md:gap-x-6 md:gap-y-3 lg:mt-8">
           <div id="get-price">
-            <QuoteLink className="h-[54px] w-full px-[22px] text-[17px] md:h-12 md:w-auto md:px-6 md:text-base" />
+            <QuoteLink className="w-full md:w-auto" />
           </div>
           <p className="hidden text-[15px] text-sc-navy/70 md:block">
             or{' '}
@@ -546,7 +546,7 @@ const Offer = () => (
           reports are not what you hoped for, you stop there and owe nothing.
         </p>
         <div className="mt-7">
-          <QuoteLink className="h-12 w-full px-6 text-base sm:w-auto" />
+          <QuoteLink className="w-full sm:w-auto" />
         </div>
       </div>
       <div className="grid gap-4 lg:gap-5">
@@ -614,7 +614,6 @@ const QuoteSection = () => (
             submitLabel="Get my Gulfport quote"
             nameLabel="Full name"
             fieldHeight="h-[54px]"
-            buttonHeight="h-[54px]"
             successTitle="Thanks, we have your details."
             successBody="Expect a call or text today with one flat monthly price for your Gulfport pool."
           />

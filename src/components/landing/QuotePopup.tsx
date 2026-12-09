@@ -173,8 +173,8 @@ const smsHref = () => {
 };
 
 const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1f7fdb]';
-// Flat gold: no gradient or glow.
-const goldButton = `inline-flex w-full items-center justify-center gap-2 rounded-[10px] bg-[#f7b500] px-6 font-semibold text-[#1c2f47] shadow-[0_1px_2px_rgba(16,24,40,0.14)] transition-colors hover:bg-[#ffc01f] disabled:cursor-wait disabled:opacity-70 ${focusRing}`;
+// The site's primary button (.btn-primary in index.css), full width.
+const primaryButton = 'btn-primary btn-primary-lg w-full disabled:cursor-wait';
 const rowBorder = 'border border-[rgba(36,58,85,0.12)] bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04)]';
 // The highlighted card: the "Text us 2 photos" row, the number cards, a chosen answer.
 const featuredCard =
@@ -657,7 +657,7 @@ export const QuotePopup = ({
         </div>
         {honeypotField}
 
-        <button type="submit" disabled={submitting} className={`mt-4 h-[50px] text-[16px] ${goldButton}`}>
+        <button type="submit" disabled={submitting} className={`mt-4 ${primaryButton}`}>
           {submitting ? 'Sending…' : 'Send my free quote'}
         </button>
         {submitError && (
@@ -696,7 +696,7 @@ export const QuotePopup = ({
       <a
         href={active ? smsHref() : `sms:${PHONE_E164}`}
         onClick={() => trackEvent('quote_text_click')}
-        className={`mt-4 h-[52px] text-[16px] min-[761px]:hidden ${goldButton}`}
+        className={`mt-4 min-[761px]:hidden ${primaryButton}`}
       >
         <MessageSquare className="h-[18px] w-[18px]" strokeWidth={2} />
         Open my messages
@@ -810,7 +810,7 @@ export const QuotePopup = ({
           </div>
         </div>
         {honeypotField}
-        <button type="submit" disabled={submitting} className={`h-[46px] text-[15.5px] ${goldButton}`}>
+        <button type="submit" disabled={submitting} className={primaryButton}>
           {submitting ? 'Sending…' : 'Request a callback'}
         </button>
         {submitError && (

@@ -137,7 +137,7 @@ const ClearwaterHero = () => {
         className="absolute inset-x-0 bottom-0 z-10 hidden border-t border-white/14 bg-[rgba(15,26,42,0.35)] px-8 py-[18px] backdrop-blur-[6px] md:block"
       >
         <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#FFC226]">Serving</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-sc-ice">Serving</p>
           <ul
             aria-label={hasLinks ? undefined : 'Clearwater neighborhoods we serve'}
             className="flex flex-wrap justify-center gap-x-5 gap-y-1.5 text-[13px] text-white/72"

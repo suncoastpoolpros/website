@@ -191,7 +191,7 @@ const PhoneLink = ({ onDark = false }: { onDark?: boolean }) => (
 /** Get my price + the phone: side by side, stacked full width on a phone. */
 const Ctas = ({ onDark = false }: { onDark?: boolean }) => (
   <div className="mt-7 flex flex-wrap items-center justify-center gap-3 max-[641px]:flex-col max-[641px]:items-stretch max-[641px]:gap-2.5">
-    <QuoteButton className="max-[641px]:h-[52px] max-[641px]:w-full" />
+    <QuoteButton className="max-[641px]:w-full" />
     <PhoneLink onDark={onDark} />
   </div>
 );

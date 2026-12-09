@@ -162,7 +162,7 @@ const ServicesPageInner = () => {
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-            <a href="#quote" onClick={handleQuoteClick} className="btn btn-orange w-full sm:w-auto">
+            <a href="#quote" onClick={handleQuoteClick} className="btn-primary btn-primary-lg w-full sm:w-auto">
               <MessageSquare className="w-[18px] h-[18px]" />
               Get a Free Quote
             </a>
@@ -298,7 +298,7 @@ const ServicesPageInner = () => {
             </div>
 
             <div className="mt-10 flex flex-col items-center gap-3">
-              <button type="button" onClick={openQuoteSheet} className="btn btn-orange">
+              <button type="button" onClick={openQuoteSheet} className="btn-primary btn-primary-lg">
                 Get My Flat-Rate Quote
               </button>
               <p className="text-gray-500 text-sm text-center">
@@ -325,7 +325,7 @@ const ServicesPageInner = () => {
                   There is no site survey to schedule and nobody coming out to sell you
                   anything. Tell us about the pool, get a number, pick a start date.
                 </p>
-                <SmartLink to="/how-it-works/" className="btn btn-blue">
+                <SmartLink to="/how-it-works/" className="btn-primary btn-primary-lg">
                   See how it works
                   <ArrowRight className="w-4 h-4" />
                 </SmartLink>

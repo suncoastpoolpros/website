@@ -65,9 +65,9 @@ const subBase = 'mt-2.5 max-w-[40rem] text-pretty text-[16px] leading-[1.55] md:
 const sub = `${subBase} text-[rgba(36,58,85,0.72)]`;
 const subDark = `${subBase} text-white/[0.72]`;
 
-// Every quote button below the hero: the flat gold, opening the quote popup.
-const QuoteButton = ({ className = 'h-12 px-6 text-base' }: { className?: string }) => (
-  <KitQuoteButton variant="flat" label="Get my free quote" className={className} />
+// Every quote button below the hero: the primary button, opening the quote popup.
+const QuoteButton = ({ className = '' }: { className?: string }) => (
+  <KitQuoteButton label="Get my free quote" className={className} />
 );
 
 // ── 0. The 2-week guarantee ─────────────────────────────────────────────────
@@ -604,7 +604,7 @@ const Pricing = () => (
         </div>
 
         <div className={`${priceCard} @container`}>
-          <p className="text-[12px] font-semibold uppercase tracking-[0.09em] text-sc-navy/[0.72]">
+          <p className="text-[12px] font-semibold uppercase tracking-[0.09em] text-sc-azure">
             Most residential pools in St. Petersburg
           </p>
           <p className="mt-3 flex flex-wrap items-baseline gap-x-2.5 gap-y-1 text-sc-navy">
@@ -618,7 +618,7 @@ const Pricing = () => (
             Send your address or two photos and we'll reply with your exact flat monthly price the same day.
           </p>
           <div className="mt-auto pt-8">
-            <QuoteButton className="h-12 w-full px-6 text-base sm:w-auto" />
+            <QuoteButton className="w-full sm:w-auto" />
             <p className="mt-3 text-[13.5px] text-sc-navy/[0.72]">No contract. Often no site visit needed.</p>
           </div>
         </div>
@@ -756,7 +756,7 @@ const Areas = () => {
           if (c.slug === 'st-petersburg') {
             return (
               <li key={c.slug} className={`${pill} bg-sc-navy`}>
-                <MapPin className="h-[15px] w-[15px] shrink-0 text-[#ffc226]" strokeWidth={2.25} />
+                <MapPin className="h-[15px] w-[15px] shrink-0 text-sc-ice" strokeWidth={2.25} />
                 <span className="text-[14.5px] font-[550] text-white">{c.name}</span>
                 <span className="text-[12.5px] text-white/60">{c.blurb}</span>
               </li>
@@ -904,7 +904,7 @@ const FinalCta = () => (
             The card's padding is 20px there, so "Call or text" and the
             number fit one line from 360px. */}
         <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <QuoteButton className="h-[52px] w-full px-7 text-base sm:w-auto" />
+          <QuoteButton className="w-full sm:w-auto" />
           <a
             href={PHONE_HREF}
             className="inline-flex h-[52px] w-full items-center justify-center gap-2 rounded-[10px] px-4 text-base font-semibold text-white ring-1 ring-white/25 transition hover:ring-white/50 sm:w-auto sm:px-6"

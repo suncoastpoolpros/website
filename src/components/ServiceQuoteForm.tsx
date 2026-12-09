@@ -66,10 +66,11 @@ export type ServiceQuoteFormProps = {
    */
   layout?: 'form-right' | 'form-left' | 'centered';
   /**
-   * `gold` is the homepage brand on a dark section: gold accents, the gold
-   * button with navy text, and headings at weight 600 (St. Pete Beach).
+   * `sky` is the homepage brand on a dark section: sky-blue accents and
+   * headings at weight 600 (St. Pete Beach). Every accent's submit is the
+   * site's primary button.
    */
-  accent?: 'blue' | 'orange' | 'gold';
+  accent?: 'blue' | 'orange' | 'sky';
   /**
    * Locks the form to one service. The page IS the service, so the visitor
    * should not have to restate it — it ships as a hidden input plus a small
@@ -101,8 +102,6 @@ const ACCENT = {
     tick: 'text-brand-blue-light',
     chip: 'border-brand-blue/30 bg-brand-blue/10 text-brand-blue-light',
     link: 'text-brand-blue-light hover:text-white',
-    button:
-      'text-white bg-gradient-to-r from-brand-blue to-brand-blue-dark hover:from-brand-blue-light hover:to-brand-blue shadow-lg shadow-brand-blue/20',
     heading: 'section-heading',
     successHeading: 'font-bold',
   },
@@ -112,18 +111,15 @@ const ACCENT = {
     tick: 'text-brand-orange',
     chip: 'border-brand-orange/30 bg-brand-orange/10 text-brand-orange-light',
     link: 'text-brand-orange hover:text-white',
-    button:
-      'text-white bg-gradient-to-r from-brand-orange to-brand-orange-dark hover:from-brand-orange-light hover:to-brand-orange shadow-lg shadow-brand-orange/20',
     heading: 'section-heading',
     successHeading: 'font-bold',
   },
-  gold: {
-    eyebrow: 'text-[#f7b500]',
-    glow: 'bg-[#f7b500]/10',
-    tick: 'text-[#f7b500]',
-    chip: 'border-[#f7b500]/30 bg-[#f7b500]/10 text-[#ffd257]',
-    link: 'text-[#f7b500] hover:text-white',
-    button: 'text-[#243a55] bg-[#f7b500] hover:bg-[#ffc01f] shadow-lg shadow-black/20',
+  sky: {
+    eyebrow: 'text-sc-ice',
+    glow: 'bg-sc-ice/10',
+    tick: 'text-sc-ice',
+    chip: 'border-sc-ice/30 bg-sc-ice/10 text-sc-ice',
+    link: 'text-sc-ice hover:text-white',
     // Not .section-heading: its weight 700 is in the utilities layer and
     // would beat a weight utility on the same element.
     heading: 'text-3xl md:text-[2.5rem] font-display font-semibold tracking-[-0.02em]',
@@ -497,14 +493,14 @@ export const ServiceQuoteForm = ({
         <button
           type="submit"
           disabled={loading}
-          className={`mt-6 w-full py-5 rounded-xl font-bold text-lg transition-all flex items-center justify-center gap-3 disabled:opacity-70 disabled:cursor-not-allowed group ${a.button}`}
+          className="btn-primary btn-primary-lg mt-6 w-full disabled:cursor-wait"
         >
           {loading ? (
             <span className="animate-pulse">Sending&hellip;</span>
           ) : (
             <>
-              {submitLabel}{' '}
-              <Send className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+              {submitLabel}
+              <Send className="w-5 h-5" />
             </>
           )}
         </button>

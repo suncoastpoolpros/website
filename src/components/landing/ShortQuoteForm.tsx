@@ -28,7 +28,6 @@ export const ShortQuoteForm = ({
   submitLabel,
   nameLabel = 'Full Name',
   fieldHeight = 'h-14',
-  buttonHeight = 'h-14',
   footnote,
   successTitle,
   successBody,
@@ -38,9 +37,8 @@ export const ShortQuoteForm = ({
   source: string;
   submitLabel: string;
   nameLabel?: string;
-  /** Height classes for the two fields and the button. */
+  /** Height classes for the two fields. */
   fieldHeight?: string;
-  buttonHeight?: string;
   footnote?: React.ReactNode;
   successTitle: string;
   successBody: string;
@@ -109,7 +107,8 @@ export const ShortQuoteForm = ({
       <button
         type="submit"
         disabled={loading}
-        className={`mt-5 inline-flex w-full items-center justify-center gap-2 rounded-[10px] bg-[#f7b500] text-[16px] font-semibold text-[#1c2f47] shadow-[0_1px_2px_rgba(16,24,40,0.14)] transition-colors hover:bg-[#ffc01f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sc-blue active:translate-y-px disabled:cursor-not-allowed disabled:opacity-70 ${buttonHeight}`}
+        // Wraps on a 320px phone: "Get My Belleair Beach Quote" is wider than the card there.
+        className="btn-primary btn-primary-lg mt-5 w-full whitespace-normal text-center disabled:cursor-wait"
       >
         {loading ? (
           'Sending…'

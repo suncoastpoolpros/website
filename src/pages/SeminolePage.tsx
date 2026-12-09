@@ -55,11 +55,11 @@ const SeminoleHero = () => (
     <div className="page-container relative z-20 mx-auto w-full max-w-[50rem] px-5 pb-14 pt-10 sm:px-8 md:pb-[110px]">
       {/* The page's one h1, set as a label; the big line below is a <p>. */}
       <h1
-        className={`flex items-center justify-center gap-3 text-[12px] font-semibold uppercase tracking-[0.12em] text-[#FFC94D] sm:text-[13px] sm:tracking-[0.16em] ${shadowSoft}`}
+        className={`flex items-center justify-center gap-3 text-[12px] font-semibold uppercase tracking-[0.12em] text-sc-ice sm:text-[13px] sm:tracking-[0.16em] ${shadowSoft}`}
       >
-        <span aria-hidden="true" className="hidden h-px w-7 shrink-0 bg-[rgba(255,194,38,0.6)] sm:block" />
+        <span aria-hidden="true" className="hidden h-px w-7 shrink-0 bg-sc-ice/60 sm:block" />
         Pool Cleaning &amp; Weekly Service in Seminole, FL
-        <span aria-hidden="true" className="hidden h-px w-7 shrink-0 bg-[rgba(255,194,38,0.6)] sm:block" />
+        <span aria-hidden="true" className="hidden h-px w-7 shrink-0 bg-sc-ice/60 sm:block" />
       </h1>
 
       <p className="mt-[18px] text-[40px] font-bold leading-[1.03] tracking-[-0.04em] text-white [text-shadow:0_2px_30px_rgba(8,16,28,0.35)] sm:text-[54px] lg:text-[66px]">
@@ -116,7 +116,7 @@ const SeminoleHero = () => (
 
     <div className="absolute inset-x-0 bottom-0 z-10 hidden border-t border-white/14 bg-[rgba(15,26,42,0.35)] px-8 py-[18px] backdrop-blur-[6px] md:block">
       <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#FFC226]">Serving</p>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-sc-ice">Serving</p>
         <ul aria-label="Seminole neighborhoods we serve" className="flex flex-wrap justify-center gap-x-5 gap-y-1.5 text-[13px] text-white/72">
           {NEIGHBORHOODS.map((n) => (
             <li key={n}>{n}</li>

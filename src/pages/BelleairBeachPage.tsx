@@ -139,7 +139,7 @@ const Hero = () => (
         {/* #get-price: the bottom bar waits for this button to scroll away. */}
         <div className="mt-[26px] md:flex md:flex-wrap md:items-center md:gap-x-6 md:gap-y-3 lg:mt-8">
           <div id="get-price">
-            <QuoteLink className="h-[54px] w-full px-[22px] text-[17px] md:h-12 md:w-auto md:px-6 md:text-base" />
+            <QuoteLink className="w-full md:w-auto" />
           </div>
           <div className="hidden md:block">
             <p className="text-[13px] leading-snug text-[rgba(36,58,85,0.72)]">prefer the phone?</p>
@@ -369,7 +369,7 @@ const GettingStarted = () => (
         ))}
       </ol>
       <div className="mt-8 md:mt-10">
-        <QuoteLink className="h-12 w-full px-6 text-base sm:w-auto" />
+        <QuoteLink className="w-full sm:w-auto" />
       </div>
     </Container>
   </section>
@@ -502,7 +502,6 @@ const QuoteSection = () => (
             source="belleair-beach-quote-form"
             submitLabel="Get My Belleair Beach Quote"
             fieldHeight="h-14 md:h-[52px]"
-            buttonHeight="h-14 md:h-[52px]"
             footnote={<>Text a photo of the pool and equipment to <span className="whitespace-nowrap">{PHONE_DISPLAY}</span> for a tighter number.</>}
             successTitle="Got it — we will be in touch today."
             successBody="We will come back with your flat weekly rate and the day your pool would sit on our Belleair Beach route."

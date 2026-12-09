@@ -620,7 +620,7 @@ const QuoteSection = () => {
                 </p>
               )}
 
-              <button type="submit" disabled={loading} className={`${buttonClass.gold} mt-5 w-full`}>
+              <button type="submit" disabled={loading} className={`${buttonClass.primary} mt-5 w-full disabled:cursor-wait`}>
                 {loading ? 'Sending…' : 'Get my price'}
                 {!loading && (
                   <ArrowRight

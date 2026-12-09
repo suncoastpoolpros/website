@@ -21,25 +21,19 @@ export const focusQuoteForm = () => {
   box.querySelector('input')?.focus({ preventScroll: true });
 };
 
-// The one gold button, shared by every page on the homepage design: the
-// colors, hover lightening, one-sweep shimmer and nudging arrow live in
-// .gold-btn (index.css). `group` lets an arrow without the nudge (reduced
-// motion) still slide right on hover.
-export const amberButton =
-  'gold-btn group inline-flex items-center justify-center gap-2 rounded-[10px] font-semibold active:translate-y-px disabled:cursor-wait disabled:opacity-70';
-
+// The site's primary button (.btn-primary in index.css); its arrow nudges
+// right on hover from there.
 const ButtonArrow = () => (
-  <ArrowRight className="h-[18px] w-[18px] transition-transform duration-150 group-hover:translate-x-[3px]" strokeWidth={2.5} />
+  <ArrowRight className="h-[18px] w-[18px]" strokeWidth={2.5} />
 );
 
 export const raisedShadow =
   'shadow-[0_0_0_1px_rgba(36,58,85,0.14),0_1px_2px_rgba(16,24,40,0.05),0_12px_32px_-14px_rgba(36,58,85,0.28)]';
 // Over a dark photo: a deeper shadow, the address bar set in a frosted frame
 // (its blur is dropped on phones by the global mobile blur ban, CLAUDE.md
-// #10), and a white focus ring on the amber button.
+// #10).
 const onDarkShadow = 'shadow-[0_18px_40px_-18px_rgba(0,0,0,0.5)]';
 const onDarkFrame = 'rounded-[18px] bg-white/14 p-1.5 ring-1 ring-inset ring-white/22 backdrop-blur-[8px]';
-const onDarkButtonFocus = 'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white';
 
 const cardClass = `rounded-[14px] bg-white p-6 ${raisedShadow}`;
 
@@ -210,7 +204,7 @@ export const HeroQuoteForm = ({
                 near={near}
                 onPick={(s) => (picked.current = s)}
               />
-              <button type="submit" className={`${amberButton} h-12 px-6 text-base${onDark ? ` ${onDarkButtonFocus}` : ''}`}>
+              <button type="submit" className="btn-primary btn-primary-lg">
                 {fastCta ? 'Get a fast price' : 'Get my price'}
                 <ButtonArrow />
               </button>
@@ -230,7 +224,7 @@ export const HeroQuoteForm = ({
       {step === 'details' && (
         <form ref={detailsRef} onSubmit={handleSubmit} className={cardClass}>
           <div className="flex items-center justify-between gap-3">
-            <p className="text-[12.5px] font-semibold uppercase tracking-[0.06em] text-sc-navy/[0.72]">Step 2 of 2</p>
+            <p className="text-[12.5px] font-semibold uppercase tracking-[0.06em] text-sc-azure">Step 2 of 2</p>
             <span aria-hidden="true" className="flex gap-1">
               <span className="h-1 w-7 rounded-full bg-sc-blue" />
               <span className="h-1 w-7 rounded-full bg-sc-blue" />
@@ -341,7 +335,7 @@ export const HeroQuoteForm = ({
             </p>
           )}
 
-          <button type="submit" disabled={loading} className={`${amberButton} mt-6 h-[52px] w-full text-base`}>
+          <button type="submit" disabled={loading} className="btn-primary btn-primary-lg mt-6 w-full disabled:cursor-wait">
             {loading ? (
               <>
                 <Loader2 className="h-5 w-5 animate-spin" />
@@ -378,7 +372,7 @@ export const HeroQuoteForm = ({
           </p>
 
           <div className="mt-5 border-t border-sc-navy/10 pt-5">
-            <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-sc-navy/[0.72]">What happens next</p>
+            <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-sc-azure">What happens next</p>
             <ol className="mt-3 space-y-3">
               <NextStep marker={<Check className="h-3.5 w-3.5" strokeWidth={3} />} done title="Confirmation text">
                 Within about 90 seconds

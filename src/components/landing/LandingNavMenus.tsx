@@ -45,7 +45,7 @@ export const AreasPanel = ({ open, onQuote }: { open: boolean; onQuote: () => vo
     <div className="grid grid-cols-4 gap-1.5 border-x border-[#e5e7eb] p-3.5">
       {AREA_GROUPS.map(([region, slugs]) => (
         <div key={region}>
-          <p className="mb-1 px-2.5 text-[11px] font-semibold uppercase tracking-[0.07em] text-[#94a3b8]">{region}</p>
+          <p className="mb-1 px-2.5 text-[11px] font-semibold uppercase tracking-[0.07em] text-sc-azure">{region}</p>
           {slugs.map((slug) => {
             const city = cities.find((c) => c.slug === slug);
             if (!city) return null;

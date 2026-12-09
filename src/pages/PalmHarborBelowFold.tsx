@@ -106,7 +106,7 @@ const TrustBand = () => (
         </ul>
 
         <div className="flex flex-col items-center gap-2">
-          <QuoteButton variant="navy" className="h-[46px] w-full min-[960px]:w-auto" />
+          <QuoteButton className="w-full min-[960px]:w-auto" />
           <p className={`text-[12.5px] ${muted}`}>Free quote · same-day reply</p>
         </div>
       </div>
@@ -785,7 +785,7 @@ const QuoteSection = () => {
                 </p>
               )}
 
-              <button type="submit" disabled={loading} className={`${buttonClass.gold} mt-5 w-full`}>
+              <button type="submit" disabled={loading} className={`${buttonClass.primary} mt-5 w-full disabled:cursor-wait`}>
                 {loading ? 'Sending…' : 'Get my price'}
                 {!loading && (
                   <ArrowRight

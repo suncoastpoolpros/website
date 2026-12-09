@@ -255,7 +255,7 @@ const GreenPoolRecoveryPageInner = () => {
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-            <a href="#quote" onClick={handleQuoteClick} className="btn btn-orange w-full sm:w-auto">
+            <a href="#quote" onClick={handleQuoteClick} className="btn-primary btn-primary-lg w-full sm:w-auto">
               <MessageSquare className="w-[18px] h-[18px]" />
               Send a Photo, Get a Quote
             </a>
@@ -314,7 +314,7 @@ const GreenPoolRecoveryPageInner = () => {
                   </p>
 
                   <div className="mt-auto pt-4 border-t border-black/10">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500 mb-1">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-sc-azure mb-1">
                       Realistic timeline
                     </p>
                     <p className="text-[#0a1628] font-semibold text-[15px] mb-3">{tier.timeline}</p>

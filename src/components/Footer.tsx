@@ -18,7 +18,7 @@ import {
 
 /*
  * The site-wide footer. Near-black (#0a0d13), no orange: the one accent is
- * the button gold on the two "View all" links.
+ * the sky blue (sc-ice) on the two "View all" links.
  *
  * Columns: brand · Services · Service Areas · Company · Contact with Hours
  * under it. From 1024px five columns; 640–1023 three (brand full width, then
@@ -74,7 +74,7 @@ const socialLinks = [
 const colHeading = 'mb-4 text-[13.5px] font-semibold text-white';
 const list = 'flex flex-col gap-2.5 text-[14px] leading-[1.5] text-white/60';
 const linkClass = 'transition-colors hover:text-white';
-const viewAll = 'mt-1 font-medium text-[#f7b500] transition-colors hover:text-[#ffc01f]';
+const viewAll = 'mt-1 font-medium text-sc-ice transition-colors hover:text-white';
 // Shares the page gutter (.page-container); px-5 is the phone gutter.
 const container = 'page-container mx-auto w-full px-5';
 

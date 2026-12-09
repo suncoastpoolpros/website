@@ -103,7 +103,7 @@ const HeroSection = () => {
             </p>
 
             <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
-              <a href="#quote" onClick={handleQuote} className="btn btn-blue">
+              <a href="#quote" onClick={handleQuote} className="btn-primary btn-primary-lg">
                 Get a Free Quote
               </a>
               <Glass

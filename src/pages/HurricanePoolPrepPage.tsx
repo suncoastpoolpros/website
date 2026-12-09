@@ -283,7 +283,7 @@ const HurricanePoolPrepPageInner = () => {
                 skim-and-shock job — it is a health question before it is a clarity one, and
                 it is what we do.
               </p>
-              <SmartLink to="/services/storm-cleanup/" className="btn btn-orange">
+              <SmartLink to="/services/storm-cleanup/" className="btn-primary btn-primary-lg">
                 See storm &amp; hurricane cleanup
                 <ArrowRight className="w-4 h-4" />
               </SmartLink>
@@ -354,7 +354,7 @@ const HurricanePoolPrepPageInner = () => {
                 storm, and priority in the queue afterwards.
               </p>
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-                <a href="#quote" onClick={handleQuoteClick} className="btn btn-orange w-full sm:w-auto">
+                <a href="#quote" onClick={handleQuoteClick} className="btn-primary btn-primary-lg w-full sm:w-auto">
                   <MessageSquare className="w-[18px] h-[18px]" />
                   Get a Free Quote
                 </a>

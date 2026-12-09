@@ -1,14 +1,14 @@
 import React, { useEffect, useRef } from 'react';
 import { ArrowRight, Phone } from 'lucide-react';
 import { PHONE_DISPLAY, PHONE_HREF } from '@/lib/contact';
-import { amberButton } from '@/components/landing/HeroQuoteForm';
 import { useLandingQuoteSheet } from '@/components/landing/LandingQuoteSheet';
 
 /*
  * The homepage design system's section pieces, shared by the homepage's
  * below-the-fold (LandingBelowFold) and the city pages built on it
  * (Clearwater): the container, the section label, the h2 and lead styles,
- * the section padding, and the three buttons.
+ * the section padding, and the buttons (the primary is .btn-primary in
+ * index.css, shared by every page).
  */
 
 export const Container = ({ className = '', children }: { className?: string; children: React.ReactNode }) => (
@@ -16,22 +16,23 @@ export const Container = ({ className = '', children }: { className?: string; ch
 );
 
 // A 22px rule before the label (and after it too when the heading is centered).
-// `light` is the homepage's sky-blue label on dark; `gold` the city pages'.
+// `light` is the homepage's sky-blue label on dark; `ice` the city pages'
+// brighter one on dark (it was gold).
 export const Eyebrow = ({
   children,
   light = false,
-  gold = false,
+  ice = false,
   centered = false,
 }: {
   children: React.ReactNode;
   light?: boolean;
-  gold?: boolean;
+  ice?: boolean;
   centered?: boolean;
 }) => (
   <p
     className={`inline-flex items-center gap-2.5 text-[11.5px] font-semibold uppercase tracking-[0.16em] before:h-px before:w-[22px] before:bg-current before:opacity-60 ${
       centered ? 'after:h-px after:w-[22px] after:bg-current after:opacity-60' : ''
-    } ${gold ? 'text-sc-gold' : light ? 'text-sc-sky' : 'text-sc-blue'}`}
+    } ${ice ? 'text-sc-ice' : light ? 'text-sc-sky' : 'text-sc-blue'}`}
   >
     {children}
   </p>
@@ -47,14 +48,10 @@ const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2';
 const buttonBase = `group inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-[10px] px-[22px] text-base font-semibold transition ${focusRing}`;
 
 export const buttonClass = {
-  gold: `${amberButton} h-12 whitespace-nowrap px-[22px] text-base ${focusRing} focus-visible:outline-sc-blue`,
-  navy: `${buttonBase} bg-sc-navy text-white hover:bg-[#1c2f46] focus-visible:outline-sc-blue`,
+  // The site's one primary button, large (index.css). Layout classes only on top.
+  primary: 'btn-primary btn-primary-lg',
   outline: `${buttonBase} text-sc-navy ring-1 ring-inset ring-sc-navy/[0.18] hover:ring-sc-navy/40 focus-visible:outline-sc-blue`,
   outlineOnDark: `${buttonBase} text-white ring-1 ring-inset ring-white/30 hover:ring-white/55 focus-visible:outline-white`,
-  // The homepage's gold: flat, no gradient or glow, a hairline shadow. No
-  // size of its own: each use sets its height, padding and text size, so
-  // they never compete with a default.
-  flat: `group inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[10px] font-semibold transition-colors ${focusRing} bg-[#f7b500] text-[#1c2f47] shadow-[0_1px_2px_rgba(16,24,40,0.14)] hover:bg-[#ffc01f] active:translate-y-px focus-visible:outline-sc-blue`,
 };
 
 const ButtonArrow = () => (
@@ -68,11 +65,9 @@ const ButtonArrow = () => (
  * changing the DOM mid-tap made iOS swallow the first click.
  */
 export const QuoteButton = ({
-  variant = 'gold',
   label = 'Get my price',
   className = '',
 }: {
-  variant?: 'gold' | 'navy' | 'flat';
   label?: string;
   className?: string;
 }) => {
@@ -93,7 +88,7 @@ export const QuoteButton = ({
   }, [warm]);
 
   return (
-    <button ref={ref} type="button" onClick={open} className={`${buttonClass[variant]} ${className}`}>
+    <button ref={ref} type="button" onClick={open} className={`${buttonClass.primary} ${className}`}>
       {label}
       <ButtonArrow />
     </button>

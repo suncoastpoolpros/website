@@ -86,7 +86,7 @@ const HeroSection = () => {
 
             {/* #get-price: the phone bar appears once this row scrolls away. */}
             <div id="get-price" className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
-              <a href="#quote" onClick={handleQuote} className="btn bg-[#f7b500] text-[#243a55] hover:bg-[#ffc01f]">
+              <a href="#quote" onClick={handleQuote} className="btn-primary btn-primary-lg">
                 Get a Free Quote
               </a>
               <Glass
@@ -180,7 +180,7 @@ export const StPeteBeachPage = () => {
             two qualifying questions are this page's own. */}
         <ServiceQuoteForm
           layout="form-left"
-          accent="gold"
+          accent="sky"
           eyebrow="St. Pete Beach Quote"
           heading="Pool service built for the beach, priced the same day."
           intro={<>Salt air, full sun and heavy use are harder on a pool than anywhere inland. Tell us what it runs on and how close to the Gulf it sits, and you&rsquo;ll get one flat monthly price back today.</>}

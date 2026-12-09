@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import { AlertCircle, ArrowRight, CheckCircle, Clock, Mail, MapPin, MessageSquare, Phone } from 'lucide-react';
 import { useLandingQuoteSheet } from '@/components/landing/LandingQuoteSheet';
 import { LightPill, LightShell, gradientText, iconTileTone, lightFocus, navyPanel } from '@/components/landing/lightKit';
-import { amberButton } from '@/components/landing/HeroQuoteForm';
 import { sendContact } from '@/lib/contactSubmit';
 import { trackEvent, trackQuoteConversion } from '@/lib/analytics';
 import { usePageMeta, FONTS } from '@/lib/usePageMeta';
@@ -194,7 +193,7 @@ const ContactForm = () => {
             <button
               type="submit"
               disabled={loading}
-              className={`${amberButton} h-[52px] w-full rounded-[12px] text-[16px] ${focusRing}`}
+              className="btn-primary btn-primary-lg w-full disabled:cursor-wait"
             >
               {loading ? (
                 'Sending…'
@@ -230,7 +229,7 @@ const Row = ({
       <Icon aria-hidden="true" className="h-[18px] w-[18px]" strokeWidth={2} />
     </span>
     <div className="min-w-0">
-      <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-sc-navy/[0.72]">{label}</p>
+      <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-sc-azure">{label}</p>
       <div className="mt-0.5 text-[16px] font-medium leading-[1.45] text-sc-navy">{children}</div>
     </div>
   </div>
@@ -304,7 +303,7 @@ const PriceCard = () => {
         ref={ref}
         type="button"
         onClick={open}
-        className="group mt-4 inline-flex min-h-11 items-center gap-1.5 self-start rounded-sm text-[15px] font-semibold text-[#ffc93c] hover:text-[#ffd76a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        className="group mt-4 inline-flex min-h-11 items-center gap-1.5 self-start rounded-sm text-[15px] font-semibold text-sc-ice hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
       >
         Get my price
         <ArrowRight aria-hidden="true" className="h-4 w-4 transition-transform group-hover:translate-x-0.5" strokeWidth={2.5} />

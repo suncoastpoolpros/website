@@ -414,7 +414,7 @@ const PoolHeatingCostCalculatorInner = () => {
               monthly rate — no chemical surprises. Get a free quote.
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
-              <a href="#quote" onClick={handleQuoteClick} className="btn btn-orange">
+              <a href="#quote" onClick={handleQuoteClick} className="btn-primary btn-primary-lg">
                 <MessageSquare className="w-[18px] h-[18px]" />
                 Get a Free Quote
               </a>

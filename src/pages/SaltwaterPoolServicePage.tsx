@@ -280,7 +280,7 @@ const SaltwaterPoolServicePageInner = () => {
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-            <a href="#quote" onClick={handleQuoteClick} className="btn btn-orange w-full sm:w-auto">
+            <a href="#quote" onClick={handleQuoteClick} className="btn-primary btn-primary-lg w-full sm:w-auto">
               <MessageSquare className="w-[18px] h-[18px]" />
               Get a Salt Pool Quote
             </a>

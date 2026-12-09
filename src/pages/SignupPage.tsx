@@ -560,14 +560,14 @@ const SignupPageInner = () => {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full py-5 bg-gradient-to-r from-brand-blue to-brand-blue-dark hover:from-brand-blue-light hover:to-brand-blue text-white rounded-xl font-bold text-lg shadow-lg shadow-brand-blue/20 transition-all flex items-center justify-center gap-3 disabled:opacity-70 disabled:cursor-not-allowed group"
+                  className="btn-primary btn-primary-lg w-full disabled:cursor-wait"
                 >
                   {loading ? (
                     <span className="animate-pulse">Submitting…</span>
                   ) : (
                     <>
-                      Complete Sign Up{' '}
-                      <Send className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                      Complete Sign Up
+                      <Send className="w-5 h-5" />
                     </>
                   )}
                 </button>

@@ -28,7 +28,7 @@ import { stPeteBeachFaqs } from '@/pages/stPeteBeachFaqs';
 
 /*
  * Everything below the St. Pete Beach hero. The page keeps its own layout and
- * copy, in the homepage brand: the gold button with navy text, blue #1f7fdb
+ * copy, in the homepage brand: the site's primary button, blue #1f7fdb
  * accents on light sections, Geist headings at weight 600.
  *
  * Light sections alternate white and #f5f7fa, and their cards take the other
@@ -49,7 +49,7 @@ const labelDark = 'block mb-3 text-xs font-bold uppercase tracking-[0.2em] text-
 const subLight = 'text-base sm:text-lg leading-relaxed text-[#475569]';
 const cardEdge = 'border border-[rgba(10,22,40,0.10)]';
 const iconBoxLight = 'flex items-center justify-center rounded-xl border border-[#1f7fdb]/20 bg-[#1f7fdb]/10';
-const goldButton = 'btn bg-[#f7b500] text-[#243a55] hover:bg-[#ffc01f]';
+const primaryButton = 'btn-primary btn-primary-lg';
 const linkLight =
   'font-semibold text-[#1f7fdb] underline decoration-[#1f7fdb]/30 underline-offset-[3px] transition-colors hover:text-[#243a55] hover:decoration-[#243a55]';
 
@@ -511,7 +511,7 @@ const ProcessSection = () => {
 
         {/* Phones: the sticky bar covers this. */}
         <Reveal className="mt-12 flex flex-col items-center gap-3 max-md:hidden">
-          <button type="button" onClick={openQuoteSheet} className={goldButton}>
+          <button type="button" onClick={openQuoteSheet} className={primaryButton}>
             Get My Beach Pool Quote
           </button>
           <p className="text-[#475569] text-sm text-center">
