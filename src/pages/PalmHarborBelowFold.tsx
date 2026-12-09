@@ -367,7 +367,7 @@ const GettingStarted = () => (
           <li key={step.title} className="rounded-[20px] bg-white/[0.06] p-7 ring-1 ring-inset ring-white/10">
             <span
               aria-hidden="true"
-              className="grid h-[38px] w-[38px] place-items-center rounded-full bg-[linear-gradient(#ffbf2f,#ffa90a)] text-[16px] font-bold text-sc-ink"
+              className="grid h-[38px] w-[38px] place-items-center rounded-full step-disc text-[16px] font-bold"
             >
               {i + 1}
             </span>

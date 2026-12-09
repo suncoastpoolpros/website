@@ -247,7 +247,7 @@ const HowItRuns = () => (
         {STEPS.map((s, i) => (
           <li key={s.title} className="rounded-[20px] bg-white/[0.06] p-7 ring-1 ring-inset ring-white/10">
             <div className="flex items-center justify-between">
-              <span aria-hidden="true" className="grid h-11 w-11 place-items-center rounded-full bg-[linear-gradient(#ffbf2f,#ffa90a)] text-sc-ink">
+              <span aria-hidden="true" className="grid h-11 w-11 place-items-center rounded-full step-disc">
                 <s.icon className="h-5 w-5" strokeWidth={2.25} />
               </span>
               <span aria-hidden="true" className="text-[34px] font-[650] leading-none tracking-[-0.04em] text-white/15">

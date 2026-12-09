@@ -426,7 +426,6 @@ export const ServiceReport = ({
           <div className="sr-table-wrap">
             <div className="sr-table">
               <div className="sr-trow"><span className="sr-tlabel">Free Chlorine</span><span className="sr-tvalue">3.5</span><span className="sr-tunit">ppm</span></div>
-              <div className="sr-trow"><span className="sr-tlabel">Total Chlorine</span><span className="sr-tvalue">3.7</span><span className="sr-tunit">ppm</span></div>
               <div className="sr-trow"><span className="sr-tlabel">pH</span><span className="sr-tvalue">7.4</span><span className="sr-tunit"></span></div>
               <div className="sr-trow"><span className="sr-tlabel">Total Alkalinity</span><span className="sr-tvalue">98</span><span className="sr-tunit">ppm</span></div>
               <div className="sr-trow"><span className="sr-tlabel">Salt</span><span className="sr-tvalue">2,950</span><span className="sr-tunit">ppm</span></div>

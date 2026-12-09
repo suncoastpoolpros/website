@@ -10,7 +10,7 @@ import { StickyMobileCta } from '@/components/StickyMobileCta';
 import { PHONE_E164 as PHONE, PHONE_DISPLAY } from '@/lib/contact';
 import { snellIsleFaqs } from '@/pages/snellIsleFaqs';
 import { ServiceQuoteForm } from '@/components/ServiceQuoteForm';
-import { SnellIsleHeroPhone } from '@/components/SnellIsleHeroPhone';
+import { ReportPhoneImage } from '@/components/landing/ReportPhoneImage';
 import SnellIsleBelowFold from '@/pages/SnellIsleBelowFold';
 import { usePageMeta, FONTS, NAV_FONTS } from '@/lib/usePageMeta';
 import { breadcrumbSchema } from '@/lib/breadcrumbSchema';
@@ -19,6 +19,10 @@ const PAGE_TITLE = 'Snell Isle Pool Service — Estate-Grade, Every Week';
 const PAGE_DESC =
   'Estate-grade weekly pool service for Snell Isle, St. Petersburg — finish-safe chemistry, mature-canopy debris handled, a familiar tech every visit.';
 const PAGE_URL = 'https://suncoastpoolpros.com/snell-isle-fl/';
+
+// The hero's report phone (ReportPhoneImage), desktop hero and phone section alike.
+const REPORT_ALT =
+  'Sample pool service report for a Snell Isle pool on a phone, showing the visit time and water chemistry readings';
 
 const HeroSection = () => {
   const { open } = useQuoteSheet();
@@ -140,10 +144,10 @@ const HeroSection = () => {
             </div>
           </m.div>
 
-          {/* Right column: phone mockup. DESKTOP ONLY (lg+); on mobile it
-              renders in its own section below the hero. */}
+          {/* Right column: the service-report phone (a picture). DESKTOP ONLY
+              (lg+); on mobile it renders in its own section below the hero. */}
           <div className="hidden lg:flex lg:col-span-5 justify-center items-center relative">
-            <SnellIsleHeroPhone />
+            <ReportPhoneImage location="snell-isle" alt={REPORT_ALT} />
           </div>
         </div>
       </Container>
@@ -153,7 +157,7 @@ const HeroSection = () => {
 
 const PhoneShowcaseMobile = () => (
   <section className="lg:hidden relative bg-[#07111c] py-12 flex justify-center">
-    <SnellIsleHeroPhone />
+    <ReportPhoneImage location="snell-isle" alt={REPORT_ALT} />
   </section>
 );
 

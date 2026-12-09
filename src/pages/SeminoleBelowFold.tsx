@@ -316,7 +316,7 @@ const HowItRuns = () => (
           <li key={s.title} className="relative">
             <span
               aria-hidden="true"
-              className="relative grid h-11 w-11 place-items-center rounded-full bg-[linear-gradient(#ffbf2f,#ffa90a)] text-sc-ink shadow-[0_0_0_6px_#24395a]"
+              className="relative grid h-11 w-11 place-items-center rounded-full step-disc shadow-[0_0_0_6px_#24395a]"
             >
               <s.icon className="h-5 w-5" strokeWidth={2.25} />
             </span>

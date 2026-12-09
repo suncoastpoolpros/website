@@ -1,15 +1,14 @@
 import React from 'react';
-import { Phone, Star } from 'lucide-react';
+import { Star } from 'lucide-react';
 import { LandingHeader } from '@/components/landing/LandingHeader';
 import { Footer } from '@/components/Footer';
-import { Glass } from '@/components/Glass';
 import { Container } from '@/components/Container';
 import { useQuoteSheet } from '@/components/QuoteSheet';
 import { StickyQuoteBar } from '@/components/landing/StickyQuoteBar';
 import { PHONE_E164 as PHONE, PHONE_DISPLAY } from '@/lib/contact';
 import { stPeteBeachFaqs } from '@/pages/stPeteBeachFaqs';
 import { ServiceQuoteForm } from '@/components/ServiceQuoteForm';
-import { StPeteBeachHeroPhone } from '@/components/StPeteBeachHeroPhone';
+import { ReportPhoneImage } from '@/components/landing/ReportPhoneImage';
 import StPeteBeachBelowFold from '@/pages/StPeteBeachBelowFold';
 import { usePageMeta, NAV_FONTS } from '@/lib/usePageMeta';
 import { breadcrumbSchema } from '@/lib/breadcrumbSchema';
@@ -17,6 +16,20 @@ import { breadcrumbSchema } from '@/lib/breadcrumbSchema';
 const PAGE_TITLE = 'St. Pete Beach Pool Service & Cleaning | Suncoast Pool Pros';
 const PAGE_DESC =
   'Weekly pool service for St. Pete Beach, FL — built for salt air, sun & heavy use. Consistent tech, equipment checked, flat rate, photo report every visit.';
+
+// The hero's report phone (ReportPhoneImage), desktop hero and phone section alike.
+const REPORT_ALT =
+  'Sample pool service report for a St. Pete Beach pool on a phone, showing the visit time and water chemistry readings';
+
+// Solid white, beside the primary button. No backdrop blur.
+const callButton =
+  'inline-flex h-12 items-center justify-center rounded-[8px] border border-white bg-white px-5 text-[15.5px] font-semibold tracking-[-0.005em] text-[#1c2f47] shadow-[inset_0_-1px_0_rgba(28,47,71,0.12),0_1px_2px_rgba(9,16,29,0.35),0_4px_12px_-4px_rgba(9,16,29,0.45)] transition-colors hover:bg-[#eaf2ff] active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white';
+
+// The trust line's items after the rating, each behind a 1px divider with 16px
+// either side. The list is pulled 33px left inside an overflow-hidden box, so
+// the divider of whichever item starts a line (when it wraps on a phone) sits
+// just outside and is clipped.
+const trustItem = 'ml-4 border-l border-white/30 pl-4';
 
 const HeroSection = () => {
   const { open } = useQuoteSheet();
@@ -75,11 +88,7 @@ const HeroSection = () => {
               </span>
             </h1>
 
-            <p className="text-shadow-city-h1 font-display font-medium text-white/90 text-lg md:text-[1.375rem] leading-snug mb-5">
-              Salt-tested. Always clear.
-            </p>
-
-            <p className="text-shadow-city-body text-[15px] sm:text-base text-gray-200 max-w-[38rem] leading-[1.65] mb-7">
+            <p className="[text-shadow:0_1px_14px_rgba(9,16,29,0.75)] text-[15px] sm:text-base text-white/95 max-w-[38rem] leading-[1.65] mb-7">
               Balanced water, inspected equipment and a photo report after every visit, built for salt air, sand and
               full sun.
             </p>
@@ -89,32 +98,32 @@ const HeroSection = () => {
               <a href="#quote" onClick={handleQuote} className="btn-primary btn-primary-lg">
                 Get a Free Quote
               </a>
-              <Glass
-                href={`tel:${PHONE}`}
-                className="glass-mobile-blur inline-flex items-center justify-center gap-2 px-6 py-3 text-white/90 hover:text-white rounded-lg font-semibold text-[15px]"
-              >
-                <Phone className="w-4 h-4 text-brand-blue-light" />
-                {PHONE_DISPLAY}
-              </Glass>
+              <a href={`tel:${PHONE}`} className={callButton}>
+                Call {PHONE_DISPLAY}
+              </a>
             </div>
 
-            <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3 text-[13px] text-gray-400">
-              <div className="flex items-center gap-2">
-                <div className="flex gap-0.5 text-[#f7b500]">
-                  {[0, 1, 2, 3, 4].map((i) => (
-                    <Star key={i} className="w-4 h-4 fill-current" />
-                  ))}
-                </div>
-                <span className="font-semibold text-white/90">5.0</span>
-                <span className="text-gray-500">on Google</span>
-              </div>
+            <div className="mt-[26px] overflow-hidden">
+              <ul className="-ml-[33px] flex flex-wrap items-center gap-y-2 text-[14.5px] font-medium text-white/[0.88]">
+                <li className={`${trustItem} flex items-center gap-2`}>
+                  <span className="flex gap-0.5 text-[#f7b500]">
+                    {[0, 1, 2, 3, 4].map((i) => (
+                      <Star key={i} className="w-4 h-4 fill-current" />
+                    ))}
+                  </span>
+                  <span className="font-semibold text-white/90">5.0</span>
+                  <span className="text-white/[0.88]">on Google</span>
+                </li>
+                <li className={trustItem}>No contract</li>
+                <li className={trustItem}>2-week money-back guarantee</li>
+              </ul>
             </div>
           </div>
 
-          {/* Right column: phone mockup. DESKTOP ONLY (lg+); on mobile it
-              renders in its own section below the hero. */}
+          {/* Right column: the service-report phone (a picture). DESKTOP ONLY
+              (lg+); on mobile it renders in its own section below the hero. */}
           <div className="hidden lg:flex lg:col-span-5 justify-center items-center relative">
-            <StPeteBeachHeroPhone />
+            <ReportPhoneImage location="st-pete-beach" alt={REPORT_ALT} />
           </div>
         </div>
       </Container>
@@ -122,11 +131,11 @@ const HeroSection = () => {
   );
 };
 
-// Mobile-only phone-mockup section, rendered immediately after the hero — keeps
-// the heavy phone out of the above-the-fold 100vh hero on phones.
+// Phones and tablets: the report phone in its own section, right after the
+// hero, so the hero's 100vh stays text and buttons.
 const PhoneShowcaseMobile = () => (
   <section className="lg:hidden relative bg-[#07111c] py-12 flex justify-center">
-    <StPeteBeachHeroPhone />
+    <ReportPhoneImage location="st-pete-beach" alt={REPORT_ALT} />
   </section>
 );
 

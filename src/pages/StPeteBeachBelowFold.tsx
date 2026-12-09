@@ -1,14 +1,11 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   Sun,
-  Wind,
   Camera,
   CalendarClock,
   MessageSquareText,
   Plus,
   Minus,
-  Users,
-  Home,
   Droplets,
   Wrench,
   CheckCircle2,
@@ -17,6 +14,8 @@ import {
   ArrowRight,
   ClipboardCheck,
   Waves,
+  Check,
+  Ban,
 } from 'lucide-react';
 import { Container } from '@/components/Container';
 import { SmartLink } from '@/components/SmartLink';
@@ -32,8 +31,8 @@ import { stPeteBeachFaqs } from '@/pages/stPeteBeachFaqs';
  * accents on light sections, Geist headings at weight 600.
  *
  * Light sections alternate white and #f5f7fa, and their cards take the other
- * tone with a hairline border. Dark sections (the photo band, "One pool, two
- * lives", the promise strip, the quote form) sit on the page's navy.
+ * tone with a hairline border. Dark sections ("One pool, two lives", the
+ * promise strip, the quote form) sit on the page's navy.
  *
  * Scroll fade-ins run only from 768px with motion allowed (Reveal); on
  * phones and for reduced motion everything is simply there.
@@ -94,19 +93,6 @@ const Reveal = ({
   );
 };
 
-// false until mounted, to match the prerendered HTML.
-const useMediaQuery = (query: string) => {
-  const [matches, setMatches] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia(query);
-    const update = () => setMatches(mq.matches);
-    update();
-    mq.addEventListener('change', update);
-    return () => mq.removeEventListener('change', update);
-  }, [query]);
-  return matches;
-};
-
 // ── Reviews (white) ────────────────────────────────────────────────
 
 // The homepage's Google reviews, as written there (ReviewCard), on grey cards.
@@ -132,43 +118,38 @@ const ReviewsSection = () => (
 // St. Pete Beach's distinct angle: a beachfront pool simply wears faster.
 // Salt air, blowing sand, relentless sun, and heavy use all hit at once.
 // This is NOT the absentee-owner framing from Treasure — it's about the
-// physical environment of a Gulf barrier island.
+// physical environment of a Gulf barrier island. One white panel, a row per
+// problem: number, the problem, then what we do about it.
 const islandToll = [
   {
-    icon: Wind,
     title: 'Salt air eats equipment',
-    body:
-      "Live a few hundred feet from the Gulf and the salt air goes to work on everything metal — heater cabinets, the screws, pump unions, the rings around your pool lights. Stuff that lasts a decade inland starts rusting here in a couple of years, and a salt cell scales up on top of it. So we actually look at the equipment pad every week. Rinse it down, catch the $40 fitting before it's a seized pump on the Fourth of July.",
+    problem:
+      'A few hundred feet from the Gulf, salt air rusts heater cabinets, screws and pump unions in a couple of years, not a decade.',
+    response: 'We check and rinse the equipment pad every week, so a $40 fitting gets replaced before it becomes a seized pump.',
   },
   {
-    icon: Wind,
-    title: "Sand never stops blowing in",
-    body:
-      "It's the beach. Sand ends up in the pool, the skimmer baskets, the pump basket — and after a windy week, it's everywhere. Left alone it scratches up the finish and chokes your circulation. We clear it out every visit so the water keeps turning over like it should.",
+    title: 'Sand never stops blowing in',
+    problem:
+      'Sand settles in the pool, the skimmer and the pump basket, where it scratches the finish and chokes circulation.',
+    response: 'We clear it out on every visit, so the water keeps turning over the way it should.',
   },
   {
-    icon: Sun,
     title: 'The sun burns chlorine off fast',
-    body:
-      "West-facing pool, no shade, full Florida sun — that combination strips unprotected chlorine in a matter of hours. The fix isn't more chlorine, it's the right amount of stabilizer (cyanuric acid) to shield it from UV without choking it out. Get that band right and the water's still sanitized at 5 p.m. Get it wrong and it's gone by lunch. Honestly, that's most of the job on a beach pool.",
+    problem: 'Full sun on an unshaded pool strips unprotected chlorine in a matter of hours.',
+    response: 'We hold stabilizer in the right band, so the water is still sanitized at 5 p.m.',
   },
   {
-    icon: Users,
     title: 'These pools get used',
-    body:
-      "Between family, weekend guests, and renters, a St. Pete Beach pool rarely sits quiet for long — and every swimmer takes a bite out of the sanitizer that a still pool never would. We dose for how yours actually gets used, not for some calm, untouched backyard nobody's swimming in.",
+    problem:
+      'Family, weekend guests and renters use up sanitizer far faster than a quiet backyard pool does.',
+    response: 'We dose for how your pool is actually used, not for one nobody swims in.',
   },
 ];
 
-// Cards from 768px. On phones each card is a tap-to-open row (the first one
-// open), collapsed by CSS (.spb-acc) from the first paint, so nothing shifts
-// on hydration.
-const IslandTollSection = () => {
-  const phone = useMediaQuery('(max-width: 767px)');
-  const [openIndex, setOpenIndex] = useState<number | null>(0);
-  return (
-    <section aria-labelledby="spb-toll-title" className="py-16 md:py-24 bg-[#f5f7fa]">
-      <Container>
+// Three columns from 800px (56px / 1fr / 1fr); one stacked column below.
+const IslandTollSection = () => (
+  <section aria-labelledby="spb-toll-title" className="py-16 md:py-24 bg-[#f5f7fa]">
+    <Container>
         <Reveal className="max-w-2xl mb-10 md:mb-12">
           <span className={labelLight}>Why Beach Pools Are Different</span>
           <h2 id="spb-toll-title" className={`${h2Light} mb-4`}>
@@ -183,47 +164,30 @@ const IslandTollSection = () => {
           </p>
         </Reveal>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-5">
-          {islandToll.map((item, i) => {
-            const isOpen = openIndex === i;
-            return (
-              <Reveal
+        <Reveal>
+          <ol className="overflow-hidden rounded-[16px] border border-[#e3e9f1] bg-white">
+            {islandToll.map((item, i) => (
+              <li
                 key={item.title}
-                delay={i * 0.08}
-                className={`spb-acc ${isOpen ? 'is-open' : ''} rounded-2xl bg-white ${cardEdge} md:flex md:gap-5 md:p-7`}
+                className="grid gap-x-10 gap-y-2 border-[#e3e9f1] px-[22px] py-6 [&:not(:first-child)]:border-t min-[800px]:grid-cols-[56px_1fr_1fr] min-[800px]:px-9 min-[800px]:py-[30px]"
               >
-                <div className={`${iconBoxLight} hidden md:flex shrink-0 w-12 h-12`}>
-                  <item.icon className="w-6 h-6 text-[#1f7fdb]" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <h3 className="text-lg font-display font-semibold tracking-[-0.02em] text-[#243a55]">
-                    <button
-                      type="button"
-                      id={`spb-toll-q-${i}`}
-                      aria-expanded={!phone || isOpen}
-                      aria-controls={`spb-toll-a-${i}`}
-                      tabIndex={phone ? undefined : -1}
-                      onClick={() => phone && setOpenIndex(isOpen ? null : i)}
-                      className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left md:mb-2 md:cursor-default md:p-0"
-                    >
-                      {item.title}
-                      {isOpen ? (
-                        <Minus aria-hidden="true" className="w-5 h-5 shrink-0 text-[#1f7fdb] md:hidden" />
-                      ) : (
-                        <Plus aria-hidden="true" className="w-5 h-5 shrink-0 text-[#475569] md:hidden" />
-                      )}
-                    </button>
+                <p aria-hidden="true" className="pt-[3px] text-[14px] font-semibold tabular-nums text-sc-azure">
+                  {String(i + 1).padStart(2, '0')}
+                </p>
+                <div>
+                  <h3 className="text-[20px] font-display font-semibold leading-[1.3] tracking-[-0.015em] text-[#243a55]">
+                    {item.title}
                   </h3>
-                  <div className="spb-acc-body" id={`spb-toll-a-${i}`} role="region" aria-labelledby={`spb-toll-q-${i}`}>
-                    <div>
-                      <p className="px-5 pb-5 md:p-0 text-[#475569] leading-relaxed text-[15px]">{item.body}</p>
-                    </div>
-                  </div>
+                  <p className="mt-2 text-[16px] leading-[1.55] text-[rgba(36,58,85,0.78)]">{item.problem}</p>
                 </div>
-              </Reveal>
-            );
-          })}
-        </div>
+                <div>
+                  <p className="text-[11.5px] font-semibold uppercase tracking-[0.14em] text-sc-azure">What we do</p>
+                  <p className="mt-2 text-[16px] font-medium leading-[1.55] text-[#243a55]">{item.response}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </Reveal>
 
         {/* Contextual internal link → cyanuric-acid guide. The stabilizer band is
             the single biggest lever on a full-sun beach pool, so this is the
@@ -247,28 +211,6 @@ const IslandTollSection = () => {
         </Reveal>
       </Container>
     </section>
-  );
-};
-
-// ── Gulf photo band (dark) ─────────────────────────────────────────
-// The light section above meets the photo with a hard edge; the bottom still
-// dissolves into the dark "One pool, two lives" below.
-const InterludeBand = () => (
-  <section className="relative h-[42vh] min-h-[360px] md:h-[50vh] md:min-h-[460px] overflow-hidden">
-    <div className="interlude-bg-stpetebeach-desktop absolute inset-0 hidden md:block bg-cover bg-center" />
-    <div className="interlude-bg-stpetebeach-mobile absolute inset-0 md:hidden bg-cover bg-center" />
-
-    <div className="interlude-tint-stpetebeach absolute inset-0 pointer-events-none" />
-    <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#07111c] to-transparent pointer-events-none" />
-
-    <div className="relative h-full flex items-center justify-center">
-      <Reveal>
-        <p className="text-shadow-interlude font-display italic text-white/90 text-2xl sm:text-3xl md:text-[2.25rem] leading-snug text-center px-6 max-w-2xl tracking-tight">
-          The Gulf takes its toll. We take it off your plate.
-        </p>
-      </Reveal>
-    </div>
-  </section>
 );
 
 // ── "One pool, two lives" (dark) ───────────────────────────────────
@@ -276,8 +218,45 @@ const InterludeBand = () => (
 // year and a guest/rental pool the other half. Distinct from Treasure's
 // "during a booking / between bookings" failure framing — this is about the
 // dual identity of the same pool, and tuning service to both modes.
+// Two open columns between hairline rules (one between them too); stacked
+// under 800px. The services' "Vacation rental pools" card links here.
+const MODES = [
+  {
+    label: "When it's yours",
+    title: "A retreat that's always ready",
+    body: "Walk out the lanai door and the water is clear and balanced, with no test kit and no chores. Because we're there every week, slow problems like rising stabilizer or a scaling salt cell get caught early.",
+    listLabel: 'What ready means',
+    items: [
+      'Balanced, swim-ready chemistry',
+      'Clean tile, baskets and skimmers',
+      'Equipment running quiet and efficient',
+      'No to-do list waiting for you',
+    ],
+    Icon: Check,
+    iconClass: 'text-sc-ice',
+  },
+  {
+    label: "When it's theirs",
+    title: 'Guest-safe under real load',
+    body: 'A full house on a 90-degree afternoon chews through sanitizer, and free chlorine can crash in a day while the water still looks perfect. We dose for how hard the pool is working, with enough in reserve to reach the next visit.',
+    listLabel: 'What it prevents',
+    items: [
+      'A guest stepping into under-sanitized water',
+      'Skin or ear irritation traced back to the pool',
+      'A one-star line about "the green pool"',
+      'An emergency call the day a family arrives',
+    ],
+    Icon: Ban,
+    iconClass: 'text-white/50',
+  },
+];
+
 const TwoModesSection = () => (
-  <section aria-labelledby="spb-modes-title" className="py-16 md:py-24 bg-[#07111c] relative overflow-hidden">
+  <section
+    id="one-pool-two-lives"
+    aria-labelledby="spb-modes-title"
+    className="py-16 md:py-24 bg-[#07111c] relative overflow-hidden scroll-mt-16"
+  >
     <div className="absolute top-1/3 -right-20 w-[420px] h-[420px] rounded-full bg-brand-blue/[0.06] blur-[140px] pointer-events-none" />
     <div className="absolute bottom-0 -left-24 w-[420px] h-[420px] rounded-full bg-brand-blue/[0.05] blur-[140px] pointer-events-none" />
 
@@ -296,94 +275,35 @@ const TwoModesSection = () => (
         </p>
       </Reveal>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-6">
-        {/* Mode 1 — your retreat */}
-        <Reveal className="relative glass-panel rounded-2xl p-7 md:p-8">
-          <div className="absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent" />
-          <div className="flex items-center gap-3 mb-5">
-            <div className="w-12 h-12 rounded-xl bg-brand-blue/10 border border-brand-blue/20 flex items-center justify-center shrink-0">
-              <Home className="w-6 h-6 text-brand-blue-light" />
-            </div>
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-brand-blue-light">
-                When it's yours
-              </p>
-              <h3 className="text-xl font-display font-semibold tracking-[-0.02em] text-white leading-tight">
-                A retreat that's always ready
-              </h3>
-            </div>
-          </div>
-
-          <p className="text-gray-300 leading-relaxed text-[15px] mb-5">
-            When it's your turn in the pool, you don't want to think about it.
-            You walk out the lanai door and the water's clear and balanced — no
-            test kit, no chores. We keep the chemistry dialed and the equipment
-            quiet so it's just{' '}
-            <span className="text-white">ready whenever you are</span>.
-          </p>
-          <p className="text-gray-300 leading-relaxed text-[15px] mb-6">
-            And since we're there every week, the slow problems don't get a
-            chance to surface. A stabilizer level creeping up, a salt cell
-            starting to scale — caught early, never on the morning you actually
-            wanted to swim.
-          </p>
-
-          <div className="rounded-xl bg-white/[0.03] border border-white/10 p-4">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-gray-500 mb-2">
-              What "ready" actually means
+      <div className="grid grid-cols-1 border-y border-white/[0.14] min-[800px]:grid-cols-2">
+        {MODES.map((mode, i) => (
+          <Reveal
+            key={mode.title}
+            delay={i * 0.08}
+            className={`py-11 ${
+              i === 0
+                ? 'min-[800px]:pr-14'
+                : 'border-t border-white/[0.14] min-[800px]:border-l min-[800px]:border-t-0 min-[800px]:pl-14'
+            }`}
+          >
+            <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-sc-ice">{mode.label}</p>
+            <h3 className="mt-3 text-[26px] font-display font-semibold leading-[1.2] tracking-[-0.02em] text-white">
+              {mode.title}
+            </h3>
+            <p className="mt-4 text-[16.5px] leading-[1.6] text-white/[0.74]">{mode.body}</p>
+            <p className="mt-[30px] text-[11.5px] font-semibold uppercase tracking-[0.14em] text-white/50">
+              {mode.listLabel}
             </p>
-            <ul className="grid grid-cols-1 gap-y-1.5 text-sm text-gray-300">
-              <li>Balanced, swim-ready chemistry</li>
-              <li>Clean tile, baskets, and skimmers</li>
-              <li>Equipment running quiet and efficient</li>
-              <li>No to-do list waiting for you</li>
+            <ul className="mt-3.5 grid gap-[11px] text-[15.5px] text-white/[0.92]">
+              {mode.items.map((item) => (
+                <li key={item} className="flex items-start gap-2.5">
+                  <mode.Icon aria-hidden="true" className={`mt-[3px] h-4 w-4 shrink-0 ${mode.iconClass}`} strokeWidth={2.25} />
+                  {item}
+                </li>
+              ))}
             </ul>
-          </div>
-        </Reveal>
-
-        {/* Mode 2 — guests & renters */}
-        <Reveal delay={0.08} className="relative glass-panel rounded-2xl p-7 md:p-8">
-          <div className="absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent" />
-          <div className="flex items-center gap-3 mb-5">
-            <div className="w-12 h-12 rounded-xl bg-white/[0.06] border border-white/10 flex items-center justify-center shrink-0">
-              <Users className="w-6 h-6 text-white" />
-            </div>
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-gray-400">
-                When it's theirs
-              </p>
-              <h3 className="text-xl font-display font-semibold tracking-[-0.02em] text-white leading-tight">
-                Guest-safe under real load
-              </h3>
-            </div>
-          </div>
-
-          <p className="text-gray-300 leading-relaxed text-[15px] mb-5">
-            Now fill that same pool with guests on a 90-degree afternoon.
-            Sunscreen, sweat, sand, a half-dozen people — it chews through
-            sanitizer fast. Free chlorine can crash to{' '}
-            <span className="text-white">genuinely unsafe levels in a single day</span>,
-            and the pool still looks perfect. That's the trap.
-          </p>
-          <p className="text-gray-300 leading-relaxed text-[15px] mb-6">
-            So the dosing gets set against how hard your pool is really working,
-            with enough held in reserve to carry it to the next visit. What your
-            guests wade into is genuinely sanitary water — not water that merely
-            photographs well.
-          </p>
-
-          <div className="rounded-xl bg-white/[0.03] border border-white/10 p-4">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-gray-500 mb-2">
-              What "clear but unsafe" actually costs
-            </p>
-            <ul className="grid grid-cols-1 gap-y-1.5 text-sm text-gray-300">
-              <li>A guest steps into under-sanitized water</li>
-              <li>Skin or ear irritation traced back to the pool</li>
-              <li>A one-star line about "the green pool"</li>
-              <li>An emergency call the day a family arrives</li>
-            </ul>
-          </div>
-        </Reveal>
+          </Reveal>
+        ))}
       </div>
 
       <Reveal className="mt-10 flex items-center justify-center gap-3 text-center">
@@ -523,7 +443,7 @@ const ProcessSection = () => {
   );
 };
 
-// ── Services (white) ───────────────────────────────────────────────
+// ── Services (light grey, right after the hero) ────────────────────
 
 const SERVICES = [
   {
@@ -537,14 +457,15 @@ const SERVICES = [
     to: '/services/saltwater-pool-service/',
   },
   {
-    title: 'Pool repair',
-    line: 'Pumps, heaters and fittings worn by salt air, quoted before any work.',
+    title: 'Pool repair and equipment',
+    line: 'Pumps, filters and heaters repaired or replaced, plus salt conversions. Quoted before any work.',
     to: '/services/pool-repair/',
   },
   {
-    title: 'Condo and community pools',
-    line: 'Weekly care for Gulf Boulevard condominiums and association pools.',
-    to: '/services/hoa-pool-service/',
+    title: 'Vacation rental pools',
+    line: 'Guest-ready water between Airbnb and VRBO stays, dosed for heavy use, with a report after every visit.',
+    // This page's own "One pool, two lives" section, not another page.
+    to: '#one-pool-two-lives',
   },
   {
     title: 'Storm cleanup',
@@ -559,27 +480,39 @@ const SERVICES = [
 ];
 
 // Cards from 600px (two across, three from 900px); below 600px compact rows,
-// title and arrow only.
+// title and arrow only. Grey with white cards: it follows the dark hero and
+// sits above the white reviews.
+const serviceCard = `group flex w-full items-center justify-between gap-3 rounded-[14px] bg-white ${cardEdge} px-4 py-3.5 transition-colors hover:border-[#1f7fdb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1f7fdb] min-[600px]:flex-col min-[600px]:items-start min-[600px]:justify-start min-[600px]:p-6`;
+
+// A route goes through SmartLink (chunk preload on intent); a #hash is a plain
+// in-page jump.
+const ServiceCardLink = ({ to, children }: { to: string; children: React.ReactNode }) =>
+  to.startsWith('#') ? (
+    <a href={to} className={serviceCard}>
+      {children}
+    </a>
+  ) : (
+    <SmartLink to={to} className={serviceCard}>
+      {children}
+    </SmartLink>
+  );
+
 const ServicesSection = () => (
-  <section aria-labelledby="spb-services-title" className="py-16 md:py-24 bg-white">
+  <section aria-labelledby="spb-services-title" className="py-16 md:py-24 bg-[#f5f7fa]">
     <Container>
       <Reveal className="max-w-2xl mb-10 md:mb-12">
-        <span className={labelLight}>More than the weekly visit</span>
+        <span className={labelLight}>Full-service pool care</span>
         <h2 id="spb-services-title" className={`${h2Light} mb-4`}>
-          One local team for everything your pool needs.
+          Everything your St. Pete Beach pool needs, from one local team.
         </h2>
         <p className={subLight}>
-          Most St. Pete Beach owners start with weekly service. When something else comes up, the same team handles
-          it.
+          Weekly service is where most St. Pete Beach owners start. The same team handles everything else.
         </p>
       </Reveal>
       <ul className="grid grid-cols-1 gap-2.5 min-[600px]:grid-cols-2 min-[600px]:gap-4 min-[900px]:grid-cols-3">
         {SERVICES.map((svc) => (
           <li key={svc.to} className="flex">
-            <SmartLink
-              to={svc.to}
-              className={`group flex w-full items-center justify-between gap-3 rounded-[14px] bg-[#f5f7fa] ${cardEdge} px-4 py-3.5 transition-colors hover:border-[#1f7fdb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1f7fdb] min-[600px]:flex-col min-[600px]:items-start min-[600px]:justify-start min-[600px]:p-6`}
-            >
+            <ServiceCardLink to={svc.to}>
               <span className="block text-[16px] font-display font-semibold tracking-[-0.02em] leading-snug text-[#243a55] min-[600px]:text-[17px]">
                 {svc.title}
               </span>
@@ -594,7 +527,7 @@ const ServicesSection = () => (
                   strokeWidth={2.25}
                 />
               </span>
-            </SmartLink>
+            </ServiceCardLink>
           </li>
         ))}
       </ul>
@@ -892,16 +825,16 @@ const PromisesSection = () => (
 );
 
 // In the order the page reads; the quote form (dark) follows in
-// StPeteBeachPage.
+// StPeteBeachPage. Services come first, right after the hero (and, on phones,
+// the report phone's own section).
 const StPeteBeachBelowFold = () => (
   <>
+    <ServicesSection />
     <ReviewsSection />
     <IslandTollSection />
-    <InterludeBand />
     <TwoModesSection />
     <WeeklyVisitSection />
     <ProcessSection />
-    <ServicesSection />
     <NorthToSouthSection />
     <PromiseStrip />
     <FaqSection />
