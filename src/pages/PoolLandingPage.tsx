@@ -33,6 +33,9 @@ const trustItem =
 
 // No underline at rest, one on hover.
 const quietLink = 'underline-offset-[3px] hover:underline';
+// A one-word link in 13px text, padded out to a 24 x 24px tap target without
+// changing the line's height.
+const smallTarget = 'inline-block min-w-6 -my-[3px] py-[3px] text-center';
 
 // ── Photo + visit report ────────────────────────────────────────────────────
 
@@ -73,7 +76,7 @@ const HeroPhoto = () => (
         src="/pool-waterfront-hero-1120.webp"
         srcSet={heroSrcSet('webp', WIDE_WIDTHS)}
         sizes={WIDE_SIZES}
-        alt="A sparkling blue backyard pool and spa on the water, framed by palm trees"
+        alt="Clean, sparkling backyard pool and spa on the water in St. Petersburg, FL, with palm trees"
         width={1120}
         height={1400}
         fetchPriority="high"
@@ -133,20 +136,24 @@ const Hero = () => (
           <div id="get-price" className="scroll-mt-24">
             <QuoteButton label="Get my free quote" className="w-full lg:w-auto" />
           </div>
+          {/* Desktop only. Every link here is at least a 24 x 24px tap target
+              (Lighthouse "Touch targets"): "call" and "text" are padded to 24px
+              with negative margins, so the line keeps its height, and the
+              number sits 3px lower so their padding never overlaps it. */}
           <div className="hidden lg:block">
-            <p className="text-[13px] leading-snug text-[rgba(36,58,85,0.72)]">
+            <p className="text-[13px] leading-[18px] text-[rgba(36,58,85,0.72)]">
               or{' '}
-              <a href={PHONE_HREF} className={quietLink}>
+              <a href={PHONE_HREF} className={`${quietLink} ${smallTarget}`}>
                 call
               </a>{' '}
               or{' '}
-              <a href={SMS_QUOTE_HREF} className={quietLink}>
+              <a href={SMS_QUOTE_HREF} className={`${quietLink} ${smallTarget}`}>
                 text
               </a>
             </p>
             <a
               href={PHONE_HREF}
-              className={`block text-[17px] font-semibold leading-snug tracking-[-0.01em] text-[#243a55] ${quietLink}`}
+              className={`mt-[3px] block min-h-6 text-[17px] font-semibold leading-snug tracking-[-0.01em] text-[#243a55] ${quietLink}`}
             >
               {PHONE_DISPLAY}
             </a>
