@@ -743,7 +743,7 @@ export const ApprovePage = () => {
                     setState({ kind: "loading" });
                     setAttempt((n) => n + 1);
                   }}
-                  className={`inline-flex h-12 items-center justify-center rounded-[10px] bg-[#1669AE] px-6 font-semibold text-white transition-colors hover:bg-[#135d9b] ${QUOTE_FOCUS}`}
+                  className="btn-primary h-12 px-6"
                 >
                   Try again
                 </button>
@@ -1211,7 +1211,7 @@ export const ApprovePage = () => {
               </p>
               <a
                 href={PHONE_HREF}
-                className={`mt-4 inline-flex h-[52px] items-center justify-center gap-2 rounded-[10px] bg-[#1669AE] px-6 text-[16px] font-semibold text-white transition-colors hover:bg-[#135d9b] ${QUOTE_FOCUS}`}
+                className="btn-primary mt-4 h-[52px] gap-2 px-6 text-[16px]"
               >
                 <Phone className="h-5 w-5" /> {PHONE_DISPLAY}
               </a>
@@ -1220,7 +1220,7 @@ export const ApprovePage = () => {
             <button
               onClick={submit}
               disabled={!canSubmit || busy}
-              className={`flex h-[52px] w-full items-center justify-center gap-3 rounded-[10px] bg-[#1669AE] px-6 text-[16px] font-semibold text-white sm:ml-auto sm:h-12 sm:w-fit transition-colors hover:bg-[#135d9b] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-[#1669AE] ${QUOTE_FOCUS}`}
+              className="btn-primary flex h-[52px] w-full gap-3 px-6 text-[16px] disabled:cursor-not-allowed sm:ml-auto sm:h-12 sm:w-fit"
             >
               {busy ? (
                 <LoaderCircle className="h-5 w-5 animate-spin" />

@@ -226,7 +226,7 @@ export const DeclineSheet = ({ reason, onReason, note, onNote, busy, error, done
               type="button"
               onClick={onSubmit}
               disabled={busy}
-              className={`mt-3.5 flex h-12 w-full items-center justify-center rounded-[10px] bg-[#1669AE] px-6 text-[16px] font-semibold text-white transition-colors hover:bg-[#135d9b] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-[#1669AE] ${QUOTE_FOCUS}`}
+              className="btn-primary mt-3.5 flex h-12 w-full px-6 text-[16px] disabled:cursor-not-allowed"
             >
               {busy ? "Declining…" : "Decline proposal"}
             </button>

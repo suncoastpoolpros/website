@@ -23,9 +23,11 @@
  * name, never a changed file). The name beside it is live text, so it still
  * shows when a mail app is holding images back.
  *
- * THE BUTTON is solid brand blue #1669AE, the quote page's own. Outlook on
- * Windows draws its own rounded button from the VML block, since it ignores
- * the padding and radius of a link.
+ * THE BUTTON is the site's primary button (.btn-primary): the blue gradient
+ * #3b86f7 > #1f6feb > #1a63d8, a 1px #1553c4 border, 8px radius, white 600
+ * text, 48px tall. A mail app that drops gradients (or the shadow) shows solid
+ * #1f6feb. Outlook on Windows draws its own rounded button from the VML
+ * block, in solid #1f6feb, since it ignores the padding and radius of a link.
  *
  * NO HTML COMMENTS except those Outlook wrappers: anything else is sent to the
  * customer in the message source. Notes belong in this comment.
@@ -87,9 +89,9 @@ export const emailParagraph = (t: string, last = false): string =>
 export const emailButtonRow = (href: string, label = 'View your proposal'): string => {
   const link = escapeHtml(href);
   return `<tr><td class="sc-row" align="center" style="padding:24px 32px 0 32px;">
-          <!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="${link}" style="height:48px;v-text-anchor:middle;width:230px;" arcsize="21%" stroke="f" fillcolor="#1669AE"><w:anchorlock/><center style="color:#ffffff;font-family:'Segoe UI',Arial,sans-serif;font-size:16px;font-weight:600;">${escapeHtml(label)}</center></v:roundrect><![endif]-->
-          <!--[if !mso]><!-- --><table role="presentation" class="sc-btn-wrap" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto;"><tr><td align="center" bgcolor="#1669AE" style="border-radius:10px;background:#1669AE;">
-            <a href="${link}" class="sc-btn" style="display:inline-block;height:48px;line-height:48px;padding:0 28px;border-radius:10px;background:#1669AE;font-family:${FONT};font-size:16px;font-weight:600;color:#ffffff;text-decoration:none;white-space:nowrap;">${escapeHtml(label)}</a>
+          <!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="${link}" style="height:48px;v-text-anchor:middle;width:230px;" arcsize="17%" strokecolor="#1553c4" strokeweight="1px" fillcolor="#1f6feb"><w:anchorlock/><center style="color:#ffffff;font-family:'Segoe UI',Arial,sans-serif;font-size:16px;font-weight:600;">${escapeHtml(label)}</center></v:roundrect><![endif]-->
+          <!--[if !mso]><!-- --><table role="presentation" class="sc-btn-wrap" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto;"><tr><td align="center" bgcolor="#1f6feb" style="border-radius:8px;background-color:#1f6feb;">
+            <a href="${link}" class="sc-btn" style="display:inline-block;height:46px;line-height:46px;padding:0 28px;border:1px solid #1553c4;border-radius:8px;background-color:#1f6feb;background-image:linear-gradient(180deg,#3b86f7 0%,#1f6feb 55%,#1a63d8 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,0.28),0 1px 2px rgba(9,16,29,0.35),0 4px 12px -4px rgba(31,111,235,0.55);font-family:${FONT};font-size:16px;font-weight:600;letter-spacing:-0.005em;color:#ffffff;text-decoration:none;white-space:nowrap;">${escapeHtml(label)}</a>
           </td></tr></table><!--<![endif]-->
         </td></tr>`;
 };
@@ -133,7 +135,7 @@ export const renderEmail = (o: EmailLayout): string => {
 .sc-name{font-size:15px !important}
 .sc-num{font-size:11px !important;padding-left:8px !important}
 .sc-btn-wrap{width:100% !important}
-.sc-btn{display:block !important;height:50px !important;line-height:50px !important;padding:0 !important;text-align:center !important}
+.sc-btn{display:block !important;height:48px !important;line-height:48px !important;padding:0 !important;text-align:center !important}
 }
 @media only screen and (max-width:379px){
 .sc-word{display:none !important}

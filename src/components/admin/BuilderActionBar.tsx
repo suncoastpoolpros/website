@@ -20,7 +20,8 @@ import { ADMIN_COLUMN, ADMIN_FOCUS } from './adminTheme';
 /** Outlined: white, the control border, dark text. */
 export const OUTLINE_ACTION = `inline-flex items-center justify-center gap-2 rounded-[10px] border border-[#dfe4ea] bg-white font-semibold text-[#0a1628] transition-colors hover:border-[#c3ccd6] hover:bg-[#f6f8fa] disabled:cursor-not-allowed disabled:border-[#e6eaef] disabled:bg-white disabled:text-[#8a95a3] ${ADMIN_FOCUS}`;
 
-const PRIMARY_ACTION = `inline-flex items-center justify-center gap-2 rounded-[10px] bg-[#1669AE] font-semibold text-white shadow-[0_1px_2px_rgba(10,22,40,0.12)] transition-colors hover:bg-[#135d9b] disabled:cursor-not-allowed disabled:bg-[#e6eaef] disabled:text-[#8a95a3] disabled:shadow-none ${ADMIN_FOCUS}`;
+// The site's primary button (.btn-primary); disabled, it fades to 60%.
+const PRIMARY_ACTION = 'btn-primary gap-2 disabled:cursor-not-allowed';
 
 const isTextField = (el: Element | null): boolean => {
   if (!el) return false;

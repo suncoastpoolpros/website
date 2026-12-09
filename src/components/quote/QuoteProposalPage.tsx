@@ -519,13 +519,13 @@ export const QuoteProposalPage = ({
           <button
             type="button"
             onClick={accept}
-            className={`group order-1 inline-flex h-12 w-full items-center justify-center gap-2 rounded-[10px] bg-[#1669AE] px-6 font-semibold text-white transition-colors hover:bg-[#135d9b] sm:order-2 sm:w-auto ${FOCUS}`}
+            className="btn-primary order-1 h-12 w-full gap-2 px-6 sm:order-2 sm:w-auto"
           >
             {recurring ? "Choose my start date" : "Get started"}
             <span className="sr-only"> and accept this proposal</span>
             <ArrowRight
               aria-hidden="true"
-              className="h-[18px] w-[18px] transition-transform duration-150 group-hover:translate-x-[3px]"
+              className="h-[18px] w-[18px]"
               strokeWidth={2.25}
             />
           </button>

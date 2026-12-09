@@ -83,5 +83,7 @@ export const ADMIN_ROW_INPUT = `h-12 w-full border ${ADMIN_CONTROL_SKIN} px-4 pl
 /** The secondary button: white, outlined. */
 export const ADMIN_BUTTON_OUTLINE = `inline-flex items-center justify-center gap-2 rounded-[10px] border border-[#dfe4ea] bg-white font-medium text-[#0a1628] transition-colors hover:border-[#c3ccd6] hover:bg-[#f6f8fa] disabled:cursor-not-allowed disabled:opacity-60 ${ADMIN_FOCUS}`;
 
-/** The primary button: brand blue. */
-export const ADMIN_BUTTON_PRIMARY = `inline-flex items-center justify-center gap-2 rounded-[10px] bg-[#1669AE] font-semibold text-white transition-colors hover:bg-[#135d9b] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-[#1669AE] ${ADMIN_FOCUS}`;
+/** The primary button: the site's one primary button (.btn-primary in
+ *  index.css: the blue gradient, its hover, press and focus ring). Each use
+ *  adds only its size and layout. */
+export const ADMIN_BUTTON_PRIMARY = 'btn-primary gap-2 disabled:cursor-not-allowed';

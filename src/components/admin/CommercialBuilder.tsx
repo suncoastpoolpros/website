@@ -948,7 +948,7 @@ export const CommercialBuilder = ({
             <button
               onClick={downloadPdf}
               disabled={building}
-              className="flex w-full items-center justify-center gap-3 rounded-[10px] bg-[#1669AE] hover:bg-[#135d9b] py-4 text-lg font-bold text-white transition-all disabled:cursor-not-allowed disabled:opacity-60"
+              className="btn-primary flex w-full gap-3 py-4 text-lg disabled:cursor-not-allowed"
             >
               {building ? (
                 <>

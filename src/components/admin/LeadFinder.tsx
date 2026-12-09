@@ -909,7 +909,7 @@ export const LeadFinder = ({ onSessionExpired }: { onSessionExpired: () => void 
             onClick={run}
             disabled={!!inputProblem || running}
             title={inputProblem || undefined}
-            className={`gold-btn inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[7px] px-3 text-[13px] font-semibold disabled:cursor-not-allowed disabled:opacity-60 sm:px-3.5 ${focusRing}`}
+            className="btn-primary h-8 shrink-0 gap-1.5 px-3 text-[13px] disabled:cursor-not-allowed sm:px-3.5"
           >
             {running ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
             {running ? 'Searching…' : 'Find leads'}
@@ -1381,7 +1381,7 @@ export const LeadFinder = ({ onSessionExpired }: { onSessionExpired: () => void 
                 href={drawerLead.county_page}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`mt-5 flex h-9 w-full items-center justify-center gap-1.5 rounded-[7px] bg-sc-ink text-[13px] font-medium text-white transition hover:bg-sc-navy ${focusRing}`}
+                className="btn-primary mt-5 flex h-9 w-full gap-1.5 text-[13px]"
               >
                 Open county property page <ExternalLink className="h-3.5 w-3.5" />
               </a>

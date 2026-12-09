@@ -933,7 +933,7 @@ export const ProposalBuilder = ({
                   window.prompt("Copy the link:", status.url);
                 }
               }}
-              className="shrink-0 rounded-[10px] bg-brand-blue px-3 py-2 text-sm font-semibold text-white hover:bg-[#135d9b]"
+              className="btn-primary shrink-0 px-3 py-2 text-sm"
             >
               {copied ? "Copied" : "Copy"}
             </button>
@@ -941,7 +941,7 @@ export const ProposalBuilder = ({
           <div className="mt-8 flex justify-center gap-3">
             <button
               onClick={startNew}
-              className="inline-flex items-center gap-2 rounded-[10px] bg-[#1669AE] hover:bg-[#135d9b] px-5 py-3 font-semibold text-white"
+              className="btn-primary gap-2 px-5 py-3"
             >
               <FilePlus2 className="h-5 w-5" /> New proposal
             </button>
@@ -992,7 +992,7 @@ export const ProposalBuilder = ({
           <div className="mt-8 flex justify-center gap-3">
             <button
               onClick={startNew}
-              className="inline-flex items-center gap-2 rounded-[10px] bg-[#1669AE] hover:bg-[#135d9b] px-5 py-3 font-semibold text-white"
+              className="btn-primary gap-2 px-5 py-3"
             >
               <FilePlus2 className="h-5 w-5" /> New proposal
             </button>

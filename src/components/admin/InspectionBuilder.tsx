@@ -215,7 +215,7 @@ export const InspectionBuilder = () => {
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <button
               onClick={startNew}
-              className="inline-flex items-center gap-2 rounded-[10px] bg-[#1669AE] hover:bg-[#135d9b] px-5 py-3 font-semibold text-white"
+              className="btn-primary gap-2 px-5 py-3"
             >
               <FilePlus2 className="h-5 w-5" /> New report
             </button>
@@ -634,7 +634,7 @@ export const InspectionBuilder = () => {
             <button
               onClick={handleSend}
               disabled={!canSend || status.kind === 'sending'}
-              className="mt-4 shrink-0 flex w-full items-center justify-center gap-3 rounded-[10px] bg-[#1669AE] hover:bg-[#135d9b] py-4 text-lg font-bold text-white transition-all disabled:cursor-not-allowed disabled:opacity-60"
+              className="btn-primary mt-4 flex w-full shrink-0 gap-3 py-4 text-lg disabled:cursor-not-allowed"
             >
               {status.kind === 'sending' ? (
                 <>

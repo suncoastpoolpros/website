@@ -243,7 +243,7 @@ export const AskQuestion = ({ defaultPhone, defaultEmail, onAsk }: Props) => {
             <button
               type="submit"
               disabled={busy}
-              className={`mt-4 flex h-[50px] w-full items-center justify-center rounded-[10px] bg-[#1669AE] px-6 text-[16px] font-semibold text-white transition-colors hover:bg-[#135d9b] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-[#1669AE] sm:col-start-2 sm:row-start-1 sm:mt-0 sm:w-auto sm:justify-self-end ${QUOTE_FOCUS}`}
+              className="btn-primary mt-4 flex h-[50px] w-full px-6 text-[16px] disabled:cursor-not-allowed sm:col-start-2 sm:row-start-1 sm:mt-0 sm:w-auto sm:justify-self-end"
             >
               {busy ? "Sending…" : "Send question"}
             </button>
