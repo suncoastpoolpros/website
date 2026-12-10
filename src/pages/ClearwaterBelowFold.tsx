@@ -2,24 +2,26 @@ import React, { useState } from 'react';
 import {
   AlertCircle,
   ArrowRight,
-  Camera,
   Check,
   CheckCircle,
   ChevronDown,
   Cog,
   Droplet,
   Grid3x3,
+  Handshake,
   KeyRound,
   Leaf,
-  LockOpen,
   Phone,
   Plus,
+  RotateCcw,
+  ShieldCheck,
   Sun,
   WavesLadder,
   Wind,
 } from 'lucide-react';
 import { SmartLink as Link } from '@/components/SmartLink';
 import { useQuoteFormSubmit } from '@/components/ServiceQuoteForm';
+import { AddressAutocomplete } from '@/components/landing/AddressAutocomplete';
 import { ClearwaterStandard } from '@/pages/ClearwaterStandard';
 import { Container, PhoneButton, QuoteButton, buttonClass } from '@/components/landing/sectionKit';
 import {
@@ -40,15 +42,17 @@ import { clearwaterFaqs } from '@/pages/clearwaterFaqs';
 import { HOURS_SHORT, PHONE_DISPLAY, PHONE_HREF } from '@/lib/contact';
 import { REVIEWS } from '@/lib/reviews';
 import { reviewCard } from '@/components/landing/ReviewCard';
-import { GuaranteeCards } from '@/components/landing/GuaranteeCards';
 
 /*
  * Everything below the Clearwater hero, on the homepage design system: the
  * shared section pieces (sectionKit), the sc-* tokens, and the homepage's
- * gold/navy buttons. In order: proof card, the weekly checklist
+ * buttons. In order: services, guarantees, the weekly checklist
  * (ClearwaterStandard), beach and mainland with the dark banner, reviews,
- * services, getting started, coverage, FAQ, promises, quote, guides. No
- * section eyebrows: the hero's label (the h1) is the page's only one.
+ * switching (dark), neighborhoods, FAQ, quote (dark), guides. No section
+ * eyebrows: the hero's label (the h1) is the page's only one.
+ *
+ * The services and guarantees sections are Clearwater's own: no other page
+ * shares their layout.
  *
  * Phones get a sticky Call / Get my price bar (ClearwaterPage), so the
  * buttons it duplicates (checklist, dark banner, getting started) are hidden
@@ -64,63 +68,129 @@ import { GuaranteeCards } from '@/components/landing/GuaranteeCards';
 const muted = 'text-ink-muted';
 const focusRing = 'rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sc-blue';
 
-// ── A. Trust band ─────────────────────────────────────────────────────────
+// The 1px rule between services items and between guarantee rows.
+const rule = 'border-[rgba(36,58,85,0.14)]';
 
-const REVIEW = REVIEWS.find((r) => r.name === 'Praxitelis') ?? REVIEWS[0];
+// ── A. Services ───────────────────────────────────────────────────────────
 
-// Title only: each icon sits centered on its single line.
-const TRUST_POINTS = [
-  { icon: Droplet, title: 'Every chemical included' },
-  { icon: LockOpen, title: 'No contracts' },
-  { icon: Camera, title: 'Photo report every visit' },
+// No item is a link: the section's one link is "All pool services".
+const SERVICES = [
+  { title: 'Weekly pool cleaning', line: 'Cleaning, testing and every standard chemical, on a set day.' },
+  { title: 'Saltwater pool maintenance', line: 'Salt cell checks and chemistry tuned for beach and island pools.' },
+  { title: 'Pool repair', line: 'Pump, filter and heater repairs, quoted before any work starts.' },
+  { title: 'Condo and HOA pools', line: 'Weekly care for community and condo pools, beach or mainland.' },
+  { title: 'Storm cleanup', line: 'Debris out and water rebalanced after a storm or hurricane.' },
+  { title: 'Green pool cleanup', line: 'From green back to swimmable, with an up-front price.' },
 ];
 
-const TrustBand = () => (
-  <section aria-label="Why Clearwater pool owners switch to us" className={`bg-white ${sectionPad}`}>
+// Open grid, no boxes: each item hangs from a 1px rule (the first from a
+// 2px blue one, with 1px less padding so every title sits on one line).
+// Desktop: the link sits right, level with the bottom of the subhead; below
+// that it drops under the subhead.
+const Services = () => (
+  <section aria-labelledby="cw-services-title" className={`bg-white ${sectionPad}`}>
     <Container>
-      <div className="grid gap-8 rounded-[16px] bg-sc-mist px-6 py-7 shadow-[0_0_0_1px_rgba(36,58,85,0.06)] sm:px-9 sm:py-8 md:grid-cols-[1.2fr_1fr] md:items-center md:gap-10">
-        <figure className="flex items-start gap-4">
-          {/* The reviewer's initial and the Google "G" are drawn by CSS
-              (content), not text, so they stay out of the page text. */}
-          <span
+      <div className="lg:flex lg:items-end lg:justify-between lg:gap-12">
+        <div className="max-w-[640px]">
+          <h2 id="cw-services-title" className={h2}>
+            Clearwater pool service, from weekly cleaning to repairs.
+          </h2>
+          <p className={sub}>
+            One local team for weekly pool cleaning and maintenance, and for everything your pool needs between visits.
+          </p>
+        </div>
+        <Link
+          to="/services/"
+          className={`group mt-5 inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-[15px] font-semibold text-brand lg:mt-0 ${focusRing}`}
+        >
+          All pool services
+          <ArrowRight
             aria-hidden="true"
-            data-initial={REVIEW.name.charAt(0)}
-            className="cw-tile grid h-11 w-11 shrink-0 place-items-center rounded-full text-[17px] font-semibold text-white before:content-[attr(data-initial)]"
+            className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-[3px]"
+            strokeWidth={2.25}
           />
-          <div>
-            <p role="img" aria-label="Rated 5 out of 5" className="text-[14px] leading-none tracking-[0.06em] text-sc-gold">
-              ★★★★★
-            </p>
-            <blockquote className="mt-2.5 text-[17px] font-medium leading-[1.5] text-sc-navy">“{REVIEW.quote}”</blockquote>
-            <figcaption className={`mt-3 flex items-center gap-2 text-[13.5px] ${muted}`}>
-              <span
-                aria-hidden="true"
-                className="grid h-5 w-5 place-items-center rounded-full bg-white text-[11px] font-bold text-sc-blue shadow-[0_0_0_1px_rgba(36,58,85,0.1)] before:content-['G']"
-              />
-              {REVIEW.name} · Google review
-            </figcaption>
-          </div>
-        </figure>
-
-        <ul className="grid gap-3.5 self-center border-t border-sc-navy/10 pt-5 md:border-l md:border-t-0 md:pl-10 md:pt-0">
-          {TRUST_POINTS.map(({ icon: Icon, title }) => (
-            <li key={title} className="flex items-center gap-3">
-              <span
-                aria-hidden="true"
-                className="grid h-8 w-8 shrink-0 place-items-center rounded-[9px] bg-white shadow-[0_0_0_1px_rgba(36,58,85,0.08)]"
-              >
-                <Icon className="h-4 w-4 text-sc-blue" strokeWidth={2.25} />
-              </span>
-              <span className="text-[15px] font-semibold leading-snug text-sc-navy">{title}</span>
-            </li>
-          ))}
-        </ul>
+        </Link>
       </div>
+
+      <ul className="mt-10 grid sm:grid-cols-2 sm:gap-x-10 lg:mt-12 lg:grid-cols-3 lg:gap-x-12">
+        {SERVICES.map((s, i) => (
+          <li
+            key={s.title}
+            className={`pb-[26px] ${i === 0 ? 'border-t-2 border-brand pt-[21px]' : `border-t ${rule} pt-[22px]`}`}
+          >
+            <h3 className={cardTitle}>{s.title}</h3>
+            <p className={`mt-2 max-w-[34ch] ${cardBody}`}>{s.line}</p>
+          </li>
+        ))}
+      </ul>
     </Container>
   </section>
 );
 
-// ── B. Two Towns ──────────────────────────────────────────────────────────
+// ── B. Guarantees ─────────────────────────────────────────────────────────
+
+// Terms restated from the Service Agreement (as on the homepage's cards): if
+// a term changes there, change it here too. The fine print is part of each
+// promise.
+const GUARANTEES = [
+  {
+    icon: RotateCcw,
+    title: '2-week money-back guarantee',
+    body: "Not happy in your first two weeks? Tell us before your third weekly visit and we'll refund everything you've paid, in full.",
+    fine: 'For new customers on our Service Agreement.',
+  },
+  {
+    icon: ShieldCheck,
+    title: 'Always Blue Guarantee',
+    body: 'Your water stays clear and balanced all week, not just on visit day. If it drifts under our regular care, we come back and make it right at no charge.',
+    fine: "As long as we're the only ones adding chemicals. Excludes chemical loss from leaks, and problems from failing equipment until it's repaired.",
+  },
+  {
+    icon: Handshake,
+    title: 'Month-to-month. No contract.',
+    body: "We'd rather earn your business every week than lock you in. Stop any time with 30 days' notice and no cancellation penalty.",
+    fine: 'Billed monthly, by bank transfer (free) or card.',
+  },
+];
+
+// Desktop: heading left, the three rows right (5fr / 7fr). Below 1024px the
+// rows follow the heading, full width. No boxes: rules between the rows.
+const Guarantees = () => (
+  <section aria-labelledby="cw-guarantees-title" className={`bg-surface-alt ${sectionPad}`}>
+    <Container className="grid items-start lg:grid-cols-[5fr_7fr] lg:gap-x-[72px]">
+      <div>
+        <h2 id="cw-guarantees-title" className={h2}>
+          Our pool service guarantees, in writing.
+        </h2>
+        <p className={sub}>
+          Every term below is written into our{' '}
+          <Link to="/service-agreement/" className={areaLink}>
+            Service Agreement
+          </Link>
+          .
+        </p>
+      </div>
+      <ul className="mt-8 lg:mt-0">
+        {GUARANTEES.map(({ icon: Icon, title, body, fine }, i) => (
+          <li key={title} className={`flex gap-4 border-t py-6 last:border-b ${rule}`}>
+            <Icon
+              aria-hidden="true"
+              className={`mt-px h-[22px] w-[22px] shrink-0 ${i === 0 ? 'text-[oklch(0.62_0.16_162)]' : 'text-brand'}`}
+              strokeWidth={1.75}
+            />
+            <div className="min-w-0">
+              <h3 className={cardTitle}>{title}</h3>
+              <p className={`mt-1.5 ${cardBody}`}>{body}</p>
+              <p className="mt-2.5 text-[13px] leading-[1.5] text-ink-faint">{fine}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </Container>
+  </section>
+);
+
+// ── C. Two Towns ──────────────────────────────────────────────────────────
 
 type TownPoint = { icon: typeof Sun; title: string; body: string };
 
@@ -205,14 +275,11 @@ const ColumnHead = ({ label, title, line, right }: { label: string; title: strin
 );
 
 const TwoTowns = () => (
-  <section
-    aria-labelledby="cw-towns-title"
-    className={`bg-white ${sectionPad}`}
-  >
+  <section aria-labelledby="cw-towns-title" className={`bg-surface-alt ${sectionPad}`}>
     <Container>
       <div className="mx-auto max-w-[44rem] text-center">
         <h2 id="cw-towns-title" className={h2}>
-          A beach pool and a mainland pool aren&rsquo;t the same job.
+          Pool cleaning for Clearwater Beach and the mainland isn't the same job.
         </h2>
         <p className={`${sub} mx-auto max-w-[36rem]`}>
           Clearwater is split right down the Intracoastal. Each side has its own challenges, and we built our weekly
@@ -289,17 +356,18 @@ const TwoTowns = () => (
   </section>
 );
 
-// ── C. Reviews ────────────────────────────────────────────────────────────
+// ── D. Reviews ────────────────────────────────────────────────────────────
 
-// The homepage's Google reviews, as written there (ReviewCard).
-const PAGE_REVIEWS = ['Michelle M.', 'Jack K.'].flatMap((name) => REVIEWS.filter((r) => r.name === name));
+// The homepage's Google reviews, as written there (ReviewCard). Michelle M.'s
+// is Seminole's.
+const PAGE_REVIEWS = ['Praxitelis', 'Jack K.'].flatMap((name) => REVIEWS.filter((r) => r.name === name));
 
 const Reviews = () => (
-  <section aria-labelledby="cw-reviews-title" className={`bg-surface-alt ${sectionPad}`}>
+  <section aria-labelledby="cw-reviews-title" className={`bg-white ${sectionPad}`}>
     <Container>
       <div className="mx-auto max-w-[44rem] text-center">
         <h2 id="cw-reviews-title" className={h2}>
-          What our customers say on Google
+          What customers say about our pool service.
         </h2>
         <p className={`${sub} mx-auto max-w-[36rem]`}>
           Rated 5.0 on Google.
@@ -307,79 +375,6 @@ const Reviews = () => (
       </div>
       <ul className={`mx-auto grid max-w-[60rem] gap-3 md:grid-cols-2 ${headerGap}`}>
         {PAGE_REVIEWS.map(reviewCard)}
-      </ul>
-    </Container>
-  </section>
-);
-
-// ── D. Services ───────────────────────────────────────────────────────────
-
-const SERVICES = [
-  {
-    title: 'Weekly pool service',
-    line: 'Cleaning, testing and every standard chemical, on a set day.',
-    to: '/services/weekly-pool-service/',
-  },
-  {
-    title: 'Saltwater pool maintenance',
-    line: 'Salt cell checks and chemistry tuned for beach and island pools.',
-    to: '/services/saltwater-pool-service/',
-  },
-  {
-    title: 'Pool repair',
-    line: 'Pump, filter and heater repairs, quoted before any work starts.',
-    to: '/services/pool-repair/',
-  },
-  {
-    title: 'Condo and HOA pools',
-    line: 'Weekly care for community and condo pools, beach or mainland.',
-    to: '/services/hoa-pool-service/',
-  },
-  {
-    title: 'Storm cleanup',
-    line: 'Debris out and water rebalanced after a storm or hurricane.',
-    to: '/services/storm-cleanup/',
-  },
-  {
-    title: 'Green pool cleanup',
-    line: 'From green back to swimmable, with an up-front price.',
-    to: '/services/green-pool-cleanup/',
-  },
-];
-
-// Each card's title is its link (link text = the service name), stretched over
-// the whole card by its ::after, so the card stays one tap target. "Learn
-// more" is only a visual cue (aria-hidden). The card shows the hover border
-// and the keyboard focus ring.
-const Services = () => (
-  <section aria-labelledby="cw-services-title" className={`bg-white ${sectionPad}`}>
-    <Container>
-      <div className="mx-auto max-w-[44rem] text-center">
-        <h2 id="cw-services-title" className={h2}>
-          Pool services in Clearwater, beyond the weekly visit.
-        </h2>
-        <p className={`${sub} mx-auto max-w-[36rem]`}>
-          One local team for weekly pool cleaning and maintenance, and for everything your pool needs between visits.
-        </p>
-      </div>
-      <ul className={`grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 ${headerGap}`}>
-        {SERVICES.map((svc) => (
-          <li key={svc.to} className="flex">
-            <div className="group relative flex w-full flex-col rounded-[12px] border border-card-line bg-white p-4 transition-colors hover:border-sc-blue has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-sc-blue sm:p-6">
-              <Link
-                to={svc.to}
-                className={`block ${cardTitle} outline-none after:absolute after:inset-0 after:rounded-[12px]`}
-              >
-                {svc.title}
-              </Link>
-              <span className={`mt-1.5 block flex-1 ${cardBody}`}>{svc.line}</span>
-              <span aria-hidden="true" className="mt-4 inline-flex items-center gap-1 text-[14px] font-semibold text-sc-blue">
-                Learn more
-                <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-[3px]" strokeWidth={2.25} />
-              </span>
-            </div>
-          </li>
-        ))}
       </ul>
     </Container>
   </section>
@@ -401,9 +396,6 @@ const STEPS = [
     body: 'Your tech, your day, and a photo report in your inbox when the gate closes behind us. Every week backed by the Always Blue Guarantee.',
   },
 ];
-
-const darkChip =
-  'inline-flex items-center gap-2 rounded-full bg-white/[0.08] px-3.5 py-2 text-[13.5px] font-medium text-white ring-1 ring-inset ring-white/14';
 
 const GettingStarted = () => (
   <section aria-labelledby="cw-start-title" className={`cw-dark relative overflow-hidden ${sectionPad}`}>
@@ -432,9 +424,10 @@ const GettingStarted = () => (
       </ol>
 
       <div className="mt-8 flex flex-wrap items-center justify-between gap-5">
-        <ul className="flex flex-wrap gap-2.5">
+        {/* Plain text, a check in front: no pill. */}
+        <ul className="flex flex-wrap gap-x-6 gap-y-2.5">
           {['Always Blue Guarantee', 'Photo report every visit', 'GPS-verified service'].map((t) => (
-            <li key={t} className={darkChip}>
+            <li key={t} className="inline-flex items-center gap-2 text-[13.5px] font-medium text-white">
               <Check aria-hidden="true" className="h-4 w-4 text-sc-glacier" strokeWidth={2.5} />
               {t}
             </li>
@@ -615,30 +608,7 @@ const Faq = () => {
   );
 };
 
-// ── H. Promises ───────────────────────────────────────────────────────────
-
-// The homepage's guarantees section (GuaranteeCards holds the terms).
-const Promises = () => (
-  <section aria-labelledby="cw-promises-title" className={`bg-surface-alt ${sectionPad}`}>
-    <Container>
-      <div className="mx-auto max-w-[44rem] text-center">
-        <h2 id="cw-promises-title" className={h2}>
-          Our pool service guarantees, in writing.
-        </h2>
-        <p className={`${sub} mx-auto max-w-[36rem]`}>
-          Every term below is written into our{' '}
-          <Link to="/service-agreement/" className={areaLink}>
-            Service Agreement
-          </Link>
-          .
-        </p>
-      </div>
-      <GuaranteeCards className={`min-[1000px]:grid-cols-3 ${headerGap}`} />
-    </Container>
-  </section>
-);
-
-// ── I. Quote ──────────────────────────────────────────────────────────────
+// ── H. Quote ──────────────────────────────────────────────────────────────
 
 // Same fields, names and values as the form this replaced; the submit is
 // useQuoteFormSubmit, shared with ServiceQuoteForm, so the lead arrives as
@@ -660,7 +630,7 @@ const SANITIZER_OPTIONS = [
 const fieldLabel = `mb-1.5 mt-4 block text-[12px] font-semibold ${muted}`;
 // 16px on phones so iOS doesn't zoom into the field on focus.
 const inputClass =
-  'h-[46px] w-full rounded-[10px] bg-white px-3.5 text-base text-sc-navy ring-1 ring-inset ring-sc-navy/15 transition outline-none focus:ring-2 focus:ring-sc-blue min-[960px]:text-[15px]';
+  'h-[46px] w-full rounded-[10px] bg-white px-3.5 text-base text-sc-navy ring-1 ring-inset ring-sc-navy/15 transition outline-none placeholder:text-sc-navy/45 focus:ring-2 focus:ring-sc-blue min-[960px]:text-[15px]';
 
 const QuoteSection = () => {
   const { submitted, setSubmitted, loading, error, turnstile, handleSubmit } =
@@ -683,6 +653,7 @@ const QuoteSection = () => {
               'A set service day on a route through your part of town',
               'Chemistry matched to beach or mainland conditions',
               'Chemicals included, no contract, photo report every visit',
+              'Two weeks to try us, or a full refund',
             ].map((p) => (
               <li key={p} className="flex items-start gap-3 text-[15.5px] leading-snug text-white/90">
                 <Check aria-hidden="true" className="mt-0.5 h-[18px] w-[18px] shrink-0 text-sc-glacier" strokeWidth={2.5} />
@@ -739,7 +710,7 @@ const QuoteSection = () => {
               <h3 className={cardTitle}>Get my Clearwater price</h3>
               <p className={`mt-1 ${cardBody}`}>Takes about a minute. No obligation.</p>
 
-              {/* Required: name, phone and ZIP only. */}
+              {/* Required: name, phone and the pool address only. */}
               <label htmlFor="quote-area" className={fieldLabel}>
                 Which part of Clearwater? <span className="font-normal">(optional)</span>
               </label>
@@ -784,42 +755,43 @@ const QuoteSection = () => {
               </div>
               <input type="hidden" name="sanitizer" value={sanitizer} />
 
-              <div className="grid gap-x-2.5 min-[960px]:grid-cols-2">
-                <div>
+              {/* Name and phone side by side from 640px; the address and
+                  email full width. */}
+              <div className="grid gap-x-2.5 sm:grid-cols-2">
+                <div className="min-w-0">
                   <label htmlFor="quote-name" className={fieldLabel}>
                     Full name
                   </label>
                   <input id="quote-name" type="text" name="name" required autoComplete="name" className={inputClass} />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <label htmlFor="quote-phone" className={fieldLabel}>
                     Phone
                   </label>
                   <input id="quote-phone" type="tel" name="phone" required autoComplete="tel" className={inputClass} />
                 </div>
-                <div>
-                  <label htmlFor="quote-zip" className={fieldLabel}>
-                    ZIP code
-                  </label>
-                  <input
-                    id="quote-zip"
-                    type="text"
-                    name="zip"
-                    required
-                    inputMode="numeric"
-                    pattern="[0-9]*"
-                    maxLength={5}
-                    autoComplete="postal-code"
-                    className={inputClass}
-                  />
-                </div>
-                <div>
-                  <label htmlFor="quote-email" className={fieldLabel}>
-                    Email
-                  </label>
-                  <input id="quote-email" type="email" name="email" autoComplete="email" className={inputClass} />
-                </div>
               </div>
+
+              {/* Sent as `address`: the lead email shows it, and it goes to
+                  PoolLogic as the street address. Suggestions rank
+                  Clearwater first. */}
+              <label htmlFor="quote-address" className={fieldLabel}>
+                Pool address
+              </label>
+              <AddressAutocomplete
+                id="quote-address"
+                name="address"
+                required
+                autoComplete="street-address"
+                placeholder="Street address, Clearwater, FL"
+                near="clearwater"
+                inputClassName={inputClass}
+              />
+
+              <label htmlFor="quote-email" className={fieldLabel}>
+                Email
+              </label>
+              <input id="quote-email" type="email" name="email" autoComplete="email" className={inputClass} />
 
               {error && (
                 <p role="alert" className="mt-4 flex items-start gap-2 rounded-[10px] bg-red-50 px-4 py-3 text-[14px] text-red-700">
@@ -849,7 +821,7 @@ const QuoteSection = () => {
   );
 };
 
-// ── J. Free guides ────────────────────────────────────────────────────────
+// ── I. Free guides ────────────────────────────────────────────────────────
 
 const GUIDES = [
   { to: '/pool-care/salt-water-vs-chlorine/', title: 'Salt water vs. chlorine', line: 'The honest comparison, costs and all.' },
@@ -887,21 +859,22 @@ const Guides = () => (
 
 const ClearwaterBelowFold = () => (
   <>
-    <TrustBand />
+    {/* White and gray alternate; the two dark sections break the run. */}
+    <Services />
+    <Guarantees />
     <ClearwaterStandard
-      title="Weekly pool cleaning in Clearwater: what's included"
+      title="What's included in every weekly pool cleaning visit."
       lead="Six things, every visit, beach or mainland. A photo report hits your inbox before we leave the driveway."
       reportAlt="Sample pool service report for a Clearwater pool on a phone, showing the visit time and water chemistry readings"
       splitOnTablet
       footerFromTablet
+      background="white"
     />
     <TwoTowns />
     <Reviews />
-    <Services />
     <GettingStarted />
     <ServiceArea />
     <Faq />
-    <Promises />
     <QuoteSection />
     <Guides />
   </>

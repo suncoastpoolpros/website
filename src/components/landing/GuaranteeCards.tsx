@@ -3,7 +3,7 @@ import { cardBody, cardTitle, finePrint } from '@/lib/designTokens';
 
 /*
  * The three written promises ("Our promises, in writing."), shared by the
- * homepage and the city pages that repeat them (Clearwater). Terms restated
+ * homepage and the city pages that repeat them (St. Pete Beach). Terms restated
  * from the Service Agreement: if a term changes there, change it here. The
  * fine print is part of the promise: stating a guarantee without its limits
  * is how trust gets lost.
@@ -13,7 +13,8 @@ import { cardBody, cardTitle, finePrint } from '@/lib/designTokens';
  * the columns (`className` on the <ul>).
  *
  * A page can reword a tile's body (`bodies`) as long as the terms stay the
- * same. The homepage does; Clearwater and St. Pete Beach use the text below.
+ * same. The homepage does; St. Pete Beach uses the text below. Clearwater
+ * states the same terms in its own rows (ClearwaterBelowFold): change both.
  */
 
 type GuaranteeId = 'alwaysBlue' | 'moneyBack' | 'noContract';

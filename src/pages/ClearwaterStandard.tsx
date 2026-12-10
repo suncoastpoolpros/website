@@ -107,6 +107,9 @@ type StandardProps = {
   steps?: { left: Step[]; right: Step[] };
   /** The line beside the closing button. */
   footnote?: string;
+  /** The section background: the light gray (default) or white, whichever
+   *  keeps the page's white and gray sections alternating. */
+  background?: 'alt' | 'white';
 };
 
 export const ClearwaterStandard = ({
@@ -119,12 +122,16 @@ export const ClearwaterStandard = ({
   footerFromTablet = false,
   steps = { left: LEFT, right: RIGHT },
   footnote = 'All six steps, one flat rate.',
+  background = 'alt',
 }: StandardProps) => {
   const stageRef = useRef<HTMLDivElement>(null);
   useStepReveal(stageRef);
 
   return (
-    <section aria-labelledby={titleId} className={`overflow-x-clip bg-surface-alt ${sectionPad}`}>
+    <section
+      aria-labelledby={titleId}
+      className={`overflow-x-clip ${background === 'white' ? 'bg-white' : 'bg-surface-alt'} ${sectionPad}`}
+    >
       <div className="cs-container page-container px-4">
         <div className="mx-auto max-w-[40rem] text-center">
           {eyebrow && (
