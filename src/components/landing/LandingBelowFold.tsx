@@ -9,7 +9,6 @@ import {
   MapPin,
   MessageSquare,
   Phone,
-  ShieldCheck,
 } from 'lucide-react';
 import { SmartLink as Link } from '@/components/SmartLink';
 import { useLandingQuoteSheet } from '@/components/landing/LandingQuoteSheet';
@@ -26,6 +25,18 @@ import { GOOGLE_REVIEWS_URL, REVIEWS } from '@/lib/reviews';
 import { reviewCardStraight, Stars } from '@/components/landing/ReviewCard';
 import { GuaranteeCards } from '@/components/landing/GuaranteeCards';
 import { SERVICE_TILES } from '@/lib/serviceTiles';
+import {
+  cardBody,
+  cardTitle,
+  eyebrow,
+  finePrint,
+  h2Type,
+  headerGap,
+  sectionPad,
+  sectionPadBottom,
+  sub as subToken,
+  subDark as subDarkToken,
+} from '@/lib/designTokens';
 
 /*
  * The homepage below the hero, in the order a visitor's questions come:
@@ -56,14 +67,19 @@ const inlineLink =
 const softLink =
   'underline decoration-current/30 decoration-1 underline-offset-[3px] transition hover:text-sc-navy hover:decoration-sc-navy';
 
-// This page's section rhythm and headings (the shared kit's are the other
-// pages'): 112px top and bottom from 1024px, 76px below. Every h2 is
-// followed by one subheading line. No eyebrow labels.
-const sectionY = 'py-[76px] lg:py-28';
-const h2 = 'text-balance text-[26px] font-semibold leading-[1.15] tracking-[-0.02em] md:text-[30px]';
-const subBase = 'mt-2.5 max-w-[40rem] text-pretty text-[16px] leading-[1.55] md:text-[17px]';
-const sub = `${subBase} text-[rgba(36,58,85,0.72)]`;
-const subDark = `${subBase} text-white/[0.72]`;
+// The site-wide section standard (src/lib/designTokens.ts): 72 / 88 / 112px
+// section padding, the h2 scale, the subhead 16px under it, and 32 / 48px
+// from a section's header to its content. Every h2 is followed by one
+// subheading line.
+//
+// Backgrounds, top to bottom: hero #f7f9fc, guarantee white, services
+// #f7f9fc, reviews white, the report dark, pricing white, how it works
+// #f7f9fc, guarantees white, areas #f7f9fc, FAQ white, then the closing
+// card.
+const sectionY = sectionPad;
+const h2 = h2Type;
+const sub = `${subToken} max-w-[40rem]`;
+const subDark = `${subDarkToken} max-w-[40rem]`;
 
 // Every quote button below the hero: the primary button, opening the quote popup.
 const QuoteButton = ({ className = '' }: { className?: string }) => (
@@ -72,52 +88,92 @@ const QuoteButton = ({ className = '' }: { className?: string }) => (
 
 // ── 0. The 2-week guarantee ─────────────────────────────────────────────────
 
-// A short dark band right under the hero, on the report section's background
-// (.report-bg). The terms are the Service Agreement's money-back guarantee:
-// on weekly service, any time before the third visit. Accent is the light
-// blue only; no gold in this band.
+// Right under the hero, on white. The terms are the Service Agreement's
+// money-back guarantee: on weekly service, any time before the third visit.
+// The visits run as a flat numbered timeline (an ordered list): steps 1 and 2
+// outlined, step 3, the decision, in solid blue with a soft ring.
+//
+// Week 2's line keeps the promise on the day and the care, not on one
+// person: techs alternate, so the copy never promises the same technician.
+
+/** A solid shield in the guarantee green with a white check. */
+const ShieldTick = ({ className = 'h-6 w-6' }: { className?: string }) => (
+  <svg aria-hidden="true" viewBox="0 0 24 24" className={`shrink-0 ${className}`}>
+    <path
+      className="fill-ok"
+      d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"
+    />
+    <path d="m9 12 2 2 4-4" fill="none" stroke="#fff" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
 const TRIAL_STEPS = [
   { label: 'Week 1', title: 'First visit', body: 'Full clean, water test and your first report.' },
-  { label: 'Week 2', title: 'Second visit', body: 'See the routine and the water for yourself.' },
-  { label: 'Before visit 3', title: 'You decide', body: 'Not happy? Tell us and get a full refund.' },
+  { label: 'Week 2', title: 'Second visit', body: 'Same day, same care, same clear water.' },
+  { label: 'Before visit 3', title: 'You decide', body: 'Stay with us, or get a full refund.' },
 ];
 
+// Desktop: the text left and the timeline right (0.8fr / 1.2fr), centred on
+// each other. Tablet: the text, then the three steps in a row. Phone: the
+// steps stacked, each number in a 28px column beside its text, no lines.
 const TrialGuarantee = () => (
-  <section aria-labelledby="trial-title" className="report-bg py-14">
-    <Container className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] lg:gap-14">
+  <section aria-labelledby="trial-title" className={`bg-white ${sectionY}`}>
+    <Container className="grid items-center gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-14">
       <div>
-        <p className="flex items-center gap-2 text-[12.5px] font-semibold uppercase tracking-[0.09em] text-white/[0.62]">
-          <ShieldCheck aria-hidden="true" className="h-4 w-4 shrink-0 text-[#7ab0dc]" strokeWidth={2} />
-          2-week money-back guarantee
+        <p className={`flex items-center gap-2.5 ${eyebrow}`}>
+          <ShieldTick />
+          Our guarantee
         </p>
-        <h2 id="trial-title" className={`${h2} mt-3 text-white`}>
-          We're so confident you'll be happy with our weekly pool service, we have a 2-week guarantee.
+        {/* Two lines, the break between the sentences: each is its own line
+            and never breaks inside itself from 640px. */}
+        <h2 id="trial-title" className={`${h2} mt-4 text-sc-navy`}>
+          <span className="block sm:whitespace-nowrap">Give us 2 weeks.</span>{' '}
+          <span className="block sm:whitespace-nowrap">Love it, or get a full refund.</span>
         </h2>
-        <p className="mt-3 max-w-[40rem] text-pretty text-[17px] leading-[1.6] text-white/[0.78]">
-          Tell us before your third weekly visit and we'll refund everything you've paid, in full. No contract either
-          way.
+        <p className={sub}>
+          If we're not the best pool service you've had, tell us before your third visit and we'll refund everything
+          you've paid.
         </p>
+        <p className="mt-2.5 text-[17px] font-semibold leading-[1.45] text-sc-navy">No contract. No questions.</p>
       </div>
 
-      <ol className="grid gap-3 sm:grid-cols-3">
+      <ol className="grid gap-6 sm:grid-cols-3 sm:gap-5">
         {TRIAL_STEPS.map(({ label, title, body }, i) => {
           const last = i === TRIAL_STEPS.length - 1;
           return (
-            <li
-              key={label}
-              className={`rounded-[12px] border px-[18px] py-4 ${
-                last ? 'border-[rgba(122,176,220,0.6)] bg-[rgba(66,114,174,0.16)]' : 'border-white/[0.14] bg-white/[0.07]'
-              }`}
-            >
-              <p
-                className={`text-[11.5px] font-semibold uppercase tracking-[0.09em] ${
-                  last ? 'text-[#7ab0dc]' : 'text-white/[0.55]'
-                }`}
-              >
-                {label}
-              </p>
-              <p className="mt-1.5 text-[16px] font-semibold leading-snug tracking-[-0.01em] text-white">{title}</p>
-              <p className="mt-1 text-[13.5px] leading-[1.5] text-white/70">{body}</p>
+            <li key={label} className="grid grid-cols-[28px_minmax(0,1fr)] gap-x-4 sm:block">
+              <div className="flex items-center self-start">
+                <span
+                  className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-[13px] font-semibold ${
+                    last
+                      ? 'bg-[#2470C8] text-white shadow-[0_0_0_5px_rgba(36,112,200,0.14)]'
+                      : 'border-[1.5px] border-[rgba(36,58,85,0.28)] bg-white text-sc-navy'
+                  }`}
+                >
+                  {i + 1}
+                </span>
+                {/* To the next step's number (10px short of it, across the
+                    20px column gap); the last one fades out. */}
+                <span
+                  aria-hidden="true"
+                  className={`ml-2.5 hidden h-[1.5px] flex-1 sm:block ${
+                    last
+                      ? 'bg-[linear-gradient(90deg,#2470C8,rgba(36,112,200,0))]'
+                      : '-mr-2.5 bg-[rgba(36,58,85,0.18)]'
+                  }`}
+                />
+              </div>
+              <div className="pt-1 sm:mt-4 sm:pt-0">
+                <p
+                  className={`text-[11.5px] font-semibold uppercase leading-[1.4] tracking-[0.09em] ${
+                    last ? 'text-[#2470C8]' : 'text-ink-faint'
+                  }`}
+                >
+                  {label}
+                </p>
+                <p className={`mt-1.5 ${cardTitle}`}>{title}</p>
+                <p className={`mt-1 text-pretty ${cardBody}`}>{body}</p>
+              </div>
             </li>
           );
         })}
@@ -128,22 +184,17 @@ const TrialGuarantee = () => (
 
 // ── 1. Services ─────────────────────────────────────────────────────────────
 
-// Eight cards. A card is not a link: only its title and its "Learn more" row
-// go to the service page, and the whole footer row is that link's target.
-// Every card in a row is the same height, the footer pinned to the bottom.
-// The icon and title share a row at least 40px tall, centred, so a title that
-// wraps to two lines doesn't push its description out of line with the
-// others. The first card, weekly service, is featured in navy.
+// Six cards, one style. A card is not a link: its one link is the small
+// "Learn more" level with the icon (aria-label names the service), shown on
+// hover or focus on desktop and always on tablets, phones and touch screens
+// (.svc-card / .svc-more in index.css). Three columns on desktop, two on
+// tablets, one on phones. HOA and rec / therapy pools keep their pages and
+// their header and footer links; they're just not in this grid.
 //
-// One column on phones (two would wrap the titles to three lines), two from
-// 560px, four from 1024px.
-//
-// The descriptions and the two shortened names are the homepage's own:
+// The descriptions and the one shortened name are the homepage's own:
 // SERVICE_TILES is shared with the service pages' "other services" row,
-// which keeps its names. Each "Learn more" link ends in screen-reader-only
-// text naming its service ("Learn more about pool repair"), so all eight
-// links read differently; `about` overrides the lowercased name there.
-const TILE_COPY: Record<string, { name?: string; about?: string; line: string }> = {
+// which keeps its names.
+const TILE_COPY: Record<string, { name?: string; line: string }> = {
   '/services/weekly-pool-service/': { line: 'Cleaning, water testing and every standard chemical, on a set day.' },
   '/services/saltwater-pool-service/': {
     name: 'Saltwater pool service',
@@ -153,84 +204,42 @@ const TILE_COPY: Record<string, { name?: string; about?: string; line: string }>
   '/services/storm-cleanup/': { line: 'Hurricane and storm debris cleared, most pools in two visits.' },
   '/services/pool-repair/': { line: 'Pumps, filters, heaters and automation, quoted before any work starts.' },
   '/services/commercial-pool-service/': { line: 'Hotels, apartments and gyms, with visits up to daily.' },
-  '/services/hoa-pool-service/': { line: 'A set schedule and a report for your board after every visit.' },
-  '/services/recreation-therapy-pools/': {
-    name: 'Rec and therapy pools',
-    about: 'recreation and therapy pools',
-    line: 'Warm, indoor and heavy-use pools, with visits up to daily.',
-  },
 };
 
+const HOME_TILES = SERVICE_TILES.flatMap(({ icon, name, to }) => {
+  const copy = to ? TILE_COPY[to] : undefined;
+  return to && copy ? [{ icon, to, name: copy.name ?? name, line: copy.line }] : [];
+});
+
 const ServicesSection = () => (
-  <section aria-labelledby="services-title" className={`bg-white ${sectionY}`}>
+  <section aria-labelledby="services-title" className={`bg-surface-alt ${sectionY}`}>
     <Container>
-      <div className="mx-auto text-center">
+      <div className="text-center">
         <h2 id="services-title" className={`${h2} mx-auto max-w-[46rem] text-sc-navy`}>
-          Pool cleaning and service in <span className="whitespace-nowrap">St. Petersburg</span>, from one local team.
+          Every pool service, from one local team.
         </h2>
         <p className={`${sub} mx-auto max-w-[38rem]`}>
           Weekly pool cleaning at one flat rate, plus recovery, repairs and commercial work when you need it.
         </p>
       </div>
 
-      <ul className="mt-9 grid gap-3 min-[560px]:grid-cols-2 lg:mt-12 lg:grid-cols-4">
-        {SERVICE_TILES.map(({ icon: Icon, name: tileName, to }, i) => {
-          const copy = to ? TILE_COPY[to] : undefined;
-          const name = copy?.name ?? tileName;
-          // "Weekly pool service" -> "weekly pool service"; "HOA ..." stays.
-          const about = copy?.about ?? name.replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase());
-          const featured = i === 0;
-          const focus = `focus-visible:outline-2 ${featured ? 'focus-visible:outline-white' : 'focus-visible:outline-[#1f7fdb]'}`;
-          return (
-            <li
-              key={name}
-              className={`flex flex-col rounded-[12px] border px-5 pt-5 ${to ? '' : 'pb-3.5'} ${
-                featured ? 'border-sc-navy bg-sc-navy' : 'border-[rgba(36,58,85,0.1)] bg-white'
-              }`}
-            >
-              <div className="flex min-h-10 items-center gap-2.5">
-                <Icon
-                  aria-hidden="true"
-                  className={`h-[22px] w-[22px] shrink-0 ${featured ? 'text-white' : 'text-[#1f7fdb]'}`}
-                  strokeWidth={1.6}
-                />
-                <span
-                  className={`min-w-0 text-[15.5px] font-semibold leading-tight tracking-[-0.012em] ${
-                    featured ? 'text-white' : 'text-[#243a55]'
-                  }`}
-                >
-                  {to ? (
-                    <Link
-                      to={to}
-                      className={`rounded-[2px] underline-offset-[3px] hover:underline focus-visible:outline-offset-2 ${focus}`}
-                    >
-                      {name}
-                    </Link>
-                  ) : (
-                    name
-                  )}
-                </span>
-              </div>
-              {copy && (
-                <p className={`mt-2 text-[14px] leading-[1.5] ${featured ? 'text-white/[0.78]' : 'text-sc-muted'}`}>
-                  {copy.line}
-                </p>
-              )}
-              {to && (
-                <div className="mt-auto pt-4">
-                  <Link
-                    to={to}
-                    className={`-mx-5 block rounded-b-[11px] border-t px-5 pb-3.5 pt-3 text-center text-[14px] leading-[1.5] underline-offset-[3px] hover:underline focus-visible:-outline-offset-2 ${focus} ${
-                      featured ? 'border-white/[0.14] text-white/[0.78]' : 'border-[rgba(36,58,85,0.08)] text-sc-muted'
-                    }`}
-                  >
-                    Learn more<span className="sr-only"> about {about}</span>
-                  </Link>
-                </div>
-              )}
-            </li>
-          );
-        })}
+      <ul className={`${headerGap} grid gap-[14px] sm:grid-cols-2 lg:grid-cols-3`}>
+        {HOME_TILES.map(({ icon: Icon, name, to, line }) => (
+          <li key={to} className="svc-card rounded-[12px] bg-white px-6 pb-6 pt-[22px]">
+            <div className="flex items-center justify-between gap-4">
+              <Icon aria-hidden="true" className="h-[22px] w-[22px] shrink-0 text-brand" strokeWidth={1.6} />
+              <Link
+                to={to}
+                aria-label={`Learn more about ${name}`}
+                className="svc-more -my-1 rounded-[4px] py-1 text-[14px] font-semibold leading-[22px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+              >
+                Learn more <span aria-hidden="true">→</span>
+              </Link>
+            </div>
+            <h3 className={`mt-3.5 ${cardTitle}`}>{name}</h3>
+            <p className={`mt-1.5 ${cardBody}`}>{line}</p>
+          </li>
+        ))}
       </ul>
     </Container>
   </section>
@@ -238,16 +247,19 @@ const ServicesSection = () => (
 
 // ── 2. Reviews ──────────────────────────────────────────────────────────────
 
-// Three equal tiles (ReviewCard, shared with the Clearwater page). The
-// shortest review sits in the middle, between the two longer ones, set as a
-// pull quote.
-const PULL_QUOTE_NAME = 'Praxitelis';
-const HOME_REVIEWS = ['Michelle M.', PULL_QUOTE_NAME, 'Jack K.']
-  .map((name) => REVIEWS.find((r) => r.name === name))
+// The shortest review as a featured quote across the width, the other two
+// below it as two equal cards (ReviewCard, shared with the city pages).
+// Straight quote marks, as the homepage's copy uses throughout.
+const FEATURED_NAME = 'Praxitelis';
+const byName = (name: string) => REVIEWS.find((r) => r.name === name);
+const FEATURED = byName(FEATURED_NAME);
+const SIDE_REVIEWS = ['Michelle M.', 'Jack K.']
+  .map(byName)
   .filter((r): r is (typeof REVIEWS)[number] => !!r);
+const straight = (text: string) => text.replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
 
 const Reviews = () => (
-  <section aria-labelledby="reviews-title" className={`bg-[#f7f9fc] ${sectionY}`}>
+  <section aria-labelledby="reviews-title" className={`bg-white ${sectionY}`}>
     <Container>
       <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
@@ -268,9 +280,24 @@ const Reviews = () => (
         </a>
       </div>
 
-      <ul className="mt-9 grid gap-3 lg:mt-12 min-[900px]:grid-cols-3">
-        {HOME_REVIEWS.map((r) => reviewCardStraight(r, r.name === PULL_QUOTE_NAME))}
-      </ul>
+      {FEATURED && (
+        <figure
+          className={`${headerGap} flex flex-col gap-5 rounded-[12px] border border-[rgba(36,58,85,0.08)] bg-surface-alt p-6 sm:flex-row sm:items-center sm:justify-between sm:gap-10 sm:px-10 sm:py-[34px]`}
+        >
+          <div className="min-w-0">
+            <Stars className="text-[13px]" />
+            <span className="sr-only">Rated 5 out of 5.</span>
+            <blockquote className="mt-3 max-w-[40rem] text-pretty text-[21px] font-semibold leading-[1.3] tracking-[-0.02em] text-sc-navy sm:text-[26px]">
+              "{straight(FEATURED.quote)}"
+            </blockquote>
+          </div>
+          <figcaption className="shrink-0 text-[14px] text-ink-muted">
+            <span className="font-semibold text-sc-navy">{FEATURED.name}</span> · Google review
+          </figcaption>
+        </figure>
+      )}
+
+      <ul className="mt-3 grid gap-3 sm:grid-cols-2">{SIDE_REVIEWS.map((r) => reviewCardStraight(r))}</ul>
     </Container>
   </section>
 );
@@ -471,14 +498,15 @@ const Report = () => {
       <Container className="grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)] lg:gap-20">
         <div>
           <h2 id="report-title" className={`${h2} text-white`}>
-            A report after every weekly pool cleaning.
+            Pool water testing and a service report, every weekly visit.
           </h2>
           <p className={subDark}>
-            Most pool services don't send a report. Yours arrives before we leave the driveway, and anything that needs
-            your attention, like low water or an equipment issue, is flagged right there.
+            Most St. Petersburg pool services don't send a report. Ours arrives before we leave your driveway, with
+            your water test results, every chemical we added, and photos of your pool. Anything that needs attention,
+            like low water or an equipment issue, is flagged right there.
           </p>
           {phone ? (
-            <ul className="mt-7 grid">
+            <ul className={`${headerGap} grid`}>
               {REPORT_POINTS.map(({ icon: Icon, title, body }) => (
                 <li key={title} className="flex gap-4 py-3">
                   <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[11px] bg-white/[0.06] text-[#53a5d3]">
@@ -511,7 +539,7 @@ const Report = () => {
               <div
                 role="tablist"
                 aria-label="What's in your report"
-                className="mt-7 grid lg:mt-9"
+                className={`${headerGap} grid`}
                 onPointerEnter={() => setHovered(true)}
                 onPointerLeave={() => setHovered(false)}
                 onFocus={() => setFocused(true)}
@@ -545,9 +573,15 @@ const Report = () => {
             </>
           )}
         </div>
-        {/* Phones: the phone in a 300px box, centred. */}
-        <div ref={phoneBoxRef} className="mx-auto w-full max-w-[440px] max-md:flex max-md:items-center max-md:justify-center">
-          <div className="max-md:w-[300px] max-md:shrink-0">
+        {/* Phones: the phone in a 300px box, centred. Behind it, the blue
+            glow (.report-glow), centred on the phone and clipped by the
+            section. */}
+        <div
+          ref={phoneBoxRef}
+          className="relative mx-auto w-full max-w-[440px] max-md:flex max-md:items-center max-md:justify-center"
+        >
+          <div aria-hidden="true" className="report-glow" />
+          <div className="relative max-md:w-[300px] max-md:shrink-0">
             <PhoneReport scrollRef={bodyRef} reportImage={REPORT_IMAGE} />
           </div>
         </div>
@@ -558,68 +592,110 @@ const Report = () => {
 
 // ── 4. Pricing ──────────────────────────────────────────────────────────────
 
-// What a visit includes beside what it costs. The list is the FAQ's "What's
-// included" answer, item by item; the range and its caveats are the FAQ's
-// "How much" answer (the owner-given residential range). Two cards of equal
-// height, stacked on phones: the list spreads out to the card's full height,
-// and the quote button sits at the bottom of the price card.
+// One card across the container, in two bands. The top band (gray): the
+// owner-given residential range (the FAQ's "How much" answer) and the way to
+// an exact price, then, beside it on desktop past a full-height divider, the
+// 2-week guarantee and the quote button. The bottom band (white): what every
+// weekly visit includes, then what's included that most companies charge
+// extra for. Both lists sit on one four-column grid, so their columns line
+// up (two columns on tablets, one on phones).
+//
+// The included items are the FAQ's "What's included" answer; the four extras
+// are covered by the Service Agreement's included-services list (stabilizer
+// and routine algaecide among the chemicals, salt cell acid washing, the
+// filter).
 const INCLUDED = [
   'Skimming the surface',
   'Brushing walls and waterline',
   'Vacuuming the pool',
-  'Emptying skimmer and pump baskets',
+  'Skimmer & pump baskets',
   'Full water test and balance',
-  'Filter and equipment check',
-  'Standard chemicals',
-  'Photo report before we leave',
+  'Equipment check',
+  'All standard chemicals',
+  'Photo report every visit',
 ];
+const ALSO_INCLUDED = ['Filter cleaning', 'Salt cell acid washing', 'Stabilizer top-offs', 'Algaecide treatments'];
 
-const priceCard = 'flex flex-col rounded-[16px] border border-[rgba(36,58,85,0.1)] bg-white p-8';
+const checkGrid = 'grid gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-4';
+
+const CheckList = ({ items }: { items: string[] }) => (
+  <ul className={checkGrid}>
+    {items.map((item) => (
+      <li key={item} className="flex items-start gap-2.5 text-[15px] leading-[1.45] text-sc-navy">
+        <Check aria-hidden="true" className="mt-[2px] h-4 w-4 shrink-0 text-ok" strokeWidth={2.5} />
+        {item}
+      </li>
+    ))}
+  </ul>
+);
 
 const Pricing = () => (
-  <section id="pool-service-cost" aria-labelledby="cost-title" className="scroll-mt-16 bg-[#f5f9fd] py-24">
+  <section id="pool-service-cost" aria-labelledby="cost-title" className={`scroll-mt-16 bg-white ${sectionY}`}>
     <Container>
       <div className="text-center">
         <h2 id="cost-title" className={`${h2} text-sc-navy`}>
           How much is pool service in <span className="whitespace-nowrap">St. Petersburg</span>, FL?
         </h2>
-        <p className={`${sub} mx-auto`}>
-          One flat monthly rate for weekly pool cleaning, with every standard chemical included.
-        </p>
+        <p className={`${sub} mx-auto`}>One flat monthly rate for weekly pool cleaning. No nickel-and-diming.</p>
       </div>
 
-      <div className="mx-auto mt-10 grid max-w-[980px] gap-4 md:grid-cols-2 lg:mt-12 lg:gap-5">
-        <div className={priceCard}>
-          <h3 className="text-[19px] font-semibold tracking-[-0.02em] text-sc-navy">Included in every weekly visit</h3>
-          <ul className="mt-6 flex flex-1 flex-col justify-between gap-3.5">
-            {INCLUDED.map((item) => (
-              <li key={item} className="flex items-center gap-3 text-[16.5px] leading-snug text-sc-navy/[0.86]">
-                <span className="grid h-[26px] w-[26px] shrink-0 place-items-center rounded-full bg-[rgba(29,111,184,0.09)]">
-                  <Check aria-hidden="true" className="h-[15px] w-[15px] text-[#1d6fb8]" strokeWidth={2.5} />
-                </span>
-                {item}
-              </li>
-            ))}
-          </ul>
+      <div
+        className={`${headerGap} overflow-hidden rounded-[16px] border border-card-line bg-white shadow-[0_12px_36px_-18px_rgba(36,58,85,0.18)]`}
+      >
+        {/* Desktop: two columns, each with its own vertical padding, so the
+            divider between them runs the band's full height. */}
+        <div className="border-b border-card-line bg-surface-alt px-[22px] py-6 sm:px-10 sm:py-9 lg:flex lg:py-0">
+          <div className="lg:flex lg:min-w-0 lg:flex-1 lg:flex-col lg:justify-center lg:py-9 lg:pr-10">
+            <p className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1 text-sc-navy">
+              {/* The en dash with a thin space each side, never broken. */}
+              <span className="whitespace-nowrap text-[34px] font-semibold leading-[1.05] tracking-[-0.03em] sm:text-[40px]">
+                $145{'\u2009'}–{'\u2009'}$155
+              </span>
+              <span className="text-[17px] text-sc-navy/70">a month</span>
+            </p>
+            <p className="mt-3 text-pretty text-[16px] leading-[1.5] text-ink-muted">
+              Send two photos and get your exact price the same day.
+            </p>
+          </div>
+
+          <div className="mt-6 border-t border-card-line pt-6 lg:mt-0 lg:flex lg:w-[404px] lg:shrink-0 lg:flex-col lg:justify-center lg:border-l lg:border-t-0 lg:py-9 lg:pl-10">
+            <div className="flex items-start gap-2.5">
+              <ShieldTick />
+              <div className="min-w-0">
+                <p className="text-[15px] leading-[1.45] text-sc-navy">
+                  <span className="font-semibold">Give us 2 weeks.</span> Love it, or get a full refund.
+                </p>
+                <p className={`mt-1 ${finePrint}`}>No contract. Often no site visit needed.</p>
+              </div>
+            </div>
+            <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
+              <QuoteButton className="w-full sm:w-auto" />
+              <div className="max-sm:text-center">
+                <p className="text-[13.5px] leading-[1.35] text-ink-muted">or call or text</p>
+                <a
+                  href={PHONE_HREF}
+                  className="mt-0.5 inline-block whitespace-nowrap text-[16px] font-semibold text-sc-navy underline-offset-[3px] hover:underline"
+                >
+                  {PHONE_DISPLAY}
+                </a>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <div className={`${priceCard} @container`}>
-          <p className="text-[12px] font-semibold uppercase tracking-[0.09em] text-sc-azure">
-            Most residential pools in St. Petersburg
-          </p>
-          <p className="mt-3 flex flex-wrap items-baseline gap-x-2.5 gap-y-1 text-sc-navy">
-            <span className="price-figure font-semibold leading-[1.05] tracking-[-0.03em]">$145 to $155</span>
-            <span className="text-[17px] text-sc-navy/70">a month</span>
-          </p>
-          <p className="mt-5 text-pretty text-[16px] leading-[1.6] text-sc-navy/[0.78]">
-            Your exact price depends on your pool: its size, the trees around it, its surface and its equipment.
-          </p>
-          <p className="mt-3 text-pretty text-[16px] leading-[1.6] text-sc-navy/[0.78]">
-            Send your address or two photos and we'll reply with your exact flat monthly price the same day.
-          </p>
-          <div className="mt-auto pt-8">
-            <QuoteButton className="w-full sm:w-auto" />
-            <p className="mt-3 text-[13.5px] text-sc-navy/[0.72]">No contract. Often no site visit needed.</p>
+        <div className="px-[22px] pb-6 pt-6 sm:px-10 sm:pb-9 sm:pt-8">
+          <h3 className={cardTitle}>Our service includes</h3>
+          <div className="mt-5">
+            <CheckList items={INCLUDED} />
+          </div>
+          <div className="mt-6 border-t border-card-line pt-6">
+            <p className="text-[16px] leading-[1.45]">
+              <span className="font-semibold text-sc-navy">Also included.</span>{' '}
+              <span className="text-ink-muted">Most companies charge extra.</span>
+            </p>
+            <div className="mt-4">
+              <CheckList items={ALSO_INCLUDED} />
+            </div>
           </div>
         </div>
       </div>
@@ -646,8 +722,8 @@ const STEPS = [
 
 // Desktop: the heading and CTA sit beside the timeline, centered against it.
 const HowItWorks = () => (
-  <section aria-labelledby="how-title" className={`bg-white ${sectionY}`}>
-    <Container className="grid gap-12 lg:grid-cols-[5fr_7fr] lg:gap-24">
+  <section aria-labelledby="how-title" className={`bg-surface-alt ${sectionY}`}>
+    <Container className="grid gap-8 lg:grid-cols-[5fr_7fr] lg:gap-24">
       <div className="lg:self-center">
         <h2 id="how-title" className={`${h2} text-sc-navy`}>
           Starting pool service in <span className="whitespace-nowrap">St. Petersburg</span> takes about a minute.
@@ -678,8 +754,8 @@ const HowItWorks = () => (
             <span className="step-dot absolute left-0 top-0 grid h-12 w-12 place-items-center rounded-full bg-white text-[16px] font-semibold text-sc-blue">
               {i + 1}
             </span>
-            <h3 className="pt-2.5 text-[21px] font-semibold tracking-[-0.02em] text-sc-navy">{s.title}</h3>
-            <p className="mt-2 max-w-[460px] text-pretty text-[16.5px] leading-[1.6] text-sc-navy/[0.78]">{s.body}</p>
+            <h3 className={`pt-3 ${cardTitle}`}>{s.title}</h3>
+            <p className={`mt-1.5 max-w-[460px] text-pretty ${cardBody}`}>{s.body}</p>
           </li>
         ))}
       </ol>
@@ -697,10 +773,10 @@ const HOME_GUARANTEE_BODIES = {
   noContract: "Stop any time with 30 days' notice. There's no cancellation penalty.",
 };
 
-// Three equal tiles on a light background (GuaranteeCards, shared with the
+// Three equal tiles on white (GuaranteeCards, shared with the
 // Clearwater page, which holds the terms).
 const Guarantees = () => (
-  <section aria-labelledby="guarantees-title" className={`bg-[#f7f9fc] ${sectionY}`}>
+  <section aria-labelledby="guarantees-title" className={`bg-white ${sectionY}`}>
     <Container>
       <div className="text-center">
         <h2 id="guarantees-title" className={`${h2} text-sc-navy`}>
@@ -715,7 +791,7 @@ const Guarantees = () => (
         </p>
       </div>
 
-      <GuaranteeCards className="mt-12 min-[900px]:grid-cols-3" bodies={HOME_GUARANTEE_BODIES} />
+      <GuaranteeCards className={`${headerGap} min-[900px]:grid-cols-3`} bodies={HOME_GUARANTEE_BODIES} />
     </Container>
   </section>
 );
@@ -732,8 +808,8 @@ const pill = 'inline-flex items-center gap-1.5 rounded-full py-2.5 pl-3.5 pr-4';
 const Areas = () => {
   const { open } = useLandingQuoteSheet();
   return (
-  <section id="service-areas" aria-labelledby="areas-title" className={`scroll-mt-16 bg-white ${sectionY}`}>
-    <Container className="grid gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-16">
+  <section id="service-areas" aria-labelledby="areas-title" className={`scroll-mt-16 bg-surface-alt ${sectionY}`}>
+    <Container className="grid gap-8 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-16">
       <div>
         <h2 id="areas-title" className={`${h2} text-sc-navy`}>
           Pool service across <span className="whitespace-nowrap">St. Petersburg</span> and Pinellas County.
@@ -846,8 +922,8 @@ const AnswerWithLink = ({ answer, link }: { answer: string; link: { text: string
 };
 
 const Faq = () => (
-  <section aria-labelledby="faq-title" className={`bg-[#f5f9fd] ${sectionY}`}>
-    <Container className="grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
+  <section aria-labelledby="faq-title" className={`bg-white ${sectionY}`}>
+    <Container className="grid gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
       <div>
         <h2 id="faq-title" className={`${h2} text-sc-navy`}>
           Pool service questions, answered.
@@ -890,7 +966,9 @@ const Faq = () => (
 const CTA_POINTS = ['No contract', 'Same-day reply, Mon to Sat', 'Rated 5.0 on Google'];
 
 const FinalCta = () => (
-  <section aria-labelledby="cta-title" className={`bg-white ${sectionY}`}>
+  // On the FAQ's white, so no top padding of its own: the card sits one
+  // section gap (the FAQ's bottom padding) below the FAQ, not two.
+  <section aria-labelledby="cta-title" className={`bg-white ${sectionPadBottom}`}>
     <Container>
       <div className="cta-dark rounded-[12px] px-5 py-14 text-center sm:px-12 sm:py-[72px]">
         <h2 id="cta-title" className={`${h2} mx-auto max-w-2xl text-white`}>

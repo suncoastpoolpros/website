@@ -2,8 +2,13 @@
  * The light page system shared by Contact and How It Works (the look of the
  * Treasure Island and Seminole pages): one source for the shell (the shared
  * light header, footer and phone bottom bar, inside the city pages' quote
- * popup), the #f5f9fd canvas with its soft top glow, the blue gradient text,
+ * popup), the light gray canvas with its soft top glow, the blue gradient text,
  * the pill, the icon tile colours and the navy panel.
+ *
+ * Bands (the site-wide standard, src/lib/designTokens.ts): the canvas is the
+ * standard's light gray (bg-surface-alt, #f7f9fc), so the hero and any section
+ * without a background of its own sit on it; the sections between set white
+ * or bg-surface-alt themselves, so no two neighbours share a background.
  *
  * Breakpoints these pages use: a phone is 640px and below, a tablet 641 to
  * 900px, desktop 901px up. Tailwind's max-[N] means "narrower than N", so a
@@ -49,7 +54,7 @@ const PopupStickyCta = () => <StickyMobileCta quote={useLandingQuoteSheet()} />;
  */
 export const LightShell = ({ children }: { children: React.ReactNode }) => (
   <LandingQuoteSheetProvider>
-    <div className="landing-canvas force-static-motion relative min-h-screen overflow-x-clip bg-[#f5f9fd] font-sans text-sc-navy antialiased">
+    <div className="landing-canvas force-static-motion relative min-h-screen overflow-x-clip bg-surface-alt font-sans text-sc-navy antialiased">
       <LandingHeader />
       <main className="bg-[radial-gradient(900px_420px_at_50%_-80px,#e3f0fa_0%,transparent_70%)] bg-no-repeat">
         {children}

@@ -12,6 +12,7 @@ import {
   ADDRESS_CITY_STATE_ZIP,
 } from '@/lib/contact';
 import { usePageMeta } from '@/lib/usePageMeta';
+import { cardBodyType, eyebrowType, sectionPadBottom } from '@/lib/designTokens';
 
 const LAST_UPDATED = '10-27-2026';
 
@@ -844,12 +845,12 @@ export const ServiceAgreementPage = () => {
         </section>
 
         {/* TOC sidebar + content */}
-        <section className="page-container max-w-5xl mx-auto px-4 sm:px-6 pb-24">
+        <section className={`page-container max-w-5xl mx-auto px-4 sm:px-6 ${sectionPadBottom}`}>
           <div className="lg:grid lg:grid-cols-[260px_1fr] lg:gap-10">
             {/* Table of contents */}
             <nav aria-label="Sections" className="mb-8 lg:mb-0">
               <div className="lg:sticky lg:top-24">
-                <p className="text-gray-500 font-semibold tracking-[0.15em] uppercase text-[11px] mb-3 px-3">
+                <p className={`${eyebrowType} text-gray-500 mb-3 px-3`}>
                   On this page
                 </p>
                 <ul className="space-y-0.5 max-h-[70vh] overflow-y-auto no-scrollbar">
@@ -894,8 +895,8 @@ export const ServiceAgreementPage = () => {
               </div>
 
               {/* Contact footer card */}
-              <div className="glass-panel rounded-2xl p-6 sm:p-8 mt-6 text-center">
-                <p className="text-gray-400 mb-4 text-sm">
+              <div className="glass-panel rounded-[16px] p-6 sm:p-8 mt-6 text-center">
+                <p className={`${cardBodyType} text-gray-400 mb-4`}>
                   Questions about this agreement? Reach out anytime.
                 </p>
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
@@ -911,7 +912,7 @@ export const ServiceAgreementPage = () => {
                     {EMAIL}
                   </a>
                 </div>
-                <p className="text-gray-500 text-xs mt-5">
+                <p className="text-[13.5px] leading-[1.5] text-gray-500 mt-5">
                   {BUSINESS_NAME} LLC · {ADDRESS_LINE}, {ADDRESS_CITY_STATE_ZIP}
                 </p>
               </div>

@@ -15,6 +15,7 @@ import { Footer } from '@/components/Footer';
 import { PHONE_DISPLAY, PHONE_HREF } from '@/lib/contact';
 import { usePageMeta } from '@/lib/usePageMeta';
 import { breadcrumbSchema } from '@/lib/breadcrumbSchema';
+import { h2Dark, headerGap, sectionPadBottom, subType } from '@/lib/designTokens';
 
 // ── Heating physics ───────────────────────────────────────────────
 // Energy to raise a body of water:  BTU = gallons × 8.34 lb/gal × ΔT°F
@@ -223,8 +224,8 @@ const PoolHeatingCostCalculatorInner = () => {
         </section>
 
         {/* Calculator */}
-        <section className="page-container max-w-3xl mx-auto px-4 sm:px-6 pb-16">
-          <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 sm:p-8">
+        <section className={`page-container max-w-3xl mx-auto px-4 sm:px-6 ${sectionPadBottom}`}>
+          <div className="rounded-[16px] border border-white/10 bg-white/[0.03] p-6 sm:p-8">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
               <div className="sm:col-span-2">
                 <label htmlFor="gallons" className={labelCls}>
@@ -405,15 +406,15 @@ const PoolHeatingCostCalculatorInner = () => {
           </div>
 
           {/* Conversion CTA */}
-          <div className="mt-8 rounded-2xl border border-brand-blue/20 bg-gradient-to-b from-brand-blue/[0.10] to-white/[0.02] p-6 sm:p-8 text-center">
-            <h2 className="text-white font-display font-bold text-xl sm:text-2xl mb-2">
+          <div className="mt-8 rounded-[16px] border border-brand-blue/20 bg-gradient-to-b from-brand-blue/[0.10] to-white/[0.02] p-6 sm:p-8 text-center">
+            <h2 className={h2Dark}>
               Tired of surprise pool bills?
             </h2>
-            <p className="text-gray-400 text-sm sm:text-base mb-6 max-w-md mx-auto">
+            <p className={`${subType} text-gray-400 max-w-md mx-auto`}>
               We keep St. Petersburg pools clean and balanced for one flat
               monthly rate — no chemical surprises. Get a free quote.
             </p>
-            <div className="flex flex-col sm:flex-row gap-3 justify-center">
+            <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
               <a href="#quote" onClick={handleQuoteClick} className="btn-primary btn-primary-lg">
                 <MessageSquare className="w-[18px] h-[18px]" />
                 Get a Free Quote
@@ -426,11 +427,11 @@ const PoolHeatingCostCalculatorInner = () => {
           </div>
 
           {/* FAQ */}
-          <div className="mt-12">
-            <h2 className="section-heading text-white text-center mb-6">
+          <div className="mt-[72px] sm:mt-[88px] lg:mt-[112px]">
+            <h2 className={`${h2Dark} text-center`}>
               Pool heating, answered
             </h2>
-            <div className="space-y-3">
+            <div className={`${headerGap} space-y-3`}>
               {FAQS.map((f, i) => (
                 <div
                   key={i}

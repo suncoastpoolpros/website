@@ -3,6 +3,7 @@ import { MapPin } from 'lucide-react';
 import { Container } from '@/components/Container';
 import { SmartLink } from '@/components/SmartLink';
 import { cities } from '@/lib/cities';
+import { eyebrowType, sectionPadBottom } from '@/lib/designTokens';
 
 /**
  * Named service areas for the /services/ pages.
@@ -29,12 +30,13 @@ import { cities } from '@/lib/cities';
 const href = (slug: string, to?: string) => to ?? (slug === 'st-petersburg' ? '/' : undefined);
 
 export const ServiceAreaStrip = ({ intro }: { intro: string }) => (
-  <section className="pb-14 relative" aria-label="Service areas">
+  // No top padding: the strip continues the hero above it.
+  <section className={`${sectionPadBottom} relative`} aria-label="Service areas">
     <Container>
       <div className="max-w-3xl mx-auto text-center">
         <div className="inline-flex items-center gap-2 mb-3">
           <MapPin className="w-3.5 h-3.5 text-brand-blue-light" />
-          <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-brand-blue-light">
+          <span className={`${eyebrowType} text-brand-blue-light`}>
             Where We Work
           </span>
         </div>

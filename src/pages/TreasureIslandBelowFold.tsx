@@ -34,13 +34,27 @@ import {
 import { treasureIslandFaqs } from '@/pages/treasureIslandFaqs';
 import { HOURS_SHORT, PHONE_DISPLAY, PHONE_HREF } from '@/lib/contact';
 import { REVIEWS } from '@/lib/reviews';
+import {
+  cardBody,
+  cardBodyType,
+  cardBorder,
+  cardRadius,
+  cardTitle,
+  cardTitleType,
+  eyebrowType,
+  finePrint,
+  h2Type,
+  headerGap,
+  panelRadius,
+  subDark,
+} from '@/lib/designTokens';
 
 /*
  * Everything below the Treasure Island hero, on the homepage design system
  * (sectionKit, the sc-* tokens, the gold/navy buttons), as Clearwater and
  * Seminole are, with this page's own angle: owners who aren't there. Built for
- * absentee owners (white into mist), the two ways rental pools fail (mist),
- * how it runs (dark), what usually goes wrong (white), service area (mist),
+ * absentee owners (white), the two ways rental pools fail (light gray), how it
+ * runs (dark), what usually goes wrong (white), service area (light gray),
  * FAQ (white), quote (dark), guides (white). Every "Get my price" below the
  * hero opens the quote popup; the hero keeps its address search.
  *
@@ -48,9 +62,11 @@ import { REVIEWS } from '@/lib/reviews';
  * things are the day, the route and the documented checklist.
  */
 
-const muted = 'text-sc-muted';
+// The site-wide standard (src/lib/designTokens.ts): muted navy text, 12px
+// small cards, 16px large containers, the card-line border.
+const muted = 'text-ink-muted';
 const focusRing = 'rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sc-blue';
-const card = 'rounded-[20px] bg-white shadow-[0_0_0_1px_rgba(36,58,85,0.08)]';
+const card = `${cardRadius} ${cardBorder} bg-white`;
 
 /** Named in the hero bar, the service area and the schema. */
 export const NEIGHBORHOODS = ['Sunset Beach', 'Isle of Capri', 'Isle of Palms', 'Paradise Island', 'Sunshine Beach'];
@@ -84,12 +100,12 @@ const ABSENTEE = [
 ];
 
 const AbsenteeOwners = () => (
-  <section aria-labelledby="ti-owners-title" className="bg-[linear-gradient(#fff,#f5f9fd)] pb-20 pt-16 sm:pb-24 lg:pb-28 lg:pt-[88px]">
+  <section aria-labelledby="ti-owners-title" className={`bg-white ${sectionY}`}>
     <Container>
-      <div className="grid items-end gap-10 min-[960px]:grid-cols-[1.1fr_0.9fr] min-[960px]:gap-16">
+      <div className="grid items-end gap-8 min-[960px]:grid-cols-[1.1fr_0.9fr] min-[960px]:gap-16">
         <div>
           <Eyebrow>Built for absentee owners</Eyebrow>
-          <h2 id="ti-owners-title" className={`${h2} text-sc-navy`}>
+          <h2 id="ti-owners-title" className={`${h2} text-ink`}>
             Pool service that works when you&rsquo;re not there.
           </h2>
           <p className={`${lead} max-w-[36rem]`}>
@@ -115,15 +131,15 @@ const AbsenteeOwners = () => (
         </figure>
       </div>
 
-      <ul className="mt-12 grid gap-5 md:grid-cols-2">
+      <ul className={`${headerGap} grid gap-5 md:grid-cols-2`}>
         {ABSENTEE.map((p) => (
           <li key={p.title} className={`${card} flex gap-5 p-7`}>
             <span aria-hidden="true" className="cw-tile grid h-11 w-11 shrink-0 place-items-center rounded-[12px] text-white">
               <p.icon className="h-5 w-5" strokeWidth={2} />
             </span>
             <div>
-              <h3 className="text-[18px] font-[650] leading-snug tracking-[-0.015em] text-sc-navy">{p.title}</h3>
-              <p className={`mt-2 text-[15px] leading-[1.6] ${muted}`}>{p.body}</p>
+              <h3 className={cardTitle}>{p.title}</h3>
+              <p className={`mt-2 ${cardBody}`}>{p.body}</p>
             </div>
           </li>
         ))}
@@ -160,11 +176,11 @@ const GAPS = [
 ];
 
 const RentalGaps = () => (
-  <section aria-labelledby="ti-gaps-title" className={`bg-sc-mist ${sectionY}`}>
+  <section aria-labelledby="ti-gaps-title" className={`bg-surface-alt ${sectionY}`}>
     <Container>
       <div className="max-w-[44rem]">
         <Eyebrow>How rental pools quietly fail</Eyebrow>
-        <h2 id="ti-gaps-title" className={`${h2} text-sc-navy`}>
+        <h2 id="ti-gaps-title" className={`${h2} text-ink`}>
           Two problems most absentee owners never see.
         </h2>
         <p className={lead}>
@@ -173,7 +189,7 @@ const RentalGaps = () => (
         </p>
       </div>
 
-      <div className="mt-12 grid gap-5 min-[960px]:grid-cols-2">
+      <div className={`${headerGap} grid gap-5 min-[960px]:grid-cols-2`}>
         {GAPS.map((g) => (
           <article key={g.title} className={`${card} p-7 sm:p-8`}>
             <div className="flex items-center gap-3.5">
@@ -181,17 +197,17 @@ const RentalGaps = () => (
                 <g.icon className="h-5 w-5" />
               </span>
               <div>
-                <p className="text-[11.5px] font-semibold uppercase tracking-[0.16em] text-sc-blue">{g.when}</p>
-                <h3 className="text-[21px] font-[650] leading-tight tracking-[-0.02em] text-sc-navy">{g.title}</h3>
+                <p className={`${eyebrowType} text-sc-blue`}>{g.when}</p>
+                <h3 className={cardTitle}>{g.title}</h3>
               </div>
             </div>
             {g.body.map((para) => (
-              <p key={para.slice(0, 24)} className={`mt-4 text-[15px] leading-[1.65] ${muted}`}>
+              <p key={para.slice(0, 24)} className={`mt-4 ${cardBody}`}>
                 {para}
               </p>
             ))}
-            <div className="mt-6 rounded-[14px] bg-sc-mist p-5">
-              <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-sc-azure-dark">{g.listTitle}</p>
+            <div className="mt-6 rounded-[10px] bg-surface-alt p-5">
+              <p className={`${eyebrowType} text-sc-azure-dark`}>{g.listTitle}</p>
               <ul className="mt-3 grid gap-2">
                 {g.list.map((item) => (
                   <li key={item} className="flex items-start gap-2.5 text-[14.5px] leading-snug text-sc-navy/85">
@@ -243,9 +259,9 @@ const HowItRuns = () => (
         The whole point of weekly service is one less thing in your inbox. Here&rsquo;s how it runs in the background.
       </p>
 
-      <ol className="mt-12 grid gap-5 min-[960px]:grid-cols-3">
+      <ol className={`${headerGap} grid gap-5 min-[960px]:grid-cols-3`}>
         {STEPS.map((s, i) => (
-          <li key={s.title} className="rounded-[20px] bg-white/[0.06] p-7 ring-1 ring-inset ring-white/10">
+          <li key={s.title} className={`${cardRadius} bg-white/[0.06] p-7 ring-1 ring-inset ring-white/10`}>
             <div className="flex items-center justify-between">
               <span aria-hidden="true" className="grid h-11 w-11 place-items-center rounded-full step-disc">
                 <s.icon className="h-5 w-5" strokeWidth={2.25} />
@@ -254,8 +270,8 @@ const HowItRuns = () => (
                 0{i + 1}
               </span>
             </div>
-            <h3 className="mt-5 text-[19px] font-[650] leading-snug text-white">{s.title}</h3>
-            <p className="mt-2 text-[15px] leading-[1.6] text-white/[0.72]">{s.body}</p>
+            <h3 className={`mt-5 ${cardTitleType} text-white`}>{s.title}</h3>
+            <p className={`mt-2 ${cardBodyType} text-white/[0.72]`}>{s.body}</p>
           </li>
         ))}
       </ol>
@@ -318,7 +334,7 @@ const WhatGoesWrong = () => (
     <Container>
       <div className="mx-auto max-w-[44rem] text-center">
         <Eyebrow centered>What goes wrong with most services</Eyebrow>
-        <h2 id="ti-wrong-title" className={`${h2} text-sc-navy`}>
+        <h2 id="ti-wrong-title" className={`${h2} text-ink`}>
           Four ways rental owners get burned.
         </h2>
         <p className={`${lead} mx-auto max-w-[38rem]`}>
@@ -327,36 +343,36 @@ const WhatGoesWrong = () => (
         </p>
       </div>
 
-      <ul className="mt-12 grid gap-4">
+      <ul className={`${headerGap} grid gap-4`}>
         {PAIRS.map((p) => (
           <li key={p.failure} className={`${card} grid overflow-hidden min-[860px]:grid-cols-2`}>
-            <div className="border-b border-sc-navy/[0.08] bg-sc-mist/60 p-6 sm:p-7 min-[860px]:border-b-0 min-[860px]:border-r">
-              <p className="flex items-center gap-2 text-[11.5px] font-semibold uppercase tracking-[0.14em] text-sc-azure-dark">
+            <div className="border-b border-card-line bg-surface-alt p-6 sm:p-7 min-[860px]:border-b-0 min-[860px]:border-r">
+              <p className={`flex items-center gap-2 ${eyebrowType} text-sc-azure-dark`}>
                 <XCircle aria-hidden="true" className="h-4 w-4" />
                 What usually happens
               </p>
-              <h3 className="mt-2.5 text-[17px] font-[650] leading-snug text-sc-navy/80">{p.failure}</h3>
-              <p className={`mt-1.5 text-[14.5px] leading-[1.6] ${muted}`}>{p.failureDetail}</p>
+              <h3 className={`mt-2.5 ${cardTitleType} text-ink/80`}>{p.failure}</h3>
+              <p className={`mt-1.5 ${cardBody}`}>{p.failureDetail}</p>
             </div>
             <div className="p-6 sm:p-7">
-              <p className="flex items-center gap-2 text-[11.5px] font-semibold uppercase tracking-[0.14em] text-sc-blue">
+              <p className={`flex items-center gap-2 ${eyebrowType} text-sc-blue`}>
                 <CheckCircle2 aria-hidden="true" className="h-4 w-4" />
                 How we run it
               </p>
-              <h3 className="mt-2.5 text-[17px] font-[650] leading-snug text-sc-navy">{p.us}</h3>
-              <p className={`mt-1.5 text-[14.5px] leading-[1.6] ${muted}`}>{p.usDetail}</p>
+              <h3 className={`mt-2.5 ${cardTitle}`}>{p.us}</h3>
+              <p className={`mt-1.5 ${cardBody}`}>{p.usDetail}</p>
             </div>
           </li>
         ))}
       </ul>
 
-      <div className="cw-dark relative mt-12 grid items-center gap-6 overflow-hidden rounded-[24px] px-6 py-8 sm:px-12 sm:py-11 min-[860px]:grid-cols-[1fr_auto]">
+      <div className={`cw-dark relative mt-12 grid items-center gap-6 overflow-hidden ${panelRadius} px-6 py-8 sm:px-12 sm:py-11 min-[860px]:grid-cols-[1fr_auto]`}>
         <div className="relative">
           <Eyebrow ice>Off your plate</Eyebrow>
-          <h3 className="mt-3 text-[24px] font-[650] leading-[1.15] tracking-[-0.03em] text-white sm:text-[28px]">
+          <h3 className={`mt-3 ${h2Type} text-white`}>
             Guest-ready. Protected. Handled.
           </h3>
-          <p className="mt-2.5 max-w-[34rem] text-[16px] text-white/75">
+          <p className={`max-w-[34rem] ${subDark}`}>
             One flat monthly rate covers the weekly visit, the chemistry and the photo proof. Nothing to sign, nothing
             tacked on.
           </p>
@@ -369,16 +385,16 @@ const WhatGoesWrong = () => (
 
 // ── E. Service area ───────────────────────────────────────────────────────
 
-const chip = 'inline-flex rounded-full bg-white px-[13px] py-[7px] text-[14px] font-medium text-sc-navy ring-1 ring-sc-navy/10';
+const chip = 'inline-flex rounded-full bg-surface-alt px-[13px] py-[7px] text-[14px] font-medium text-sc-navy ring-1 ring-sc-navy/10';
 // Padding stretches the tap target to 44px; the negative margin keeps the line.
 const areaLink = `-my-3 inline-block py-3 font-semibold text-sc-blue underline decoration-sc-blue/30 decoration-1 underline-offset-[3px] transition hover:decoration-sc-blue ${focusRing}`;
 
 const ServiceArea = () => (
-  <section aria-labelledby="ti-area-title" className={`bg-sc-mist ${sectionY}`}>
-    <Container className="grid items-start gap-12 min-[960px]:grid-cols-[0.95fr_1.05fr] min-[960px]:gap-16">
+  <section aria-labelledby="ti-area-title" className={`bg-surface-alt ${sectionY}`}>
+    <Container className="grid items-start gap-8 min-[960px]:grid-cols-[0.95fr_1.05fr] min-[960px]:gap-16">
       <div>
         <Eyebrow>Across the island</Eyebrow>
-        <h2 id="ti-area-title" className={`${h2} text-sc-navy`}>
+        <h2 id="ti-area-title" className={`${h2} text-ink`}>
           Pool service on every corner of Treasure Island.
         </h2>
         <p className={lead}>
@@ -401,12 +417,12 @@ const ServiceArea = () => (
 
       <div className={`${card} px-[26px] py-6`}>
         <div className="flex items-baseline justify-between gap-4">
-          <h3 className="text-[11.5px] font-semibold uppercase tracking-[0.16em] text-sc-blue">Treasure Island neighborhoods</h3>
+          <h3 className={`${eyebrowType} text-sc-blue`}>Treasure Island neighborhoods</h3>
           <p className={`text-[13px] ${muted}`}>{NEIGHBORHOODS.length} areas</p>
         </div>
         <ul className="mt-4 flex flex-wrap gap-2">
           {NEIGHBORHOODS.map((n) => (
-            <li key={n} className={`${chip} bg-sc-mist`}>
+            <li key={n} className={chip}>
               {n}
             </li>
           ))}
@@ -415,7 +431,7 @@ const ServiceArea = () => (
           <MapPin aria-hidden="true" className="h-4 w-4 text-sc-blue" />
           <span className="font-semibold text-sc-navy">ZIP code:</span> {ZIPS.join(' · ')}
         </p>
-        <p className={`mt-4 border-t border-sc-navy/[0.08] pt-4 text-[14px] leading-[1.6] ${muted}`}>
+        <p className={`mt-4 border-t border-card-line pt-4 text-[14px] leading-[1.6] ${muted}`}>
           Don&rsquo;t see your street? If the pool has a Treasure Island address, a truck likely already passes it.
         </p>
       </div>
@@ -429,13 +445,13 @@ const Faq = () => {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
   return (
     <section aria-labelledby="ti-faq-title" className={`bg-white ${sectionY}`}>
-      <Container className="grid items-start gap-10 min-[960px]:grid-cols-[0.8fr_1.2fr] min-[960px]:gap-16">
+      <Container className="grid items-start gap-8 min-[960px]:grid-cols-[0.8fr_1.2fr] min-[960px]:gap-16">
         <div>
           <Eyebrow>Treasure Island pool service</Eyebrow>
-          <h2 id="ti-faq-title" className={`${h2} text-sc-navy`}>
+          <h2 id="ti-faq-title" className={`${h2} text-ink`}>
             Questions, answered.
           </h2>
-          <div className="mt-7 rounded-[18px] bg-sc-mist p-[22px]">
+          <div className={`mt-8 ${cardRadius} bg-surface-alt p-[22px]`}>
             <p className="text-[16px] font-bold text-sc-navy">Rather talk to a person?</p>
             <p className={`mt-1 text-[14px] ${muted}`}>{HOURS_SHORT}. Same-day reply on texts.</p>
             <a
@@ -524,7 +540,7 @@ const QuoteSection = () => {
 
   return (
     <section id="quote" aria-labelledby="ti-quote-title" className={`cw-dark scroll-mt-24 ${sectionY}`}>
-      <Container className="grid items-center gap-12 min-[960px]:grid-cols-2 min-[960px]:gap-14">
+      <Container className="grid items-center gap-8 min-[960px]:grid-cols-2 min-[960px]:gap-14">
         <div>
           <Eyebrow ice>Your Treasure Island quote</Eyebrow>
           <h2 id="ti-quote-title" className={`${h2} text-white`}>
@@ -558,12 +574,12 @@ const QuoteSection = () => {
           </p>
         </div>
 
-        <div className="rounded-[22px] bg-white p-6 shadow-[0_30px_60px_-24px_rgba(0,0,0,0.5)] sm:p-[30px]">
+        <div className={`${panelRadius} bg-white p-6 shadow-[0_30px_60px_-24px_rgba(0,0,0,0.5)] sm:p-[30px]`}>
           {submitted ? (
             <div className="py-6 text-center">
               <CheckCircle aria-hidden="true" className="mx-auto h-12 w-12 text-[#0e9f57]" />
-              <h3 className="mt-4 text-[20px] font-[650] text-sc-navy">Got it — we will be in touch today.</h3>
-              <p className={`mt-2 text-[15px] leading-[1.6] ${muted}`}>
+              <h3 className={`mt-4 ${cardTitle}`}>Got it — we will be in touch today.</h3>
+              <p className={`mt-2 ${cardBody}`}>
                 We will come back with your flat weekly rate and a service day that lands ahead of your guests.
               </p>
               <button
@@ -588,7 +604,7 @@ const QuoteSection = () => {
               <div ref={turnstile.containerRef} aria-hidden="true" className="absolute -left-[9999px] h-px w-px" />
               <input type="hidden" name="service" value="weekly" />
 
-              <h3 className="text-[20px] font-[650] leading-tight text-sc-navy">Get your Treasure Island pool cleaning price</h3>
+              <h3 className={cardTitle}>Get your Treasure Island pool cleaning price</h3>
               <p className={`mt-1 text-[14px] ${muted}`}>Takes about a minute. No obligation.</p>
 
               <QuoteSegment
@@ -657,7 +673,7 @@ const QuoteSection = () => {
                   />
                 )}
               </button>
-              <p className="mt-3 text-[11.5px] leading-relaxed text-[#6b7280]">
+              <p className={`mt-3 ${finePrint}`}>
                 By submitting, you agree to get texts about your request from Suncoast Pool Pros. Msg &amp; data rates
                 may apply. Reply STOP to opt out.
               </p>
@@ -684,21 +700,21 @@ const GUIDES = [
 ];
 
 const Guides = () => (
-  <section aria-labelledby="ti-guides-title" className="bg-white py-[72px]">
+  <section aria-labelledby="ti-guides-title" className={`bg-white ${sectionY}`}>
     <Container>
       <Eyebrow>Free guides</Eyebrow>
-      <h2 id="ti-guides-title" className="mt-3 text-[24px] font-[650] leading-tight tracking-[-0.03em] text-sc-navy">
+      <h2 id="ti-guides-title" className={`${h2} text-ink`}>
         Clear answers, free to keep.
       </h2>
-      <ul className="mt-7 grid gap-4 min-[960px]:grid-cols-4">
+      <ul className={`${headerGap} grid gap-4 min-[960px]:grid-cols-4`}>
         {GUIDES.map((g) => (
           <li key={g.to}>
             <Link
               to={g.to}
-              className="block h-full rounded-2xl p-5 shadow-[0_0_0_1px_rgba(36,58,85,0.08)] transition-shadow hover:shadow-[0_0_0_1px_rgba(38,118,182,0.35)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sc-blue"
+              className={`block h-full ${cardRadius} ${cardBorder} p-5 transition-colors hover:border-sc-blue/35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sc-blue`}
             >
-              <span className="block text-[15.5px] font-semibold text-sc-navy">{g.title}</span>
-              <span className={`mt-1.5 block text-[13.5px] leading-snug ${muted}`}>{g.line}</span>
+              <span className={`block ${cardTitle}`}>{g.title}</span>
+              <span className={`mt-1.5 block ${cardBody}`}>{g.line}</span>
             </Link>
           </li>
         ))}

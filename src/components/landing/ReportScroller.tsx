@@ -6,7 +6,7 @@ import { useEffect, useRef, type RefObject } from 'react';
  * moves the email inside the phone through its full length, tapping the track
  * glides it there, and the handle is a keyboard slider.
  *
- * It must be a SIBLING of the phone, not inside it: PhoneReport's .phone-drop is
+ * It must be a SIBLING of the phone, not inside it: PhoneReport's wrapper is
  * inert, aria-hidden and pointer-events:none, so nothing inside it gets input.
  * That is also why a swipe on the phone scrolls the page: the email box stays
  * overflow:hidden and only ever moves by scrollTop, from here.

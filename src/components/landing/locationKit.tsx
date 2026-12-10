@@ -1,31 +1,34 @@
 import React from 'react';
 import { ArrowRight, Check, ChevronDown } from 'lucide-react';
 import { buttonClass } from '@/components/landing/sectionKit';
+import { cardBody, cardTitle, eyebrowType, h2Type, headerGap, sectionPad, sub, subDark } from '@/lib/designTokens';
 
 /*
  * The homepage's type and component tokens as the location pages built on the
  * light design use them (Belleair Beach, Gulfport). The homepage keeps its own
  * copies in LandingBelowFold; these are the same values, with the location
- * pages' section rhythm: 56px top and bottom on phones, 72px on upright
- * tablets, 112px from 1024px.
+ * site-wide section standard (src/lib/designTokens.ts): 72px top and bottom on
+ * phones, 88px on tablets, 112px from 1024px.
  *
  * Every primary button on these pages scrolls to the page's own quote form
  * (#quote) rather than opening the quote popup.
  */
 
-export const sectionY = 'py-14 md:py-[72px] lg:py-28';
-export const h2 = 'text-balance text-[26px] font-semibold leading-[1.15] tracking-[-0.02em] md:text-[30px]';
-const leadBase = 'mt-2.5 max-w-[40rem] text-pretty text-[16px] leading-[1.55] md:text-[17px]';
-export const lead = `${leadBase} text-[rgba(36,58,85,0.72)]`;
-export const leadDark = `${leadBase} text-white/[0.72]`;
-export const h3 = 'text-[18px] font-semibold tracking-[-0.02em] text-[#243a55]';
-export const body = 'text-[15.5px] leading-[1.6] text-sc-navy/[0.78]';
+// The site-wide standard (src/lib/designTokens.ts).
+export const sectionY = sectionPad;
+export const h2 = h2Type;
+export const lead = `${sub} max-w-[40rem]`;
+export const leadDark = `${subDark} max-w-[40rem]`;
+export const h3 = cardTitle;
+export const body = cardBody;
+/** The gap from a section's header block (h2 + lead) to its content. */
+export const contentGap = headerGap;
 export const card =
-  'rounded-[12px] border border-[rgba(36,58,85,0.1)] bg-white shadow-[0_1px_2px_rgba(16,24,40,0.03)]';
+  'rounded-[12px] border border-card-line bg-white shadow-[0_1px_2px_rgba(16,24,40,0.03)]';
 export const listCard =
   'divide-y divide-sc-navy/10 rounded-[12px] bg-white px-5 shadow-[0_0_0_1px_rgba(36,58,85,0.08)] sm:px-6';
 // A label INSIDE a card (never above a heading).
-export const smallCaps = 'text-[12px] font-semibold uppercase tracking-[0.08em] text-sc-azure';
+export const smallCaps = `${eyebrowType} text-sc-azure`;
 export const inlineLink =
   'font-semibold underline decoration-current/30 decoration-1 underline-offset-[3px] transition hover:decoration-current';
 

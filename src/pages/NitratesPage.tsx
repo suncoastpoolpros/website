@@ -26,6 +26,7 @@ import { Container } from '@/components/Container';
 import { PHONE_DISPLAY, PHONE_HREF } from '@/lib/contact';
 import { usePageMeta } from '@/lib/usePageMeta';
 import { breadcrumbSchema } from '@/lib/breadcrumbSchema';
+import { sectionPad, sectionPadBottom, h2, h2Dark, sub, subDark, subType, headerGap, eyebrowType, cardTitle, cardTitleType, cardBody, cardBodyType } from '@/lib/designTokens';
 
 // Why nitrates matter — light-band explainer cards. The third card carries the
 // page's core teaching point (no chemical removes nitrates — unlike phosphates).
@@ -204,23 +205,23 @@ const NitratesPageInner = () => {
         </section>
 
         {/* ── 1. Why nitrates matter — light band, 3-card grid ─────── */}
-        <section className="py-16 sm:py-20 bg-gradient-to-b from-[#e4e9f0] to-[#d6dde7] relative overflow-hidden">
+        <section className={`${sectionPad} bg-surface-alt relative overflow-hidden`}>
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[70%] h-[50%] bg-brand-blue/[0.05] rounded-full blur-[140px] pointer-events-none" />
           <Container className="relative z-10">
-            <div className="text-center mb-12 max-w-2xl mx-auto">
-              <span className="text-brand-blue font-bold tracking-[0.2em] uppercase text-xs mb-3 block">
+            <div className="text-center max-w-2xl mx-auto">
+              <span className={`${eyebrowType} text-brand-blue mb-3 block`}>
                 What Are Nitrates
               </span>
-              <h2 className="font-display font-bold text-[#0a1628] text-3xl sm:text-4xl leading-tight mb-3">
+              <h2 className={`font-display ${h2}`}>
                 Why a &ldquo;perfect&rdquo; pool still turns green
               </h2>
-              <p className="text-slate-600 leading-relaxed">
+              <p className={sub}>
                 Nitrates are dissolved nitrogen &mdash; invisible, tasteless, and one of the most
                 stubborn reasons a pool fights you all season.
               </p>
             </div>
 
-            <div className="grid gap-5 md:grid-cols-3 max-w-5xl mx-auto">
+            <div className={`${headerGap} grid gap-5 md:grid-cols-3 max-w-5xl mx-auto`}>
               {WHY_CARDS.map((card, i) => (
                 <m.div
                   key={card.title}
@@ -228,13 +229,13 @@ const NitratesPageInner = () => {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.08 }}
-                  className="rounded-2xl bg-white border border-black/5 shadow-sm shadow-black/5 p-6"
+                  className="rounded-[12px] bg-white border border-card-line shadow-sm shadow-black/5 p-6"
                 >
                   <span className="w-11 h-11 rounded-xl bg-brand-blue/10 flex items-center justify-center mb-4">
                     <card.icon className="w-5 h-5 text-brand-blue" />
                   </span>
-                  <h3 className="text-[#0a1628] font-display font-bold text-lg mb-2">{card.title}</h3>
-                  <p className="text-slate-600 text-[15px] leading-relaxed">{card.text}</p>
+                  <h3 className={`font-display ${cardTitle} mb-2`}>{card.title}</h3>
+                  <p className={cardBody}>{card.text}</p>
                 </m.div>
               ))}
             </div>
@@ -242,22 +243,22 @@ const NitratesPageInner = () => {
         </section>
 
         {/* ── 2. Where they come from — dark 2x2 grid ──────────────── */}
-        <section className="py-16 sm:py-20">
+        <section className={sectionPad}>
           <Container>
-            <div className="text-center mb-12 max-w-2xl mx-auto">
-              <span className="text-brand-orange font-bold tracking-[0.2em] uppercase text-xs mb-3 block">
+            <div className="text-center max-w-2xl mx-auto">
+              <span className={`${eyebrowType} text-brand-orange mb-3 block`}>
                 Where They Come From
               </span>
-              <h2 className="font-display font-bold text-white text-3xl sm:text-4xl leading-tight mb-3">
+              <h2 className={`font-display ${h2Dark}`}>
                 How Florida pools pick up nitrates
               </h2>
-              <p className="text-gray-400 leading-relaxed">
+              <p className={subDark}>
                 Knowing the source is half the fix &mdash; because once you&rsquo;ve diluted them
                 out, you want to keep them from coming back.
               </p>
             </div>
 
-            <div className="grid gap-5 sm:grid-cols-2 max-w-4xl mx-auto">
+            <div className={`${headerGap} grid gap-5 sm:grid-cols-2 max-w-4xl mx-auto`}>
               {SOURCE_CARDS.map((card, i) => (
                 <m.div
                   key={card.title}
@@ -265,13 +266,13 @@ const NitratesPageInner = () => {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.08 }}
-                  className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 hover:bg-white/[0.05] transition-colors"
+                  className="rounded-[12px] border border-white/10 bg-white/[0.03] p-6 hover:bg-white/[0.05] transition-colors"
                 >
                   <span className="w-11 h-11 rounded-xl bg-brand-orange/15 flex items-center justify-center mb-4">
                     <card.icon className="w-5 h-5 text-brand-orange" />
                   </span>
-                  <h3 className="text-white font-display font-bold text-lg mb-2">{card.title}</h3>
-                  <p className="text-gray-400 text-[15px] leading-relaxed">{card.text}</p>
+                  <h3 className={`font-display ${cardTitleType} text-white mb-2`}>{card.title}</h3>
+                  <p className={`${cardBodyType} text-gray-400`}>{card.text}</p>
                 </m.div>
               ))}
             </div>
@@ -279,30 +280,30 @@ const NitratesPageInner = () => {
         </section>
 
         {/* ── Algae Warning — symptoms that point to nitrates ──────── */}
-        <section className="pb-4 sm:pb-8">
+        <section className={sectionPadBottom}>
           <Container>
-            <div className="max-w-4xl mx-auto rounded-3xl border border-amber-400/30 bg-gradient-to-br from-amber-500/[0.12] via-amber-500/[0.04] to-transparent p-7 sm:p-9 relative overflow-hidden">
+            <div className="max-w-4xl mx-auto rounded-[16px] border border-amber-400/30 bg-gradient-to-br from-amber-500/[0.12] via-amber-500/[0.04] to-transparent p-7 sm:p-9 relative overflow-hidden">
               <div className="absolute -top-16 -right-12 w-56 h-56 rounded-full bg-amber-500/10 blur-3xl pointer-events-none" />
               <div className="relative">
-                <div className="flex items-start gap-3.5 mb-4">
+                <div className="flex items-start gap-3.5">
                   <span className="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center shrink-0">
                     <AlertTriangle className="w-5 h-5 text-amber-400" />
                   </span>
                   <div>
-                    <span className="text-amber-400 font-bold tracking-[0.2em] uppercase text-xs block mb-1">
+                    <span className={`${eyebrowType} text-amber-400 block mb-1`}>
                       Algae Warning
                     </span>
-                    <h2 className="font-display font-bold text-white text-2xl sm:text-3xl leading-tight">
+                    <h2 className={`font-display ${h2Dark}`}>
                       Signs nitrates are behind your green pool
                     </h2>
                   </div>
                 </div>
-                <p className="text-gray-300 leading-relaxed mb-6 max-w-2xl">
+                <p className={`${subType} text-gray-300 max-w-2xl`}>
                   If any of these sound familiar, stop pouring chlorine into the problem &mdash;
                   it&rsquo;s money down the drain until the nitrates come down. It&rsquo;s time to
                   get the water tested.
                 </p>
-                <ul className="grid gap-3 sm:grid-cols-2">
+                <ul className="mt-8 grid gap-3 sm:grid-cols-2">
                   {WARNING_SIGNS.map((sign) => (
                     <li key={sign} className="flex items-start gap-2.5 text-gray-200 text-[15px] leading-snug">
                       <span className="mt-2 w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0" />
@@ -316,22 +317,22 @@ const NitratesPageInner = () => {
         </section>
 
         {/* ── 3. The treatment plan — step timeline (centerpiece) ──── */}
-        <section className="py-16 sm:py-20">
+        <section className={sectionPadBottom}>
           <Container>
-            <div className="text-center mb-12 max-w-2xl mx-auto">
-              <span className="text-brand-orange font-bold tracking-[0.2em] uppercase text-xs mb-3 block">
+            <div className="text-center max-w-2xl mx-auto">
+              <span className={`${eyebrowType} text-brand-orange mb-3 block`}>
                 The Treatment Plan
               </span>
-              <h2 className="font-display font-bold text-white text-3xl sm:text-4xl leading-tight mb-3">
+              <h2 className={`font-display ${h2Dark}`}>
                 The only fix that works: dilution
               </h2>
-              <p className="text-gray-400 leading-relaxed">
+              <p className={subDark}>
                 There&rsquo;s no chemical shortcut for nitrates. Here&rsquo;s the exact, measured
                 process we use to bring a high-nitrate pool back &mdash; and keep it there.
               </p>
             </div>
 
-            <ol className="grid gap-4 sm:gap-5 sm:grid-cols-2 lg:grid-cols-5 max-w-6xl mx-auto">
+            <ol className={`${headerGap} grid gap-4 sm:gap-5 sm:grid-cols-2 lg:grid-cols-5 max-w-6xl mx-auto`}>
               {TREATMENT_STEPS.map((step, i) => {
                 const StepIcon = [TestTube, Calculator, Waves, RefreshCw, ShieldCheck][i];
                 return (
@@ -341,7 +342,7 @@ const NitratesPageInner = () => {
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
                     transition={{ delay: i * 0.08 }}
-                    className="relative rounded-2xl border border-white/10 bg-white/[0.03] p-5 hover:bg-white/[0.05] transition-colors"
+                    className="relative rounded-[12px] border border-white/10 bg-white/[0.03] p-5 hover:bg-white/[0.05] transition-colors"
                   >
                     <div className="flex items-center gap-2.5 mb-3">
                       <span className="inline-flex w-9 h-9 rounded-full bg-brand-orange text-white font-display font-bold items-center justify-center shrink-0">
@@ -349,8 +350,8 @@ const NitratesPageInner = () => {
                       </span>
                       <StepIcon className="w-[18px] h-[18px] text-brand-orange/80" />
                     </div>
-                    <h3 className="text-white font-semibold mb-1.5 leading-snug">{step.title}</h3>
-                    <p className="text-gray-400 text-sm leading-relaxed">{step.text}</p>
+                    <h3 className={`${cardTitleType} text-white mb-1.5`}>{step.title}</h3>
+                    <p className={`${cardBodyType} text-gray-400`}>{step.text}</p>
                   </m.li>
                 );
               })}
@@ -359,17 +360,17 @@ const NitratesPageInner = () => {
             {/* Cross-link: the drain calculation needs the pool's gallons. */}
             <Link
               to="/tools/pool-volume-calculator/"
-              className="mt-6 mx-auto max-w-4xl flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/[0.02] hover:bg-white/[0.04] hover:border-white/20 transition-colors p-5 group"
+              className="mt-6 mx-auto max-w-4xl flex items-center justify-between gap-4 rounded-[12px] border border-white/10 bg-white/[0.02] hover:bg-white/[0.04] hover:border-white/20 transition-colors p-5 group"
             >
               <span className="flex items-center gap-4 min-w-0">
                 <span className="w-11 h-11 rounded-xl bg-brand-blue/15 border border-brand-blue/30 flex items-center justify-center shrink-0">
                   <Calculator className="w-5 h-5 text-brand-blue-light" />
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-white font-semibold text-[15px] leading-tight">
+                  <span className={`block ${cardTitleType} text-white`}>
                     Need your pool&rsquo;s gallons to figure the drain?
                   </span>
-                  <span className="block text-gray-400 text-sm mt-0.5">
+                  <span className={`block ${cardBodyType} text-gray-400 mt-0.5`}>
                     Free pool volume calculator &mdash; any shape, no email needed.
                   </span>
                 </span>
@@ -380,14 +381,14 @@ const NitratesPageInner = () => {
         </section>
 
         {/* ── Quick answers — mini FAQ accordion ───────────────────── */}
-        <section className="py-16 sm:py-20">
+        <section className={sectionPadBottom}>
           <Container>
             <div className="max-w-2xl mx-auto">
-              <div className="text-center mb-10">
-                <h2 className="font-display font-bold text-white text-2xl sm:text-3xl mb-3">
+              <div className="text-center">
+                <h2 className={`font-display ${h2Dark}`}>
                   Nitrate questions, answered
                 </h2>
-                <p className="text-gray-400">
+                <p className={subDark}>
                   The questions homeowners ask most about high nitrates.{' '}
                   <a href="/faq/" className="text-brand-orange hover:text-brand-orange-dark font-semibold">
                     See all FAQs &rarr;
@@ -395,7 +396,7 @@ const NitratesPageInner = () => {
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-white/10 bg-white/[0.02] divide-y divide-white/[0.08]">
+              <div className={`${headerGap} rounded-[16px] border border-white/10 bg-white/[0.02] divide-y divide-white/[0.08]`}>
                 {NITRATE_FAQ.map((faq) => {
                   const isOpen = openFaq === faq.question;
                   return (
@@ -433,14 +434,14 @@ const NitratesPageInner = () => {
         </section>
 
         {/* Closing note — resource page for existing customers, not a sales CTA */}
-        <section className="page-container max-w-5xl mx-auto px-4 sm:px-6 pb-24 pt-4">
-          <div className="relative overflow-hidden rounded-3xl p-8 sm:p-12 text-center border border-white/10 bg-gradient-to-br from-brand-blue/15 via-white/[0.03] to-brand-orange/10">
+        <section className={`page-container max-w-5xl mx-auto px-4 sm:px-6 ${sectionPadBottom}`}>
+          <div className="relative overflow-hidden rounded-[16px] p-8 sm:p-12 text-center border border-white/10 bg-gradient-to-br from-brand-blue/15 via-white/[0.03] to-brand-orange/10">
             <div className="absolute -top-24 -right-24 w-64 h-64 rounded-full bg-brand-blue/10 blur-3xl pointer-events-none" />
             <div className="relative">
-              <h2 className="font-display font-bold text-white text-2xl sm:text-3xl mb-3">
+              <h2 className={`font-display ${h2Dark}`}>
                 Think this might be your pool?
               </h2>
-              <p className="text-gray-400 max-w-lg mx-auto">
+              <p className={`${subDark} max-w-lg mx-auto`}>
                 If your water&rsquo;s been a constant battle, just mention nitrates to your Suncoast
                 tech &mdash; we&rsquo;ll test for it on your next visit and put together a plan.
                 Questions in the meantime? Reach us anytime at{' '}

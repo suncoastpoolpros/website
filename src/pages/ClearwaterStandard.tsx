@@ -2,6 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef } from 'react';
 import { Check } from 'lucide-react';
 import { ReportPhoneImage } from '@/components/landing/ReportPhoneImage';
 import { QuoteButton } from '@/components/landing/sectionKit';
+import { cardBody, cardTitle, eyebrowType, finePrint, h2, sectionPad, sub } from '@/lib/designTokens';
 
 /*
  * The weekly standard: six weekly steps around the sample report email, on
@@ -21,6 +22,9 @@ import { QuoteButton } from '@/components/landing/sectionKit';
  * as two lists of three side by side, above the phone, from 768 to 999px,
  * and `footerFromTablet` drops the closing button and its line on phones,
  * where the page's sticky bar already offers it.
+ *
+ * The section padding, background and type follow the site-wide standard
+ * (src/lib/designTokens.ts); .cs-* keeps the stage layout and the reveal.
  */
 
 export type Step = { title: string; line: string };
@@ -77,8 +81,8 @@ const StepList = ({ steps, side }: { steps: Step[]; side: 'l' | 'r' }) => (
       <li key={step.title} className="cs-step">
         <CheckBadge />
         <span>
-          <span className="cs-step-title">{step.title}</span>
-          <span className="cs-step-line">{step.line}</span>
+          <span className={`block ${cardTitle}`}>{step.title}</span>
+          <span className={`mt-1 block ${cardBody}`}>{step.line}</span>
         </span>
       </li>
     ))}
@@ -120,17 +124,24 @@ export const ClearwaterStandard = ({
   useStepReveal(stageRef);
 
   return (
-    <section aria-labelledby={titleId} className="cs-section">
+    <section aria-labelledby={titleId} className={`overflow-x-clip bg-surface-alt ${sectionPad}`}>
       <div className="cs-container page-container px-4">
         <div className="mx-auto max-w-[40rem] text-center">
-          {eyebrow && <p className="cs-eyebrow">{eyebrow}</p>}
-          <h2 id={titleId} className="cs-h2">
+          {eyebrow && (
+            <p
+              className={`inline-flex items-center gap-3 text-sc-blue ${eyebrowType} before:h-px before:w-6 before:bg-current before:opacity-50 after:h-px after:w-6 after:bg-current after:opacity-50`}
+            >
+              {eyebrow}
+            </p>
+          )}
+          <h2 id={titleId} className={`${eyebrow ? 'mt-3 ' : ''}${h2}`}>
             {title}
           </h2>
-          <p className="cs-lead">{lead}</p>
+          <p className={`${sub} mx-auto max-w-[34rem]`}>{lead}</p>
         </div>
 
-        <div ref={stageRef} className={`cs-stage${splitOnTablet ? ' cs-stage--split' : ''}`}>
+        {/* mt-8 lg:mt-12: the section's header gap. */}
+        <div ref={stageRef} className={`cs-stage mt-8 lg:mt-12${splitOnTablet ? ' cs-stage--split' : ''}`}>
           <div aria-hidden="true" className="cs-glow" />
           <StepList steps={steps.left} side="l" />
           {/* The centering wrapper stays inside .cs-phone: below 1000px that
@@ -146,7 +157,7 @@ export const ClearwaterStandard = ({
 
         <div className={`cs-footer${footerFromTablet ? ' cs-footer--from-tablet' : ''}`}>
           <QuoteButton />
-          <p className="cs-footnote">{footnote}</p>
+          <p className={finePrint}>{footnote}</p>
         </div>
       </div>
     </section>

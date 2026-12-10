@@ -6,6 +6,7 @@ import { sendContact } from '@/lib/contactSubmit';
 import { trackEvent, trackQuoteConversion } from '@/lib/analytics';
 import { useTurnstile } from '@/lib/turnstile';
 import { PHONE_DISPLAY, PHONE_HREF } from '@/lib/contact';
+import { eyebrowType, h2Dark, headerGap, panelRadius, sectionPad, subDark } from '@/lib/designTokens';
 
 /**
  * The on-page quote form for a /services/ page.
@@ -66,9 +67,9 @@ export type ServiceQuoteFormProps = {
    */
   layout?: 'form-right' | 'form-left' | 'centered';
   /**
-   * `sky` is the homepage brand on a dark section: sky-blue accents and
-   * headings at weight 600 (St. Pete Beach). Every accent's submit is the
-   * site's primary button.
+   * `sky` is the homepage brand on a dark section: sky-blue accents (St. Pete
+   * Beach). Every accent's headings are the site-wide standard h2 (designTokens)
+   * and every accent's submit is the site's primary button.
    */
   accent?: 'blue' | 'orange' | 'sky';
   /**
@@ -102,8 +103,6 @@ const ACCENT = {
     tick: 'text-brand-blue-light',
     chip: 'border-brand-blue/30 bg-brand-blue/10 text-brand-blue-light',
     link: 'text-brand-blue-light hover:text-white',
-    heading: 'section-heading',
-    successHeading: 'font-bold',
   },
   orange: {
     eyebrow: 'text-brand-orange',
@@ -111,8 +110,6 @@ const ACCENT = {
     tick: 'text-brand-orange',
     chip: 'border-brand-orange/30 bg-brand-orange/10 text-brand-orange-light',
     link: 'text-brand-orange hover:text-white',
-    heading: 'section-heading',
-    successHeading: 'font-bold',
   },
   sky: {
     eyebrow: 'text-sc-ice',
@@ -120,10 +117,6 @@ const ACCENT = {
     tick: 'text-sc-ice',
     chip: 'border-sc-ice/30 bg-sc-ice/10 text-sc-ice',
     link: 'text-sc-ice hover:text-white',
-    // Not .section-heading: its weight 700 is in the utilities layer and
-    // would beat a weight utility on the same element.
-    heading: 'text-3xl md:text-[2.5rem] font-display font-semibold tracking-[-0.02em]',
-    successHeading: 'font-semibold tracking-[-0.02em]',
   },
 } as const;
 
@@ -224,16 +217,14 @@ export const ServiceQuoteForm = ({
 
   if (submitted) {
     return (
-      <section id={id} className="relative py-16 md:py-24 scroll-mt-24">
+      <section id={id} className={`relative ${sectionPad} scroll-mt-24`}>
         <Container className="max-w-3xl">
-          <div className="glass-panel p-8 md:p-12 text-center rounded-[2.5rem]">
+          <div className={`glass-panel p-8 md:p-12 text-center ${panelRadius}`}>
             <div className="w-20 h-20 bg-green-500/20 rounded-full flex items-center justify-center mx-auto mb-6 border border-green-500/30">
               <CheckCircle className="w-10 h-10 text-green-500" />
             </div>
-            <h2 className={`text-2xl md:text-3xl font-display text-white mb-4 ${a.successHeading}`}>
-              {successTitle}
-            </h2>
-            <p className="text-gray-300 text-base md:text-lg">{successBody}</p>
+            <h2 className={h2Dark}>{successTitle}</h2>
+            <p className={subDark}>{successBody}</p>
             <button
               type="button"
               onClick={() => setSubmitted(false)}
@@ -403,13 +394,9 @@ export const ServiceQuoteForm = ({
 
   const copyBlock = (
     <div>
-      <span
-        className={`block mb-3 text-xs font-bold uppercase tracking-[0.2em] ${a.eyebrow}`}
-      >
-        {eyebrow}
-      </span>
-      <h2 className={`${a.heading} text-white leading-tight mb-5`}>{heading}</h2>
-      <div className="section-subtext mb-6">{intro}</div>
+      <span className={`block mb-3 ${eyebrowType} ${a.eyebrow}`}>{eyebrow}</span>
+      <h2 className={h2Dark}>{heading}</h2>
+      <div className={`${subDark} mb-6`}>{intro}</div>
 
       {points && points.length > 0 && (
         <ul
@@ -435,7 +422,7 @@ export const ServiceQuoteForm = ({
   );
 
   const card = (
-    <div id={cardId} className={`glass-panel p-6 sm:p-8 lg:p-10 rounded-3xl relative ${cardId ? 'scroll-mt-24' : ''}`}>
+    <div id={cardId} className={`glass-panel p-6 sm:p-8 lg:p-10 ${panelRadius} relative ${cardId ? 'scroll-mt-24' : ''}`}>
       <div
         className={`absolute -top-10 -right-10 w-40 h-40 rounded-full blur-3xl pointer-events-none ${a.glow}`}
       />
@@ -517,15 +504,15 @@ export const ServiceQuoteForm = ({
   );
 
   return (
-    <section id={id} className="relative py-16 md:py-24 lg:py-28 scroll-mt-24">
+    <section id={id} className={`relative ${sectionPad} scroll-mt-24`}>
       <Container>
         {isCentered ? (
           <>
-            <div className="max-w-2xl mx-auto text-center mb-10 md:mb-12">{copyBlock}</div>
-            <div className="max-w-3xl mx-auto">{card}</div>
+            <div className="max-w-2xl mx-auto text-center">{copyBlock}</div>
+            <div className={`${headerGap} max-w-3xl mx-auto`}>{card}</div>
           </>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 items-center">
             <div className={layout === 'form-left' ? 'lg:order-2' : ''}>{copyBlock}</div>
             <div className={layout === 'form-left' ? 'lg:order-1' : ''}>{card}</div>
           </div>

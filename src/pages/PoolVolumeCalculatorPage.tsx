@@ -24,6 +24,15 @@ import { Footer } from '@/components/Footer';
 import { PHONE_DISPLAY, PHONE_HREF } from '@/lib/contact';
 import { usePageMeta } from '@/lib/usePageMeta';
 import { breadcrumbSchema } from '@/lib/breadcrumbSchema';
+import {
+  cardBodyType,
+  cardTitleType,
+  eyebrowType,
+  h2Dark,
+  headerGap,
+  sectionPadBottom,
+  subType,
+} from '@/lib/designTokens';
 
 // ── constants ─────────────────────────────────────────────────────
 const GAL_PER_CUFT = 7.48052;
@@ -1097,9 +1106,14 @@ const PoolVolumeCalculatorInner = () => {
           </ul>
         </section>
 
-        {/* Calculator */}
-        <section className="page-container max-w-4xl mx-auto px-4 sm:px-6 pb-10">
-          <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-5 sm:p-8">
+        {/* Calculator. When the formula panel shows, it continues this
+            section (a 40px step), and the section padding moves under it. */}
+        <section
+          className={`page-container max-w-4xl mx-auto px-4 sm:px-6 ${
+            gallons > 0 && shape !== 'freeform' && calcMode !== 'spa' ? 'pb-10' : sectionPadBottom
+          }`}
+        >
+          <div className="rounded-[16px] border border-white/10 bg-white/[0.03] p-5 sm:p-8">
 
             {/* What are you calculating? — top-level mode picker. */}
             <div className="grid grid-cols-3 gap-2 mb-6 rounded-xl border border-white/10 bg-white/[0.03] p-1">
@@ -1687,11 +1701,11 @@ const PoolVolumeCalculatorInner = () => {
 
         {/* Formula transparency panel (pool-specific) */}
         {gallons > 0 && shape !== 'freeform' && calcMode !== 'spa' && (
-          <section className="page-container max-w-4xl mx-auto px-4 sm:px-6 pb-10">
-            <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-5 sm:p-6">
-              <p className="text-xs uppercase tracking-[0.15em] text-gray-500 mb-2">How we got that</p>
+          <section className={`page-container max-w-4xl mx-auto px-4 sm:px-6 ${sectionPadBottom}`}>
+            <div className="rounded-[12px] border border-white/10 bg-white/[0.02] p-5 sm:p-6">
+              <p className={`${eyebrowType} text-gray-500 mb-2`}>How we got that</p>
               <p className="font-mono text-sm text-gray-300 break-words">{formula}</p>
-              <p className="text-xs text-gray-500 mt-2">7.48 = U.S. gallons in 1 cubic foot of water.</p>
+              <p className="text-[13.5px] leading-[1.5] text-gray-500 mt-2">7.48 = U.S. gallons in 1 cubic foot of water.</p>
             </div>
           </section>
         )}
@@ -1699,17 +1713,17 @@ const PoolVolumeCalculatorInner = () => {
         {/* Measurement tips (pool-specific) — 2×2 icon-card grid matching the
             chemical-care section pattern on the How It Works page. */}
         {calcMode !== 'spa' && (
-        <section className="page-container max-w-4xl mx-auto px-4 sm:px-6 pb-10">
-          <div className="mb-6">
-            <h2 className="font-display font-bold text-white text-xl sm:text-2xl mb-2">
+        <section className={`page-container max-w-4xl mx-auto px-4 sm:px-6 ${sectionPadBottom}`}>
+          <div>
+            <h2 className={h2Dark}>
               How to measure your pool accurately
             </h2>
-            <p className="text-gray-400 text-sm">
+            <p className={`${subType} text-gray-400`}>
               Four quick tips for getting the right numbers into the fields above.
             </p>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className={`${headerGap} grid gap-4 sm:grid-cols-2`}>
             {[
               {
                 icon: Ruler,
@@ -1734,15 +1748,15 @@ const PoolVolumeCalculatorInner = () => {
             ].map((card) => (
               <div
                 key={card.title}
-                className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 sm:p-6 hover:bg-white/[0.05] transition-colors"
+                className="rounded-[12px] border border-white/10 bg-white/[0.03] p-5 sm:p-6 hover:bg-white/[0.05] transition-colors"
               >
                 <span className="w-10 h-10 rounded-xl bg-brand-orange/15 flex items-center justify-center mb-4">
                   <card.icon className="w-[18px] h-[18px] text-brand-orange" />
                 </span>
-                <h3 className="text-white font-display font-bold text-base mb-1.5 leading-snug">
+                <h3 className={`${cardTitleType} text-white mb-1.5`}>
                   {card.title}
                 </h3>
-                <p className="text-gray-400 text-[14px] leading-relaxed">{card.text}</p>
+                <p className={`${cardBodyType} text-gray-400`}>{card.text}</p>
               </div>
             ))}
           </div>
@@ -1751,14 +1765,14 @@ const PoolVolumeCalculatorInner = () => {
 
         {/* Reference chart (pool-specific) */}
         {calcMode !== 'spa' && (
-        <section className="page-container max-w-4xl mx-auto px-4 sm:px-6 pb-12">
-          <h2 className="font-display font-bold text-white text-xl sm:text-2xl mb-2">
+        <section className={`page-container max-w-4xl mx-auto px-4 sm:px-6 ${sectionPadBottom}`}>
+          <h2 className={h2Dark}>
             Common pool sizes
           </h2>
-          <p className="text-gray-400 text-sm mb-5">
+          <p className={`${subType} text-gray-400`}>
             Approximate gallons for standard residential pool dimensions.
           </p>
-          <div className="overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
+          <div className={`${headerGap} overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0`}>
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-white/10">
@@ -1788,14 +1802,14 @@ const PoolVolumeCalculatorInner = () => {
         {/* Common questions — high-intent search queries. The data is the
             same array that backs the FAQPage JSON-LD in <head>, so the on-page
             content matches the structured data Google reads. */}
-        <section className="page-container max-w-3xl mx-auto px-4 sm:px-6 pb-16">
-          <h2 className="font-display font-bold text-white text-xl sm:text-2xl mb-2">
+        <section className={`page-container max-w-3xl mx-auto px-4 sm:px-6 ${sectionPadBottom}`}>
+          <h2 className={h2Dark}>
             Common questions
           </h2>
-          <p className="text-gray-400 text-sm mb-5">
+          <p className={`${subType} text-gray-400`}>
             Quick answers to the questions homeowners ask about pool volume.
           </p>
-          <div className="rounded-2xl border border-white/10 bg-white/[0.02] divide-y divide-white/[0.08]">
+          <div className={`${headerGap} rounded-[16px] border border-white/10 bg-white/[0.02] divide-y divide-white/[0.08]`}>
             {COMMON_QUESTIONS.map((item) => (
               <details key={item.q} className="group">
                 <summary className="list-none cursor-pointer flex items-start justify-between gap-4 px-5 sm:px-6 py-4 text-left">
@@ -1815,23 +1829,23 @@ const PoolVolumeCalculatorInner = () => {
         </section>
 
         {/* Lead-gen CTA */}
-        <section className="page-container max-w-4xl mx-auto px-4 sm:px-6 pb-24">
+        <section className={`page-container max-w-4xl mx-auto px-4 sm:px-6 ${sectionPadBottom}`}>
           <m.div
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="relative overflow-hidden rounded-3xl p-7 sm:p-9 text-center border border-white/10 bg-gradient-to-br from-brand-blue/15 via-white/[0.03] to-brand-orange/10"
+            className="relative overflow-hidden rounded-[16px] p-7 sm:p-9 text-center border border-white/10 bg-gradient-to-br from-brand-blue/15 via-white/[0.03] to-brand-orange/10"
           >
             <div className="absolute -top-20 -right-20 w-56 h-56 rounded-full bg-brand-orange/10 blur-3xl pointer-events-none" />
             <div className="relative">
-              <h2 className="font-display font-bold text-white text-2xl sm:text-3xl mb-3">
+              <h2 className={h2Dark}>
                 Rather not do the math every week?
               </h2>
-              <p className="text-gray-400 mb-7 max-w-md mx-auto">
+              <p className={`${subType} text-gray-400 max-w-md mx-auto`}>
                 We handle the volume, the dosing, and the balancing for you — every week, one flat
                 rate, across St. Petersburg and the Tampa Bay area.
               </p>
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+              <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
                 <a href="#quote" onClick={handleQuoteClick} className="btn-primary btn-primary-lg w-full sm:w-auto">
                   <MessageSquare className="w-[18px] h-[18px]" />
                   Get a Free Quote

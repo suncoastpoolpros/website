@@ -9,6 +9,7 @@ import {
   Tick,
   body,
   card,
+  contentGap,
   h2,
   h3,
   inlineLink,
@@ -24,6 +25,7 @@ import { PHONE_DISPLAY, PHONE_HREF, SMS_HREF } from '@/lib/contact';
 import { belleairBeachFaqs } from '@/pages/belleairBeachFaqs';
 import { usePageMeta, FONTS } from '@/lib/usePageMeta';
 import { breadcrumbSchema } from '@/lib/breadcrumbSchema';
+import { cardBody, cardBodyType, cardTitleType, h2Dark, panelRadius, subDark } from '@/lib/designTokens';
 
 /*
  * The Belleair Beach location page, on the homepage's light design system
@@ -225,14 +227,14 @@ const cardPad = 'px-5 py-[18px] md:px-[26px] md:pb-6 md:pt-[26px]';
 const Care = () => (
   <section aria-labelledby="care-title" className={`bg-white ${sectionY}`}>
     <Container>
-      <h2 id="care-title" className={`${h2} text-sc-navy`}>
+      <h2 id="care-title" className={`${h2} text-ink`}>
         Pool care shaped by where Belleair Beach sits.
       </h2>
       <p className={lead}>
         Gulf on one side, Intracoastal on the other. Salt, sun and wind work on a pool here every day of the year, so
         the service is built around them.
       </p>
-      <ul className="mt-8 grid gap-2.5 md:mt-10 md:grid-cols-2 md:gap-4 lg:gap-5">
+      <ul className={`${contentGap} grid gap-2.5 md:grid-cols-2 md:gap-4 lg:gap-5`}>
         {CARE.map((c) => (
           <li key={c.title} className={`${card} ${cardPad}`}>
             <h3 className={h3}>{c.title}</h3>
@@ -258,7 +260,7 @@ const REPORT_POINTS = [
 
 const Report = () => (
   <section aria-labelledby="report-title" className={`bg-[#0a0d13] ${sectionY}`}>
-    <Container className="grid items-center gap-10 md:grid-cols-2 md:gap-9 lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)] lg:gap-20">
+    <Container className="grid items-center gap-8 md:grid-cols-2 md:gap-9 lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)] lg:gap-20">
       <div className="min-w-0">
         <h2 id="report-title" className={`${h2} text-white`}>
           See every visit, wherever you are.
@@ -267,11 +269,11 @@ const Report = () => (
           A written report follows each service, usually within minutes. It is the simplest way to know the pool is
           looked after when you are not standing beside it.
         </p>
-        <ul className="mt-8">
+        <ul className={contentGap}>
           {REPORT_POINTS.map((p) => (
             <li key={p.title} className="border-t border-white/10 py-4 last:pb-0">
-              <h3 className="text-[16.5px] font-semibold tracking-[-0.01em] text-white">{p.title}</h3>
-              <p className="mt-1 text-[15.5px] leading-[1.6] text-white/[0.72]">{p.body}</p>
+              <h3 className={`${cardTitleType} text-white`}>{p.title}</h3>
+              <p className={`mt-1 ${cardBodyType} text-white/[0.72]`}>{p.body}</p>
             </li>
           ))}
         </ul>
@@ -300,10 +302,10 @@ const CHECKLIST = [
 // Upright tablets: the items in two columns inside the card (the hairline
 // above each row, except the first row of each column).
 const Checklist = () => (
-  <section aria-labelledby="checklist-title" className={`bg-[#f7f9fc] ${sectionY}`}>
-    <Container className="grid gap-8 md:gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
+  <section aria-labelledby="checklist-title" className={`bg-surface-alt ${sectionY}`}>
+    <Container className="grid gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
       <div>
-        <h2 id="checklist-title" className={`${h2} text-sc-navy`}>
+        <h2 id="checklist-title" className={`${h2} text-ink`}>
           Eight things done at your pool every week.
         </h2>
         <p className={lead}>The routine does not vary with the season or with who is home.</p>
@@ -348,11 +350,11 @@ const STEPS = [
 const GettingStarted = () => (
   <section aria-labelledby="start-title" className={`bg-white ${sectionY}`}>
     <Container>
-      <h2 id="start-title" className={`${h2} text-sc-navy`}>
+      <h2 id="start-title" className={`${h2} text-ink`}>
         Starting service takes one short conversation.
       </h2>
       <p className={lead}>Nothing to sign up front, and you do not have to be at the house.</p>
-      <ol className="mt-8 grid gap-2.5 md:mt-10 md:grid-cols-3 md:gap-4 lg:gap-5">
+      <ol className={`${contentGap} grid gap-2.5 md:grid-cols-3 md:gap-4 lg:gap-5`}>
         {STEPS.map((s, i) => (
           <li key={s.title} className={`${card} ${cardPad} grid grid-cols-[40px_minmax(0,1fr)] gap-x-4 md:block`}>
             <span
@@ -396,13 +398,13 @@ const COMMITMENTS = [
 ];
 
 const Commitments = () => (
-  <section aria-labelledby="commit-title" className={`bg-[#f7f9fc] ${sectionY}`}>
+  <section aria-labelledby="commit-title" className={`bg-surface-alt ${sectionY}`}>
     <Container>
-      <h2 id="commit-title" className={`${h2} text-sc-navy`}>
+      <h2 id="commit-title" className={`${h2} text-ink`}>
         What we commit to before you pay anything.
       </h2>
       <p className={lead}>Each of these is set out in the Service Agreement.</p>
-      <ul className="mt-8 grid gap-2.5 md:mt-10 md:grid-cols-3 md:gap-4 lg:gap-5">
+      <ul className={`${contentGap} grid gap-2.5 md:grid-cols-3 md:gap-4 lg:gap-5`}>
         {COMMITMENTS.map((c) => (
           <li key={c.title} className={`${card} ${cardPad}`}>
             <h3 className={h3}>{c.title}</h3>
@@ -417,10 +419,10 @@ const Commitments = () => (
 // ── 7. FAQ ──────────────────────────────────────────────────────────────────
 
 const Faq = () => (
-  <section data-cta="FAQ" aria-labelledby="faq-title" className={`bg-[#f5f9fd] ${sectionY}`}>
-    <Container className="grid gap-8 md:gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
+  <section data-cta="FAQ" aria-labelledby="faq-title" className={`bg-white ${sectionY}`}>
+    <Container className="grid gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
       <div>
-        <h2 id="faq-title" className={`${h2} text-sc-navy`}>
+        <h2 id="faq-title" className={`${h2} text-ink`}>
           Questions from Belleair Beach owners.
         </h2>
         <p className={lead}>
@@ -457,21 +459,18 @@ const QuoteSection = () => (
     <Container className="grid items-center gap-8 md:grid-cols-2 md:gap-9 lg:grid-cols-[minmax(0,1fr)_minmax(0,460px)] lg:gap-20">
       <div className="min-w-0">
         <div className="max-md:sr-only">
-          <h2
-            id="quote-title"
-            className="text-balance text-[30px] font-semibold leading-[1.15] tracking-[-0.02em] text-white"
-          >
+          <h2 id="quote-title" className={h2Dark}>
             Get your flat weekly rate for Belleair Beach.
           </h2>
           <p className="mt-3 text-[14px] text-white/[0.72]">
             <GoogleRating strongClass="font-semibold text-white" />
           </p>
-          <p className="mt-4 text-pretty text-[16px] leading-[1.6] text-white/[0.72] md:text-[17px]">
+          <p className={subDark}>
             Leave your name and number and we&rsquo;ll come back the same day with one flat monthly price, whether
             you&rsquo;re here all year or checking the photo reports from somewhere else.
           </p>
         </div>
-        <ul className="space-y-3 md:mt-7">
+        <ul className="space-y-3 md:mt-8 lg:mt-12">
           {QUOTE_POINTS.map((p) => (
             <li key={p} className="flex items-start gap-3 text-[15.5px] leading-[1.55] text-white/[0.85]">
               <Tick className="mt-0.5" />
@@ -489,11 +488,11 @@ const QuoteSection = () => (
       </div>
 
       {/* TODO(owner): "Your first two weeks are on us" (see the header note). */}
-      <div className="w-full rounded-[12px] bg-white p-6 shadow-[0_0_0_1px_rgba(16,24,40,0.05),0_24px_60px_-20px_rgba(0,0,0,0.55)] max-md:order-first sm:p-8 lg:max-w-[460px] lg:justify-self-end">
-        <p className="text-balance text-[21px] font-semibold leading-[1.25] tracking-[-0.02em] text-sc-navy">
+      <div className={`w-full ${panelRadius} bg-white p-6 shadow-[0_0_0_1px_rgba(16,24,40,0.05),0_24px_60px_-20px_rgba(0,0,0,0.55)] max-md:order-first sm:p-8 lg:max-w-[460px] lg:justify-self-end`}>
+        <p className="text-balance text-[21px] font-semibold leading-[1.25] tracking-[-0.02em] text-ink">
           Your first two weeks are on us.
         </p>
-        <p className="mt-1.5 text-[15.5px] leading-[1.55] text-[rgba(36,58,85,0.78)]">
+        <p className={`mt-1.5 ${cardBody}`}>
           Tell us where to reach you and we&rsquo;ll reply the same day with your flat monthly rate.
         </p>
         <div className="mt-6">

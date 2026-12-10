@@ -25,6 +25,20 @@ import { StickyMobileCta } from '@/components/StickyMobileCta';
 import { PHONE_DISPLAY, PHONE_HREF } from '@/lib/contact';
 import { usePageMeta, FONTS, NAV_FONTS } from '@/lib/usePageMeta';
 import { breadcrumbSchema } from '@/lib/breadcrumbSchema';
+import {
+  cardBody,
+  cardBorder,
+  cardTitle,
+  cardTitleType,
+  cardBodyType,
+  eyebrowType,
+  h2 as h2Light,
+  h2Dark,
+  sectionPad,
+  sectionPadBottom,
+  sub,
+  subType,
+} from '@/lib/designTokens';
 
 const CANONICAL = '/pool-care/hurricane-pool-prep/';
 
@@ -200,17 +214,17 @@ const HurricanePoolPrepPageInner = () => {
         </section>
 
         {/* The one mistake, up front — it is what people came to ask */}
-        <section className="page-container max-w-3xl mx-auto px-4 sm:px-6 pb-14">
-          <div className="rounded-2xl border border-brand-orange/25 bg-brand-orange/[0.06] p-6 sm:p-7">
+        <section className={`page-container max-w-3xl mx-auto px-4 sm:px-6 ${sectionPadBottom}`}>
+          <div className="rounded-[12px] border border-brand-orange/25 bg-brand-orange/[0.06] p-6 sm:p-7">
             <div className="flex items-start gap-4">
               <span className="w-11 h-11 shrink-0 rounded-xl bg-brand-orange/15 border border-brand-orange/25 flex items-center justify-center">
                 <AlertTriangle className="w-5 h-5 text-brand-orange-light" />
               </span>
               <div>
-                <h2 className="font-display font-bold text-white text-lg mb-2">
+                <h2 className={`font-display ${cardTitleType} text-white mb-2`}>
                   Do not drain your pool.
                 </h2>
-                <p className="text-gray-300 text-[15px] leading-relaxed">
+                <p className={`${cardBodyType} text-gray-300`}>
                   It is the first instinct and the most expensive one. Your pool water is ballast
                   holding the shell in the ground, and the rain that comes with a hurricane raises
                   the water table underneath it. An empty pool in saturated Florida soil can crack
@@ -223,17 +237,17 @@ const HurricanePoolPrepPageInner = () => {
         </section>
 
         {/* ── THE LIGHT BAND — the checklist ────────────────────── */}
-        <section className="py-16 md:py-24 relative overflow-hidden bg-gradient-to-b from-[#e4e9f0] to-[#d6dde7]">
+        <section className={`${sectionPad} relative overflow-hidden bg-surface-alt`}>
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[70%] h-[50%] bg-brand-blue/[0.05] rounded-full blur-[140px] pointer-events-none" />
           <Container className="relative z-10">
-            <div className="text-center max-w-2xl mx-auto mb-10 md:mb-14">
-              <span className="text-brand-blue font-bold tracking-[0.2em] uppercase text-xs mb-3 block">
+            <div className="text-center max-w-2xl mx-auto mb-8 lg:mb-12">
+              <span className={`${eyebrowType} text-brand-blue mb-3 block`}>
                 The Checklist
               </span>
-              <h2 className="section-heading text-[#0a1628] leading-tight mb-4">
+              <h2 className={`font-display ${h2Light}`}>
                 Nine things to do before it hits.
               </h2>
-              <p className="text-base sm:text-lg text-slate-600 leading-relaxed">
+              <p className={sub}>
                 None of it takes long, and together they decide how bad the other side looks.
                 Most of what we haul out of pools in September was avoidable in about an hour.
               </p>
@@ -247,7 +261,7 @@ const HurricanePoolPrepPageInner = () => {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: (i % 3) * 0.08 }}
-                  className="rounded-2xl bg-white border border-brand-blue/15 shadow-[0_10px_30px_-18px_rgba(10,22,40,0.45)] p-6"
+                  className={`rounded-[12px] bg-white ${cardBorder} shadow-[0_10px_30px_-18px_rgba(10,22,40,0.45)] p-6`}
                 >
                   <div className="flex items-center gap-3 mb-4">
                     <span className="w-11 h-11 rounded-xl bg-brand-blue/10 border border-brand-blue/20 flex items-center justify-center shrink-0">
@@ -257,10 +271,10 @@ const HurricanePoolPrepPageInner = () => {
                       {String(i + 1).padStart(2, '0')}
                     </span>
                   </div>
-                  <h3 className="text-[#0a1628] font-display font-bold text-lg mb-2 leading-snug">
+                  <h3 className={`${cardTitle} mb-2`}>
                     {card.title}
                   </h3>
-                  <p className="text-slate-600 text-[15px] leading-relaxed">{card.body}</p>
+                  <p className={cardBody}>{card.body}</p>
                 </m.div>
               ))}
             </div>
@@ -268,16 +282,16 @@ const HurricanePoolPrepPageInner = () => {
         </section>
 
         {/* ── After it passes → the service page ────────────────── */}
-        <section className="py-16 md:py-24 relative overflow-hidden bg-[#07111c]">
+        <section className={`${sectionPad} relative overflow-hidden bg-[#07111c]`}>
           <Container>
             <div className="max-w-3xl mx-auto text-center">
-              <span className="text-brand-blue-light font-bold tracking-[0.2em] uppercase text-xs mb-3 block">
+              <span className={`${eyebrowType} text-brand-blue-light mb-3 block`}>
                 Afterwards
               </span>
-              <h2 className="section-heading text-white leading-tight mb-4">
+              <h2 className={`font-display ${h2Dark}`}>
                 Prep is the easy half. The cleanup is the other one.
               </h2>
-              <p className="section-subtext max-w-2xl mx-auto mb-8">
+              <p className={`${subType} text-gray-400 max-w-2xl mx-auto mb-8`}>
                 Even a well-prepped pool comes out of a hurricane full of debris, with its
                 chlorine diluted to nothing and runoff in the water. That is not a
                 skim-and-shock job — it is a health question before it is a clarity one, and
@@ -292,12 +306,12 @@ const HurricanePoolPrepPageInner = () => {
         </section>
 
         {/* ── FAQ ───────────────────────────────────────────────── */}
-        <section className="py-16 md:py-24 relative">
+        <section className={`${sectionPadBottom} relative`}>
           <Container>
             <div className="max-w-2xl mx-auto">
-              <div className="text-center mb-10 md:mb-12">
-                <h2 className="section-heading text-white mb-3">Hurricane prep questions.</h2>
-                <p className="text-gray-400">
+              <div className="text-center mb-8 lg:mb-12">
+                <h2 className={`font-display ${h2Dark}`}>Hurricane prep questions.</h2>
+                <p className={`${subType} text-gray-400`}>
                   The ones we field every June.{' '}
                   <SmartLink to="/faq/" className="text-brand-orange hover:text-brand-orange-dark font-semibold">
                     See all FAQs &rarr;
@@ -305,7 +319,7 @@ const HurricanePoolPrepPageInner = () => {
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-white/10 bg-white/[0.02] divide-y divide-white/[0.08]">
+              <div className="rounded-[16px] border border-white/10 bg-white/[0.02] divide-y divide-white/[0.08]">
                 {PREP_FAQ.map((faq) => {
                   const isOpen = openFaq === faq.question;
                   return (
@@ -342,14 +356,14 @@ const HurricanePoolPrepPageInner = () => {
           </Container>
         </section>
 
-        <section className="page-container max-w-5xl mx-auto px-4 sm:px-6 pb-24 pt-4">
-          <div className="relative overflow-hidden rounded-3xl p-8 sm:p-12 text-center border border-white/10 bg-gradient-to-br from-brand-blue/15 via-white/[0.03] to-brand-orange/10">
+        <section className={`page-container max-w-5xl mx-auto px-4 sm:px-6 ${sectionPadBottom}`}>
+          <div className="relative overflow-hidden rounded-[16px] p-8 sm:p-12 text-center border border-white/10 bg-gradient-to-br from-brand-blue/15 via-white/[0.03] to-brand-orange/10">
             <div className="absolute -top-24 -right-24 w-64 h-64 rounded-full bg-brand-blue/12 blur-3xl pointer-events-none" />
             <div className="relative">
-              <h2 className="font-display font-bold text-white text-2xl sm:text-3xl mb-3">
+              <h2 className={`font-display ${h2Dark}`}>
                 Or let us handle the whole season.
               </h2>
-              <p className="text-gray-400 mb-7 max-w-md mx-auto">
+              <p className={`${subType} text-gray-400 mb-8 max-w-md mx-auto`}>
                 Weekly customers get the shock-and-shutdown pass on the last visit before a
                 storm, and priority in the queue afterwards.
               </p>

@@ -27,6 +27,7 @@ import { Container } from '@/components/Container';
 import { PHONE_DISPLAY, PHONE_HREF } from '@/lib/contact';
 import { usePageMeta } from '@/lib/usePageMeta';
 import { breadcrumbSchema } from '@/lib/breadcrumbSchema';
+import { sectionPad, sectionPadBottom, h2, h2Dark, sub, subDark, headerGap, eyebrowType, cardTitle, cardTitleType, cardBody, cardBodyType } from '@/lib/designTokens';
 
 type Guide = {
   to: string;
@@ -262,7 +263,7 @@ const GuideCard: React.FC<{ g: Guide; i: number }> = ({ g, i }) => (
   >
     <Link
       to={g.to}
-      className="group relative flex flex-col h-full rounded-2xl border border-white/10 bg-white/[0.03] p-6 sm:p-7 overflow-hidden hover:bg-white/[0.05] hover:border-white/20 transition-colors"
+      className="group relative flex flex-col h-full rounded-[12px] border border-white/10 bg-white/[0.03] p-6 sm:p-7 overflow-hidden hover:bg-white/[0.05] hover:border-white/20 transition-colors"
     >
       {/* corner bloom on hover */}
       <div className="absolute -top-20 -right-20 w-44 h-44 rounded-full bg-brand-orange/10 blur-3xl opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
@@ -270,14 +271,14 @@ const GuideCard: React.FC<{ g: Guide; i: number }> = ({ g, i }) => (
         <span className="w-12 h-12 rounded-xl bg-brand-orange/15 flex items-center justify-center shrink-0">
           <g.icon className="w-6 h-6 text-brand-orange" />
         </span>
-        <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brand-blue-light">
+        <span className={`${eyebrowType} text-brand-blue-light`}>
           {g.tag}
         </span>
       </div>
-      <h3 className="relative text-white font-display font-bold text-xl sm:text-2xl mb-2.5">
+      <h3 className={`relative font-display ${cardTitleType} text-white mb-2.5`}>
         {g.title}
       </h3>
-      <p className="relative text-gray-400 text-[15px] leading-relaxed mb-5">{g.blurb}</p>
+      <p className={`relative ${cardBodyType} text-gray-400 mb-5`}>{g.blurb}</p>
       <ul className="relative space-y-2 mb-6">
         {g.points.map((p) => (
           <li key={p} className="flex items-start gap-2.5 text-[14px] text-gray-300">
@@ -373,9 +374,9 @@ const PoolCarePageInner = () => {
         </section>
 
         {/* Featured "Most read" spotlight — wide editorial card */}
-        <section className="page-container max-w-5xl mx-auto px-4 sm:px-6 pb-14">
+        <section className={`page-container max-w-5xl mx-auto px-4 sm:px-6 ${sectionPadBottom}`}>
           <div className="flex items-center gap-3 mb-5">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-brand-orange shrink-0">
+            <span className={`${eyebrowType} text-brand-orange shrink-0`}>
               Most read
             </span>
             <span className="h-px flex-1 bg-gradient-to-r from-white/10 to-transparent" />
@@ -387,7 +388,7 @@ const PoolCarePageInner = () => {
           >
             <Link
               to={featured.to}
-              className="group relative grid sm:grid-cols-[1.05fr_1.45fr] rounded-3xl border border-white/10 bg-white/[0.03] overflow-hidden hover:border-white/20 transition-colors"
+              className="group relative grid sm:grid-cols-[1.05fr_1.45fr] rounded-[16px] border border-white/10 bg-white/[0.03] overflow-hidden hover:border-white/20 transition-colors"
             >
               {/* visual panel */}
               <div className="relative min-h-[180px] p-8 flex flex-col justify-between bg-gradient-to-br from-brand-blue/25 via-brand-blue/10 to-brand-orange/15 overflow-hidden">
@@ -395,16 +396,16 @@ const PoolCarePageInner = () => {
                 <span className="relative w-14 h-14 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center">
                   <featured.icon className="w-7 h-7 text-white" />
                 </span>
-                <span className="relative text-[11px] font-semibold uppercase tracking-[0.16em] text-white/80 mt-6">
+                <span className={`relative ${eyebrowType} text-white/80 mt-6`}>
                   {featured.tag}
                 </span>
               </div>
               {/* content */}
               <div className="relative p-7 sm:p-8 flex flex-col">
-                <h2 className="text-white font-display font-bold text-2xl sm:text-3xl mb-3">
+                <h2 className={`font-display ${h2Dark} mb-3`}>
                   {featured.title}
                 </h2>
-                <p className="text-gray-400 text-[15px] leading-relaxed mb-5">{featured.blurb}</p>
+                <p className={`${cardBodyType} text-gray-400 mb-5`}>{featured.blurb}</p>
                 <ul className="space-y-2 mb-6">
                   {featured.points.map((p) => (
                     <li key={p} className="flex items-start gap-2.5 text-[14px] text-gray-300">
@@ -423,11 +424,11 @@ const PoolCarePageInner = () => {
         </section>
 
         {/* Browse all — guides grouped into a small library taxonomy */}
-        <section className="page-container max-w-5xl mx-auto px-4 sm:px-6 pb-8">
+        <section className={`page-container max-w-5xl mx-auto px-4 sm:px-6 ${sectionPadBottom}`}>
           {CATEGORY_GROUPS.map((group) => (
             <div key={group.label} className="mb-12 last:mb-0">
               <div className="flex items-center gap-3 mb-5">
-                <h2 className="font-display font-bold text-white text-xl sm:text-2xl shrink-0">
+                <h2 className={`font-display ${h2Dark}`}>
                   {group.label}
                 </h2>
                 <span className="h-px flex-1 bg-gradient-to-r from-white/10 to-transparent" />
@@ -441,31 +442,31 @@ const PoolCarePageInner = () => {
           ))}
 
           {/* "More guides" teaser */}
-          <div className="mt-10 flex flex-col items-center justify-center text-center rounded-2xl border border-dashed border-white/10 bg-white/[0.01] p-6 min-h-[120px]">
-            <p className="text-gray-400 font-semibold mb-1">More guides coming soon</p>
-            <p className="text-gray-600 text-sm">
+          <div className="mt-10 flex flex-col items-center justify-center text-center rounded-[12px] border border-dashed border-white/10 bg-white/[0.01] p-6 min-h-[120px]">
+            <p className={`${cardTitleType} text-gray-400 mb-1`}>More guides coming soon</p>
+            <p className={`${cardBodyType} text-gray-600`}>
               Phosphates, total alkalinity, stains and scale, and more.
             </p>
           </div>
         </section>
 
         {/* Why chemistry matters — on the guides' signature light band */}
-        <section className="py-16 sm:py-20 mt-8 bg-gradient-to-b from-[#e4e9f0] to-[#d6dde7] relative overflow-hidden">
+        <section className={`${sectionPad} bg-surface-alt relative overflow-hidden`}>
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[70%] h-[50%] bg-brand-blue/[0.05] rounded-full blur-[140px] pointer-events-none" />
           <Container className="relative z-10">
-            <div className="text-center mb-12 max-w-2xl mx-auto">
-              <span className="text-brand-blue font-bold tracking-[0.2em] uppercase text-xs mb-3 block">
+            <div className="text-center max-w-2xl mx-auto">
+              <span className={`${eyebrowType} text-brand-blue mb-3 block`}>
                 Why It Matters
               </span>
-              <h2 className="font-display font-bold text-[#0a1628] text-3xl sm:text-4xl leading-tight mb-3">
+              <h2 className={`font-display ${h2}`}>
                 Why the numbers matter
               </h2>
-              <p className="text-slate-600 leading-relaxed">
+              <p className={sub}>
                 Get the chemistry right and everything else gets easier — clearer water, fewer
                 problems, gear that lasts.
               </p>
             </div>
-            <div className="grid gap-5 sm:grid-cols-3 max-w-5xl mx-auto">
+            <div className={`${headerGap} grid gap-5 sm:grid-cols-3 max-w-5xl mx-auto`}>
               {WHY.map((w, i) => (
                 <m.div
                   key={w.title}
@@ -473,13 +474,13 @@ const PoolCarePageInner = () => {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.08 }}
-                  className="rounded-2xl bg-white border border-black/5 shadow-sm shadow-black/5 p-6"
+                  className="rounded-[12px] bg-white border border-card-line shadow-sm shadow-black/5 p-6"
                 >
                   <span className="w-11 h-11 rounded-xl bg-brand-blue/10 flex items-center justify-center mb-4">
                     <w.icon className="w-[22px] h-[22px] text-brand-blue" />
                   </span>
-                  <h3 className="text-[#0a1628] font-display font-bold text-lg mb-2">{w.title}</h3>
-                  <p className="text-slate-600 text-[15px] leading-relaxed">{w.text}</p>
+                  <h3 className={`font-display ${cardTitle} mb-2`}>{w.title}</h3>
+                  <p className={cardBody}>{w.text}</p>
                 </m.div>
               ))}
             </div>
@@ -487,17 +488,17 @@ const PoolCarePageInner = () => {
         </section>
 
         {/* Cross-link to the calculators (complementary to the chemistry guides) */}
-        <section className="page-container max-w-5xl mx-auto px-4 sm:px-6 pb-16 pt-16">
+        <section className={`page-container max-w-5xl mx-auto px-4 sm:px-6 ${sectionPad}`}>
           <Link
             to="/tools/"
-            className="group flex flex-col sm:flex-row sm:items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.03] p-6 hover:bg-white/[0.05] hover:border-white/20 transition-colors"
+            className="group flex flex-col sm:flex-row sm:items-center gap-4 rounded-[12px] border border-white/10 bg-white/[0.03] p-6 hover:bg-white/[0.05] hover:border-white/20 transition-colors"
           >
             <span className="w-12 h-12 rounded-xl bg-brand-orange/15 flex items-center justify-center shrink-0">
               <Calculator className="w-6 h-6 text-brand-orange" />
             </span>
             <div className="flex-1">
-              <h2 className="text-white font-display font-bold text-lg mb-1">Free pool calculators</h2>
-              <p className="text-gray-400 text-[15px] leading-relaxed">
+              <h2 className={`font-display ${cardTitleType} text-white mb-1`}>Free pool calculators</h2>
+              <p className={`${cardBodyType} text-gray-400`}>
                 Work out your pool volume and heating costs — the numbers you need before you dose a
                 single chemical.
               </p>
@@ -510,18 +511,18 @@ const PoolCarePageInner = () => {
         </section>
 
         {/* Lead-gen CTA */}
-        <section className="page-container max-w-5xl mx-auto px-4 sm:px-6 pb-24">
-          <div className="relative overflow-hidden rounded-3xl p-8 sm:p-12 text-center border border-white/10 bg-gradient-to-br from-brand-blue/15 via-white/[0.03] to-brand-orange/10">
+        <section className={`page-container max-w-5xl mx-auto px-4 sm:px-6 ${sectionPadBottom}`}>
+          <div className="relative overflow-hidden rounded-[16px] p-8 sm:p-12 text-center border border-white/10 bg-gradient-to-br from-brand-blue/15 via-white/[0.03] to-brand-orange/10">
             <div className="absolute -top-24 -right-24 w-64 h-64 rounded-full bg-brand-orange/10 blur-3xl pointer-events-none" />
             <div className="relative">
-              <h2 className="font-display font-bold text-white text-2xl sm:text-3xl mb-3">
+              <h2 className={`font-display ${h2Dark}`}>
                 Rather not think about chemistry?
               </h2>
-              <p className="text-gray-400 mb-7 max-w-md mx-auto">
+              <p className={`${subDark} max-w-md mx-auto`}>
                 We test, dose, and balance your water every week for one flat rate — across St.
                 Petersburg and the Tampa Bay area.
               </p>
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+              <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
                 <a href="#quote" onClick={handleQuoteClick} className="btn-primary btn-primary-lg w-full sm:w-auto">
                   <MessageSquare className="w-[18px] h-[18px]" />
                   Get a Free Quote

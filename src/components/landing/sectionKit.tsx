@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { ArrowRight, Phone } from 'lucide-react';
 import { PHONE_DISPLAY, PHONE_HREF } from '@/lib/contact';
 import { useLandingQuoteSheet } from '@/components/landing/LandingQuoteSheet';
+import { eyebrowType, h2Type, sectionPad, sub, subDark } from '@/lib/designTokens';
 
 /*
  * The homepage design system's section pieces, shared by the homepage's
@@ -30,7 +31,7 @@ export const Eyebrow = ({
   centered?: boolean;
 }) => (
   <p
-    className={`inline-flex items-center gap-2.5 text-[11.5px] font-semibold uppercase tracking-[0.16em] before:h-px before:w-[22px] before:bg-current before:opacity-60 ${
+    className={`inline-flex items-center gap-2.5 ${eyebrowType} before:h-px before:w-[22px] before:bg-current before:opacity-60 ${
       centered ? 'after:h-px after:w-[22px] after:bg-current after:opacity-60' : ''
     } ${ice ? 'text-sc-ice' : light ? 'text-sc-sky' : 'text-sc-blue'}`}
   >
@@ -38,11 +39,12 @@ export const Eyebrow = ({
   </p>
 );
 
-export const h2 = 'mt-3 text-balance text-[30px] font-[650] leading-[1.12] tracking-[-0.035em] sm:text-[40px]';
-export const lead = 'mt-4 text-pretty text-[17px] leading-[1.6] text-sc-navy/[0.78]';
-export const leadOnDark = 'mt-4 text-pretty text-[17px] leading-[1.6] text-white/75';
-// Section padding: 112px top and bottom on desktop.
-export const sectionY = 'py-20 sm:py-24 lg:py-28';
+// The site-wide standard (src/lib/designTokens.ts): the h2 sits 12px under
+// its Eyebrow; the lead 16px under the h2; 72 / 88 / 112px section padding.
+export const h2 = `mt-3 ${h2Type}`;
+export const lead = sub;
+export const leadOnDark = subDark;
+export const sectionY = sectionPad;
 
 const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2';
 const buttonBase = `group inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-[10px] px-[22px] text-base font-semibold transition ${focusRing}`;

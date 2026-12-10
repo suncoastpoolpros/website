@@ -1,6 +1,7 @@
 import React from 'react';
 import { AlertCircle, Check, Send } from 'lucide-react';
 import { useQuoteFormSubmit } from '@/components/ServiceQuoteForm';
+import { finePrint } from '@/lib/designTokens';
 
 /*
  * The location pages' two-field quote form (Belleair Beach, Gulfport): name
@@ -18,9 +19,9 @@ import { useQuoteFormSubmit } from '@/components/ServiceQuoteForm';
 // serialize it identically; CLAUDE.md #4).
 const OFFSCREEN: React.CSSProperties = { position: 'absolute', left: '-9999px', width: 1, height: 1 };
 
-const labelClass = 'mb-1.5 block text-[13px] font-semibold text-sc-navy/[0.78]';
+const labelClass = 'mb-1.5 block text-[13px] font-semibold text-ink/[0.78]';
 const fieldBase =
-  'block w-full rounded-[10px] border border-[rgba(36,58,85,0.22)] bg-white px-4 text-[16px] text-sc-navy transition placeholder:text-sc-navy/40 focus:border-[#1f7fdb] focus:outline-none focus:ring-[3px] focus:ring-[#1f7fdb]/20';
+  'block w-full rounded-[10px] border border-[rgba(36,58,85,0.22)] bg-white px-4 text-[16px] text-ink transition placeholder:text-ink/40 focus:border-brand focus:outline-none focus:ring-[3px] focus:ring-brand/20';
 
 export const ShortQuoteForm = ({
   idPrefix,
@@ -120,7 +121,7 @@ export const ShortQuoteForm = ({
         )}
       </button>
 
-      {footnote && <p className="mt-4 text-center text-[13px] leading-[1.5] text-sc-navy/[0.72]">{footnote}</p>}
+      {footnote && <p className={`mt-4 text-center ${finePrint}`}>{footnote}</p>}
       <p className="mt-2 text-center text-[11.5px] leading-[1.5] text-sc-navy/[0.72]">
         By submitting, you agree to get texts about your request from Suncoast Pool Pros. Msg &amp; data rates may
         apply. Reply STOP to opt out.

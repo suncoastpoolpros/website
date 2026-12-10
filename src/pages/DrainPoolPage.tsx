@@ -28,6 +28,20 @@ import { Container } from '@/components/Container';
 import { PHONE_DISPLAY, PHONE_HREF } from '@/lib/contact';
 import { usePageMeta } from '@/lib/usePageMeta';
 import { breadcrumbSchema } from '@/lib/breadcrumbSchema';
+import {
+  cardBody,
+  cardBodyType,
+  cardBorder,
+  cardTitle,
+  cardTitleType,
+  eyebrowType,
+  h2 as h2Light,
+  h2Dark,
+  sectionPad,
+  sectionPadBottom,
+  sub,
+  subType,
+} from '@/lib/designTokens';
 
 // Why you'd lower a pool — light-band explainer cards. Framed around partial
 // draining (the safe, common case), never a full drain.
@@ -175,7 +189,7 @@ const faqSchema = {
 // Pump OFF, both skimmer valves CLOSED (amber, handle across the pipe), main
 // drain OPEN (blue, handle inline) so the siphon draws only off the bottom.
 const ValveDiagram = () => (
-  <figure className="h-full flex flex-col justify-center rounded-2xl border border-white/10 bg-[#0b1b2e] p-5 sm:p-7">
+  <figure className="h-full flex flex-col justify-center rounded-[12px] border border-white/10 bg-[#0b1b2e] p-5 sm:p-7">
     <svg viewBox="0 0 620 300" className="w-full h-auto" role="img"
       aria-label="Equipment pad suction valves: pump off, both skimmer valves closed, main drain valve open.">
       {/* pump box */}
@@ -236,7 +250,7 @@ const ValveDiagram = () => (
 
 // ── Diagram 2: garden-hose gravity siphon ─────────────────────────────────
 const SiphonDiagram = () => (
-  <figure className="h-full flex flex-col justify-center rounded-2xl border border-white/10 bg-[#0b1b2e] p-5 sm:p-7">
+  <figure className="h-full flex flex-col justify-center rounded-[12px] border border-white/10 bg-[#0b1b2e] p-5 sm:p-7">
     <svg viewBox="0 0 620 300" className="w-full h-auto" role="img"
       aria-label="Garden hose siphon: intake at the deep end, hose over the edge, discharge end sitting lower than the pool's water level.">
       {/* pool shell (cross-section, deep end on the right) */}
@@ -339,9 +353,9 @@ const DrainPoolPageInner = () => {
         </section>
 
         {/* ── Safety first — partial drain, not a full one ─────────────── */}
-        <section className="pb-10">
+        <section className={sectionPadBottom}>
           <Container>
-            <div className="max-w-4xl mx-auto rounded-3xl border border-amber-400/30 bg-gradient-to-br from-amber-500/[0.12] via-amber-500/[0.04] to-transparent p-7 sm:p-9 relative overflow-hidden">
+            <div className="max-w-4xl mx-auto rounded-[16px] border border-amber-400/30 bg-gradient-to-br from-amber-500/[0.12] via-amber-500/[0.04] to-transparent p-7 sm:p-9 relative overflow-hidden">
               <div className="absolute -top-16 -right-12 w-56 h-56 rounded-full bg-amber-500/10 blur-3xl pointer-events-none" />
               <div className="relative">
                 <div className="flex items-start gap-3.5 mb-4">
@@ -349,15 +363,15 @@ const DrainPoolPageInner = () => {
                     <AlertTriangle className="w-5 h-5 text-amber-400" />
                   </span>
                   <div>
-                    <span className="text-amber-400 font-bold tracking-[0.2em] uppercase text-xs block mb-1">
+                    <span className={`${eyebrowType} text-amber-400 block mb-1`}>
                       Read This First
                     </span>
-                    <h2 className="font-display font-bold text-white text-2xl sm:text-3xl leading-tight">
+                    <h2 className={`font-display ${h2Dark}`}>
                       Lower the water &mdash; don&rsquo;t fully drain it
                     </h2>
                   </div>
                 </div>
-                <p className="text-gray-300 leading-relaxed max-w-2xl">
+                <p className="text-[16px] sm:text-[17px] leading-[1.55] text-gray-300 max-w-2xl">
                   This guide is for <span className="text-white font-semibold">lowering the level or a partial drain</span> &mdash;
                   the everyday reasons below. A <span className="text-white font-semibold">completely empty</span> in-ground
                   pool can float out of the ground or crack from groundwater pressure, and a vinyl liner can shrink and
@@ -370,17 +384,17 @@ const DrainPoolPageInner = () => {
         </section>
 
         {/* ── Why you'd lower the water — light band ────────────────────── */}
-        <section className="py-16 sm:py-20 bg-gradient-to-b from-[#e4e9f0] to-[#d6dde7] relative overflow-hidden">
+        <section className={`${sectionPad} bg-surface-alt relative overflow-hidden`}>
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[70%] h-[50%] bg-brand-blue/[0.05] rounded-full blur-[140px] pointer-events-none" />
           <Container className="relative z-10">
-            <div className="text-center mb-12 max-w-2xl mx-auto">
-              <span className="text-brand-blue font-bold tracking-[0.2em] uppercase text-xs mb-3 block">
+            <div className="text-center mb-8 lg:mb-12 max-w-2xl mx-auto">
+              <span className={`${eyebrowType} text-brand-blue mb-3 block`}>
                 When You&rsquo;d Do It
               </span>
-              <h2 className="font-display font-bold text-[#0a1628] text-3xl sm:text-4xl leading-tight mb-3">
+              <h2 className={`font-display ${h2Light}`}>
                 Why lower the water at all?
               </h2>
-              <p className="text-slate-600 leading-relaxed">
+              <p className={sub}>
                 A few inches off the top, or a partial drain &mdash; these are the common reasons a Florida pool owner
                 reaches for a hose.
               </p>
@@ -394,13 +408,13 @@ const DrainPoolPageInner = () => {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.08 }}
-                  className="rounded-2xl bg-white border border-black/5 shadow-sm shadow-black/5 p-6"
+                  className={`rounded-[12px] bg-white ${cardBorder} shadow-sm shadow-black/5 p-6`}
                 >
                   <span className="w-11 h-11 rounded-xl bg-brand-blue/10 flex items-center justify-center mb-4">
                     <card.icon className="w-5 h-5 text-brand-blue" />
                   </span>
-                  <h3 className="text-[#0a1628] font-display font-bold text-lg mb-2">{card.title}</h3>
-                  <p className="text-slate-600 text-[15px] leading-relaxed">{card.text}</p>
+                  <h3 className={`${cardTitle} mb-2`}>{card.title}</h3>
+                  <p className={cardBody}>{card.text}</p>
                 </m.div>
               ))}
             </div>
@@ -408,22 +422,22 @@ const DrainPoolPageInner = () => {
         </section>
 
         {/* ── How a siphon works — diagram + explainer ──────────────────── */}
-        <section className="py-16 sm:py-20">
+        <section className={sectionPad}>
           <Container>
             <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-stretch max-w-5xl mx-auto">
               <div className="flex flex-col justify-center">
-                <span className="text-brand-orange font-bold tracking-[0.2em] uppercase text-xs mb-3 block">
+                <span className={`${eyebrowType} text-brand-orange mb-3 block`}>
                   The Idea
                 </span>
-                <h2 className="font-display font-bold text-white text-3xl sm:text-4xl leading-tight mb-4">
+                <h2 className={`font-display ${h2Dark}`}>
                   A garden hose siphon is just gravity
                 </h2>
-                <p className="text-gray-400 leading-relaxed mb-4">
+                <p className={`${subType} text-gray-400`}>
                   Fill a hose completely with water, keep one end submerged in the pool, and run the other end to a spot{' '}
                   <span className="text-white">lower than the water surface</span>. Gravity pulls that lower column down
                   and drags the whole pool along behind it &mdash; no pump, no power.
                 </p>
-                <p className="text-gray-400 leading-relaxed">
+                <p className={`${subType} text-gray-400`}>
                   The only catch: the open end has to sit below the water line, and the bigger that drop, the faster it
                   flows. If your yard is dead flat with nowhere lower to send it, you&rsquo;ll need a submersible pump
                   instead.
@@ -435,23 +449,23 @@ const DrainPoolPageInner = () => {
         </section>
 
         {/* ── The valve setup — diagram + explainer (the core ask) ──────── */}
-        <section className="py-16 sm:py-20">
+        <section className={sectionPadBottom}>
           <Container>
             <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-stretch max-w-5xl mx-auto">
               <div className="lg:order-2 flex flex-col justify-center">
-                <span className="text-brand-orange font-bold tracking-[0.2em] uppercase text-xs mb-3 block">
+                <span className={`${eyebrowType} text-brand-orange mb-3 block`}>
                   At The Equipment Pad
                 </span>
-                <h2 className="font-display font-bold text-white text-3xl sm:text-4xl leading-tight mb-4">
+                <h2 className={`font-display ${h2Dark}`}>
                   Pump off, skimmers closed, main drain open
                 </h2>
-                <p className="text-gray-400 leading-relaxed mb-4">
+                <p className={`${subType} text-gray-400`}>
                   Pools pull water from two places: the <span className="text-white">skimmers</span> at the waterline and
                   the <span className="text-white">main drain</span> on the deep-end floor. To take the level{' '}
                   <span className="text-white">below the skimmer</span>, you have to draw from the bottom &mdash; so close
                   the skimmer valves and open the main drain all the way.
                 </p>
-                <p className="text-gray-400 leading-relaxed">
+                <p className={`${subType} text-gray-400`}>
                   That keeps the water dropping past the skimmer (which would otherwise suck air and break the siphon)
                   and stops the pump from running dry. Always{' '}
                   <span className="text-white">shut the pump off before you move any valve</span> &mdash; running it
@@ -466,16 +480,16 @@ const DrainPoolPageInner = () => {
         </section>
 
         {/* ── Step-by-step (centerpiece) ────────────────────────────────── */}
-        <section className="py-16 sm:py-20 bg-white/[0.015] border-y border-white/5">
+        <section className={sectionPadBottom}>
           <Container>
-            <div className="text-center mb-12 max-w-2xl mx-auto">
-              <span className="text-brand-orange font-bold tracking-[0.2em] uppercase text-xs mb-3 block">
+            <div className="text-center mb-8 lg:mb-12 max-w-2xl mx-auto">
+              <span className={`${eyebrowType} text-brand-orange mb-3 block`}>
                 Step By Step
               </span>
-              <h2 className="font-display font-bold text-white text-3xl sm:text-4xl leading-tight mb-3">
+              <h2 className={`font-display ${h2Dark}`}>
                 Draining your pool with a hose
               </h2>
-              <p className="text-gray-400 leading-relaxed">
+              <p className={`${subType} text-gray-400`}>
                 Seven steps, start to finish &mdash; from shutting the pump down to balancing the fresh water on the way
                 back up.
               </p>
@@ -489,7 +503,7 @@ const DrainPoolPageInner = () => {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: Math.min(i * 0.05, 0.2) }}
-                  className="flex gap-4 sm:gap-5 rounded-2xl border border-white/10 bg-white/[0.03] p-5 sm:p-6"
+                  className="flex gap-4 sm:gap-5 rounded-[12px] border border-white/10 bg-white/[0.03] p-5 sm:p-6"
                 >
                   <div className="flex flex-col items-center shrink-0">
                     <span className="inline-flex w-10 h-10 rounded-full bg-brand-orange text-white font-display font-bold items-center justify-center">
@@ -499,9 +513,9 @@ const DrainPoolPageInner = () => {
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 mb-1.5">
                       <step.icon className="w-[18px] h-[18px] text-brand-orange/80 shrink-0" />
-                      <h3 className="text-white font-display font-bold text-lg leading-snug">{step.title}</h3>
+                      <h3 className={`${cardTitleType} text-white`}>{step.title}</h3>
                     </div>
-                    <p className="text-gray-400 text-[15px] leading-relaxed">{step.text}</p>
+                    <p className={`${cardBodyType} text-gray-400`}>{step.text}</p>
                   </div>
                 </m.li>
               ))}
@@ -510,16 +524,16 @@ const DrainPoolPageInner = () => {
         </section>
 
         {/* ── Where the water goes ──────────────────────────────────────── */}
-        <section className="py-16 sm:py-20">
+        <section className={sectionPadBottom}>
           <Container>
-            <div className="text-center mb-12 max-w-2xl mx-auto">
-              <span className="text-brand-orange font-bold tracking-[0.2em] uppercase text-xs mb-3 block">
+            <div className="text-center mb-8 lg:mb-12 max-w-2xl mx-auto">
+              <span className={`${eyebrowType} text-brand-orange mb-3 block`}>
                 Don&rsquo;t Skip This
               </span>
-              <h2 className="font-display font-bold text-white text-3xl sm:text-4xl leading-tight mb-3">
+              <h2 className={`font-display ${h2Dark}`}>
                 Where the drained water can go
               </h2>
-              <p className="text-gray-400 leading-relaxed">
+              <p className={`${subType} text-gray-400`}>
                 Pool water isn&rsquo;t garden water. Where you send it matters &mdash; for your lawn, your neighbors,
                 and the local code.
               </p>
@@ -533,13 +547,13 @@ const DrainPoolPageInner = () => {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.08 }}
-                  className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 hover:bg-white/[0.05] transition-colors"
+                  className="rounded-[12px] border border-white/10 bg-white/[0.03] p-6 hover:bg-white/[0.05] transition-colors"
                 >
                   <span className="w-11 h-11 rounded-xl bg-brand-orange/15 flex items-center justify-center mb-4">
                     <card.icon className="w-5 h-5 text-brand-orange" />
                   </span>
-                  <h3 className="text-white font-display font-bold text-lg mb-2">{card.title}</h3>
-                  <p className="text-gray-400 text-[15px] leading-relaxed">{card.text}</p>
+                  <h3 className={`${cardTitleType} text-white mb-2`}>{card.title}</h3>
+                  <p className={`${cardBodyType} text-gray-400`}>{card.text}</p>
                 </m.div>
               ))}
             </div>
@@ -547,17 +561,17 @@ const DrainPoolPageInner = () => {
             {/* Cross-link: dilution drains need the pool's gallons. */}
             <Link
               to="/tools/pool-volume-calculator/"
-              className="mt-8 mx-auto max-w-3xl flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/[0.02] hover:bg-white/[0.04] hover:border-white/20 transition-colors p-5 group"
+              className="mt-8 mx-auto max-w-3xl flex items-center justify-between gap-4 rounded-[12px] border border-white/10 bg-white/[0.02] hover:bg-white/[0.04] hover:border-white/20 transition-colors p-5 group"
             >
               <span className="flex items-center gap-4 min-w-0">
                 <span className="w-11 h-11 rounded-xl bg-brand-blue/15 border border-brand-blue/30 flex items-center justify-center shrink-0">
                   <Droplets className="w-5 h-5 text-brand-blue-light" />
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-white font-semibold text-[15px] leading-tight">
+                  <span className={`block ${cardTitleType} text-white`}>
                     Draining to dilute the chemistry?
                   </span>
-                  <span className="block text-gray-400 text-sm mt-0.5">
+                  <span className={`block ${cardBodyType} text-gray-400 mt-0.5`}>
                     Figure out how many gallons you&rsquo;re replacing &mdash; free pool volume calculator.
                   </span>
                 </span>
@@ -568,14 +582,14 @@ const DrainPoolPageInner = () => {
         </section>
 
         {/* ── FAQ ───────────────────────────────────────────────────────── */}
-        <section className="py-16 sm:py-20">
+        <section className={sectionPadBottom}>
           <Container>
             <div className="max-w-2xl mx-auto">
-              <div className="text-center mb-10">
-                <h2 className="font-display font-bold text-white text-2xl sm:text-3xl mb-3">
+              <div className="text-center mb-8 lg:mb-12">
+                <h2 className={`font-display ${h2Dark}`}>
                   Draining questions, answered
                 </h2>
-                <p className="text-gray-400">
+                <p className={`${subType} text-gray-400`}>
                   The questions homeowners ask most about lowering a pool.{' '}
                   <a href="/faq/" className="text-brand-orange hover:text-brand-orange-dark font-semibold">
                     See all FAQs &rarr;
@@ -583,7 +597,7 @@ const DrainPoolPageInner = () => {
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-white/10 bg-white/[0.02] divide-y divide-white/[0.08]">
+              <div className="rounded-[16px] border border-white/10 bg-white/[0.02] divide-y divide-white/[0.08]">
                 {DRAIN_FAQ.map((faq) => {
                   const isOpen = openFaq === faq.question;
                   return (
@@ -621,14 +635,14 @@ const DrainPoolPageInner = () => {
         </section>
 
         {/* ── Closing CTA ───────────────────────────────────────────────── */}
-        <section className="page-container max-w-5xl mx-auto px-4 sm:px-6 pt-4 pb-24">
-          <div className="relative overflow-hidden rounded-3xl p-8 sm:p-12 text-center border border-white/10 bg-gradient-to-br from-brand-blue/15 via-white/[0.03] to-brand-orange/10">
+        <section className={`page-container max-w-5xl mx-auto px-4 sm:px-6 ${sectionPadBottom}`}>
+          <div className="relative overflow-hidden rounded-[16px] p-8 sm:p-12 text-center border border-white/10 bg-gradient-to-br from-brand-blue/15 via-white/[0.03] to-brand-orange/10">
             <div className="absolute -top-24 -right-24 w-64 h-64 rounded-full bg-brand-blue/10 blur-3xl pointer-events-none" />
             <div className="relative">
-              <h2 className="font-display font-bold text-white text-2xl sm:text-3xl mb-3">
+              <h2 className={`font-display ${h2Dark}`}>
                 Rather not babysit a hose all afternoon?
               </h2>
-              <p className="text-gray-400 mb-7 max-w-lg mx-auto">
+              <p className={`${subType} text-gray-400 mb-8 max-w-lg mx-auto`}>
                 Whether it&rsquo;s a quick lower-down, a dilution drain for high chemistry, or a full job that needs to
                 be done right, we handle it &mdash; across St. Petersburg and the Tampa Bay area.
               </p>

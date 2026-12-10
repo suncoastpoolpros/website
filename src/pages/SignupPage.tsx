@@ -8,6 +8,7 @@ import { PHONE_DISPLAY, PHONE_HREF } from '@/lib/contact';
 import { sendSignup } from '@/lib/signupWebhook';
 import { trackEvent, trackQuoteConversion } from '@/lib/analytics';
 import { usePageMeta } from '@/lib/usePageMeta';
+import { h2Dark, sectionPadBottom } from '@/lib/designTokens';
 
 const US_STATES = [
   { code: 'AL' }, { code: 'AK' }, { code: 'AZ' }, { code: 'AR' }, { code: 'CA' },
@@ -171,7 +172,7 @@ const SignupPageInner = () => {
         </section>
 
         {/* Form / Success */}
-        <section className="relative page-container max-w-3xl mx-auto px-4 sm:px-6 pb-24">
+        <section className={`relative page-container max-w-3xl mx-auto px-4 sm:px-6 ${sectionPadBottom}`}>
           {/* Parallax blue glow — drifts slower than the page on scroll */}
           <m.div
             aria-hidden="true"
@@ -184,7 +185,7 @@ const SignupPageInner = () => {
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ duration: 0.4, ease: 'easeOut' }}
-              className="glass-panel p-10 sm:p-14 text-center rounded-3xl scroll-mt-28"
+              className="glass-panel p-10 sm:p-14 text-center rounded-[16px] scroll-mt-28"
             >
               <m.div
                 initial={{ scale: 0 }}
@@ -198,7 +199,7 @@ const SignupPageInner = () => {
               <p className="text-brand-blue-light font-semibold tracking-[0.18em] uppercase text-xs mb-3">
                 Signup Complete
               </p>
-              <h2 className="font-display font-bold text-white text-3xl sm:text-4xl mb-4">
+              <h2 className={`${h2Dark} mb-4`}>
                 {firstName ? `Thank you, ${firstName}!` : 'Thank you!'}
               </h2>
               <p className="text-gray-300 text-lg leading-relaxed max-w-md mx-auto mb-6">
@@ -232,7 +233,7 @@ const SignupPageInner = () => {
             <m.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="glass-panel p-6 sm:p-10 rounded-3xl relative"
+              className="glass-panel p-6 sm:p-10 rounded-[16px] relative"
             >
               <form onSubmit={handleSubmit} className="space-y-8 relative z-10">
                 {/* Contact */}

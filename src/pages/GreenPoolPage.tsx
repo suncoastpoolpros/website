@@ -29,6 +29,20 @@ import { Container } from '@/components/Container';
 import { PHONE_DISPLAY, PHONE_HREF } from '@/lib/contact';
 import { usePageMeta } from '@/lib/usePageMeta';
 import { breadcrumbSchema } from '@/lib/breadcrumbSchema';
+import {
+  cardBody,
+  cardBodyType,
+  cardBorder,
+  cardTitle,
+  cardTitleType,
+  eyebrowType,
+  h2 as h2Light,
+  h2Dark,
+  sectionPad,
+  sectionPadBottom,
+  sub,
+  subType,
+} from '@/lib/designTokens';
 
 // Why a pool turns green — light-band explainer. The through-line: green water is
 // almost always an algae bloom that has out-run your chlorine, not a mystery.
@@ -219,17 +233,17 @@ const GreenPoolPageInner = () => {
         </section>
 
         {/* ── 1. Why it went green — light band, 3-card grid ───────── */}
-        <section className="py-16 sm:py-20 bg-gradient-to-b from-[#e4e9f0] to-[#d6dde7] relative overflow-hidden">
+        <section className={`${sectionPad} bg-surface-alt relative overflow-hidden`}>
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[70%] h-[50%] bg-brand-blue/[0.05] rounded-full blur-[140px] pointer-events-none" />
           <Container className="relative z-10">
-            <div className="text-center mb-12 max-w-2xl mx-auto">
-              <span className="text-brand-blue font-bold tracking-[0.2em] uppercase text-xs mb-3 block">
+            <div className="text-center mb-8 lg:mb-12 max-w-2xl mx-auto">
+              <span className={`${eyebrowType} text-brand-blue mb-3 block`}>
                 Why Pools Turn Green
               </span>
-              <h2 className="font-display font-bold text-[#0a1628] text-3xl sm:text-4xl leading-tight mb-3">
+              <h2 className={`font-display ${h2Light}`}>
                 It&rsquo;s algae &mdash; and it moves fast
               </h2>
-              <p className="text-slate-600 leading-relaxed">
+              <p className={sub}>
                 Green water isn&rsquo;t a mystery. It&rsquo;s algae that bloomed the moment your
                 sanitizer slipped &mdash; and in Florida, it gets a lot of help.
               </p>
@@ -243,13 +257,13 @@ const GreenPoolPageInner = () => {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.08 }}
-                  className="rounded-2xl bg-white border border-black/5 shadow-sm shadow-black/5 p-6"
+                  className={`rounded-[12px] bg-white ${cardBorder} shadow-sm shadow-black/5 p-6`}
                 >
                   <span className="w-11 h-11 rounded-xl bg-brand-blue/10 flex items-center justify-center mb-4">
                     <card.icon className="w-5 h-5 text-brand-blue" />
                   </span>
-                  <h3 className="text-[#0a1628] font-display font-bold text-lg mb-2">{card.title}</h3>
-                  <p className="text-slate-600 text-[15px] leading-relaxed">{card.text}</p>
+                  <h3 className={`${cardTitle} mb-2`}>{card.title}</h3>
+                  <p className={cardBody}>{card.text}</p>
                 </m.div>
               ))}
             </div>
@@ -257,16 +271,16 @@ const GreenPoolPageInner = () => {
         </section>
 
         {/* ── 2. Know your algae — dark 2x2 grid ───────────────────── */}
-        <section className="py-16 sm:py-20">
+        <section className={sectionPad}>
           <Container>
-            <div className="text-center mb-12 max-w-2xl mx-auto">
-              <span className="text-brand-orange font-bold tracking-[0.2em] uppercase text-xs mb-3 block">
+            <div className="text-center mb-8 lg:mb-12 max-w-2xl mx-auto">
+              <span className={`${eyebrowType} text-brand-orange mb-3 block`}>
                 Know What You&rsquo;re Fighting
               </span>
-              <h2 className="font-display font-bold text-white text-3xl sm:text-4xl leading-tight mb-3">
+              <h2 className={`font-display ${h2Dark}`}>
                 Not all green is the same
               </h2>
-              <p className="text-gray-400 leading-relaxed">
+              <p className={`${subType} text-gray-400`}>
                 Which algae you&rsquo;ve got decides how hard you have to hit it &mdash; and whether a
                 single shock will do it or you&rsquo;re in for a few rounds.
               </p>
@@ -280,13 +294,13 @@ const GreenPoolPageInner = () => {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.08 }}
-                  className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 hover:bg-white/[0.05] transition-colors"
+                  className="rounded-[12px] border border-white/10 bg-white/[0.03] p-6 hover:bg-white/[0.05] transition-colors"
                 >
                   <span className="w-11 h-11 rounded-xl bg-brand-orange/15 flex items-center justify-center mb-4">
                     <card.icon className="w-5 h-5 text-brand-orange" />
                   </span>
-                  <h3 className="text-white font-display font-bold text-lg mb-2">{card.title}</h3>
-                  <p className="text-gray-400 text-[15px] leading-relaxed">{card.text}</p>
+                  <h3 className={`${cardTitleType} text-white mb-2`}>{card.title}</h3>
+                  <p className={`${cardBodyType} text-gray-400`}>{card.text}</p>
                 </m.div>
               ))}
             </div>
@@ -294,9 +308,9 @@ const GreenPoolPageInner = () => {
         </section>
 
         {/* ── Caution — the mistakes that drag it out ──────────────── */}
-        <section className="pb-4 sm:pb-8">
+        <section className={sectionPadBottom}>
           <Container>
-            <div className="max-w-4xl mx-auto rounded-3xl border border-amber-400/30 bg-gradient-to-br from-amber-500/[0.12] via-amber-500/[0.04] to-transparent p-7 sm:p-9 relative overflow-hidden">
+            <div className="max-w-4xl mx-auto rounded-[16px] border border-amber-400/30 bg-gradient-to-br from-amber-500/[0.12] via-amber-500/[0.04] to-transparent p-7 sm:p-9 relative overflow-hidden">
               <div className="absolute -top-16 -right-12 w-56 h-56 rounded-full bg-amber-500/10 blur-3xl pointer-events-none" />
               <div className="relative">
                 <div className="flex items-start gap-3.5 mb-4">
@@ -304,15 +318,15 @@ const GreenPoolPageInner = () => {
                     <AlertTriangle className="w-5 h-5 text-amber-400" />
                   </span>
                   <div>
-                    <span className="text-amber-400 font-bold tracking-[0.2em] uppercase text-xs block mb-1">
+                    <span className={`${eyebrowType} text-amber-400 block mb-1`}>
                       Before You Dump In Shock
                     </span>
-                    <h2 className="font-display font-bold text-white text-2xl sm:text-3xl leading-tight">
+                    <h2 className={`font-display ${h2Dark}`}>
                       Four mistakes that turn a one-day fix into a one-week battle
                     </h2>
                   </div>
                 </div>
-                <p className="text-gray-300 leading-relaxed mb-6 max-w-2xl">
+                <p className="text-[16px] sm:text-[17px] leading-[1.55] text-gray-300 mb-6 max-w-2xl">
                   Most pools that &ldquo;won&rsquo;t clear&rdquo; got tripped up by one of these. Get
                   the order right and the same chemicals do the job in a fraction of the time.
                 </p>
@@ -330,16 +344,16 @@ const GreenPoolPageInner = () => {
         </section>
 
         {/* ── 3. The treatment plan — step timeline (centerpiece) ──── */}
-        <section className="py-16 sm:py-20">
+        <section className={sectionPadBottom}>
           <Container>
-            <div className="text-center mb-12 max-w-2xl mx-auto">
-              <span className="text-brand-orange font-bold tracking-[0.2em] uppercase text-xs mb-3 block">
+            <div className="text-center mb-8 lg:mb-12 max-w-2xl mx-auto">
+              <span className={`${eyebrowType} text-brand-orange mb-3 block`}>
                 Green To Clean
               </span>
-              <h2 className="font-display font-bold text-white text-3xl sm:text-4xl leading-tight mb-3">
+              <h2 className={`font-display ${h2Dark}`}>
                 The fix, in the order that works
               </h2>
-              <p className="text-gray-400 leading-relaxed">
+              <p className={`${subType} text-gray-400`}>
                 Five steps, every time. Do them in this order and most green pools are blue again
                 inside a couple of days.
               </p>
@@ -355,7 +369,7 @@ const GreenPoolPageInner = () => {
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
                     transition={{ delay: i * 0.08 }}
-                    className="relative rounded-2xl border border-white/10 bg-white/[0.03] p-5 hover:bg-white/[0.05] transition-colors"
+                    className="relative rounded-[12px] border border-white/10 bg-white/[0.03] p-5 hover:bg-white/[0.05] transition-colors"
                   >
                     <div className="flex items-center gap-2.5 mb-3">
                       <span className="inline-flex w-9 h-9 rounded-full bg-brand-orange text-white font-display font-bold items-center justify-center shrink-0">
@@ -363,8 +377,8 @@ const GreenPoolPageInner = () => {
                       </span>
                       <StepIcon className="w-[18px] h-[18px] text-brand-orange/80" />
                     </div>
-                    <h3 className="text-white font-semibold mb-1.5 leading-snug">{step.title}</h3>
-                    <p className="text-gray-400 text-sm leading-relaxed">{step.text}</p>
+                    <h3 className={`${cardTitleType} text-white mb-1.5`}>{step.title}</h3>
+                    <p className={`${cardBodyType} text-gray-400`}>{step.text}</p>
                   </m.li>
                 );
               })}
@@ -373,17 +387,17 @@ const GreenPoolPageInner = () => {
             {/* Cross-link: dosing shock correctly needs the pool's gallons. */}
             <Link
               to="/tools/pool-volume-calculator/"
-              className="mt-6 mx-auto max-w-4xl flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/[0.02] hover:bg-white/[0.04] hover:border-white/20 transition-colors p-5 group"
+              className="mt-6 mx-auto max-w-4xl flex items-center justify-between gap-4 rounded-[12px] border border-white/10 bg-white/[0.02] hover:bg-white/[0.04] hover:border-white/20 transition-colors p-5 group"
             >
               <span className="flex items-center gap-4 min-w-0">
                 <span className="w-11 h-11 rounded-xl bg-brand-blue/15 border border-brand-blue/30 flex items-center justify-center shrink-0">
                   <Calculator className="w-5 h-5 text-brand-blue-light" />
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-white font-semibold text-[15px] leading-tight">
+                  <span className={`block ${cardTitleType} text-white`}>
                     Need your pool&rsquo;s gallons to dose the shock?
                   </span>
-                  <span className="block text-gray-400 text-sm mt-0.5">
+                  <span className={`block ${cardBodyType} text-gray-400 mt-0.5`}>
                     Free pool volume calculator &mdash; any shape, no email needed.
                   </span>
                 </span>
@@ -394,17 +408,17 @@ const GreenPoolPageInner = () => {
         </section>
 
         {/* ── Keeps coming back — internal-link band to the chemistry guides ── */}
-        <section className="pb-16 sm:pb-20">
+        <section className={sectionPadBottom}>
           <Container>
             <div className="max-w-4xl mx-auto">
-              <div className="text-center mb-8 max-w-2xl mx-auto">
-                <span className="text-brand-orange font-bold tracking-[0.2em] uppercase text-xs mb-3 block">
+              <div className="text-center mb-8 lg:mb-12 max-w-2xl mx-auto">
+                <span className={`${eyebrowType} text-brand-orange mb-3 block`}>
                   If It Keeps Coming Back
                 </span>
-                <h2 className="font-display font-bold text-white text-2xl sm:text-3xl leading-tight mb-3">
+                <h2 className={`font-display ${h2Dark}`}>
                   Clearing it once isn&rsquo;t the same as fixing it
                 </h2>
-                <p className="text-gray-400 leading-relaxed">
+                <p className={`${subType} text-gray-400`}>
                   A pool that goes green again and again has an underlying driver. These two are the
                   usual suspects &mdash; worth ruling out before the next bloom.
                 </p>
@@ -413,17 +427,17 @@ const GreenPoolPageInner = () => {
               <div className="grid gap-4 sm:grid-cols-2">
                 <Link
                   to="/pool-care/cyanuric-acid/"
-                  className="group flex items-start gap-4 rounded-2xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.05] hover:border-white/20 transition-colors p-5"
+                  className="group flex items-start gap-4 rounded-[12px] border border-white/10 bg-white/[0.03] hover:bg-white/[0.05] hover:border-white/20 transition-colors p-5"
                 >
                   <span className="w-11 h-11 rounded-xl bg-brand-orange/15 flex items-center justify-center shrink-0">
                     <ShieldCheck className="w-5 h-5 text-brand-orange" />
                   </span>
                   <span className="min-w-0">
-                    <span className="flex items-center gap-1.5 text-white font-semibold text-[15px] leading-tight">
+                    <span className={`flex items-center gap-1.5 ${cardTitleType} text-white`}>
                       Chlorine that won&rsquo;t hold
                       <ArrowRight className="w-4 h-4 text-gray-500 group-hover:text-brand-orange group-hover:translate-x-0.5 transition-all" />
                     </span>
-                    <span className="block text-gray-400 text-sm mt-1 leading-relaxed">
+                    <span className={`block ${cardBodyType} text-gray-400 mt-1`}>
                       Too much cyanuric acid locks up your chlorine so it can&rsquo;t kill algae, even
                       at a &ldquo;normal&rdquo; reading. See the CYA guide.
                     </span>
@@ -432,17 +446,17 @@ const GreenPoolPageInner = () => {
 
                 <Link
                   to="/pool-care/nitrates/"
-                  className="group flex items-start gap-4 rounded-2xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.05] hover:border-white/20 transition-colors p-5"
+                  className="group flex items-start gap-4 rounded-[12px] border border-white/10 bg-white/[0.03] hover:bg-white/[0.05] hover:border-white/20 transition-colors p-5"
                 >
                   <span className="w-11 h-11 rounded-xl bg-brand-orange/15 flex items-center justify-center shrink-0">
                     <Sprout className="w-5 h-5 text-brand-orange" />
                   </span>
                   <span className="min-w-0">
-                    <span className="flex items-center gap-1.5 text-white font-semibold text-[15px] leading-tight">
+                    <span className={`flex items-center gap-1.5 ${cardTitleType} text-white`}>
                       Algae that keeps being fed
                       <ArrowRight className="w-4 h-4 text-gray-500 group-hover:text-brand-orange group-hover:translate-x-0.5 transition-all" />
                     </span>
-                    <span className="block text-gray-400 text-sm mt-1 leading-relaxed">
+                    <span className={`block ${cardBodyType} text-gray-400 mt-1`}>
                       Nitrates feed algae around the clock and no chemical removes them. See the
                       nitrates guide.
                     </span>
@@ -454,14 +468,14 @@ const GreenPoolPageInner = () => {
         </section>
 
         {/* ── Quick answers — mini FAQ accordion ───────────────────── */}
-        <section className="pb-16 sm:pb-20">
+        <section className={sectionPadBottom}>
           <Container>
             <div className="max-w-2xl mx-auto">
-              <div className="text-center mb-10">
-                <h2 className="font-display font-bold text-white text-2xl sm:text-3xl mb-3">
+              <div className="text-center mb-8 lg:mb-12">
+                <h2 className={`font-display ${h2Dark}`}>
                   Green pool questions, answered
                 </h2>
-                <p className="text-gray-400">
+                <p className={`${subType} text-gray-400`}>
                   The questions homeowners ask most about a green pool.{' '}
                   <a href="/faq/" className="text-brand-orange hover:text-brand-orange-dark font-semibold">
                     See all FAQs &rarr;
@@ -469,7 +483,7 @@ const GreenPoolPageInner = () => {
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-white/10 bg-white/[0.02] divide-y divide-white/[0.08]">
+              <div className="rounded-[16px] border border-white/10 bg-white/[0.02] divide-y divide-white/[0.08]">
                 {GREEN_POOL_FAQ.map((faq) => {
                   const isOpen = openFaq === faq.question;
                   return (
@@ -507,14 +521,14 @@ const GreenPoolPageInner = () => {
         </section>
 
         {/* Closing CTA — green-pool searchers are high-intent, so offer to take it on */}
-        <section className="page-container max-w-5xl mx-auto px-4 sm:px-6 pb-24 pt-4">
-          <div className="relative overflow-hidden rounded-3xl p-8 sm:p-12 text-center border border-white/10 bg-gradient-to-br from-brand-blue/15 via-white/[0.03] to-brand-orange/10">
+        <section className={`page-container max-w-5xl mx-auto px-4 sm:px-6 ${sectionPadBottom}`}>
+          <div className="relative overflow-hidden rounded-[16px] p-8 sm:p-12 text-center border border-white/10 bg-gradient-to-br from-brand-blue/15 via-white/[0.03] to-brand-orange/10">
             <div className="absolute -top-24 -right-24 w-64 h-64 rounded-full bg-brand-orange/10 blur-3xl pointer-events-none" />
             <div className="relative">
-              <h2 className="font-display font-bold text-white text-2xl sm:text-3xl mb-3">
+              <h2 className={`font-display ${h2Dark}`}>
                 Rather not fight it yourself?
               </h2>
-              <p className="text-gray-400 mb-7 max-w-md mx-auto">
+              <p className={`${subType} text-gray-400 mb-8 max-w-md mx-auto`}>
                 We clear green pools across St. Petersburg and the Tampa Bay area &mdash; and keep them
                 blue with weekly service for one flat rate. See{' '}
                 <Link
@@ -535,7 +549,7 @@ const GreenPoolPageInner = () => {
                   {PHONE_DISPLAY}
                 </a>
               </div>
-              <p className="text-gray-500 text-sm max-w-lg mx-auto mt-6">
+              <p className="text-[13.5px] leading-[1.5] text-gray-500 max-w-lg mx-auto mt-6">
                 Did the pool go green while the house sat empty? A lot of the rescues we run start
                 exactly that way &mdash; see how{' '}
                 <Link to="/clearwater-fl/" className="text-brand-orange hover:text-brand-orange-dark font-semibold">

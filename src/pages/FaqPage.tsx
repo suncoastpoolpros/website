@@ -18,7 +18,8 @@ import { PHONE_DISPLAY, PHONE_HREF } from '@/lib/contact';
 import { FONTS, usePageMeta } from '@/lib/usePageMeta';
 import { useQuoteSheet } from '@/components/QuoteSheet';
 import { LandingHeader } from '@/components/landing/LandingHeader';
-import { Container, Eyebrow, buttonClass, h2, sectionY } from '@/components/landing/sectionKit';
+import { Container, Eyebrow, buttonClass, h2, leadOnDark, sectionY } from '@/components/landing/sectionKit';
+import { cardRadius, eyebrowType, h2Type, sectionPadBottom } from '@/lib/designTokens';
 import { Footer } from '@/components/Footer';
 
 // Build the FAQPage JSON-LD once — single source of truth is the faqs array.
@@ -144,13 +145,16 @@ const FaqPageInner = () => {
           </div>
         </section>
 
-        {/* Two-column: sticky category sidebar (left) + answers (right) */}
-        <div className="bg-sc-mist">
-          <div className="page-container mx-auto px-4 pb-20 sm:px-8 sm:pb-24">
+        {/* Two-column: sticky category sidebar (left) + answers (right). The
+            hero's continuation (its search filters this list), on the
+            standard's light gray band, which the hero fades into; the closing
+            CTA below is white. */}
+        <div className="bg-surface-alt">
+          <div className={`page-container mx-auto px-4 sm:px-8 ${sectionPadBottom}`}>
             <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[256px_1fr] lg:gap-12">
               {/* LEFT — category tabs */}
               <aside className="lg:sticky lg:top-24">
-                <p className="mb-3 hidden px-3 text-[11.5px] font-semibold uppercase tracking-[0.16em] text-sc-azure-dark lg:block">
+                <p className={`mb-3 hidden px-3 ${eyebrowType} text-sc-azure-dark lg:block`}>
                   Browse by topic
                 </p>
                 {/* Horizontal scroll on mobile, vertical stack on desktop */}
@@ -198,7 +202,7 @@ const FaqPageInner = () => {
               {/* RIGHT — accordion */}
               <div className="min-w-0">
                 <div className="mb-4 flex items-baseline justify-between gap-4">
-                  <h2 className="text-[22px] font-[650] tracking-[-0.025em] text-sc-navy sm:text-[26px]">
+                  <h2 className={`${h2Type} text-ink`}>
                     {query.trim() ? 'Search results' : filter}
                   </h2>
                   <span className="shrink-0 text-[12px] uppercase tabular-nums tracking-[0.12em] text-sc-navy/[0.72]">
@@ -212,7 +216,7 @@ const FaqPageInner = () => {
                     search just toggle each item's visibility with `hidden`.
                     Each item draws a rule above it; the card clips the first
                     shown one (-mt-px), whichever that is. */}
-                <div className={`overflow-hidden rounded-[18px] bg-white ${cardShadow} ${shownCount ? '' : 'hidden'}`}>
+                <div className={`overflow-hidden ${cardRadius} bg-white ${cardShadow} ${shownCount ? '' : 'hidden'}`}>
                   <div className="-mt-px">
                     {faqs.map((faq, i) => {
                       const isOpen = openKey === faq.question;
@@ -282,7 +286,7 @@ const FaqPageInner = () => {
                 {/* Empty state — only when a live search matches nothing. (SSR
                     always shows the active category, so this never prerenders.) */}
                 {query.trim() && shownCount === 0 && (
-                  <div className={`rounded-[18px] bg-white px-6 py-16 text-center ${cardShadow}`}>
+                  <div className={`${cardRadius} bg-white px-6 py-16 text-center ${cardShadow}`}>
                     <p className="mb-2 text-[18px] font-semibold text-sc-navy">No questions match “{query}”.</p>
                     <p className="text-[14.5px] text-sc-muted">
                       Try a different search, or{' '}
@@ -301,11 +305,11 @@ const FaqPageInner = () => {
         {/* Closing CTA — the homepage's navy card. */}
         <section aria-labelledby="faq-cta-title" className={`bg-white ${sectionY}`}>
           <Container>
-            <div className="cta-depth rounded-[24px] px-6 py-14 text-center sm:px-12 sm:py-[72px]">
+            <div className={`cta-depth ${cardRadius} px-6 py-14 text-center sm:px-12 sm:py-[72px]`}>
               <h2 id="faq-cta-title" className={`${h2} mx-auto max-w-2xl text-white`}>
                 Still have a question?
               </h2>
-              <p className="mx-auto mt-4 max-w-md text-pretty text-[17px] leading-[1.6] text-white/75">
+              <p className={`${leadOnDark} mx-auto max-w-md`}>
                 Text us photos of your pool for the fastest flat-rate quote, or give us a call —
                 we answer Monday through Saturday.
               </p>

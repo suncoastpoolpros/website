@@ -16,6 +16,13 @@ import { Footer } from '@/components/Footer';
 import { PHONE_DISPLAY, PHONE_HREF } from '@/lib/contact';
 import { usePageMeta } from '@/lib/usePageMeta';
 import { breadcrumbSchema } from '@/lib/breadcrumbSchema';
+import {
+  cardBodyType,
+  cardTitleType,
+  h2Dark,
+  sectionPadBottom,
+  subType,
+} from '@/lib/designTokens';
 
 type Tool = {
   to: string;
@@ -100,7 +107,7 @@ const ToolsPageInner = () => {
         </section>
 
         {/* Tools grid */}
-        <section className="page-container max-w-5xl mx-auto px-4 sm:px-6 pb-16">
+        <section className={`page-container max-w-5xl mx-auto px-4 sm:px-6 ${sectionPadBottom}`}>
           <div className="grid gap-5 sm:grid-cols-2">
             {TOOLS.map((tool, i) => (
               <m.div
@@ -112,13 +119,13 @@ const ToolsPageInner = () => {
               >
                 <Link
                   to={tool.to}
-                  className="group flex flex-col h-full rounded-2xl border border-white/10 bg-white/[0.03] p-6 hover:bg-white/[0.05] hover:border-white/20 transition-colors"
+                  className="group flex flex-col h-full rounded-[12px] border border-white/10 bg-white/[0.03] p-6 hover:bg-white/[0.05] hover:border-white/20 transition-colors"
                 >
                   <span className="w-12 h-12 rounded-xl bg-brand-orange/15 flex items-center justify-center mb-4">
                     <tool.icon className="w-6 h-6 text-brand-orange" />
                   </span>
-                  <h2 className="text-white font-display font-bold text-xl mb-2">{tool.title}</h2>
-                  <p className="text-gray-400 text-[15px] leading-relaxed flex-1">
+                  <h2 className={`${cardTitleType} text-white mb-2`}>{tool.title}</h2>
+                  <p className={`${cardBodyType} text-gray-400 flex-1`}>
                     {tool.description}
                   </p>
                   <span className="inline-flex items-center gap-1.5 text-brand-orange font-semibold text-sm mt-4 group-hover:gap-2.5 transition-all">
@@ -130,26 +137,26 @@ const ToolsPageInner = () => {
             ))}
 
             {/* "More coming" placeholder card */}
-            <div className="flex flex-col items-center justify-center text-center rounded-2xl border border-dashed border-white/10 bg-white/[0.01] p-6 min-h-[180px]">
-              <p className="text-gray-400 font-semibold mb-1">More tools coming soon</p>
-              <p className="text-gray-600 text-sm">Chlorine dosage, salt, and more.</p>
+            <div className="flex flex-col items-center justify-center text-center rounded-[12px] border border-dashed border-white/10 bg-white/[0.01] p-6 min-h-[180px]">
+              <p className={`${cardTitleType} text-gray-400 mb-1`}>More tools coming soon</p>
+              <p className={`${cardBodyType} text-gray-600`}>Chlorine dosage, salt, and more.</p>
             </div>
           </div>
         </section>
 
         {/* Lead-gen CTA */}
-        <section className="page-container max-w-5xl mx-auto px-4 sm:px-6 pb-24">
-          <div className="relative overflow-hidden rounded-3xl p-8 sm:p-12 text-center border border-white/10 bg-gradient-to-br from-brand-blue/15 via-white/[0.03] to-brand-orange/10">
+        <section className={`page-container max-w-5xl mx-auto px-4 sm:px-6 ${sectionPadBottom}`}>
+          <div className="relative overflow-hidden rounded-[16px] p-8 sm:p-12 text-center border border-white/10 bg-gradient-to-br from-brand-blue/15 via-white/[0.03] to-brand-orange/10">
             <div className="absolute -top-24 -right-24 w-64 h-64 rounded-full bg-brand-orange/10 blur-3xl pointer-events-none" />
             <div className="relative">
-              <h2 className="font-display font-bold text-white text-2xl sm:text-3xl mb-3">
+              <h2 className={h2Dark}>
                 Skip the calculations entirely
               </h2>
-              <p className="text-gray-400 mb-7 max-w-md mx-auto">
+              <p className={`${subType} text-gray-400 max-w-md mx-auto`}>
                 We test, dose, and balance your water every week for one flat rate — across St.
                 Petersburg and the Tampa Bay area.
               </p>
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+              <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
                 <a href="#quote" onClick={handleQuoteClick} className="btn-primary btn-primary-lg w-full sm:w-auto">
                   <MessageSquare className="w-[18px] h-[18px]" />
                   Get a Free Quote

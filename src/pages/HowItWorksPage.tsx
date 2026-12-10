@@ -17,6 +17,18 @@ import { QuoteButton } from '@/components/landing/sectionKit';
 import { LightPill, LightShell, gradientText, iconTileTone, lightFocus, navyPanel } from '@/components/landing/lightKit';
 import { PHONE_DISPLAY, PHONE_HREF } from '@/lib/contact';
 import { usePageMeta, FONTS } from '@/lib/usePageMeta';
+import {
+  cardBody,
+  cardRadius,
+  cardTitle,
+  eyebrowType,
+  h2Type,
+  headerGap,
+  sectionPad,
+  sectionPadBottom,
+  sub,
+  subDark,
+} from '@/lib/designTokens';
 
 /*
  * /how-it-works: the light design of the Contact, Treasure Island and
@@ -154,24 +166,31 @@ const Wrap = ({
   </div>
 );
 
-/** Section padding: 72px, 60px on a tablet, 48px on a phone. */
-const sectionY = 'py-[72px] max-[901px]:py-[60px] max-[641px]:py-12';
+/*
+ * The site-wide standard (src/lib/designTokens.ts): 72 / 88 / 112px section
+ * padding, and bands that alternate with the canvas (bg-surface-alt): the
+ * hero on the canvas, then white, gray, white, gray. The closing card sits on
+ * the last gray band.
+ */
+const sectionY = sectionPad;
 
 // No colour here: navy on the page, white in the closing card.
-const h2Class =
-  'text-[clamp(26px,3.2vw,36px)] font-bold leading-[1.15] tracking-[-0.03em] text-balance max-[641px]:text-[27px]';
+const h2Class = h2Type;
+
+const subClass = sub;
 
 const SectionHead = ({ eyebrow, title, sub, id }: { eyebrow: string; title: string; sub: string; id: string }) => (
   <div>
-    <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#2676b6]">{eyebrow}</p>
-    <h2 id={id} className={`mt-2.5 text-sc-navy ${h2Class}`}>
+    <p className={`${eyebrowType} text-[#2676b6]`}>{eyebrow}</p>
+    <h2 id={id} className={`mt-3 text-ink ${h2Class}`}>
       {title}
     </h2>
-    <p className="mt-3 max-w-[34rem] text-[16.5px] leading-[1.6] text-sc-navy/70">{sub}</p>
+    <p className={`${subClass} max-w-[34rem]`}>{sub}</p>
   </div>
 );
 
-const card = 'rounded-[22px] bg-white ring-1 ring-sc-navy/[0.07] max-[641px]:rounded-[20px]';
+// White with a hairline ring; each use adds its corners (12px, the small-card radius).
+const card = 'bg-white ring-1 ring-card-line';
 
 /** The white outline phone button (the closing card passes its on-dark ring). */
 const PhoneLink = ({ onDark = false }: { onDark?: boolean }) => (
@@ -223,8 +242,8 @@ const Hero = () => (
 );
 
 const GettingStarted = () => (
-  <section aria-labelledby="hiw-steps" className={sectionY}>
-    <Wrap className="grid gap-12 min-[901px]:grid-cols-[0.8fr_1.2fr] max-[901px]:gap-8 max-[641px]:gap-6">
+  <section aria-labelledby="hiw-steps" className={`bg-white ${sectionY}`}>
+    <Wrap className="grid gap-8 min-[901px]:grid-cols-[0.8fr_1.2fr] min-[901px]:gap-12">
       {/* Desktop: the heading stays in view while the steps scroll past. */}
       <div className="min-[901px]:sticky min-[901px]:top-24 min-[901px]:self-start">
         <SectionHead
@@ -234,7 +253,7 @@ const GettingStarted = () => (
           sub="No contract and no obligation. Most pools go from first message to first cleaning within days."
         />
       </div>
-      <ol className={`${card} divide-y divide-sc-navy/[0.08] p-8 max-[641px]:p-[22px]`}>
+      <ol className={`${card} ${cardRadius} divide-y divide-sc-navy/[0.08] p-8 max-[641px]:p-[22px]`}>
         {ONBOARDING_STEPS.map((step, i) => (
           <li
             key={step.title}
@@ -247,11 +266,11 @@ const GettingStarted = () => (
               {i + 1}
             </span>
             <div className="min-w-0 pt-1 max-[641px]:pt-0.5">
-              <h3 className="text-[18px] font-[650] leading-snug text-sc-navy">
+              <h3 className={cardTitle}>
                 <span className="sr-only">Step {i + 1}: </span>
                 {step.title}
               </h3>
-              <p className="mt-1.5 text-[15.5px] leading-[1.6] text-sc-navy/[0.72]">
+              <p className={`mt-1.5 ${cardBody}`}>
                 {/* The phone number never breaks at its hyphen. */}
                 {step.text.split(PHONE_DISPLAY).map((part, j, all) => (
                   <React.Fragment key={j}>
@@ -286,7 +305,7 @@ const IconCard = ({
   tabletRow?: boolean;
 }) => (
   <div
-    className={`${card} p-7 max-[641px]:grid max-[641px]:grid-cols-[42px_minmax(0,1fr)] max-[641px]:gap-x-4 max-[641px]:p-[22px] ${
+    className={`${card} ${cardRadius} p-7 max-[641px]:grid max-[641px]:grid-cols-[42px_minmax(0,1fr)] max-[641px]:gap-x-4 max-[641px]:p-[22px] ${
       tabletRow
         ? 'min-[641px]:max-[901px]:grid min-[641px]:max-[901px]:grid-cols-[42px_minmax(0,1fr)] min-[641px]:max-[901px]:gap-x-4 min-[641px]:max-[901px]:p-6'
         : ''
@@ -298,14 +317,14 @@ const IconCard = ({
     <div
       className={`mt-4 min-w-0 max-[641px]:mt-0 ${tabletRow ? 'min-[641px]:max-[901px]:mt-0' : ''}`}
     >
-      <h3 className="text-[18px] font-[650] leading-snug text-sc-navy">{title}</h3>
-      <p className="mt-1.5 text-[15px] leading-[1.6] text-sc-navy/[0.72]">{text}</p>
+      <h3 className={cardTitle}>{title}</h3>
+      <p className={`mt-1.5 ${cardBody}`}>{text}</p>
     </div>
   </div>
 );
 
 const Billing = () => (
-  <section aria-labelledby="hiw-billing" className={`border-y border-sc-navy/[0.06] bg-white ${sectionY}`}>
+  <section aria-labelledby="hiw-billing" className={`bg-surface-alt ${sectionY}`}>
     <Wrap>
       <SectionHead
         id="hiw-billing"
@@ -313,7 +332,7 @@ const Billing = () => (
         title="One flat price each month"
         sub="Pool care works like any other monthly bill. Nothing gets added at the end of the month."
       />
-      <div className="mt-9 grid gap-5 min-[901px]:grid-cols-3 max-[901px]:gap-3.5 max-[641px]:mt-7">
+      <div className={`${headerGap} grid gap-5 min-[901px]:grid-cols-3 max-[901px]:gap-3.5`}>
         {BILLING_CARDS.map((c) => (
           <IconCard key={c.title} {...c} tabletRow />
         ))}
@@ -323,7 +342,7 @@ const Billing = () => (
 );
 
 const WeeklyVisit = () => (
-  <section aria-labelledby="hiw-weekly" className={sectionY}>
+  <section aria-labelledby="hiw-weekly" className={`bg-white ${sectionY}`}>
     <Wrap>
       <SectionHead
         id="hiw-weekly"
@@ -331,7 +350,7 @@ const WeeklyVisit = () => (
         title="What we do each week"
         sub="A full cleaning and a careful water balance, so the pool is ready to swim in all week."
       />
-      <div className="mt-9 grid grid-cols-2 gap-5 max-[641px]:mt-7 max-[641px]:grid-cols-1 max-[641px]:gap-3.5">
+      <div className={`${headerGap} grid grid-cols-2 gap-5 max-[641px]:grid-cols-1 max-[641px]:gap-3.5`}>
         {CARE_CARDS.map((c) => (
           <IconCard key={c.title} {...c} />
         ))}
@@ -340,7 +359,7 @@ const WeeklyVisit = () => (
       {/* Dosing needs the pool's gallons: the calculator is the next step. */}
       <Link
         to="/tools/pool-volume-calculator/"
-        className={`group mt-5 flex items-center justify-between gap-4 rounded-[16px] bg-[#eaf3fb] px-6 py-[18px] transition-colors hover:bg-[#e1eef9] max-[641px]:flex-col max-[641px]:items-start max-[641px]:gap-2.5 ${lightFocus}`}
+        className={`group mt-5 flex items-center justify-between gap-4 ${cardRadius} bg-[#eaf3fb] px-6 py-[18px] transition-colors hover:bg-[#e1eef9] max-[641px]:flex-col max-[641px]:items-start max-[641px]:gap-2.5 ${lightFocus}`}
       >
         <span className="min-w-0">
           <span className="block text-[16px] font-bold text-sc-navy">Need your pool volume for dosing?</span>
@@ -374,10 +393,10 @@ const QuickAnswers = () => {
     });
 
   return (
-    <section aria-labelledby="hiw-faq" className={sectionY}>
+    <section aria-labelledby="hiw-faq" className={`bg-surface-alt ${sectionY}`}>
       <Wrap narrow>
         <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
-          <h2 id="hiw-faq" className={`text-sc-navy ${h2Class}`}>
+          <h2 id="hiw-faq" className={`text-ink ${h2Class}`}>
             Quick answers
           </h2>
           <Link
@@ -388,7 +407,7 @@ const QuickAnswers = () => {
             <ArrowRight aria-hidden="true" className="h-4 w-4 transition-transform group-hover:translate-x-0.5" strokeWidth={2.5} />
           </Link>
         </div>
-        <div className="mt-6 divide-y divide-sc-navy/10 border-y border-sc-navy/10">
+        <div className={`${headerGap} divide-y divide-sc-navy/10 border-y border-sc-navy/10`}>
           {QUICK_FAQ.map((f, i) => {
             const isOpen = open.has(i);
             const btnId = `${base}-q${i}`;
@@ -423,15 +442,15 @@ const QuickAnswers = () => {
 };
 
 const Closing = () => (
-  <Wrap className="pb-24">
+  <Wrap className={sectionPadBottom}>
     <section
       aria-labelledby="hiw-closing"
-      className={`relative overflow-hidden rounded-[28px] px-8 py-14 text-center ${navyPanel} max-[641px]:rounded-[22px] max-[641px]:px-[22px] max-[641px]:py-10`}
+      className={`relative overflow-hidden ${cardRadius} px-8 py-14 text-center ${navyPanel} max-[641px]:px-[22px] max-[641px]:py-10`}
     >
       <h2 id="hiw-closing" className={`${h2Class} text-white`}>
         Ready for a pool that stays blue?
       </h2>
-      <p className="mx-auto mt-3 max-w-[34rem] text-[16.5px] leading-[1.6] text-white/75">
+      <p className={`${subDark} mx-auto max-w-[34rem]`}>
         Text us two photos of your pool for the fastest quote, or call. We answer Monday through Saturday.
       </p>
       <Ctas onDark />

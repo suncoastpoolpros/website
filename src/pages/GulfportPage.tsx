@@ -9,6 +9,7 @@ import {
   Tick,
   body,
   card,
+  contentGap,
   h2,
   h3,
   inlineLink,
@@ -26,6 +27,7 @@ import { PHONE_DISPLAY, PHONE_HREF, SMS_HREF } from '@/lib/contact';
 import { gulfportFaqs } from '@/pages/gulfportFaqs';
 import { usePageMeta, FONTS } from '@/lib/usePageMeta';
 import { breadcrumbSchema } from '@/lib/breadcrumbSchema';
+import { cardBody, cardTitle, finePrint, panelRadius, sub, subDark } from '@/lib/designTokens';
 
 /*
  * The Gulfport location page, on the homepage's design system with its own
@@ -239,14 +241,14 @@ const CONDITIONS = [
 const Conditions = () => (
   <section aria-labelledby="conditions-title" className={`bg-white ${sectionY}`}>
     <Container>
-      <h2 id="conditions-title" className={`${h2} text-sc-navy`}>
+      <h2 id="conditions-title" className={`${h2} text-ink`}>
         What a Gulfport pool is up against.
       </h2>
       <p className={lead}>
         Older homes, mature trees and a bay a few blocks away make for a particular kind of pool. This is what we
         plan around.
       </p>
-      <ol className="mt-8 border-t border-[rgba(36,58,85,0.12)] md:mt-10">
+      <ol className={`${contentGap} border-t border-[rgba(36,58,85,0.12)]`}>
         {CONDITIONS.map((c, i) => (
           <li
             key={c.title}
@@ -258,8 +260,8 @@ const Conditions = () => (
             >
               {String(i + 1).padStart(2, '0')}
             </span>
-            <h3 className="text-[21px] font-semibold leading-[1.25] tracking-[-0.02em] text-sc-navy">{c.title}</h3>
-            <p className="col-start-2 text-[16.5px] leading-[1.6] text-sc-navy/[0.78] lg:col-start-3">{c.body}</p>
+            <h3 className={cardTitle}>{c.title}</h3>
+            <p className={`col-start-2 ${cardBody} lg:col-start-3`}>{c.body}</p>
           </li>
         ))}
       </ol>
@@ -282,7 +284,7 @@ const SEPARATE = ['Repairs and replacement parts', 'Bringing a green pool back t
 
 const Plan = () => (
   <section aria-labelledby="plan-title" className={`bg-[#0a0d13] ${sectionY}`}>
-    <Container className="grid items-center gap-10 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] md:gap-9 lg:gap-20">
+    <Container className="grid items-center gap-8 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] md:gap-9 lg:gap-20">
       <div className="min-w-0">
         <h2 id="plan-title" className={`${h2} text-white`}>
           Everything in one flat monthly rate.
@@ -294,7 +296,7 @@ const Plan = () => (
           <QuoteLink />
         </div>
       </div>
-      <div className="rounded-[12px] bg-white p-6 shadow-[0_0_0_1px_rgba(16,24,40,0.05),0_24px_60px_-20px_rgba(0,0,0,0.55)] sm:p-8">
+      <div className={`${panelRadius} bg-white p-6 shadow-[0_0_0_1px_rgba(16,24,40,0.05),0_24px_60px_-20px_rgba(0,0,0,0.55)] sm:p-8`}>
         <p className={smallCaps}>Included every week</p>
         <ul className="mt-4 space-y-3">
           {INCLUDED.map((item) => (
@@ -350,13 +352,13 @@ const areaCell =
   'border-b border-[rgba(36,58,85,0.12)] py-6 last:border-b-0 md:max-lg:px-6 md:max-lg:odd:pl-0 md:max-lg:even:border-l md:max-lg:even:pr-0 md:max-lg:[&:nth-child(n+3)]:border-b-0 lg:border-b-0 lg:border-l lg:px-6 lg:py-7 lg:first:border-l-0 lg:first:pl-0 lg:last:pr-0';
 
 const Areas = () => (
-  <section aria-labelledby="areas-title" className={`bg-[#f7f9fc] ${sectionY}`}>
+  <section aria-labelledby="areas-title" className={`bg-surface-alt ${sectionY}`}>
     <Container>
-      <h2 id="areas-title" className={`${h2} text-sc-navy`}>
+      <h2 id="areas-title" className={`${h2} text-ink`}>
         Where we work in Gulfport.
       </h2>
       <p className={lead}>From the bungalows near Beach Boulevard to the homes behind the gate at Pasadena.</p>
-      <ul className="mt-8 grid border-t border-[rgba(36,58,85,0.12)] md:mt-10 md:grid-cols-2 lg:grid-cols-4">
+      <ul className={`${contentGap} grid border-t border-[rgba(36,58,85,0.12)] md:grid-cols-2 lg:grid-cols-4`}>
         {AREAS.map((a) => (
           <li key={a.name} className={areaCell}>
             <h3 className={h3}>{a.name}</h3>
@@ -413,13 +415,13 @@ const PHOTOS = [
 const SampleReport = () => (
   <section aria-labelledby="report-title" className={`bg-white ${sectionY}`}>
     <Container>
-      <h2 id="report-title" className={`${h2} text-sc-navy`}>
+      <h2 id="report-title" className={`${h2} text-ink`}>
         The report you get after each visit.
       </h2>
       <p className={lead}>
         Sent by email before the truck pulls away, so you never have to wonder whether anyone came.
       </p>
-      <div className="mt-8 grid gap-4 md:mt-10 md:grid-cols-3 lg:gap-5">
+      <div className={`${contentGap} grid gap-4 md:grid-cols-3 lg:gap-5`}>
         <div className={`${card} p-6`}>
           <p className={smallCaps}>Readings</p>
           <dl className="mt-3 divide-y divide-sc-navy/[0.08]">
@@ -460,7 +462,7 @@ const SampleReport = () => (
               </li>
             ))}
           </ul>
-          <p className="mt-4 text-[13.5px] text-sc-navy/[0.72]">Taken when the work is finished.</p>
+          <p className={`mt-4 ${finePrint}`}>Taken when the work is finished.</p>
         </div>
       </div>
     </Container>
@@ -488,12 +490,12 @@ const STEPS = [
 // Not cards. From 768px the steps sit in a row, a 2px line joining their
 // circles; on phones the line runs down the left with the text beside it.
 const Stepper = () => (
-  <section aria-labelledby="steps-title" className={`bg-[#f5f9fd] ${sectionY}`}>
+  <section aria-labelledby="steps-title" className={`bg-surface-alt ${sectionY}`}>
     <Container>
-      <h2 id="steps-title" className={`${h2} text-sc-navy`}>
+      <h2 id="steps-title" className={`${h2} text-ink`}>
         From first message to first visit.
       </h2>
-      <ol className="mt-8 grid md:mt-10 md:grid-cols-3 md:gap-x-6 lg:gap-x-10">
+      <ol className={`${contentGap} grid md:grid-cols-3 md:gap-x-6 lg:gap-x-10`}>
         {STEPS.map((s, i) => (
           <li
             key={s.title}
@@ -537,11 +539,11 @@ const PROMISES = [
 const Offer = () => (
   <section aria-labelledby="offer-title" className={`bg-white ${sectionY}`}>
     <Container className="grid gap-4 md:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-5">
-      <div className="flex flex-col justify-center rounded-[12px] border border-[#1f7fdb] bg-[rgba(31,127,219,0.045)] p-7 shadow-[0_0_0_1px_#1f7fdb] sm:p-10">
-        <h2 id="offer-title" className={`${h2} text-sc-navy`}>
+      <div className={`flex flex-col justify-center ${panelRadius} border border-brand bg-brand/[0.045] p-7 shadow-[0_0_0_1px_var(--color-brand)] sm:p-10`}>
+        <h2 id="offer-title" className={`${h2} text-ink`}>
           Two weeks free, then decide.
         </h2>
-        <p className="mt-3 max-w-[34rem] text-pretty text-[16px] leading-[1.6] text-sc-navy/[0.78] md:text-[17px]">
+        <p className={`${sub} max-w-[34rem]`}>
           New weekly customers get their first two visits, chemicals included, at no charge. If the pool and the
           reports are not what you hoped for, you stop there and owe nothing.
         </p>
@@ -567,10 +569,10 @@ const Faq = () => (
   <section data-cta="FAQ" aria-labelledby="faq-title" className={`bg-[#f7f9fc] ${sectionY}`}>
     <Container>
       <div className="mx-auto max-w-[820px]">
-        <h2 id="faq-title" className={`${h2} text-center text-sc-navy`}>
+        <h2 id="faq-title" className={`${h2} text-center text-ink`}>
           Gulfport pool service, asked and answered.
         </h2>
-        <div className="mt-8 md:mt-10">
+        <div className={contentGap}>
           <FaqList faqs={gulfportFaqs} />
         </div>
       </div>
@@ -586,13 +588,13 @@ const Faq = () => (
 const QuoteSection = () => (
   <section id={QUOTE_ID} data-cta="quote section" aria-labelledby="quote-title" className={`bg-white ${sectionY}`}>
     <Container>
-      <div className="gulfport-quote-card grid items-center gap-8 rounded-[12px] px-5 py-7 md:grid-cols-[minmax(0,1fr)_340px] md:gap-8 md:p-10 lg:grid-cols-[minmax(0,1fr)_420px] lg:gap-14 lg:p-14">
+      <div className={`gulfport-quote-card grid items-center gap-8 ${panelRadius} px-5 py-7 md:grid-cols-[minmax(0,1fr)_340px] md:gap-8 md:p-10 lg:grid-cols-[minmax(0,1fr)_420px] lg:gap-14 lg:p-14`}>
         <div className="min-w-0">
           <h2 id="quote-title" className={`${h2} text-white`}>
             Get your Gulfport flat rate today.
           </h2>
           {/* TODO(owner): "your first two weeks free" (item 1). */}
-          <p className="mt-3 text-pretty text-[16px] leading-[1.6] text-white/[0.75] md:text-[17px]">
+          <p className={subDark}>
             Leave a name and number. We reply the same day, Monday to Saturday, with one monthly price and your first
             two weeks free.
           </p>

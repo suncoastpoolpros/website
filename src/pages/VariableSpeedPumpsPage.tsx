@@ -26,6 +26,20 @@ import { Container } from '@/components/Container';
 import { PHONE_DISPLAY, PHONE_HREF } from '@/lib/contact';
 import { usePageMeta } from '@/lib/usePageMeta';
 import { breadcrumbSchema } from '@/lib/breadcrumbSchema';
+import {
+  cardBody,
+  cardBodyType,
+  cardBorder,
+  cardTitle,
+  cardTitleType,
+  eyebrowType,
+  h2 as h2Light,
+  h2Dark,
+  sectionPad,
+  sectionPadBottom,
+  sub,
+  subType,
+} from '@/lib/designTokens';
 
 // The science — why a single-speed pump quietly drains the wallet (light band).
 const SCIENCE_CARDS = [
@@ -262,9 +276,9 @@ const VariableSpeedPumpsPageInner = () => {
         </section>
 
         {/* Pull stat */}
-        <section className="pb-16">
+        <section className={sectionPadBottom}>
           <Container>
-            <div className="max-w-5xl mx-auto text-center rounded-3xl border border-white/10 bg-white/[0.03] px-6 py-10 sm:py-12">
+            <div className="max-w-5xl mx-auto text-center rounded-[16px] border border-white/10 bg-white/[0.03] px-6 py-10 sm:py-12">
               <div className="font-display font-bold text-white leading-none text-5xl sm:text-6xl mb-4">
                 ≈&nbsp;75%
               </div>
@@ -279,17 +293,17 @@ const VariableSpeedPumpsPageInner = () => {
         </section>
 
         {/* ── 1. The science — light band, card grid ───────────────── */}
-        <section className="py-16 sm:py-20 bg-gradient-to-b from-[#e4e9f0] to-[#d6dde7] relative overflow-hidden">
+        <section className={`${sectionPad} bg-surface-alt relative overflow-hidden`}>
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[70%] h-[50%] bg-brand-blue/[0.05] rounded-full blur-[140px] pointer-events-none" />
           <Container className="relative z-10">
-            <div className="text-center mb-12 max-w-2xl mx-auto">
-              <span className="text-brand-blue font-bold tracking-[0.2em] uppercase text-xs mb-3 block">
+            <div className="text-center mb-8 lg:mb-12 max-w-2xl mx-auto">
+              <span className={`${eyebrowType} text-brand-blue mb-3 block`}>
                 The Science
               </span>
-              <h2 className="font-display font-bold text-[#0a1628] text-3xl sm:text-4xl leading-tight mb-3">
+              <h2 className={`font-display ${h2Light}`}>
                 Why a single-speed pump quietly drains your wallet
               </h2>
-              <p className="text-slate-600 leading-relaxed">
+              <p className={sub}>
                 It comes down to one quirk of how pumps work — and it’s the same reason a fan on low
                 sips power while a fan on high gulps it.
               </p>
@@ -303,24 +317,24 @@ const VariableSpeedPumpsPageInner = () => {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.08 }}
-                  className="rounded-2xl bg-white border border-black/5 shadow-sm shadow-black/5 p-6"
+                  className={`rounded-[12px] bg-white ${cardBorder} shadow-sm shadow-black/5 p-6`}
                 >
                   <span className="w-11 h-11 rounded-xl bg-brand-blue/10 flex items-center justify-center mb-4">
                     <card.icon className="w-5 h-5 text-brand-blue" />
                   </span>
-                  <h3 className="text-[#0a1628] font-display font-bold text-lg mb-2">{card.title}</h3>
-                  <p className="text-slate-600 text-[15px] leading-relaxed">{card.text}</p>
+                  <h3 className={`${cardTitle} mb-2`}>{card.title}</h3>
+                  <p className={cardBody}>{card.text}</p>
                 </m.div>
               ))}
             </div>
 
             {/* The math, stated plainly for the curious. */}
-            <div className="max-w-5xl mx-auto mt-8 rounded-2xl border border-brand-blue/20 bg-brand-blue/[0.06] p-6">
+            <div className="max-w-5xl mx-auto mt-8 rounded-[12px] border border-brand-blue/20 bg-brand-blue/[0.06] p-6">
               <div className="flex items-center gap-2.5 mb-2">
                 <TrendingDown className="w-[18px] h-[18px] text-brand-blue" />
-                <h3 className="text-[#0a1628] font-display font-bold text-base">The math, in one line</h3>
+                <h3 className={cardTitle}>The math, in one line</h3>
               </div>
-              <p className="text-slate-700 text-[15px] leading-relaxed">
+              <p className={cardBody}>
                 For the same daily turnover, energy use scales with the{' '}
                 <span className="font-semibold">square of pump speed</span> &mdash; because{' '}
                 <span className="font-semibold">power ∝ speed³</span> and{' '}
@@ -332,22 +346,22 @@ const VariableSpeedPumpsPageInner = () => {
         </section>
 
         {/* ── 2. The savings calculator ────────────────────────────── */}
-        <section className="py-16 sm:py-20">
+        <section className={sectionPad}>
           <Container>
-            <div className="text-center mb-12 max-w-2xl mx-auto">
-              <span className="text-brand-orange font-bold tracking-[0.2em] uppercase text-xs mb-3 block">
+            <div className="text-center mb-8 lg:mb-12 max-w-2xl mx-auto">
+              <span className={`${eyebrowType} text-brand-orange mb-3 block`}>
                 Your Savings
               </span>
-              <h2 className="font-display font-bold text-white text-3xl sm:text-4xl leading-tight mb-3">
+              <h2 className={`font-display ${h2Dark}`}>
                 What a variable-speed pump would save you
               </h2>
-              <p className="text-gray-400 leading-relaxed">
+              <p className={`${subType} text-gray-400`}>
                 Three numbers from your own pool — your power rate, your pump size, and how long it
                 runs — and you’ll see the difference a switch makes.
               </p>
             </div>
 
-            <div className="max-w-5xl mx-auto rounded-3xl border border-white/10 bg-white/[0.03] p-6 sm:p-8">
+            <div className="max-w-5xl mx-auto rounded-[16px] border border-white/10 bg-white/[0.03] p-6 sm:p-8">
               {/* Electricity rate */}
               <div className="flex items-center justify-between gap-4 mb-2">
                 <label htmlFor="rate-range" className="text-white font-semibold flex items-center gap-2">
@@ -433,8 +447,8 @@ const VariableSpeedPumpsPageInner = () => {
 
               {/* Results */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-4 text-center">
-                  <div className="text-gray-400 text-xs font-semibold uppercase tracking-wider mb-1.5">
+                <div className="rounded-[12px] border border-white/10 bg-white/[0.02] p-4 text-center">
+                  <div className={`${eyebrowType} text-gray-400 mb-1.5`}>
                     Single-speed
                   </div>
                   <div className="font-display font-bold text-white text-2xl tabular-nums">
@@ -442,8 +456,8 @@ const VariableSpeedPumpsPageInner = () => {
                   </div>
                   <div className="text-gray-500 text-xs mt-0.5">per year</div>
                 </div>
-                <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-4 text-center">
-                  <div className="text-gray-400 text-xs font-semibold uppercase tracking-wider mb-1.5">
+                <div className="rounded-[12px] border border-white/10 bg-white/[0.02] p-4 text-center">
+                  <div className={`${eyebrowType} text-gray-400 mb-1.5`}>
                     Variable-speed
                   </div>
                   <div className="font-display font-bold text-white text-2xl tabular-nums">
@@ -451,8 +465,8 @@ const VariableSpeedPumpsPageInner = () => {
                   </div>
                   <div className="text-gray-500 text-xs mt-0.5">per year</div>
                 </div>
-                <div className="rounded-2xl border border-brand-orange/40 bg-brand-orange/[0.1] p-4 text-center">
-                  <div className="text-brand-orange-light text-xs font-semibold uppercase tracking-wider mb-1.5">
+                <div className="rounded-[12px] border border-brand-orange/40 bg-brand-orange/[0.1] p-4 text-center">
+                  <div className={`${eyebrowType} text-brand-orange-light mb-1.5`}>
                     You’d save
                   </div>
                   <div className="font-display font-bold text-white text-2xl tabular-nums">
@@ -468,7 +482,7 @@ const VariableSpeedPumpsPageInner = () => {
                 — and <span className="text-white font-semibold">{usd(annualSavings * 10)}</span> over 10.
               </p>
 
-              <p className="text-gray-500 text-xs mt-4 text-center max-w-2xl mx-auto leading-relaxed">
+              <p className="text-[13.5px] leading-[1.5] text-gray-500 mt-4 text-center max-w-2xl mx-auto">
                 Assumes a variable-speed pump uses about 75% less electricity than a single-speed for
                 the same daily turnover — the figure the affinity laws above predict and most installs
                 land near. Single-speed wattage is estimated from typical motor draw at each size; your
@@ -479,17 +493,17 @@ const VariableSpeedPumpsPageInner = () => {
             {/* Cross-link to the heating cost calculator (same energy theme). */}
             <Link
               to="/tools/pool-heating-cost-calculator/"
-              className="max-w-5xl mx-auto mt-6 flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/[0.02] hover:bg-white/[0.04] hover:border-white/20 transition-colors p-5 group"
+              className="max-w-5xl mx-auto mt-6 flex items-center justify-between gap-4 rounded-[12px] border border-white/10 bg-white/[0.02] hover:bg-white/[0.04] hover:border-white/20 transition-colors p-5 group"
             >
               <span className="flex items-center gap-4 min-w-0">
                 <span className="w-11 h-11 rounded-xl bg-brand-blue/15 border border-brand-blue/30 flex items-center justify-center shrink-0">
                   <Calculator className="w-5 h-5 text-brand-blue-light" />
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-white font-semibold text-[15px] leading-tight">
+                  <span className={`block ${cardTitleType} text-white`}>
                     Heating the pool too?
                   </span>
-                  <span className="block text-gray-400 text-sm mt-0.5">
+                  <span className={`block ${cardBodyType} text-gray-400 mt-0.5`}>
                     See what it costs to warm your pool with our free heating-cost calculator.
                   </span>
                 </span>
@@ -500,16 +514,16 @@ const VariableSpeedPumpsPageInner = () => {
         </section>
 
         {/* ── 3. Compare the pumps — filterable reference table ────── */}
-        <section className="py-16 sm:py-20 bg-white/[0.015] border-y border-white/[0.06]">
+        <section className={sectionPadBottom}>
           <Container>
-            <div className="text-center mb-10 max-w-2xl mx-auto">
-              <span className="text-brand-orange font-bold tracking-[0.2em] uppercase text-xs mb-3 block">
+            <div className="text-center mb-8 lg:mb-12 max-w-2xl mx-auto">
+              <span className={`${eyebrowType} text-brand-orange mb-3 block`}>
                 Compare The Pumps
               </span>
-              <h2 className="font-display font-bold text-white text-3xl sm:text-4xl leading-tight mb-3">
+              <h2 className={`font-display ${h2Dark}`}>
                 How the popular pumps stack up
               </h2>
-              <p className="text-gray-400 leading-relaxed">
+              <p className={`${subType} text-gray-400`}>
                 Running costs use the rate and run-time you set in the calculator above. Switch to{' '}
                 <span className="text-white">single-speed</span> to find what you’ve probably got now —
                 then see the gap. <span className="text-brand-orange-light">★</span> marks our picks.
@@ -539,7 +553,7 @@ const VariableSpeedPumpsPageInner = () => {
               </span>
             </div>
 
-            <div className="max-w-5xl mx-auto overflow-hidden rounded-3xl border border-white/10">
+            <div className="max-w-5xl mx-auto overflow-hidden rounded-[16px] border border-white/10">
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="bg-white/[0.05] text-gray-300 text-[11px] sm:text-xs uppercase tracking-wider md:whitespace-nowrap">
@@ -598,12 +612,12 @@ const VariableSpeedPumpsPageInner = () => {
             </div>
 
             {/* The authoritative bit — how to read a pump spec and what's real */}
-            <div className="max-w-5xl mx-auto mt-8 rounded-2xl border border-white/10 bg-white/[0.02] p-6 sm:p-7">
+            <div className="max-w-5xl mx-auto mt-8 rounded-[12px] border border-white/10 bg-white/[0.02] p-6 sm:p-7">
               <div className="flex items-center gap-2.5 mb-4">
                 <BookOpen className="w-[18px] h-[18px] text-brand-orange shrink-0" />
-                <h3 className="text-white font-display font-bold text-lg">How to actually compare pool pumps</h3>
+                <h3 className={`${cardTitleType} text-white`}>How to actually compare pool pumps</h3>
               </div>
-              <ul className="grid gap-3 sm:grid-cols-2 text-[14px] text-gray-300 leading-relaxed">
+              <ul className={`grid gap-3 sm:grid-cols-2 ${cardBodyType} text-gray-300`}>
                 <li>
                   <span className="text-white font-semibold">THP, not HP.</span> Since the DOE’s July
                   2021 rule, pumps are rated by <span className="text-white">total horsepower</span> on a
@@ -627,7 +641,7 @@ const VariableSpeedPumpsPageInner = () => {
                   Florida utility rebates.
                 </li>
               </ul>
-              <p className="mt-5 pt-4 border-t border-white/10 text-gray-500 text-xs leading-relaxed">
+              <p className="mt-5 pt-4 border-t border-white/10 text-[13.5px] leading-[1.5] text-gray-500">
                 Specs from manufacturer data sheets (Pentair, Hayward, Jandy, Waterway) and the ENERGY
                 STAR certified pool-pump database; efficiency rules per the U.S. Department of Energy
                 Dedicated-Purpose Pool Pump standard (effective July 2021). “Est. cost/yr” and “Save vs
@@ -640,16 +654,16 @@ const VariableSpeedPumpsPageInner = () => {
         </section>
 
         {/* ── 4. Beyond the savings (brand-blue accent) ────────────── */}
-        <section className="py-16 sm:py-20">
+        <section className={sectionPadBottom}>
           <Container>
-            <div className="text-center mb-12 max-w-2xl mx-auto">
-              <span className="text-brand-blue-light font-bold tracking-[0.2em] uppercase text-xs mb-3 block">
+            <div className="text-center mb-8 lg:mb-12 max-w-2xl mx-auto">
+              <span className={`${eyebrowType} text-brand-blue-light mb-3 block`}>
                 Beyond the Savings
               </span>
-              <h2 className="font-display font-bold text-white text-3xl sm:text-4xl leading-tight mb-3">
+              <h2 className={`font-display ${h2Dark}`}>
                 The bill is just the start
               </h2>
-              <p className="text-gray-400 leading-relaxed">
+              <p className={`${subType} text-gray-400`}>
                 The lower power draw gets the headlines, but the everyday upgrades are what owners end
                 up loving most.
               </p>
@@ -663,18 +677,18 @@ const VariableSpeedPumpsPageInner = () => {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.08 }}
-                  className="rounded-2xl border border-brand-blue/20 bg-brand-blue/[0.04] p-6 hover:bg-brand-blue/[0.08] transition-colors"
+                  className="rounded-[12px] border border-brand-blue/20 bg-brand-blue/[0.04] p-6 hover:bg-brand-blue/[0.08] transition-colors"
                 >
                   <span className="w-11 h-11 rounded-xl bg-brand-blue/15 border border-brand-blue/30 flex items-center justify-center mb-4">
                     <card.icon className="w-5 h-5 text-brand-blue-light" />
                   </span>
-                  <h3 className="text-white font-display font-bold text-lg mb-2">{card.title}</h3>
-                  <p className="text-gray-400 text-[15px] leading-relaxed">{card.text}</p>
+                  <h3 className={`${cardTitleType} text-white mb-2`}>{card.title}</h3>
+                  <p className={`${cardBodyType} text-gray-400`}>{card.text}</p>
                 </m.div>
               ))}
             </div>
 
-            <p className="max-w-3xl mx-auto mt-8 text-center text-gray-500 text-xs leading-relaxed">
+            <p className="max-w-3xl mx-auto mt-8 text-center text-[13.5px] leading-[1.5] text-gray-500">
               Sources: pump affinity laws (centrifugal pump theory); U.S. Department of Energy
               Dedicated-Purpose Pool Pump conservation standard, effective July 2021; ENERGY STAR pool
               pump program. Dollar figures are estimates — your actual savings depend on pump size, run
@@ -684,14 +698,14 @@ const VariableSpeedPumpsPageInner = () => {
         </section>
 
         {/* ── Quick answers — FAQ accordion ────────────────────────── */}
-        <section className="pb-16 sm:pb-20">
+        <section className={sectionPadBottom}>
           <Container>
             <div className="max-w-5xl mx-auto">
-              <div className="text-center mb-10">
-                <h2 className="font-display font-bold text-white text-2xl sm:text-3xl mb-3">
+              <div className="text-center mb-8 lg:mb-12">
+                <h2 className={`font-display ${h2Dark}`}>
                   Variable-speed pumps, answered
                 </h2>
-                <p className="text-gray-400">
+                <p className={`${subType} text-gray-400`}>
                   The questions homeowners ask most before they upgrade.{' '}
                   <a href="/faq/" className="text-brand-orange hover:text-brand-orange-dark font-semibold">
                     See all FAQs &rarr;
@@ -699,7 +713,7 @@ const VariableSpeedPumpsPageInner = () => {
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-white/10 bg-white/[0.02] divide-y divide-white/[0.08]">
+              <div className="rounded-[16px] border border-white/10 bg-white/[0.02] divide-y divide-white/[0.08]">
                 {VSP_FAQ.map((faq) => {
                   const isOpen = openFaq === faq.question;
                   return (
@@ -736,17 +750,17 @@ const VariableSpeedPumpsPageInner = () => {
               {/* Back to the pool-care hub for the rest of the guides. */}
               <Link
                 to="/pool-care/"
-                className="mt-6 flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/[0.02] hover:bg-white/[0.04] hover:border-white/20 transition-colors p-5 group"
+                className="mt-6 flex items-center justify-between gap-4 rounded-[12px] border border-white/10 bg-white/[0.02] hover:bg-white/[0.04] hover:border-white/20 transition-colors p-5 group"
               >
                 <span className="flex items-center gap-4 min-w-0">
                   <span className="w-11 h-11 rounded-xl bg-brand-blue/15 border border-brand-blue/30 flex items-center justify-center shrink-0">
                     <Waves className="w-5 h-5 text-brand-blue-light" />
                   </span>
                   <span className="min-w-0">
-                    <span className="block text-white font-semibold text-[15px] leading-tight">
+                    <span className={`block ${cardTitleType} text-white`}>
                       More pool-care guides
                     </span>
-                    <span className="block text-gray-400 text-sm mt-0.5">
+                    <span className={`block ${cardBodyType} text-gray-400 mt-0.5`}>
                       Water chemistry, green-pool rescue, and the numbers that keep a pool clear.
                     </span>
                   </span>
@@ -758,14 +772,14 @@ const VariableSpeedPumpsPageInner = () => {
         </section>
 
         {/* Closing CTA — pivot from pump topic to weekly pool service */}
-        <section className="page-container max-w-5xl mx-auto px-4 sm:px-6 pb-24 pt-4">
-          <div className="relative overflow-hidden rounded-3xl p-8 sm:p-12 text-center border border-white/10 bg-gradient-to-br from-brand-blue/15 via-white/[0.03] to-brand-orange/10">
+        <section className={`page-container max-w-5xl mx-auto px-4 sm:px-6 ${sectionPadBottom}`}>
+          <div className="relative overflow-hidden rounded-[16px] p-8 sm:p-12 text-center border border-white/10 bg-gradient-to-br from-brand-blue/15 via-white/[0.03] to-brand-orange/10">
             <div className="absolute -top-24 -right-24 w-64 h-64 rounded-full bg-brand-blue/10 blur-3xl pointer-events-none" />
             <div className="relative">
-              <h2 className="font-display font-bold text-white text-2xl sm:text-3xl mb-3">
+              <h2 className={`font-display ${h2Dark}`}>
                 A new pump won’t balance your water.
               </h2>
-              <p className="text-gray-400 mb-7 max-w-lg mx-auto">
+              <p className={`${subType} text-gray-400 mb-8 max-w-lg mx-auto`}>
                 The other half of a cheap, low-hassle pool is chemistry that’s right every week —
                 tested, balanced, and cleaned so the water’s always swim-ready and your equipment
                 lasts. That’s what we do across St. Petersburg and Tampa Bay, for one flat monthly rate.
@@ -780,7 +794,7 @@ const VariableSpeedPumpsPageInner = () => {
                   {PHONE_DISPLAY}
                 </a>
               </div>
-              <p className="text-gray-500 text-sm max-w-lg mx-auto mt-6">
+              <p className="text-[13.5px] leading-[1.5] text-gray-500 max-w-lg mx-auto mt-6">
                 Still running a single-speed pump on an older pad? See how we handle{' '}
                 <Link to="/clearwater-fl/" className="text-brand-orange hover:text-brand-orange-dark font-semibold">
                   pool service in Clearwater

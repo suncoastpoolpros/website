@@ -27,6 +27,7 @@ import { Container } from '@/components/Container';
 import { PHONE_DISPLAY, PHONE_HREF } from '@/lib/contact';
 import { usePageMeta } from '@/lib/usePageMeta';
 import { breadcrumbSchema } from '@/lib/breadcrumbSchema';
+import { sectionPad, sectionPadBottom, h2, h2Dark, sub, subDark, subType, headerGap, eyebrowType, cardTitle, cardTitleType, cardBody, cardBodyType } from '@/lib/designTokens';
 
 // What cloudy water actually is — light-band explainer. The through-line: cloud
 // is millions of particles too fine for the filter to catch, and three systems
@@ -254,23 +255,23 @@ const CloudyPoolWaterPageInner = () => {
         </section>
 
         {/* ── 1. What cloudy water is — light band, 3-card grid ────── */}
-        <section className="py-16 sm:py-20 bg-gradient-to-b from-[#e4e9f0] to-[#d6dde7] relative overflow-hidden">
+        <section className={`${sectionPad} bg-surface-alt relative overflow-hidden`}>
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[70%] h-[50%] bg-brand-blue/[0.05] rounded-full blur-[140px] pointer-events-none" />
           <Container className="relative z-10">
-            <div className="text-center mb-12 max-w-2xl mx-auto">
-              <span className="text-brand-blue font-bold tracking-[0.2em] uppercase text-xs mb-3 block">
+            <div className="text-center max-w-2xl mx-auto">
+              <span className={`${eyebrowType} text-brand-blue mb-3 block`}>
                 What Cloudy Water Is
               </span>
-              <h2 className="font-display font-bold text-[#0a1628] text-3xl sm:text-4xl leading-tight mb-3">
+              <h2 className={`font-display ${h2}`}>
                 It&rsquo;s not a stain &mdash; it&rsquo;s stuff in the water
               </h2>
-              <p className="text-slate-600 leading-relaxed">
+              <p className={sub}>
                 A hazy pool is full of fine particles that haven&rsquo;t been removed yet. Three things
                 decide whether they clear or hang there clouding the water.
               </p>
             </div>
 
-            <div className="grid gap-5 md:grid-cols-3 max-w-5xl mx-auto">
+            <div className={`${headerGap} grid gap-5 md:grid-cols-3 max-w-5xl mx-auto`}>
               {WHY_CARDS.map((card, i) => (
                 <m.div
                   key={card.title}
@@ -278,13 +279,13 @@ const CloudyPoolWaterPageInner = () => {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.08 }}
-                  className="rounded-2xl bg-white border border-black/5 shadow-sm shadow-black/5 p-6"
+                  className="rounded-[12px] bg-white border border-card-line shadow-sm shadow-black/5 p-6"
                 >
                   <span className="w-11 h-11 rounded-xl bg-brand-blue/10 flex items-center justify-center mb-4">
                     <card.icon className="w-5 h-5 text-brand-blue" />
                   </span>
-                  <h3 className="text-[#0a1628] font-display font-bold text-lg mb-2">{card.title}</h3>
-                  <p className="text-slate-600 text-[15px] leading-relaxed">{card.text}</p>
+                  <h3 className={`font-display ${cardTitle} mb-2`}>{card.title}</h3>
+                  <p className={cardBody}>{card.text}</p>
                 </m.div>
               ))}
             </div>
@@ -292,22 +293,22 @@ const CloudyPoolWaterPageInner = () => {
         </section>
 
         {/* ── 2. The five causes — dark grid (diagnostic centerpiece) ── */}
-        <section className="py-16 sm:py-20">
+        <section className={sectionPad}>
           <Container>
-            <div className="text-center mb-12 max-w-2xl mx-auto">
-              <span className="text-brand-orange font-bold tracking-[0.2em] uppercase text-xs mb-3 block">
+            <div className="text-center max-w-2xl mx-auto">
+              <span className={`${eyebrowType} text-brand-orange mb-3 block`}>
                 Why Pools Go Cloudy
               </span>
-              <h2 className="font-display font-bold text-white text-3xl sm:text-4xl leading-tight mb-3">
+              <h2 className={`font-display ${h2Dark}`}>
                 The five real causes
               </h2>
-              <p className="text-gray-400 leading-relaxed">
+              <p className={subDark}>
                 Nearly every cloudy pool traces back to one of these. Figure out which one you&rsquo;ve
                 got and you stop wasting chemicals on the wrong fix.
               </p>
             </div>
 
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 max-w-5xl mx-auto">
+            <div className={`${headerGap} grid gap-5 sm:grid-cols-2 lg:grid-cols-3 max-w-5xl mx-auto`}>
               {CAUSE_CARDS.map((card, i) => (
                 <m.div
                   key={card.title}
@@ -315,13 +316,13 @@ const CloudyPoolWaterPageInner = () => {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.08 }}
-                  className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 hover:bg-white/[0.05] transition-colors"
+                  className="rounded-[12px] border border-white/10 bg-white/[0.03] p-6 hover:bg-white/[0.05] transition-colors"
                 >
                   <span className="w-11 h-11 rounded-xl bg-brand-orange/15 flex items-center justify-center mb-4">
                     <card.icon className="w-5 h-5 text-brand-orange" />
                   </span>
-                  <h3 className="text-white font-display font-bold text-lg mb-2">{card.title}</h3>
-                  <p className="text-gray-400 text-[15px] leading-relaxed">{card.text}</p>
+                  <h3 className={`font-display ${cardTitleType} text-white mb-2`}>{card.title}</h3>
+                  <p className={`${cardBodyType} text-gray-400`}>{card.text}</p>
                 </m.div>
               ))}
             </div>
@@ -329,30 +330,30 @@ const CloudyPoolWaterPageInner = () => {
         </section>
 
         {/* ── "Balanced but cloudy" — the most-searched frustration ─── */}
-        <section className="pb-4 sm:pb-8">
+        <section className={sectionPadBottom}>
           <Container>
-            <div className="max-w-4xl mx-auto rounded-3xl border border-amber-400/30 bg-gradient-to-br from-amber-500/[0.12] via-amber-500/[0.04] to-transparent p-7 sm:p-9 relative overflow-hidden">
+            <div className="max-w-4xl mx-auto rounded-[16px] border border-amber-400/30 bg-gradient-to-br from-amber-500/[0.12] via-amber-500/[0.04] to-transparent p-7 sm:p-9 relative overflow-hidden">
               <div className="absolute -top-16 -right-12 w-56 h-56 rounded-full bg-amber-500/10 blur-3xl pointer-events-none" />
               <div className="relative">
-                <div className="flex items-start gap-3.5 mb-4">
+                <div className="flex items-start gap-3.5">
                   <span className="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center shrink-0">
                     <AlertTriangle className="w-5 h-5 text-amber-400" />
                   </span>
                   <div>
-                    <span className="text-amber-400 font-bold tracking-[0.2em] uppercase text-xs block mb-1">
+                    <span className={`${eyebrowType} text-amber-400 block mb-1`}>
                       Cloudy But Chemicals Fine?
                     </span>
-                    <h2 className="font-display font-bold text-white text-2xl sm:text-3xl leading-tight">
+                    <h2 className={`font-display ${h2Dark}`}>
                       The number your test strip is hiding
                     </h2>
                   </div>
                 </div>
-                <p className="text-gray-300 leading-relaxed mb-6 max-w-2xl">
+                <p className={`${subType} text-gray-300 max-w-2xl`}>
                   If chlorine and pH read fine and it&rsquo;s still hazy, stop adding chlorine &mdash;
                   the cause is almost always one of these instead. Work down the list before you reach
                   for another chemical.
                 </p>
-                <ul className="grid gap-3 sm:grid-cols-2">
+                <ul className="mt-8 grid gap-3 sm:grid-cols-2">
                   {BALANCED_POINTS.map((point) => (
                     <li key={point} className="flex items-start gap-2.5 text-gray-200 text-[15px] leading-snug">
                       <span className="mt-2 w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0" />
@@ -366,22 +367,22 @@ const CloudyPoolWaterPageInner = () => {
         </section>
 
         {/* ── 3. The clear-it-up plan — step timeline (centerpiece) ── */}
-        <section className="py-16 sm:py-20">
+        <section className={sectionPadBottom}>
           <Container>
-            <div className="text-center mb-12 max-w-2xl mx-auto">
-              <span className="text-brand-orange font-bold tracking-[0.2em] uppercase text-xs mb-3 block">
+            <div className="text-center max-w-2xl mx-auto">
+              <span className={`${eyebrowType} text-brand-orange mb-3 block`}>
                 Cloudy To Clear
               </span>
-              <h2 className="font-display font-bold text-white text-3xl sm:text-4xl leading-tight mb-3">
+              <h2 className={`font-display ${h2Dark}`}>
                 The fix, in the order that works
               </h2>
-              <p className="text-gray-400 leading-relaxed">
+              <p className={subDark}>
                 Five steps, every time. Do them in this order and most cloudy pools are crystal clear
                 again within a day or two.
               </p>
             </div>
 
-            <ol className="grid gap-4 sm:gap-5 sm:grid-cols-2 lg:grid-cols-5 max-w-6xl mx-auto">
+            <ol className={`${headerGap} grid gap-4 sm:gap-5 sm:grid-cols-2 lg:grid-cols-5 max-w-6xl mx-auto`}>
               {TREATMENT_STEPS.map((step, i) => {
                 const StepIcon = [TestTube, Filter, Gauge, Sparkles, Waves][i];
                 return (
@@ -391,7 +392,7 @@ const CloudyPoolWaterPageInner = () => {
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
                     transition={{ delay: i * 0.08 }}
-                    className="relative rounded-2xl border border-white/10 bg-white/[0.03] p-5 hover:bg-white/[0.05] transition-colors"
+                    className="relative rounded-[12px] border border-white/10 bg-white/[0.03] p-5 hover:bg-white/[0.05] transition-colors"
                   >
                     <div className="flex items-center gap-2.5 mb-3">
                       <span className="inline-flex w-9 h-9 rounded-full bg-brand-orange text-white font-display font-bold items-center justify-center shrink-0">
@@ -399,8 +400,8 @@ const CloudyPoolWaterPageInner = () => {
                       </span>
                       <StepIcon className="w-[18px] h-[18px] text-brand-orange/80" />
                     </div>
-                    <h3 className="text-white font-semibold mb-1.5 leading-snug">{step.title}</h3>
-                    <p className="text-gray-400 text-sm leading-relaxed">{step.text}</p>
+                    <h3 className={`${cardTitleType} text-white mb-1.5`}>{step.title}</h3>
+                    <p className={`${cardBodyType} text-gray-400`}>{step.text}</p>
                   </m.li>
                 );
               })}
@@ -409,17 +410,17 @@ const CloudyPoolWaterPageInner = () => {
             {/* Cross-link: dosing clarifier/floc and balancing needs the pool's gallons. */}
             <Link
               to="/tools/pool-volume-calculator/"
-              className="mt-6 mx-auto max-w-4xl flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/[0.02] hover:bg-white/[0.04] hover:border-white/20 transition-colors p-5 group"
+              className="mt-6 mx-auto max-w-4xl flex items-center justify-between gap-4 rounded-[12px] border border-white/10 bg-white/[0.02] hover:bg-white/[0.04] hover:border-white/20 transition-colors p-5 group"
             >
               <span className="flex items-center gap-4 min-w-0">
                 <span className="w-11 h-11 rounded-xl bg-brand-blue/15 border border-brand-blue/30 flex items-center justify-center shrink-0">
                   <Calculator className="w-5 h-5 text-brand-blue-light" />
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-white font-semibold text-[15px] leading-tight">
+                  <span className={`block ${cardTitleType} text-white`}>
                     Need your pool&rsquo;s gallons to dose it right?
                   </span>
-                  <span className="block text-gray-400 text-sm mt-0.5">
+                  <span className={`block ${cardBodyType} text-gray-400 mt-0.5`}>
                     Free pool volume calculator &mdash; any shape, no email needed.
                   </span>
                 </span>
@@ -430,23 +431,23 @@ const CloudyPoolWaterPageInner = () => {
         </section>
 
         {/* ── Clarifier vs flocculant — product-intent comparison ──── */}
-        <section className="pb-16 sm:pb-20">
+        <section className={sectionPadBottom}>
           <Container>
             <div className="max-w-4xl mx-auto">
-              <div className="text-center mb-8 max-w-2xl mx-auto">
-                <span className="text-brand-orange font-bold tracking-[0.2em] uppercase text-xs mb-3 block">
+              <div className="text-center max-w-2xl mx-auto">
+                <span className={`${eyebrowType} text-brand-orange mb-3 block`}>
                   Which Product
                 </span>
-                <h2 className="font-display font-bold text-white text-2xl sm:text-3xl leading-tight mb-3">
+                <h2 className={`font-display ${h2Dark}`}>
                   Clarifier vs. flocculant
                 </h2>
-                <p className="text-gray-400 leading-relaxed">
+                <p className={subDark}>
                   Both gather the fine particles a filter can&rsquo;t catch &mdash; the difference is
                   speed versus effort. Here&rsquo;s when to reach for each.
                 </p>
               </div>
 
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className={`${headerGap} grid gap-4 sm:grid-cols-2`}>
                 {COMPARE_CARDS.map((card, i) => (
                   <m.div
                     key={card.title}
@@ -454,20 +455,20 @@ const CloudyPoolWaterPageInner = () => {
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
                     transition={{ delay: i * 0.08 }}
-                    className="rounded-2xl border border-white/10 bg-white/[0.03] p-6"
+                    className="rounded-[12px] border border-white/10 bg-white/[0.03] p-6"
                   >
                     <div className="flex items-center gap-3 mb-4">
                       <span className="w-11 h-11 rounded-xl bg-brand-orange/15 flex items-center justify-center shrink-0">
                         <card.icon className="w-5 h-5 text-brand-orange" />
                       </span>
-                      <h3 className="text-white font-display font-bold text-lg leading-tight">
+                      <h3 className={`font-display ${cardTitleType} text-white`}>
                         {card.title}
                       </h3>
                     </div>
                     <ul className="space-y-2.5">
                       {card.points.map((p) => (
-                        <li key={p} className="flex items-start gap-2.5 text-gray-300 text-[14px] leading-snug">
-                          <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-brand-orange shrink-0" />
+                        <li key={p} className={`flex items-start gap-2.5 ${cardBodyType} text-gray-300`}>
+                          <span className="mt-2 w-1.5 h-1.5 rounded-full bg-brand-orange shrink-0" />
                           <span>{p}</span>
                         </li>
                       ))}
@@ -480,36 +481,36 @@ const CloudyPoolWaterPageInner = () => {
         </section>
 
         {/* ── If it won't clear — internal-link band to related guides ── */}
-        <section className="pb-16 sm:pb-20">
+        <section className={sectionPadBottom}>
           <Container>
             <div className="max-w-4xl mx-auto">
-              <div className="text-center mb-8 max-w-2xl mx-auto">
-                <span className="text-brand-orange font-bold tracking-[0.2em] uppercase text-xs mb-3 block">
+              <div className="text-center max-w-2xl mx-auto">
+                <span className={`${eyebrowType} text-brand-orange mb-3 block`}>
                   If It Won&rsquo;t Clear
                 </span>
-                <h2 className="font-display font-bold text-white text-2xl sm:text-3xl leading-tight mb-3">
+                <h2 className={`font-display ${h2Dark}`}>
                   When cloudy is a symptom of something else
                 </h2>
-                <p className="text-gray-400 leading-relaxed">
+                <p className={subDark}>
                   A pool that stays hazy no matter what you do usually has a driver underneath. These
                   two are the ones to rule out next.
                 </p>
               </div>
 
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className={`${headerGap} grid gap-4 sm:grid-cols-2`}>
                 <Link
                   to="/pool-care/green-pool/"
-                  className="group flex items-start gap-4 rounded-2xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.05] hover:border-white/20 transition-colors p-5"
+                  className="group flex items-start gap-4 rounded-[12px] border border-white/10 bg-white/[0.03] hover:bg-white/[0.05] hover:border-white/20 transition-colors p-5"
                 >
                   <span className="w-11 h-11 rounded-xl bg-brand-orange/15 flex items-center justify-center shrink-0">
                     <Sprout className="w-5 h-5 text-brand-orange" />
                   </span>
                   <span className="min-w-0">
-                    <span className="flex items-center gap-1.5 text-white font-semibold text-[15px] leading-tight">
+                    <span className={`flex items-center gap-1.5 ${cardTitleType} text-white`}>
                       Cloudy turning green
                       <ArrowRight className="w-4 h-4 text-gray-500 group-hover:text-brand-orange group-hover:translate-x-0.5 transition-all" />
                     </span>
-                    <span className="block text-gray-400 text-sm mt-1 leading-relaxed">
+                    <span className={`block ${cardBodyType} text-gray-400 mt-1`}>
                       A cloudy pool with a green tint is an algae bloom getting started. See the green
                       pool rescue guide.
                     </span>
@@ -518,17 +519,17 @@ const CloudyPoolWaterPageInner = () => {
 
                 <Link
                   to="/pool-care/cyanuric-acid/"
-                  className="group flex items-start gap-4 rounded-2xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.05] hover:border-white/20 transition-colors p-5"
+                  className="group flex items-start gap-4 rounded-[12px] border border-white/10 bg-white/[0.03] hover:bg-white/[0.05] hover:border-white/20 transition-colors p-5"
                 >
                   <span className="w-11 h-11 rounded-xl bg-brand-orange/15 flex items-center justify-center shrink-0">
                     <ShieldCheck className="w-5 h-5 text-brand-orange" />
                   </span>
                   <span className="min-w-0">
-                    <span className="flex items-center gap-1.5 text-white font-semibold text-[15px] leading-tight">
+                    <span className={`flex items-center gap-1.5 ${cardTitleType} text-white`}>
                       Chlorine that does nothing
                       <ArrowRight className="w-4 h-4 text-gray-500 group-hover:text-brand-orange group-hover:translate-x-0.5 transition-all" />
                     </span>
-                    <span className="block text-gray-400 text-sm mt-1 leading-relaxed">
+                    <span className={`block ${cardBodyType} text-gray-400 mt-1`}>
                       Too much stabilizer locks up your chlorine, so a haze builds at a &ldquo;normal&rdquo;
                       reading. See the cyanuric acid guide.
                     </span>
@@ -540,14 +541,14 @@ const CloudyPoolWaterPageInner = () => {
         </section>
 
         {/* ── Quick answers — mini FAQ accordion ───────────────────── */}
-        <section className="pb-16 sm:pb-20">
+        <section className={sectionPadBottom}>
           <Container>
             <div className="max-w-2xl mx-auto">
-              <div className="text-center mb-10">
-                <h2 className="font-display font-bold text-white text-2xl sm:text-3xl mb-3">
+              <div className="text-center">
+                <h2 className={`font-display ${h2Dark}`}>
                   Cloudy pool questions, answered
                 </h2>
-                <p className="text-gray-400">
+                <p className={subDark}>
                   The questions homeowners ask most about cloudy water.{' '}
                   <a href="/faq/" className="text-brand-orange hover:text-brand-orange-dark font-semibold">
                     See all FAQs &rarr;
@@ -555,7 +556,7 @@ const CloudyPoolWaterPageInner = () => {
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-white/10 bg-white/[0.02] divide-y divide-white/[0.08]">
+              <div className={`${headerGap} rounded-[16px] border border-white/10 bg-white/[0.02] divide-y divide-white/[0.08]`}>
                 {CLOUDY_FAQ.map((faq) => {
                   const isOpen = openFaq === faq.question;
                   return (
@@ -593,18 +594,18 @@ const CloudyPoolWaterPageInner = () => {
         </section>
 
         {/* Closing CTA — cloudy-pool searchers are high-intent, so offer to take it on */}
-        <section className="page-container max-w-5xl mx-auto px-4 sm:px-6 pb-24 pt-4">
-          <div className="relative overflow-hidden rounded-3xl p-8 sm:p-12 text-center border border-white/10 bg-gradient-to-br from-brand-blue/15 via-white/[0.03] to-brand-orange/10">
+        <section className={`page-container max-w-5xl mx-auto px-4 sm:px-6 ${sectionPadBottom}`}>
+          <div className="relative overflow-hidden rounded-[16px] p-8 sm:p-12 text-center border border-white/10 bg-gradient-to-br from-brand-blue/15 via-white/[0.03] to-brand-orange/10">
             <div className="absolute -top-24 -right-24 w-64 h-64 rounded-full bg-brand-orange/10 blur-3xl pointer-events-none" />
             <div className="relative">
-              <h2 className="font-display font-bold text-white text-2xl sm:text-3xl mb-3">
+              <h2 className={`font-display ${h2Dark}`}>
                 Rather just have it handled?
               </h2>
-              <p className="text-gray-400 mb-7 max-w-md mx-auto">
+              <p className={`${subDark} max-w-md mx-auto`}>
                 We clear cloudy pools across St. Petersburg and the Tampa Bay area &mdash; and keep the
                 water crystal clear with weekly service for one flat rate.
               </p>
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+              <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
                 <a href="#quote" onClick={handleQuoteClick} className="btn-primary btn-primary-lg w-full sm:w-auto">
                   <MessageSquare className="w-[18px] h-[18px]" />
                   Get a Free Quote

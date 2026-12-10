@@ -23,6 +23,7 @@ import { PHONE_DISPLAY, PHONE_HREF } from '@/lib/contact';
 import { usePageMeta, FONTS, NAV_FONTS } from '@/lib/usePageMeta';
 import { serviceSchema, poolServiceSchema } from '@/lib/businessSchema';
 import { breadcrumbSchema } from '@/lib/breadcrumbSchema';
+import { cardBody, cardBodyType, cardRadius, cardTitle, cardTitleType, eyebrowType, finePrint, h2, h2Dark, headerGap, panelRadius, sectionPad, sub, subDark } from '@/lib/designTokens';
 import { services, serviceHref } from '@/lib/services';
 
 const CANONICAL = '/services/';
@@ -176,23 +177,23 @@ const ServicesPageInner = () => {
         <ServiceAreaStrip intro="Every service on this page is available anywhere we run a route — across Pinellas County and into South Tampa." />
 
         {/* ── Everything we do ──────────────────────────────────── */}
-        <section className="py-16 md:py-24 relative overflow-hidden bg-[#07111c]">
+        <section className={`${sectionPad} relative overflow-hidden bg-[#07111c]`}>
           <div className="absolute top-0 right-1/4 w-[50%] h-[40%] bg-brand-blue/[0.06] rounded-full blur-[150px] pointer-events-none" />
           <Container className="relative z-10">
-            <div className="max-w-2xl mb-10 md:mb-12">
-              <span className="text-brand-blue-light font-bold tracking-[0.2em] uppercase text-xs mb-3 block">
+            <div className="max-w-2xl">
+              <span className={`block mb-3 ${eyebrowType} text-brand-blue-light`}>
                 Everything We Do
               </span>
-              <h2 className="section-heading text-white leading-[1.1] mb-4">
+              <h2 className={h2Dark}>
                 Six things, and we do all of them ourselves.
               </h2>
-              <p className="section-subtext">
+              <p className={subDark}>
                 No subcontracting the repairs out to someone you have never met, and no
                 handing a green pool to a different company. Same crew, same phone number.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
+            <div className={`${headerGap} grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5`}>
               {services.map((s, i) => (
                 <m.div
                   key={s.slug}
@@ -205,17 +206,17 @@ const ServicesPageInner = () => {
                 >
                   <SmartLink
                     to={serviceHref(s)}
-                    className="group relative block h-full rounded-2xl border border-white/[0.08] bg-white/[0.04] p-6 shadow-[0_12px_30px_-16px_rgba(0,0,0,0.8)] hover:bg-white/[0.06] hover:border-white/15 transition-colors"
+                    className={`group relative block h-full ${cardRadius} border border-white/[0.08] bg-white/[0.04] p-6 shadow-[0_12px_30px_-16px_rgba(0,0,0,0.8)] hover:bg-white/[0.06] hover:border-white/15 transition-colors`}
                   >
                     <div className="absolute inset-x-5 top-0 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent" />
                     <span className="w-11 h-11 rounded-xl bg-brand-blue/10 border border-brand-blue/20 flex items-center justify-center mb-4">
                       <s.icon className="w-5 h-5 text-brand-blue-light" />
                     </span>
-                    <h3 className="font-display font-bold text-white text-base mb-2 leading-snug flex items-center gap-1.5">
+                    <h3 className={`flex items-center ${cardTitleType} text-white mb-2 gap-1.5`}>
                       {s.title}
                       <ArrowRight className="w-4 h-4 text-gray-500 transition-all group-hover:text-brand-blue-light group-hover:translate-x-0.5" />
                     </h3>
-                    <p className="text-gray-400 text-[15px] leading-relaxed">{s.blurb}</p>
+                    <p className={`${cardBodyType} text-gray-400`}>{s.blurb}</p>
                   </SmartLink>
                 </m.div>
               ))}
@@ -230,26 +231,26 @@ const ServicesPageInner = () => {
             it gets the light band because it is the thing being sold. */}
         <section
           id="weekly"
-          className="py-16 md:py-24 relative overflow-hidden bg-gradient-to-b from-[#e4e9f0] to-[#d6dde7] scroll-mt-16"
+          className={`${sectionPad} relative overflow-hidden bg-surface-alt scroll-mt-16`}
         >
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[70%] h-[50%] bg-brand-blue/[0.05] rounded-full blur-[140px] pointer-events-none" />
           <Container className="relative z-10">
-            <div className="text-center max-w-2xl mx-auto mb-10 md:mb-14">
-              <span className="text-brand-blue font-bold tracking-[0.2em] uppercase text-xs mb-3 block">
+            <div className="text-center max-w-2xl mx-auto">
+              <span className={`block mb-3 ${eyebrowType} text-brand-blue`}>
                 The Weekly Service
               </span>
-              <h2 className="section-heading text-[#0a1628] leading-tight mb-4">
+              <h2 className={h2}>
                 One rate, every week, chemicals in the price.
               </h2>
-              <p className="text-base sm:text-lg text-slate-600 leading-relaxed">
+              <p className={sub}>
                 The service most people are actually looking for. Here is exactly what
                 happens and what it costs, with nothing held back for a phone call.
               </p>
             </div>
 
             {/* Price anchor */}
-            <div className="max-w-5xl mx-auto mb-6">
-              <div className="rounded-2xl bg-white border border-brand-blue/15 shadow-[0_10px_30px_-18px_rgba(10,22,40,0.45)] p-6 sm:p-8 text-center">
+            <div className={`${headerGap} max-w-5xl mx-auto mb-6`}>
+              <div className={`${panelRadius} bg-white border border-brand-blue/15 shadow-[0_10px_30px_-18px_rgba(10,22,40,0.45)] p-6 sm:p-8 text-center`}>
                 <div className="flex items-baseline justify-center gap-2 mb-2">
                   <span className="font-display font-black text-[#0a1628] text-4xl md:text-5xl leading-none">
                     ~$150
@@ -259,7 +260,7 @@ const ServicesPageInner = () => {
                 <p className="text-[#0a1628] font-semibold mb-1">
                   Flat rate · all standard chemicals included · no contract
                 </p>
-                <p className="text-slate-500 text-sm max-w-lg mx-auto">
+                <p className={`${finePrint} max-w-lg mx-auto`}>
                   Typical for an average pool. The number moves with size, tree cover, and
                   whether it is salt or chlorine — you get yours in writing before we start.
                 </p>
@@ -273,13 +274,13 @@ const ServicesPageInner = () => {
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
-                  className="rounded-2xl bg-white border border-brand-blue/15 shadow-[0_10px_30px_-18px_rgba(10,22,40,0.45)] p-6 sm:p-7"
+                  className={`${cardRadius} bg-white border border-brand-blue/15 shadow-[0_10px_30px_-18px_rgba(10,22,40,0.45)] p-6 sm:p-7`}
                 >
                   <div className="flex items-center gap-3 mb-5">
                     <span className="w-10 h-10 rounded-xl bg-brand-blue/10 border border-brand-blue/20 flex items-center justify-center shrink-0">
                       <group.icon className="w-5 h-5 text-brand-blue" />
                     </span>
-                    <h3 className="text-[#0a1628] font-display font-bold text-lg leading-snug">
+                    <h3 className={cardTitle}>
                       {group.label}
                     </h3>
                   </div>
@@ -289,7 +290,7 @@ const ServicesPageInner = () => {
                         <span className="mt-0.5 w-5 h-5 rounded-md bg-brand-blue/10 border border-brand-blue/20 flex items-center justify-center shrink-0">
                           <Check className="w-3 h-3 text-brand-blue" />
                         </span>
-                        <span className="text-slate-600 text-[15px] leading-snug">{item}</span>
+                        <span className={cardBody}>{item}</span>
                       </li>
                     ))}
                   </ul>
@@ -301,7 +302,7 @@ const ServicesPageInner = () => {
               <button type="button" onClick={openQuoteSheet} className="btn-primary btn-primary-lg">
                 Get My Flat-Rate Quote
               </button>
-              <p className="text-gray-500 text-sm text-center">
+              <p className={`${finePrint} text-center`}>
                 Same-day response · No contracts · No obligation
               </p>
             </div>
@@ -309,19 +310,19 @@ const ServicesPageInner = () => {
         </section>
 
         {/* ── How it works, condensed ───────────────────────────── */}
-        <section className="py-16 md:py-24 relative overflow-hidden">
+        <section className={`${sectionPad} relative overflow-hidden`}>
           <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/[0.06] to-transparent pointer-events-none" />
           <div className="absolute -bottom-24 -right-28 w-[460px] h-[460px] rounded-full bg-brand-blue/[0.05] blur-[150px] pointer-events-none" />
           <Container className="relative z-10">
             <div className="grid grid-cols-1 lg:grid-cols-[0.95fr_1.05fr] gap-8 lg:gap-12 items-center">
               <div>
-                <span className="text-brand-blue-light font-bold tracking-[0.2em] uppercase text-xs mb-3 block">
+                <span className={`block mb-3 ${eyebrowType} text-brand-blue-light`}>
                   Getting Started
                 </span>
-                <h2 className="section-heading text-white leading-[1.1] mb-4">
+                <h2 className={h2Dark}>
                   Three messages and you are on the route.
                 </h2>
-                <p className="section-subtext mb-6">
+                <p className={`${subDark} mb-6`}>
                   There is no site survey to schedule and nobody coming out to sell you
                   anything. Tell us about the pool, get a number, pick a start date.
                 </p>
@@ -331,7 +332,7 @@ const ServicesPageInner = () => {
                 </SmartLink>
               </div>
 
-              <div className="relative glass-panel rounded-3xl p-6 sm:p-8 overflow-hidden">
+              <div className={`relative glass-panel ${panelRadius} p-6 sm:p-8 overflow-hidden`}>
                 <div className="absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent" />
                 <ul className="flex flex-col gap-5">
                   {[
@@ -356,10 +357,10 @@ const ServicesPageInner = () => {
                         <step.icon className="w-5 h-5 text-brand-blue-light" />
                       </span>
                       <span>
-                        <span className="block font-display font-bold text-white text-[15px] leading-snug mb-1">
+                        <span className={`block ${cardTitleType} text-white mb-1`}>
                           {step.t}
                         </span>
-                        <span className="block text-gray-400 text-[15px] leading-snug">{step.b}</span>
+                        <span className={`block ${cardBodyType} text-gray-400`}>{step.b}</span>
                       </span>
                     </li>
                   ))}
@@ -370,15 +371,15 @@ const ServicesPageInner = () => {
         </section>
 
         {/* ── FAQ ───────────────────────────────────────────────── */}
-        <section className="py-16 md:py-24 bg-[#07111c] relative">
+        <section className={`${sectionPad} bg-[#07111c] relative`}>
           <Container>
             <div className="max-w-2xl mx-auto">
-              <div className="text-center mb-10 md:mb-12">
-                <span className="text-brand-blue-light font-bold tracking-[0.2em] uppercase text-xs mb-3 block">
+              <div className="text-center">
+                <span className={`block mb-3 ${eyebrowType} text-brand-blue-light`}>
                   Before You Call
                 </span>
-                <h2 className="section-heading text-white mb-3">Service questions, answered.</h2>
-                <p className="text-gray-400">
+                <h2 className={h2Dark}>Service questions, answered.</h2>
+                <p className={subDark}>
                   Pricing, contracts, and what is actually included.{' '}
                   <SmartLink to="/faq/" className="text-brand-orange hover:text-brand-orange-dark font-semibold">
                     See all FAQs &rarr;
@@ -386,7 +387,7 @@ const ServicesPageInner = () => {
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-white/10 bg-white/[0.02] divide-y divide-white/[0.08]">
+              <div className={`${headerGap} ${cardRadius} border border-white/10 bg-white/[0.02] divide-y divide-white/[0.08]`}>
                 {SERVICES_FAQ.map((faq) => {
                   const isOpen = openFaq === faq.question;
                   return (

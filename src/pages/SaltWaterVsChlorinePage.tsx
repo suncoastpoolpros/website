@@ -24,6 +24,20 @@ import { Container } from '@/components/Container';
 import { PHONE_DISPLAY, PHONE_HREF } from '@/lib/contact';
 import { usePageMeta } from '@/lib/usePageMeta';
 import { breadcrumbSchema } from '@/lib/breadcrumbSchema';
+import {
+  cardBody,
+  cardBodyType,
+  cardBorder,
+  cardTitle,
+  cardTitleType,
+  eyebrowType,
+  h2 as h2Light,
+  h2Dark,
+  sectionPad,
+  sectionPadBottom,
+  sub,
+  subType,
+} from '@/lib/designTokens';
 
 // The core difference — light-band explainer cards. The whole page hangs on the
 // third card's point: salt water isn't a different chemical, it's the SAME
@@ -195,17 +209,17 @@ const SaltWaterVsChlorinePageInner = () => {
         </section>
 
         {/* ── 1. The core difference — light band, 3-card grid ─────── */}
-        <section className="py-16 sm:py-20 bg-gradient-to-b from-[#e4e9f0] to-[#d6dde7] relative overflow-hidden">
+        <section className={`${sectionPad} bg-surface-alt relative overflow-hidden`}>
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[70%] h-[50%] bg-brand-blue/[0.05] rounded-full blur-[140px] pointer-events-none" />
           <Container className="relative z-10">
-            <div className="text-center mb-12 max-w-2xl mx-auto">
-              <span className="text-brand-blue font-bold tracking-[0.2em] uppercase text-xs mb-3 block">
+            <div className="text-center mb-8 lg:mb-12 max-w-2xl mx-auto">
+              <span className={`${eyebrowType} text-brand-blue mb-3 block`}>
                 The Core Difference
               </span>
-              <h2 className="font-display font-bold text-[#0a1628] text-3xl sm:text-4xl leading-tight mb-3">
+              <h2 className={`font-display ${h2Light}`}>
                 Peaks and valleys vs. a steady line
               </h2>
-              <p className="text-slate-600 leading-relaxed">
+              <p className={sub}>
                 Liquid chlorine and a salt cell both sanitize with chlorine. The difference is how
                 steadily they deliver it, and that one thing shapes almost everything else about the water.
               </p>
@@ -219,13 +233,13 @@ const SaltWaterVsChlorinePageInner = () => {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.08 }}
-                  className="rounded-2xl bg-white border border-black/5 shadow-sm shadow-black/5 p-6"
+                  className={`rounded-[12px] bg-white ${cardBorder} shadow-sm shadow-black/5 p-6`}
                 >
                   <span className="w-11 h-11 rounded-xl bg-brand-blue/10 flex items-center justify-center mb-4">
                     <card.icon className="w-5 h-5 text-brand-blue" />
                   </span>
-                  <h3 className="text-[#0a1628] font-display font-bold text-lg mb-2">{card.title}</h3>
-                  <p className="text-slate-600 text-[15px] leading-relaxed">{card.text}</p>
+                  <h3 className={`${cardTitle} mb-2`}>{card.title}</h3>
+                  <p className={cardBody}>{card.text}</p>
                 </m.div>
               ))}
             </div>
@@ -233,16 +247,16 @@ const SaltWaterVsChlorinePageInner = () => {
         </section>
 
         {/* ── 2. What steady chlorine gives you — dark 2x2 grid ────── */}
-        <section className="py-16 sm:py-20">
+        <section className={sectionPad}>
           <Container>
-            <div className="text-center mb-12 max-w-2xl mx-auto">
-              <span className="text-brand-orange font-bold tracking-[0.2em] uppercase text-xs mb-3 block">
+            <div className="text-center mb-8 lg:mb-12 max-w-2xl mx-auto">
+              <span className={`${eyebrowType} text-brand-orange mb-3 block`}>
                 What You Actually Feel
               </span>
-              <h2 className="font-display font-bold text-white text-3xl sm:text-4xl leading-tight mb-3">
+              <h2 className={`font-display ${h2Dark}`}>
                 What steady chlorine gives you
               </h2>
-              <p className="text-gray-400 leading-relaxed">
+              <p className={`${subType} text-gray-400`}>
                 Hold the chlorine low and steady, and the payoff shows up everywhere you actually
                 touch the water.
               </p>
@@ -256,13 +270,13 @@ const SaltWaterVsChlorinePageInner = () => {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.08 }}
-                  className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 hover:bg-white/[0.05] transition-colors"
+                  className="rounded-[12px] border border-white/10 bg-white/[0.03] p-6 hover:bg-white/[0.05] transition-colors"
                 >
                   <span className="w-11 h-11 rounded-xl bg-brand-orange/15 flex items-center justify-center mb-4">
                     <card.icon className="w-5 h-5 text-brand-orange" />
                   </span>
-                  <h3 className="text-white font-display font-bold text-lg mb-2">{card.title}</h3>
-                  <p className="text-gray-400 text-[15px] leading-relaxed">{card.text}</p>
+                  <h3 className={`${cardTitleType} text-white mb-2`}>{card.title}</h3>
+                  <p className={`${cardBodyType} text-gray-400`}>{card.text}</p>
                 </m.div>
               ))}
             </div>
@@ -270,9 +284,9 @@ const SaltWaterVsChlorinePageInner = () => {
         </section>
 
         {/* ── Myth-buster band — the "chlorine smell" is chloramines ─ */}
-        <section className="pb-4 sm:pb-8">
+        <section className={sectionPadBottom}>
           <Container>
-            <div className="max-w-4xl mx-auto rounded-3xl border border-brand-blue/30 bg-gradient-to-br from-brand-blue/[0.14] via-brand-blue/[0.04] to-transparent p-7 sm:p-9 relative overflow-hidden">
+            <div className="max-w-4xl mx-auto rounded-[16px] border border-brand-blue/30 bg-gradient-to-br from-brand-blue/[0.14] via-brand-blue/[0.04] to-transparent p-7 sm:p-9 relative overflow-hidden">
               <div className="absolute -top-16 -right-12 w-56 h-56 rounded-full bg-brand-blue/10 blur-3xl pointer-events-none" />
               <div className="relative">
                 <div className="flex items-start gap-3.5 mb-4">
@@ -280,15 +294,15 @@ const SaltWaterVsChlorinePageInner = () => {
                     <Info className="w-5 h-5 text-brand-blue-light" />
                   </span>
                   <div>
-                    <span className="text-brand-blue-light font-bold tracking-[0.2em] uppercase text-xs block mb-1">
+                    <span className={`${eyebrowType} text-brand-blue-light block mb-1`}>
                       The Chlorine-Smell Myth
                     </span>
-                    <h2 className="font-display font-bold text-white text-2xl sm:text-3xl leading-tight">
+                    <h2 className={`font-display ${h2Dark}`}>
                       That &ldquo;chlorine smell&rdquo; isn&rsquo;t chlorine
                     </h2>
                   </div>
                 </div>
-                <p className="text-gray-300 leading-relaxed mb-6 max-w-2xl">
+                <p className="text-[16px] sm:text-[17px] leading-[1.55] text-gray-300 mb-6 max-w-2xl">
                   The strong smell everyone associates with chlorine actually comes from{' '}
                   <span className="text-white font-semibold">chloramines</span>, the spent
                   byproduct left after chlorine fights off contaminants. It&rsquo;s a sign of too
@@ -308,16 +322,16 @@ const SaltWaterVsChlorinePageInner = () => {
         </section>
 
         {/* ── 3. How a salt system works — concise 3-step loop ─────── */}
-        <section className="py-16 sm:py-20">
+        <section className={sectionPadBottom}>
           <Container>
-            <div className="text-center mb-12 max-w-2xl mx-auto">
-              <span className="text-brand-orange font-bold tracking-[0.2em] uppercase text-xs mb-3 block">
+            <div className="text-center mb-8 lg:mb-12 max-w-2xl mx-auto">
+              <span className={`${eyebrowType} text-brand-orange mb-3 block`}>
                 How It Works
               </span>
-              <h2 className="font-display font-bold text-white text-3xl sm:text-4xl leading-tight mb-3">
+              <h2 className={`font-display ${h2Dark}`}>
                 A chlorine pool that doses itself
               </h2>
-              <p className="text-gray-400 leading-relaxed">
+              <p className={`${subType} text-gray-400`}>
                 No tanks of acid, no weekly jugs to haul. A salt system runs one simple loop every
                 time the pump turns on.
               </p>
@@ -331,7 +345,7 @@ const SaltWaterVsChlorinePageInner = () => {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.08 }}
-                  className="relative rounded-2xl border border-white/10 bg-white/[0.03] p-5 hover:bg-white/[0.05] transition-colors"
+                  className="relative rounded-[12px] border border-white/10 bg-white/[0.03] p-5 hover:bg-white/[0.05] transition-colors"
                 >
                   <div className="flex items-center gap-2.5 mb-3">
                     <span className="inline-flex w-9 h-9 rounded-full bg-brand-orange text-white font-display font-bold items-center justify-center shrink-0">
@@ -339,8 +353,8 @@ const SaltWaterVsChlorinePageInner = () => {
                     </span>
                     <step.icon className="w-[18px] h-[18px] text-brand-orange/80" />
                   </div>
-                  <h3 className="text-white font-semibold mb-1.5 leading-snug">{step.title}</h3>
-                  <p className="text-gray-400 text-sm leading-relaxed">{step.text}</p>
+                  <h3 className={`${cardTitleType} text-white mb-1.5`}>{step.title}</h3>
+                  <p className={`${cardBodyType} text-gray-400`}>{step.text}</p>
                 </m.li>
               ))}
             </ol>
@@ -349,17 +363,17 @@ const SaltWaterVsChlorinePageInner = () => {
                 decides whether that steady chlorine actually sanitizes. */}
             <Link
               to="/pool-care/cyanuric-acid/"
-              className="mt-6 mx-auto max-w-4xl flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/[0.02] hover:bg-white/[0.04] hover:border-white/20 transition-colors p-5 group"
+              className="mt-6 mx-auto max-w-4xl flex items-center justify-between gap-4 rounded-[12px] border border-white/10 bg-white/[0.02] hover:bg-white/[0.04] hover:border-white/20 transition-colors p-5 group"
             >
               <span className="flex items-center gap-4 min-w-0">
                 <span className="w-11 h-11 rounded-xl bg-brand-blue/15 border border-brand-blue/30 flex items-center justify-center shrink-0">
                   <Sun className="w-5 h-5 text-brand-blue-light" />
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-white font-semibold text-[15px] leading-tight">
+                  <span className={`block ${cardTitleType} text-white`}>
                     Salt pools still need stabilizer
                   </span>
-                  <span className="block text-gray-400 text-sm mt-0.5">
+                  <span className={`block ${cardBodyType} text-gray-400 mt-0.5`}>
                     Free chlorine to CYA is the ratio that keeps that steady chlorine working. See the guide.
                   </span>
                 </span>
@@ -370,14 +384,14 @@ const SaltWaterVsChlorinePageInner = () => {
         </section>
 
         {/* ── Quick answers — mini FAQ accordion ───────────────────── */}
-        <section className="py-16 sm:py-20">
+        <section className={sectionPadBottom}>
           <Container>
             <div className="max-w-2xl mx-auto">
-              <div className="text-center mb-10">
-                <h2 className="font-display font-bold text-white text-2xl sm:text-3xl mb-3">
+              <div className="text-center mb-8 lg:mb-12">
+                <h2 className={`font-display ${h2Dark}`}>
                   Salt water questions, answered
                 </h2>
-                <p className="text-gray-400">
+                <p className={`${subType} text-gray-400`}>
                   The questions homeowners ask most about salt vs. chlorine.{' '}
                   <a href="/faq/" className="text-brand-orange hover:text-brand-orange-dark font-semibold">
                     See all FAQs &rarr;
@@ -385,7 +399,7 @@ const SaltWaterVsChlorinePageInner = () => {
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-white/10 bg-white/[0.02] divide-y divide-white/[0.08]">
+              <div className="rounded-[16px] border border-white/10 bg-white/[0.02] divide-y divide-white/[0.08]">
                 {SALT_FAQ.map((faq) => {
                   const isOpen = openFaq === faq.question;
                   return (
@@ -423,14 +437,14 @@ const SaltWaterVsChlorinePageInner = () => {
         </section>
 
         {/* Closing note — educational resource, not a sales CTA */}
-        <section className="page-container max-w-5xl mx-auto px-4 sm:px-6 pb-24 pt-4">
-          <div className="relative overflow-hidden rounded-3xl p-8 sm:p-12 text-center border border-white/10 bg-gradient-to-br from-brand-blue/15 via-white/[0.03] to-brand-orange/10">
+        <section className={`page-container max-w-5xl mx-auto px-4 sm:px-6 ${sectionPadBottom}`}>
+          <div className="relative overflow-hidden rounded-[16px] p-8 sm:p-12 text-center border border-white/10 bg-gradient-to-br from-brand-blue/15 via-white/[0.03] to-brand-orange/10">
             <div className="absolute -top-24 -right-24 w-64 h-64 rounded-full bg-brand-blue/10 blur-3xl pointer-events-none" />
             <div className="relative">
-              <h2 className="font-display font-bold text-white text-2xl sm:text-3xl mb-3">
+              <h2 className={`font-display ${h2Dark}`}>
                 Curious whether salt is right for your pool?
               </h2>
-              <p className="text-gray-400 max-w-lg mx-auto">
+              <p className={`${subType} text-gray-400 max-w-lg mx-auto`}>
                 If you&rsquo;re weighing a salt system, just ask your Suncoast tech on the next visit
                 and we&rsquo;ll talk through how it&rsquo;d fit your pool, no pressure. Questions
                 in the meantime? Reach us anytime at{' '}
@@ -439,14 +453,14 @@ const SaltWaterVsChlorinePageInner = () => {
                 </a>
                 .
               </p>
-              <p className="text-gray-400 max-w-lg mx-auto mt-4">
+              <p className={`${subType} text-gray-400 max-w-lg mx-auto`}>
                 Already have a salt system? Our{' '}
                 <Link to="/services/saltwater-pool-service/" className="text-brand-orange hover:text-brand-orange-dark font-semibold">
                   saltwater pool service
                 </Link>{' '}
                 keeps the cell cleaned and the salt topped up as part of the weekly rate.
               </p>
-              <p className="text-gray-500 text-sm max-w-lg mx-auto mt-4">
+              <p className="text-[13.5px] leading-[1.5] text-gray-500 max-w-lg mx-auto mt-4">
                 Running a salt pool near the coast? Salt cells scale and corrode faster in the sea
                 air &mdash; see how we keep them healthy with{' '}
                 <Link to="/st-pete-beach-fl/" className="text-brand-orange hover:text-brand-orange-dark font-semibold">

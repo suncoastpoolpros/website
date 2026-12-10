@@ -22,7 +22,7 @@ import { QUOTE_ID, scrollToQuote } from '@/components/landing/locationKit';
  */
 
 const small =
-  'flex h-12 shrink-0 flex-col items-center justify-center gap-0.5 rounded-[10px] bg-white text-[12.5px] font-semibold text-[#243a55] shadow-[0_0_0_1px_rgba(36,58,85,0.18)] w-[68px] md:w-[120px] md:flex-row md:gap-2 md:text-[16px]';
+  'flex h-12 shrink-0 flex-col items-center justify-center gap-0.5 rounded-[10px] bg-white text-[12.5px] font-semibold text-ink shadow-[0_0_0_1px_rgba(36,58,85,0.18)] w-[68px] md:w-[120px] md:flex-row md:gap-2 md:text-[16px]';
 
 export const LocationStickyBar = ({ textLabel = 'Text' }: { textLabel?: string }) => {
   const [pastHero, setPastHero] = useState(false);
@@ -50,7 +50,7 @@ export const LocationStickyBar = ({ textLabel = 'Text' }: { textLabel?: string }
       data-cta="sticky bar"
       inert={!shown}
       aria-hidden={!shown || undefined}
-      className={`fixed inset-x-0 bottom-0 z-[90] border-t border-[rgba(36,58,85,0.1)] bg-white/[0.96] px-[14px] pb-[max(10px,env(safe-area-inset-bottom))] pt-2.5 shadow-[0_-8px_24px_-12px_rgba(16,24,40,0.18)] transition-transform duration-[250ms] ease-out md:backdrop-blur-[10px] lg:hidden ${
+      className={`fixed inset-x-0 bottom-0 z-[90] border-t border-card-line bg-white/[0.96] px-[14px] pb-[max(10px,env(safe-area-inset-bottom))] pt-2.5 shadow-[0_-8px_24px_-12px_rgba(16,24,40,0.18)] transition-transform duration-[250ms] ease-out md:backdrop-blur-[10px] lg:hidden ${
         shown ? 'translate-y-0' : 'translate-y-full'
       }`}
     >

@@ -18,16 +18,21 @@ import {
 import { SmartLink as Link } from '@/components/SmartLink';
 import { useQuoteFormSubmit } from '@/components/ServiceQuoteForm';
 import { ClearwaterStandard, type Step } from '@/pages/ClearwaterStandard';
+import { Container, PhoneButton, QuoteButton, buttonClass } from '@/components/landing/sectionKit';
 import {
-  Container,
-  PhoneButton,
-  QuoteButton,
-  buttonClass,
+  cardBody,
+  cardBodyType,
+  cardTitle,
+  cardTitleType,
+  eyebrowType,
+  finePrint,
   h2,
-  lead,
-  leadOnDark,
-  sectionY,
-} from '@/components/landing/sectionKit';
+  h2Dark,
+  headerGap,
+  sectionPad,
+  sub,
+  subDark,
+} from '@/lib/designTokens';
 import { largoFaqs, type LargoFaq } from '@/pages/largoFaqs';
 import { HOURS_SHORT, PHONE_DISPLAY, PHONE_HREF, SMS_HREF } from '@/lib/contact';
 import { REVIEWS } from '@/lib/reviews';
@@ -47,7 +52,9 @@ import { REVIEWS } from '@/lib/reviews';
  * things are the day, the route and the written-up visit.
  */
 
-const muted = 'text-sc-muted';
+// The site-wide standard (src/lib/designTokens.ts): white and bg-surface-alt
+// sections alternate, and the type, gaps and card corners come from there.
+const muted = 'text-ink-muted';
 const focusRing = 'rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sc-blue';
 
 // The neighborhoods named in the hero's Serving bar, the coverage card and the
@@ -77,9 +84,9 @@ const TRUST_POINTS = [
 ];
 
 const ReviewCard = () => (
-  <section aria-label="Why Largo pool owners switch to us" className="bg-white pb-2 pt-14">
+  <section aria-label="Why Largo pool owners switch to us" className={`bg-surface-alt ${sectionPad}`}>
     <Container>
-      <div className="grid gap-8 rounded-[20px] bg-sc-mist px-6 py-7 shadow-[0_0_0_1px_rgba(36,58,85,0.06)] sm:px-9 sm:py-8 md:grid-cols-[1.2fr_1fr] md:items-center md:gap-10">
+      <div className="grid gap-8 rounded-[16px] bg-white px-6 py-7 shadow-[0_0_0_1px_rgba(36,58,85,0.06)] sm:px-9 sm:py-8 md:grid-cols-[1.2fr_1fr] md:items-center md:gap-10">
         <figure className="flex items-start gap-4">
           <span
             aria-hidden="true"
@@ -176,13 +183,13 @@ const EQUIPMENT_ROWS: { label: string; cards: [EquipmentCard, EquipmentCard] }[]
 
 // A render function, not a component: the list's `key` goes on the root.
 const equipmentItem = (card: EquipmentCard) => (
-  <div key={card.title} className="flex h-full items-start gap-4 rounded-[18px] bg-white p-6 shadow-[0_0_0_1px_rgba(36,58,85,0.08)]">
+  <div key={card.title} className="flex h-full items-start gap-4 rounded-[12px] bg-white p-6 shadow-[0_0_0_1px_rgba(36,58,85,0.08)]">
     <span aria-hidden="true" className="cw-tile grid h-11 w-11 shrink-0 place-items-center rounded-[12px] text-white">
       <card.icon className="h-5 w-5" strokeWidth={2} />
     </span>
     <div>
-      <h3 className="text-[17px] font-[650] leading-snug text-sc-navy">{card.title}</h3>
-      <p className={`mt-1 text-[15px] leading-[1.55] ${muted}`}>{card.body}</p>
+      <h3 className={cardTitle}>{card.title}</h3>
+      <p className={`mt-1 ${cardBody}`}>{card.body}</p>
     </div>
   </div>
 );
@@ -190,24 +197,24 @@ const equipmentItem = (card: EquipmentCard) => (
 const Equipment = () => (
   <section
     aria-labelledby="lg-equipment-title"
-    className="bg-[linear-gradient(#fff,#f5f9fd)] pb-16 pt-16 lg:pb-28 lg:pt-[88px]"
+    className={`bg-white ${sectionPad}`}
   >
     <Container>
       <div className="mx-auto max-w-[44rem] text-center">
-        <h2 id="lg-equipment-title" className={`${h2} text-sc-navy`}>
+        <h2 id="lg-equipment-title" className={h2}>
           Largo pool service that looks after your equipment
         </h2>
-        <p className={`${lead} mx-auto max-w-[36rem]`}>
+        <p className={`${sub} mx-auto max-w-[36rem]`}>
           Most pump, heater and filter problems give a warning weeks before they get expensive. We check the equipment on
           every visit and tell you plainly what&rsquo;s worth fixing.
         </p>
       </div>
 
       {/* Each row: its label, then two cards side by side from 768px. */}
-      <div className="mt-12 grid gap-10 min-[860px]:mt-16">
+      <div className={`grid gap-10 ${headerGap}`}>
         {EQUIPMENT_ROWS.map((row) => (
           <div key={row.label}>
-            <p className="mb-4 text-[11.5px] font-semibold uppercase tracking-[0.16em] text-sc-blue">{row.label}</p>
+            <p className={`mb-4 ${eyebrowType} text-sc-blue`}>{row.label}</p>
             <div className="grid gap-4 md:grid-cols-2">
               {row.cards.map(equipmentItem)}
             </div>
@@ -215,7 +222,7 @@ const Equipment = () => (
         ))}
       </div>
 
-      <div className="cw-dark relative mt-14 grid items-center gap-6 overflow-hidden rounded-[24px] px-6 py-8 sm:px-12 sm:py-11 min-[860px]:grid-cols-[1fr_auto]">
+      <div className="cw-dark relative mt-14 grid items-center gap-6 overflow-hidden rounded-[16px] px-6 py-8 sm:px-12 sm:py-11 min-[860px]:grid-cols-[1fr_auto]">
         <span
           aria-hidden="true"
           className="pointer-events-none absolute -bottom-[0.3em] right-[-0.04em] select-none text-[180px] font-extrabold leading-none tracking-[-0.06em] text-white/5"
@@ -272,27 +279,27 @@ const STEPS = [
 ];
 
 const Switching = () => (
-  <section aria-labelledby="lg-switch-title" className={`cw-dark relative overflow-hidden ${sectionY}`}>
+  <section aria-labelledby="lg-switch-title" className={`cw-dark relative overflow-hidden ${sectionPad}`}>
     <div aria-hidden="true" className="cw-dark-glow absolute inset-0" />
     <Container className="relative">
-      <h2 id="lg-switch-title" className={`${h2} text-white`}>
+      <h2 id="lg-switch-title" className={h2Dark}>
         Switching pool service in Largo: three steps
       </h2>
-      <p className={`${leadOnDark} max-w-[36rem]`}>
+      <p className={`${subDark} max-w-[36rem]`}>
         Fed up with your current service, or just inherited a pool you&rsquo;d rather not babysit? One call starts it.
       </p>
 
-      <ol className="mt-12 grid gap-5 min-[960px]:grid-cols-3">
+      <ol className={`grid gap-5 min-[960px]:grid-cols-3 ${headerGap}`}>
         {STEPS.map((step, i) => (
-          <li key={step.title} className="rounded-[20px] bg-white/[0.06] p-7 ring-1 ring-inset ring-white/10">
+          <li key={step.title} className="rounded-[12px] bg-white/[0.06] p-7 ring-1 ring-inset ring-white/10">
             <span
               aria-hidden="true"
               className="grid h-[38px] w-[38px] place-items-center rounded-full step-disc text-[16px] font-bold"
             >
               {i + 1}
             </span>
-            <h3 className="mt-[18px] text-[19px] font-[650] leading-snug text-white">{step.title}</h3>
-            <p className="mt-2 text-[15px] leading-[1.6] text-white/[0.72]">{step.body}</p>
+            <h3 className={`mt-[18px] ${cardTitleType} text-white`}>{step.title}</h3>
+            <p className={`mt-2 ${cardBodyType} text-white/[0.72]`}>{step.body}</p>
           </li>
         ))}
       </ol>
@@ -314,13 +321,13 @@ const chip = 'inline-flex rounded-full bg-sc-mist px-[13px] py-[7px] text-[14px]
 const areaLink = `-my-3 inline-block py-3 font-semibold text-sc-blue underline decoration-sc-blue/30 decoration-1 underline-offset-[3px] transition hover:decoration-sc-blue ${focusRing}`;
 
 const Coverage = () => (
-  <section aria-labelledby="lg-area-title" className={`bg-sc-mist ${sectionY}`}>
-    <Container className="grid items-start gap-12 min-[960px]:grid-cols-[0.9fr_1.1fr] min-[960px]:gap-16">
+  <section aria-labelledby="lg-area-title" className={`bg-surface-alt ${sectionPad}`}>
+    <Container className="grid items-start gap-8 min-[960px]:grid-cols-[0.9fr_1.1fr] min-[960px]:gap-x-16">
       <div>
-        <h2 id="lg-area-title" className={`${h2} text-sc-navy`}>
+        <h2 id="lg-area-title" className={h2}>
           Largo neighborhoods we serve, on a set day.
         </h2>
-        <p className={lead}>
+        <p className={sub}>
           Largo sits in the middle of our service area, so routes through it are short and service days hold.
         </p>
         <p className={`mt-[22px] text-[15px] leading-[1.6] ${muted}`}>
@@ -337,10 +344,10 @@ const Coverage = () => (
         </p>
       </div>
 
-      <div className="rounded-[20px] bg-white px-[26px] py-6 shadow-[0_0_0_1px_rgba(36,58,85,0.08)]">
+      <div className="rounded-[16px] bg-white px-[26px] py-6 shadow-[0_0_0_1px_rgba(36,58,85,0.08)]">
         <div className="flex items-baseline justify-between gap-4">
-          <h3 className="text-[11.5px] font-semibold uppercase tracking-[0.16em] text-sc-blue">Largo</h3>
-          <p className={`text-[13px] ${muted}`}>{LARGO_AREAS.length} areas</p>
+          <h3 className={`${eyebrowType} text-sc-blue`}>Largo</h3>
+          <p className={finePrint}>{LARGO_AREAS.length} areas</p>
         </div>
         <ul className="mt-4 flex flex-wrap gap-2">
           {LARGO_AREAS.map((a) => (
@@ -355,7 +362,7 @@ const Coverage = () => (
             </li>
           ))}
         </ul>
-        <p className={`mt-4 text-[13.5px] leading-[1.6] ${muted}`}>
+        <p className={`mt-4 ${finePrint}`}>
           <span className="font-semibold text-sc-navy">ZIP codes:</span> {ZIPS.join(' · ')}
         </p>
       </div>
@@ -385,15 +392,15 @@ const Answer = ({ faq }: { faq: LargoFaq }) => {
 const Faq = () => {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
   return (
-    <section aria-labelledby="lg-faq-title" className={`bg-white ${sectionY}`}>
-      <Container className="grid items-start gap-10 min-[960px]:grid-cols-[0.8fr_1.2fr] min-[960px]:gap-16">
+    <section aria-labelledby="lg-faq-title" className={`bg-white ${sectionPad}`}>
+      <Container className="grid items-start gap-8 min-[960px]:grid-cols-[0.8fr_1.2fr] min-[960px]:gap-x-16">
         <div>
-          <h2 id="lg-faq-title" className={`${h2} text-sc-navy`}>
+          <h2 id="lg-faq-title" className={h2}>
             Largo pool service questions, answered.
           </h2>
-          <div className="mt-7 rounded-[18px] bg-sc-mist p-[22px]">
-            <p className="text-[16px] font-bold text-sc-navy">Want to ask about your equipment?</p>
-            <p className={`mt-1 text-[14px] ${muted}`}>Call or text, {HOURS_SHORT}.</p>
+          <div className="mt-7 rounded-[12px] bg-sc-mist p-[22px]">
+            <p className={cardTitle}>Want to ask about your equipment?</p>
+            <p className={`mt-1 ${cardBody}`}>Call or text, {HOURS_SHORT}.</p>
             <a
               href={PHONE_HREF}
               className={`mt-2 inline-flex min-h-11 items-center gap-2 text-[18px] font-semibold text-sc-navy ${focusRing}`}
@@ -502,13 +509,13 @@ const QuoteSection = () => {
   const { submitted, setSubmitted, loading, error, turnstile, handleSubmit } = useQuoteFormSubmit('largo-quote-form');
 
   return (
-    <section id="quote" aria-labelledby="lg-quote-title" className={`cw-dark scroll-mt-24 ${sectionY}`}>
-      <Container className="grid items-center gap-12 min-[960px]:grid-cols-2 min-[960px]:gap-14">
+    <section id="quote" aria-labelledby="lg-quote-title" className={`cw-dark scroll-mt-24 ${sectionPad}`}>
+      <Container className="grid items-center gap-8 min-[960px]:grid-cols-2 min-[960px]:gap-x-14">
         <div>
-          <h2 id="lg-quote-title" className={`${h2} text-white`}>
+          <h2 id="lg-quote-title" className={h2Dark}>
             Largo pool service at one flat rate.
           </h2>
-          <p className={`${leadOnDark} max-w-[36rem]`}>
+          <p className={`${subDark} max-w-[36rem]`}>
             Tell us roughly how old the equipment is and why you&rsquo;re looking. You&rsquo;ll get one monthly number the
             same day.
           </p>
@@ -539,13 +546,13 @@ const QuoteSection = () => {
         {/* #quote-form: the phone bar scrolls here, and hides while it's on screen. */}
         <div
           id="quote-form"
-          className="scroll-mt-24 rounded-[22px] bg-white p-6 shadow-[0_30px_60px_-24px_rgba(0,0,0,0.5)] sm:p-[30px]"
+          className="scroll-mt-24 rounded-[16px] bg-white p-6 shadow-[0_30px_60px_-24px_rgba(0,0,0,0.5)] sm:p-[30px]"
         >
           {submitted ? (
             <div className="py-6 text-center">
-              <CheckCircle aria-hidden="true" className="mx-auto h-12 w-12 text-[#0e9f57]" />
-              <h3 className="mt-4 text-[20px] font-[650] text-sc-navy">Got it. We will be in touch today.</h3>
-              <p className={`mt-2 text-[15px] leading-[1.6] ${muted}`}>
+              <CheckCircle aria-hidden="true" className="mx-auto h-12 w-12 text-ok" />
+              <h3 className={`mt-4 ${cardTitle}`}>Got it. We will be in touch today.</h3>
+              <p className={`mt-2 ${cardBody}`}>
                 We will come back with your flat weekly rate and an honest read on anything we would want to watch.
               </p>
               <button
@@ -570,8 +577,8 @@ const QuoteSection = () => {
               <div ref={turnstile.containerRef} aria-hidden="true" className="absolute -left-[9999px] h-px w-px" />
               <input type="hidden" name="service" value="weekly" />
 
-              <h3 className="text-[20px] font-[650] leading-tight text-sc-navy">Get my Largo price</h3>
-              <p className={`mt-1 text-[14px] ${muted}`}>Four quick questions. No obligation.</p>
+              <h3 className={cardTitle}>Get my Largo price</h3>
+              <p className={`mt-1 ${cardBody}`}>Four quick questions. No obligation.</p>
 
               <Select id="equipmentAge" label="Roughly how old is the pool equipment?" options={EQUIPMENT_AGE} />
               <Select id="reason" label="What has you looking?" options={REASONS} />
@@ -629,7 +636,7 @@ const QuoteSection = () => {
                   />
                 )}
               </button>
-              <p className="mt-3 text-[11.5px] leading-relaxed text-[#6b7280]">
+              <p className={`mt-3 ${finePrint}`}>
                 By submitting, you agree to get texts about your request from Suncoast Pool Pros. Msg &amp; data rates
                 may apply. Reply STOP to opt out.
               </p>
@@ -667,20 +674,20 @@ const GUIDES = [
 ];
 
 const Guides = () => (
-  <section aria-labelledby="lg-guides-title" className="bg-white py-[72px]">
+  <section aria-labelledby="lg-guides-title" className={`bg-white ${sectionPad}`}>
     <Container>
-      <h2 id="lg-guides-title" className="text-[24px] font-[650] leading-tight tracking-[-0.03em] text-sc-navy">
+      <h2 id="lg-guides-title" className={h2}>
         Pool care answers for Largo homeowners
       </h2>
-      <ul className="mt-7 grid gap-4 min-[960px]:grid-cols-4">
+      <ul className={`grid gap-4 min-[960px]:grid-cols-4 ${headerGap}`}>
         {GUIDES.map((g) => (
           <li key={g.to}>
             <Link
               to={g.to}
-              className="block h-full rounded-2xl p-5 shadow-[0_0_0_1px_rgba(36,58,85,0.08)] transition-shadow hover:shadow-[0_0_0_1px_rgba(38,118,182,0.35)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sc-blue"
+              className="block h-full rounded-[12px] p-5 shadow-[0_0_0_1px_rgba(36,58,85,0.08)] transition-shadow hover:shadow-[0_0_0_1px_rgba(38,118,182,0.35)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sc-blue"
             >
-              <span className="block text-[15.5px] font-semibold text-sc-navy">{g.title}</span>
-              <span className={`mt-1.5 block text-[13.5px] leading-snug ${muted}`}>{g.line}</span>
+              <span className={`block ${cardTitle}`}>{g.title}</span>
+              <span className={`mt-1.5 block ${cardBody}`}>{g.line}</span>
             </Link>
           </li>
         ))}

@@ -7,6 +7,8 @@ import { Container } from '@/components/Container';
 import { PHONE_DISPLAY, PHONE_HREF } from '@/lib/contact';
 import { ServiceReport } from '@/components/ServiceReport';
 import { useReportDate } from '@/lib/reportDate';
+import { PhoneFrame } from '@/components/landing/PhoneFrame';
+import { GMAIL_CONTENT_BOTTOM, GMAIL_FONT, GmailReplyBar, GmailToolbar } from '@/components/landing/GmailChrome';
 
 const formatClock = (d: Date) =>
   d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AP]M/i, '');
@@ -312,12 +314,9 @@ type HomeHeroPhoneProps = {
   /** The sample customer's address in the report; the report's own default
    *  when unset. */
   address?: React.ReactNode;
-  /** 'dark' (default): the frame's deep shadow and a blurred glow, for dark
-   *  sections. 'light': a layered contact shadow plus a soft floor shadow, for
-   *  light sections (.phone-frame-light / .phone-floor in index.css). */
+  /** The surface the phone sits on: PhoneFrame's dark (default) or light
+   *  edge and drop shadow. */
   shadow?: 'dark' | 'light';
-  /** A diagonal sheen across the screen (.phone-glare). */
-  glare?: boolean;
   /** A picture of the report in place of the HTML ServiceReport (the
    *  homepage). It fills the report area's width and scrolls with the
    *  subject and sender rows like the HTML report. */
@@ -336,7 +335,6 @@ export const HomeHeroPhone = ({
   reportPhoto,
   address,
   shadow = 'dark',
-  glare = false,
   reportImage,
 }: HomeHeroPhoneProps) => {
   const light = shadow === 'light';
@@ -406,115 +404,17 @@ export const HomeHeroPhone = ({
             </div>
             )}
 
-            <div className="relative z-10 w-[300px] scale-90 origin-center">
-              {/* Side buttons */}
-              <div className="absolute left-[-3px] top-[110px] w-[3px] h-8 bg-[#1a1a1a] rounded-l-sm z-0" />
-              <div className="absolute left-[-3px] top-[160px] w-[3px] h-14 bg-[#1a1a1a] rounded-l-sm z-0" />
-              <div className="absolute left-[-3px] top-[225px] w-[3px] h-14 bg-[#1a1a1a] rounded-l-sm z-0" />
-              <div className="absolute right-[-3px] top-[180px] w-[3px] h-20 bg-[#1a1a1a] rounded-r-sm z-0" />
-
-              {light && <div aria-hidden="true" className="phone-floor" />}
-
-              {/* Phone Frame - titanium-style bezel */}
-              <div className={`relative rounded-[3rem] p-[3px] bg-gradient-to-b from-[#2a2a2a] via-[#1a1a1a] to-[#2a2a2a] ${light ? 'phone-frame-light z-[1]' : 'shadow-[0_30px_60px_-15px_rgba(0,0,0,0.7),0_0_0_1px_rgba(255,255,255,0.04)]'}`}>
-                <div className="relative rounded-[2.85rem] bg-black overflow-hidden h-[648px]">
-                  {/* Inner screen */}
-                  <div className="absolute inset-[10px] rounded-[2.55rem] bg-[#f2f2f0] overflow-hidden">
-                    {/* Dynamic Island sits above the report content */}
-                    <div
-                      className="absolute left-1/2 -translate-x-1/2 w-[84px] h-[28px] bg-black z-30"
-                      style={{ top: '11px', borderRadius: '14px' }}
-                    />
-
-                    {/* Status bar overlay — bg tracks the Gmail top bar so the
-                        seam between iOS chrome and Gmail chrome stays unified. */}
-                    <div
-                      aria-hidden="true"
-                      className={`absolute top-0 inset-x-0 h-12 px-5 flex justify-between items-center z-20 pointer-events-none transition-colors duration-150 ${
-                        gmailScrolled ? 'bg-[#f1f3f4]' : 'bg-white'
-                      }`}
-                    >
-                      {/* Left slot — width matches the right-icon cluster so the
-                          clock centers in the gap between screen edge and Island */}
-                      <div className="flex justify-center" style={{ width: '60px' }}>
-                        <span className="text-black text-[13px] font-semibold tracking-tight tabular-nums" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif' }}>{clock}</span>
-                      </div>
-                      <div className="flex items-center gap-[5px] text-black">
-                        {/* Cell signal — 4 chunky bars at full strength */}
-                        <svg width="15" height="10" viewBox="0 0 17 12" fill="currentColor">
-                          <rect x="0" y="8" width="3" height="4" rx="0.8" />
-                          <rect x="4.5" y="5.5" width="3" height="6.5" rx="0.8" />
-                          <rect x="9" y="3" width="3" height="9" rx="0.8" />
-                          <rect x="13.5" y="0" width="3" height="12" rx="0.8" />
-                        </svg>
-                        <svg width="13" height="9" viewBox="0 0 15 11" fill="currentColor">
-                          <path d="M7.5 0C4.7 0 2.1 1 0 2.8l1.4 1.7C3.1 3 5.2 2.2 7.5 2.2s4.4.8 6.1 2.3L15 2.8C12.9 1 10.3 0 7.5 0zm0 4.5c-1.9 0-3.6.7-4.9 1.9l1.4 1.7c.9-.9 2.2-1.4 3.5-1.4 1.4 0 2.6.5 3.5 1.4l1.4-1.7C11.1 5.2 9.4 4.5 7.5 4.5zm0 4.5c-.9 0-1.7.3-2.4.9L7.5 12l2.4-2.1c-.7-.6-1.5-.9-2.4-.9z" />
-                        </svg>
-                        {/* Battery — iOS status-bar style at normal charge:
-                            solid black pill, white percentage number. The
-                            "outline + percentage-width fill" treatment is only
-                            shown in Low Power Mode; normal charge is just black. */}
-                        <div className="flex items-center">
-                          <div className="relative w-[22px] h-[10px] rounded-[3px] bg-black flex items-center justify-center">
-                            {/* font-semibold (Inter 600, already preloaded), not
-                                font-bold (Inter 700): at 7px it's visually
-                                identical, and using 600 keeps this near-fold
-                                phone mockup from pulling the 48 KiB inter-700.woff2
-                                into the homepage's critical request chain. */}
-                            <span className="text-white text-[7px] font-semibold leading-none tabular-nums tracking-tight">
-                              78
-                            </span>
-                          </div>
-                          <div className="w-[1px] h-[3.5px] bg-black rounded-r-sm ml-[0.5px]" />
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Gmail chrome — wraps the real report so it reads as
-                        the actual email a homeowner receives, not a marketing
-                        card. Top bar + sender row sit above the report; the
-                        Reply/Forward action bar sits below. */}
-                    <div
-                      className="absolute inset-0 pt-[44px] pb-[48px] bg-white flex flex-col"
-                      style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif' }}
-                    >
-                      {/* Gmail top action bar — white when unscrolled, gray once
-                          the email body has scrolled even slightly (real Gmail).
-                          A hairline divider also appears on scroll. */}
-                      <div
-                        aria-hidden="true"
-                        className={`shrink-0 px-3 pt-2 pb-1.5 flex items-center justify-between transition-colors duration-150 border-b ${
-                          gmailScrolled ? 'bg-[#f1f3f4] border-black/20' : 'bg-white border-transparent'
-                        }`}
-                      >
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5f6368" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                          <path d="M15 18l-6-6 6-6" />
-                        </svg>
-                        <div className="flex items-center gap-3.5 text-[#5f6368]">
-                          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <rect x="3" y="4" width="18" height="4" rx="0.5" />
-                            <path d="M5 8v11a1 1 0 001 1h12a1 1 0 001-1V8" />
-                            <line x1="10" y1="13" x2="14" y2="13" />
-                          </svg>
-                          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <polyline points="3 6 5 6 21 6" />
-                            <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6" />
-                            <path d="M10 11v6M14 11v6" />
-                          </svg>
-                          <div className="relative">
-                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                              <rect x="3" y="5" width="18" height="14" rx="2" />
-                              <path d="M3 7l9 6 9-6" />
-                            </svg>
-                            <span className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-[#1a73e8]" />
-                          </div>
-                          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
-                            <circle cx="5" cy="12" r="1.6" />
-                            <circle cx="12" cy="12" r="1.6" />
-                            <circle cx="19" cy="12" r="1.6" />
-                          </svg>
-                        </div>
-                      </div>
+            {/* The 300 x 654 box the phone has always taken in its layouts;
+                PhoneFrame (270 x 588.6) sits centred in it. */}
+            <div className="relative z-10 flex h-[654px] w-[300px] items-center justify-center">
+              <PhoneFrame surface={light ? 'light' : 'dark'} time={clock}>
+                {/* Gmail chrome: wraps the real report so it reads as the
+                    actual email a homeowner receives, not a marketing card.
+                    The toolbar is pinned above the scrolling email; the
+                    Reply/Forward bar sits below it, clear of the home
+                    indicator. */}
+                <div className={`absolute inset-0 flex flex-col bg-white ${GMAIL_CONTENT_BOTTOM}`} style={{ fontFamily: GMAIL_FONT }}>
+                  <GmailToolbar scrolled={gmailScrolled} />
 
                       {/* Scrollable area — subject, sender, and the report all
                           scroll together. Only the top icon bar stays pinned. */}
@@ -632,51 +532,9 @@ export const HomeHeroPhone = ({
                         />
                         )}
                       </div>
-                    </div>
-
-                    {/* Gmail reply/forward bar — pinned to the bottom of the screen */}
-                    <div
-                      aria-hidden="true"
-                      className="absolute bottom-[6px] left-0 right-0 px-3 z-30 flex items-center gap-2"
-                      style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif' }}
-                    >
-                      <div className="flex-1 rounded-full bg-white border border-[#dadce0] py-1.5 px-3 flex items-center justify-center gap-1.5 text-[#3c4043] text-[11px] font-semibold">
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                          <polyline points="9 17 3 11 9 5" />
-                          <path d="M3 11h11a6 6 0 016 6v2" />
-                        </svg>
-                        Reply
-                      </div>
-                      <div className="flex-1 rounded-full bg-white border border-[#dadce0] py-1.5 px-3 flex items-center justify-center gap-1.5 text-[#3c4043] text-[11px] font-semibold">
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                          <polyline points="15 17 21 11 15 5" />
-                          <path d="M21 11H10a6 6 0 00-6 6v2" />
-                        </svg>
-                        Forward
-                      </div>
-                      <div className="w-[28px] h-[28px] rounded-full bg-white border border-[#dadce0] flex items-center justify-center text-[#5f6368]">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                          <circle cx="12" cy="12" r="9" />
-                          <circle cx="9" cy="10" r="0.6" fill="currentColor" />
-                          <circle cx="15" cy="10" r="0.6" fill="currentColor" />
-                          <path d="M8.5 14.5c1 1.2 2.2 1.8 3.5 1.8s2.5-.6 3.5-1.8" strokeLinecap="round" />
-                        </svg>
-                      </div>
-                    </div>
-
-                    {glare && <div aria-hidden="true" className="phone-glare" />}
-                  </div>
-
-                  {/* Glossy screen reflection */}
-                  <div className="absolute inset-[10px] rounded-[2.55rem] pointer-events-none bg-gradient-to-br from-white/[0.06] via-transparent to-transparent" />
                 </div>
-              </div>
-
-              {/* Soft ambient glow behind phone — orange bottom unifies with hero accent.
-                  Inset kept tight on the bottom so the bloom doesn't bleed into the hero's fade zone. */}
-              {!light && (
-                <div className="absolute -top-6 -left-6 -right-6 bottom-12 bg-gradient-to-br from-brand-blue/15 via-brand-blue-dark/10 to-brand-blue/15 blur-3xl -z-10 rounded-[3rem]" />
-              )}
+                <GmailReplyBar />
+              </PhoneFrame>
             </div>
     </>
   );

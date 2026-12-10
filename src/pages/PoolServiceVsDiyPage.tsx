@@ -27,6 +27,7 @@ import { Container } from '@/components/Container';
 import { PHONE_DISPLAY, PHONE_HREF } from '@/lib/contact';
 import { usePageMeta } from '@/lib/usePageMeta';
 import { breadcrumbSchema } from '@/lib/breadcrumbSchema';
+import { sectionPad, sectionPadBottom, h2, h2Dark, sub, subDark, subType, headerGap, eyebrowType, cardTitle, cardTitleType, cardBody, cardBodyType } from '@/lib/designTokens';
 
 // Set an honest, non-salesy tone up front — light band. The page earns trust by
 // giving DIY real credit, which is what actually converts the on-the-fence reader.
@@ -239,23 +240,23 @@ const PoolServiceVsDiyPageInner = () => {
         </section>
 
         {/* ── 1. The honest framing — light band, 3-card grid ──────── */}
-        <section className="py-16 sm:py-20 bg-gradient-to-b from-[#e4e9f0] to-[#d6dde7] relative overflow-hidden">
+        <section className={`${sectionPad} bg-surface-alt relative overflow-hidden`}>
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[70%] h-[50%] bg-brand-blue/[0.05] rounded-full blur-[140px] pointer-events-none" />
           <Container className="relative z-10">
-            <div className="text-center mb-12 max-w-2xl mx-auto">
-              <span className="text-brand-blue font-bold tracking-[0.2em] uppercase text-xs mb-3 block">
+            <div className="text-center max-w-2xl mx-auto">
+              <span className={`${eyebrowType} text-brand-blue mb-3 block`}>
                 Start Here
               </span>
-              <h2 className="font-display font-bold text-[#0a1628] text-3xl sm:text-4xl leading-tight mb-3">
+              <h2 className={`font-display ${h2}`}>
                 The honest part first
               </h2>
-              <p className="text-slate-600 leading-relaxed">
+              <p className={sub}>
                 We&rsquo;re a pool service, so take this however you like &mdash; but the real answer
                 isn&rsquo;t &ldquo;always hire someone.&rdquo; It depends on three things.
               </p>
             </div>
 
-            <div className="grid gap-5 md:grid-cols-3 max-w-5xl mx-auto">
+            <div className={`${headerGap} grid gap-5 md:grid-cols-3 max-w-5xl mx-auto`}>
               {HONEST_CARDS.map((card, i) => (
                 <m.div
                   key={card.title}
@@ -263,13 +264,13 @@ const PoolServiceVsDiyPageInner = () => {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.08 }}
-                  className="rounded-2xl bg-white border border-black/5 shadow-sm shadow-black/5 p-6"
+                  className="rounded-[12px] bg-white border border-card-line shadow-sm shadow-black/5 p-6"
                 >
                   <span className="w-11 h-11 rounded-xl bg-brand-blue/10 flex items-center justify-center mb-4">
                     <card.icon className="w-5 h-5 text-brand-blue" />
                   </span>
-                  <h3 className="text-[#0a1628] font-display font-bold text-lg mb-2">{card.title}</h3>
-                  <p className="text-slate-600 text-[15px] leading-relaxed">{card.text}</p>
+                  <h3 className={`font-display ${cardTitle} mb-2`}>{card.title}</h3>
+                  <p className={cardBody}>{card.text}</p>
                 </m.div>
               ))}
             </div>
@@ -277,22 +278,22 @@ const PoolServiceVsDiyPageInner = () => {
         </section>
 
         {/* ── 2. What DIY really costs — dark 2x2 grid ─────────────── */}
-        <section className="py-16 sm:py-20">
+        <section className={sectionPad}>
           <Container>
-            <div className="text-center mb-12 max-w-2xl mx-auto">
-              <span className="text-brand-orange font-bold tracking-[0.2em] uppercase text-xs mb-3 block">
+            <div className="text-center max-w-2xl mx-auto">
+              <span className={`${eyebrowType} text-brand-orange mb-3 block`}>
                 The Real Cost Of DIY
               </span>
-              <h2 className="font-display font-bold text-white text-3xl sm:text-4xl leading-tight mb-3">
+              <h2 className={`font-display ${h2Dark}`}>
                 What &ldquo;doing it yourself&rdquo; actually costs
               </h2>
-              <p className="text-gray-400 leading-relaxed">
+              <p className={subDark}>
                 DIY is cheaper than a service &mdash; just not as much cheaper as the sticker math
                 suggests. Here&rsquo;s everything that goes into the real number.
               </p>
             </div>
 
-            <div className="grid gap-5 sm:grid-cols-2 max-w-4xl mx-auto">
+            <div className={`${headerGap} grid gap-5 sm:grid-cols-2 max-w-4xl mx-auto`}>
               {COST_CARDS.map((card, i) => (
                 <m.div
                   key={card.title}
@@ -300,13 +301,13 @@ const PoolServiceVsDiyPageInner = () => {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.08 }}
-                  className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 hover:bg-white/[0.05] transition-colors"
+                  className="rounded-[12px] border border-white/10 bg-white/[0.03] p-6 hover:bg-white/[0.05] transition-colors"
                 >
                   <span className="w-11 h-11 rounded-xl bg-brand-orange/15 flex items-center justify-center mb-4">
                     <card.icon className="w-5 h-5 text-brand-orange" />
                   </span>
-                  <h3 className="text-white font-display font-bold text-lg mb-2">{card.title}</h3>
-                  <p className="text-gray-400 text-[15px] leading-relaxed">{card.text}</p>
+                  <h3 className={`font-display ${cardTitleType} text-white mb-2`}>{card.title}</h3>
+                  <p className={`${cardBodyType} text-gray-400`}>{card.text}</p>
                 </m.div>
               ))}
             </div>
@@ -314,30 +315,30 @@ const PoolServiceVsDiyPageInner = () => {
         </section>
 
         {/* ── The hidden cost — amber caution band ─────────────────── */}
-        <section className="pb-4 sm:pb-8">
+        <section className={sectionPadBottom}>
           <Container>
-            <div className="max-w-4xl mx-auto rounded-3xl border border-amber-400/30 bg-gradient-to-br from-amber-500/[0.12] via-amber-500/[0.04] to-transparent p-7 sm:p-9 relative overflow-hidden">
+            <div className="max-w-4xl mx-auto rounded-[16px] border border-amber-400/30 bg-gradient-to-br from-amber-500/[0.12] via-amber-500/[0.04] to-transparent p-7 sm:p-9 relative overflow-hidden">
               <div className="absolute -top-16 -right-12 w-56 h-56 rounded-full bg-amber-500/10 blur-3xl pointer-events-none" />
               <div className="relative">
-                <div className="flex items-start gap-3.5 mb-4">
+                <div className="flex items-start gap-3.5">
                   <span className="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center shrink-0">
                     <AlertTriangle className="w-5 h-5 text-amber-400" />
                   </span>
                   <div>
-                    <span className="text-amber-400 font-bold tracking-[0.2em] uppercase text-xs block mb-1">
+                    <span className={`${eyebrowType} text-amber-400 block mb-1`}>
                       The Cost That Isn&rsquo;t On The Receipt
                     </span>
-                    <h2 className="font-display font-bold text-white text-2xl sm:text-3xl leading-tight">
+                    <h2 className={`font-display ${h2Dark}`}>
                       What a trained eye catches that a test kit won&rsquo;t
                     </h2>
                   </div>
                 </div>
-                <p className="text-gray-300 leading-relaxed mb-6 max-w-2xl">
+                <p className={`${subType} text-gray-300 max-w-2xl`}>
                   The real value of a pro isn&rsquo;t the brushing &mdash; it&rsquo;s catching the
                   small things early, before they turn into the big things. That&rsquo;s the part DIY
                   can&rsquo;t easily replace.
                 </p>
-                <ul className="grid gap-3 sm:grid-cols-2">
+                <ul className="mt-8 grid gap-3 sm:grid-cols-2">
                   {HIDDEN_COSTS.map((sign) => (
                     <li key={sign} className="flex items-start gap-2.5 text-gray-200 text-[15px] leading-snug">
                       <span className="mt-2 w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0" />
@@ -351,22 +352,22 @@ const PoolServiceVsDiyPageInner = () => {
         </section>
 
         {/* ── 3. The honest comparison — centerpiece ───────────────── */}
-        <section className="py-16 sm:py-20">
+        <section className={sectionPadBottom}>
           <Container>
-            <div className="text-center mb-12 max-w-2xl mx-auto">
-              <span className="text-brand-orange font-bold tracking-[0.2em] uppercase text-xs mb-3 block">
+            <div className="text-center max-w-2xl mx-auto">
+              <span className={`${eyebrowType} text-brand-orange mb-3 block`}>
                 Side By Side
               </span>
-              <h2 className="font-display font-bold text-white text-3xl sm:text-4xl leading-tight mb-3">
+              <h2 className={`font-display ${h2Dark}`}>
                 The honest comparison
               </h2>
-              <p className="text-gray-400 leading-relaxed">
+              <p className={subDark}>
                 Neither one is wrong. Here&rsquo;s what you&rsquo;re really choosing between, laid out
                 straight.
               </p>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2 max-w-4xl mx-auto">
+            <div className={`${headerGap} grid gap-4 sm:grid-cols-2 max-w-4xl mx-auto`}>
               {COMPARE.map((card, i) => (
                 <m.div
                   key={card.title}
@@ -374,20 +375,20 @@ const PoolServiceVsDiyPageInner = () => {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.08 }}
-                  className="rounded-2xl border border-white/10 bg-white/[0.03] p-6"
+                  className="rounded-[12px] border border-white/10 bg-white/[0.03] p-6"
                 >
                   <div className="flex items-center gap-3 mb-4">
                     <span className="w-11 h-11 rounded-xl bg-brand-orange/15 flex items-center justify-center shrink-0">
                       <card.icon className="w-5 h-5 text-brand-orange" />
                     </span>
-                    <h3 className="text-white font-display font-bold text-lg leading-tight">
+                    <h3 className={`font-display ${cardTitleType} text-white`}>
                       {card.title}
                     </h3>
                   </div>
                   <ul className="space-y-2.5">
                     {card.points.map((p) => (
-                      <li key={p} className="flex items-start gap-2.5 text-gray-300 text-[14px] leading-snug">
-                        <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-brand-orange shrink-0" />
+                      <li key={p} className={`flex items-start gap-2.5 ${cardBodyType} text-gray-300`}>
+                        <span className="mt-2 w-1.5 h-1.5 rounded-full bg-brand-orange shrink-0" />
                         <span>{p}</span>
                       </li>
                     ))}
@@ -399,38 +400,38 @@ const PoolServiceVsDiyPageInner = () => {
         </section>
 
         {/* ── If you DIY, here's what you'll manage — internal links ── */}
-        <section className="pb-16 sm:pb-20">
+        <section className={sectionPadBottom}>
           <Container>
             <div className="max-w-4xl mx-auto">
-              <div className="text-center mb-8 max-w-2xl mx-auto">
-                <span className="text-brand-orange font-bold tracking-[0.2em] uppercase text-xs mb-3 block">
+              <div className="text-center max-w-2xl mx-auto">
+                <span className={`${eyebrowType} text-brand-orange mb-3 block`}>
                   Going The DIY Route?
                 </span>
-                <h2 className="font-display font-bold text-white text-2xl sm:text-3xl leading-tight mb-3">
+                <h2 className={`font-display ${h2Dark}`}>
                   These are the calls you&rsquo;ll be making
                 </h2>
-                <p className="text-gray-400 leading-relaxed">
+                <p className={subDark}>
                   If you take it on yourself, this is the kind of thing that lands on your plate. Our
                   guides walk through each one &mdash; free to read, no catch.
                 </p>
               </div>
 
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className={`${headerGap} grid gap-4 sm:grid-cols-2`}>
                 {MANAGING.map((item) => (
                   <Link
                     key={item.to}
                     to={item.to}
-                    className="group flex items-start gap-4 rounded-2xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.05] hover:border-white/20 transition-colors p-5"
+                    className="group flex items-start gap-4 rounded-[12px] border border-white/10 bg-white/[0.03] hover:bg-white/[0.05] hover:border-white/20 transition-colors p-5"
                   >
                     <span className="w-11 h-11 rounded-xl bg-brand-orange/15 flex items-center justify-center shrink-0">
                       <item.icon className="w-5 h-5 text-brand-orange" />
                     </span>
                     <span className="min-w-0">
-                      <span className="flex items-center gap-1.5 text-white font-semibold text-[15px] leading-tight">
+                      <span className={`flex items-center gap-1.5 ${cardTitleType} text-white`}>
                         {item.title}
                         <ArrowRight className="w-4 h-4 text-gray-500 group-hover:text-brand-orange group-hover:translate-x-0.5 transition-all" />
                       </span>
-                      <span className="block text-gray-400 text-sm mt-1 leading-relaxed">
+                      <span className={`block ${cardBodyType} text-gray-400 mt-1`}>
                         {item.text}
                       </span>
                     </span>
@@ -442,14 +443,14 @@ const PoolServiceVsDiyPageInner = () => {
         </section>
 
         {/* ── Quick answers — mini FAQ accordion ───────────────────── */}
-        <section className="pb-16 sm:pb-20">
+        <section className={sectionPadBottom}>
           <Container>
             <div className="max-w-2xl mx-auto">
-              <div className="text-center mb-10">
-                <h2 className="font-display font-bold text-white text-2xl sm:text-3xl mb-3">
+              <div className="text-center">
+                <h2 className={`font-display ${h2Dark}`}>
                   DIY vs. service, answered
                 </h2>
-                <p className="text-gray-400">
+                <p className={subDark}>
                   The questions homeowners ask most when they&rsquo;re weighing it up.{' '}
                   <a href="/faq/" className="text-brand-orange hover:text-brand-orange-dark font-semibold">
                     See all FAQs &rarr;
@@ -457,7 +458,7 @@ const PoolServiceVsDiyPageInner = () => {
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-white/10 bg-white/[0.02] divide-y divide-white/[0.08]">
+              <div className={`${headerGap} rounded-[16px] border border-white/10 bg-white/[0.02] divide-y divide-white/[0.08]`}>
                 {DIY_FAQ.map((faq) => {
                   const isOpen = openFaq === faq.question;
                   return (
@@ -495,18 +496,18 @@ const PoolServiceVsDiyPageInner = () => {
         </section>
 
         {/* Closing CTA — for the reader who's decided they'd rather just swim */}
-        <section className="page-container max-w-5xl mx-auto px-4 sm:px-6 pb-24 pt-4">
-          <div className="relative overflow-hidden rounded-3xl p-8 sm:p-12 text-center border border-white/10 bg-gradient-to-br from-brand-blue/15 via-white/[0.03] to-brand-orange/10">
+        <section className={`page-container max-w-5xl mx-auto px-4 sm:px-6 ${sectionPadBottom}`}>
+          <div className="relative overflow-hidden rounded-[16px] p-8 sm:p-12 text-center border border-white/10 bg-gradient-to-br from-brand-blue/15 via-white/[0.03] to-brand-orange/10">
             <div className="absolute -top-24 -right-24 w-64 h-64 rounded-full bg-brand-orange/10 blur-3xl pointer-events-none" />
             <div className="relative">
-              <h2 className="font-display font-bold text-white text-2xl sm:text-3xl mb-3">
+              <h2 className={`font-display ${h2Dark}`}>
                 Decided you&rsquo;d rather just swim?
               </h2>
-              <p className="text-gray-400 mb-7 max-w-md mx-auto">
+              <p className={`${subDark} max-w-md mx-auto`}>
                 We keep pools dialed in across St. Petersburg and the Tampa Bay area for one flat rate
                 &mdash; chemicals included, no surprise bills. You get your weekends back.
               </p>
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+              <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
                 <a href="#quote" onClick={handleQuoteClick} className="btn-primary btn-primary-lg w-full sm:w-auto">
                   <MessageSquare className="w-[18px] h-[18px]" />
                   Get a Free Quote

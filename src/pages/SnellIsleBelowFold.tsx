@@ -20,6 +20,15 @@ import {
 import { m } from 'motion/react';
 import { Container } from '@/components/Container';
 import { snellIsleFaqs } from '@/pages/snellIsleFaqs';
+import { cardBodyType, cardRadius, cardTitleType, eyebrowType, h2Dark, sectionPad, subDark } from '@/lib/designTokens';
+
+// The site-wide standard (src/lib/designTokens.ts) on this all-dark page: the
+// section padding, the h2 and subhead, 18px card titles, 15px card text, 12px
+// card corners. The light-on-dark colors stay.
+// The section label above each h2 (12px under it).
+const sectionLabel = `mb-3 block ${eyebrowType} text-brand-orange-light`;
+// The header block (label, h2, subhead) to the section's content: 32px, 48px desktop.
+const headerBlock = 'mb-8 lg:mb-12';
 
 // ── Section 1: "Estate pools have estate problems" ─────────────────
 // Snell Isle's distinct angle: large custom pools, a mature tree canopy,
@@ -77,7 +86,7 @@ const processSteps = [
 const faqs = snellIsleFaqs;
 
 const EstateCareSection = () => (
-  <section className="py-20 md:py-28 relative overflow-hidden bg-gradient-to-b from-[#07111c] via-[#0a141f] to-[#07111c]">
+  <section className={`${sectionPad} relative overflow-hidden bg-gradient-to-b from-[#07111c] via-[#0a141f] to-[#07111c]`}>
     <div className="absolute top-0 right-1/4 w-[55%] h-[42%] bg-brand-blue/[0.07] rounded-full blur-[150px] pointer-events-none" />
     <div className="absolute -bottom-28 -left-32 w-[520px] h-[520px] rounded-full bg-brand-orange/[0.05] blur-[150px] pointer-events-none" />
     <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/[0.06] to-transparent pointer-events-none" />
@@ -86,15 +95,15 @@ const EstateCareSection = () => (
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
-        className="max-w-2xl mb-14"
+        className={`max-w-2xl ${headerBlock}`}
       >
-        <span className="text-brand-orange-light font-bold tracking-[0.2em] uppercase text-xs mb-3 block">
+        <span className={sectionLabel}>
           Built for Snell Isle Estates
         </span>
-        <h2 className="section-heading text-white leading-tight mb-4">
+        <h2 className={h2Dark}>
           Snell Isle pool service for established estate homes.
         </h2>
-        <p className="section-subtext">
+        <p className={subDark}>
           The pools on Snell Isle aren't standard backyard rectangles — they're
           larger, custom-built, set under a mature canopy, and finished in
           materials worth protecting. From Brightwaters Blvd to the streets along
@@ -111,16 +120,16 @@ const EstateCareSection = () => (
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: i * 0.08 }}
-            className="glass-panel rounded-2xl p-6 md:p-7 flex gap-5"
+            className={`glass-panel ${cardRadius} p-6 md:p-7 flex gap-5`}
           >
             <div className="shrink-0 w-12 h-12 rounded-xl bg-brand-orange/10 border border-brand-orange/20 flex items-center justify-center">
               <item.icon className="w-6 h-6 text-brand-orange-light" />
             </div>
             <div>
-              <h3 className="text-lg font-display font-bold text-white mb-2">
+              <h3 className={`${cardTitleType} text-white mb-2`}>
                 {item.title}
               </h3>
-              <p className="text-gray-400 leading-relaxed text-[15px]">{item.body}</p>
+              <p className={`${cardBodyType} text-gray-400`}>{item.body}</p>
             </div>
           </m.div>
         ))}
@@ -158,7 +167,7 @@ const InterludeBand = () => (
 // load and chemistry that damages premium finishes — the two failure modes
 // specific to a shaded, high-end Snell Isle pool.
 const FailureModesSection = () => (
-  <section className="py-20 md:py-28 bg-[#0a1422] relative overflow-hidden">
+  <section className={`${sectionPad} bg-[#0a1422] relative overflow-hidden`}>
     <div className="absolute top-1/3 -right-20 w-[420px] h-[420px] rounded-full bg-brand-blue/[0.06] blur-[140px] pointer-events-none" />
     <div className="absolute bottom-0 -left-24 w-[420px] h-[420px] rounded-full bg-brand-orange/[0.05] blur-[140px] pointer-events-none" />
 
@@ -167,15 +176,15 @@ const FailureModesSection = () => (
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
-        className="max-w-2xl mb-14"
+        className={`max-w-2xl ${headerBlock}`}
       >
-        <span className="text-brand-orange-light font-bold tracking-[0.2em] uppercase text-xs mb-3 block">
+        <span className={sectionLabel}>
           Where Estate Pools Go Wrong
         </span>
-        <h2 className="section-heading text-white leading-tight mb-4">
+        <h2 className={h2Dark}>
           Two slow problems most services miss here.
         </h2>
-        <p className="section-subtext">
+        <p className={subDark}>
           An estate pool rarely fails fast. It fails slowly, in two ways a
           quick weekly skim won't catch — one fed by the trees above it, one
           working on the finish beneath it. We watch for both.
@@ -188,23 +197,23 @@ const FailureModesSection = () => (
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="glass-panel rounded-2xl p-7 md:p-8"
+          className={`glass-panel ${cardRadius} p-7 md:p-8`}
         >
           <div className="flex items-center gap-3 mb-5">
             <div className="w-12 h-12 rounded-xl bg-brand-orange/10 border border-brand-orange/20 flex items-center justify-center shrink-0">
               <Leaf className="w-6 h-6 text-brand-orange-light" />
             </div>
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-brand-orange-light">
+              <p className={`${eyebrowType} text-brand-orange-light`}>
                 From above
               </p>
-              <h3 className="text-xl font-display font-bold text-white leading-tight">
+              <h3 className={`${cardTitleType} text-white`}>
                 The canopy feeding the water
               </h3>
             </div>
           </div>
 
-          <p className="text-gray-300 leading-relaxed text-[15px] mb-5">
+          <p className={`${cardBodyType} text-gray-300 mb-5`}>
             Every leaf, frond, and dusting of pollen that lands in the pool
             breaks down into <span className="text-white">phosphates</span> —
             the nutrient algae lives on. Under a mature Snell Isle canopy that
@@ -212,14 +221,14 @@ const FailureModesSection = () => (
             and fighting algae by the weekend, no matter how much chlorine gets
             dumped in.
           </p>
-          <p className="text-gray-300 leading-relaxed text-[15px] mb-6">
+          <p className={`${cardBodyType} text-gray-300 mb-6`}>
             We treat the cause, not just the symptom — physically removing
             debris, keeping baskets and circulation clear, and managing
             phosphates so the chlorine you do use actually holds.
           </p>
 
           <div className="rounded-xl bg-white/[0.03] border border-white/10 p-4">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-gray-500 mb-2">
+            <p className={`${eyebrowType} text-gray-500 mb-2`}>
               What the canopy quietly causes
             </p>
             <ul className="grid grid-cols-1 gap-y-1.5 text-sm text-gray-300">
@@ -237,37 +246,37 @@ const FailureModesSection = () => (
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ delay: 0.08 }}
-          className="glass-panel rounded-2xl p-7 md:p-8"
+          className={`glass-panel ${cardRadius} p-7 md:p-8`}
         >
           <div className="flex items-center gap-3 mb-5">
             <div className="w-12 h-12 rounded-xl bg-brand-blue/10 border border-brand-blue/20 flex items-center justify-center shrink-0">
               <Gem className="w-6 h-6 text-brand-blue-light" />
             </div>
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-brand-blue-light">
+              <p className={`${eyebrowType} text-brand-blue-light`}>
                 From beneath
               </p>
-              <h3 className="text-xl font-display font-bold text-white leading-tight">
+              <h3 className={`${cardTitleType} text-white`}>
                 Chemistry eating the finish
               </h3>
             </div>
           </div>
 
-          <p className="text-gray-300 leading-relaxed text-[15px] mb-5">
+          <p className={`${cardBodyType} text-gray-300 mb-5`}>
             The slower, more expensive failure happens to the surface itself.
             Water that drifts out of balance — low calcium, swinging pH —
             <span className="text-white"> etches plaster, stains stone, and
             scales tile</span>. By the time it's visible, you're not looking at
             a chemistry fix; you're looking at a resurface.
           </p>
-          <p className="text-gray-300 leading-relaxed text-[15px] mb-6">
+          <p className={`${cardBodyType} text-gray-300 mb-6`}>
             On a pebble or glass-tile pool that's a five-figure repair. Weekly
             balancing that respects the finish keeps it off the table — which
             matters a lot more on an estate pool than on a builder-grade one.
           </p>
 
           <div className="rounded-xl bg-white/[0.03] border border-white/10 p-4">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-gray-500 mb-2">
+            <p className={`${eyebrowType} text-gray-500 mb-2`}>
               What unbalanced water costs later
             </p>
             <ul className="grid grid-cols-1 gap-y-1.5 text-sm text-gray-300">
@@ -297,7 +306,7 @@ const FailureModesSection = () => (
 );
 
 const ProcessSection = () => (
-  <section className="py-20 md:py-24 relative overflow-hidden bg-gradient-to-b from-[#0a1422] via-[#0c1828] to-[#0e1c2e]">
+  <section className={`${sectionPad} relative overflow-hidden bg-gradient-to-b from-[#0a1422] via-[#0c1828] to-[#0e1c2e]`}>
     <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[70%] h-[45%] bg-brand-blue/[0.06] rounded-full blur-[160px] pointer-events-none" />
     <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/[0.06] to-transparent pointer-events-none" />
     <Container>
@@ -305,15 +314,15 @@ const ProcessSection = () => (
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
-        className="max-w-2xl mb-12"
+        className={`max-w-2xl ${headerBlock}`}
       >
-        <span className="text-brand-orange-light font-bold tracking-[0.2em] uppercase text-xs mb-3 block">
+        <span className={sectionLabel}>
           How Weekly Service Works
         </span>
-        <h2 className="section-heading text-white leading-tight mb-4">
+        <h2 className={h2Dark}>
           Discreet, consistent, fully documented.
         </h2>
-        <p className="section-subtext">
+        <p className={subDark}>
           On a high-value property, good service is quiet and dependable. Here's
           how it runs once you're on the route.
         </p>
@@ -327,15 +336,15 @@ const ProcessSection = () => (
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: i * 0.1 }}
-            className="glass-panel rounded-2xl p-7"
+            className={`glass-panel ${cardRadius} p-7`}
           >
             <div className="w-12 h-12 rounded-xl bg-brand-orange/10 border border-brand-orange/20 flex items-center justify-center mb-5">
               <item.icon className="w-6 h-6 text-brand-orange-light" />
             </div>
-            <h3 className="text-lg font-display font-bold text-white mb-2">
+            <h3 className={`${cardTitleType} text-white mb-2`}>
               {item.step}
             </h3>
-            <p className="text-gray-400 leading-relaxed text-[15px]">{item.body}</p>
+            <p className={`${cardBodyType} text-gray-400`}>{item.body}</p>
           </m.div>
         ))}
       </div>
@@ -385,7 +394,7 @@ const WHY_US_PAIRS: Array<{
 ];
 
 const WhyUsSection = () => (
-  <section className="py-20 md:py-28 relative overflow-hidden bg-[#0e1c2e]">
+  <section className={`${sectionPad} relative overflow-hidden bg-[#0e1c2e]`}>
     <div className="absolute top-1/4 right-[-10%] w-[460px] h-[460px] rounded-full bg-brand-orange/[0.05] blur-[150px] pointer-events-none" />
     <div className="absolute bottom-0 left-[-8%] w-[400px] h-[400px] rounded-full bg-brand-blue/[0.05] blur-[140px] pointer-events-none" />
     <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/[0.06] to-transparent pointer-events-none" />
@@ -395,15 +404,15 @@ const WhyUsSection = () => (
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
-        className="max-w-2xl mb-12 md:mb-14"
+        className={`max-w-2xl ${headerBlock}`}
       >
-        <span className="text-brand-orange-light font-bold tracking-[0.2em] uppercase text-xs mb-3 block">
+        <span className={sectionLabel}>
           What Sets Our Service Apart
         </span>
-        <h2 className="section-heading text-white leading-tight mb-4">
+        <h2 className={h2Dark}>
           Four ways estate pool service usually slips.
         </h2>
-        <p className="section-subtext">
+        <p className={subDark}>
           Own a Snell Isle pool long enough and at least one of these will sound
           familiar. Here's what's actually behind them, and the way our weekly
           service heads them off.
@@ -418,19 +427,19 @@ const WhyUsSection = () => (
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: i * 0.06 }}
-            className="grid grid-cols-1 md:grid-cols-2 rounded-2xl overflow-hidden border border-white/[0.08] bg-white/[0.015]"
+            className={`grid grid-cols-1 md:grid-cols-2 ${cardRadius} overflow-hidden border border-white/[0.08] bg-white/[0.015]`}
           >
             <div className="p-6 md:p-7 border-b md:border-b-0 md:border-r border-white/[0.08] bg-black/[0.18]">
               <div className="flex items-start gap-3 mb-2">
                 <XCircle className="w-5 h-5 text-gray-500 shrink-0 mt-0.5" />
-                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-gray-500">
+                <p className={`${eyebrowType} text-gray-500`}>
                   What usually happens
                 </p>
               </div>
-              <h3 className="text-[17px] font-display font-bold text-gray-300 leading-snug mb-2">
+              <h3 className={`${cardTitleType} text-gray-300 mb-2`}>
                 {pair.failure}
               </h3>
-              <p className="text-gray-500 text-[14px] leading-relaxed">
+              <p className={`${cardBodyType} text-gray-500`}>
                 {pair.failureDetail}
               </p>
             </div>
@@ -438,14 +447,14 @@ const WhyUsSection = () => (
             <div className="p-6 md:p-7 bg-brand-orange/[0.05]">
               <div className="flex items-start gap-3 mb-2">
                 <CheckCircle2 className="w-5 h-5 text-brand-orange-light shrink-0 mt-0.5" />
-                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brand-orange-light">
+                <p className={`${eyebrowType} text-brand-orange-light`}>
                   How we run it
                 </p>
               </div>
-              <h3 className="text-[17px] font-display font-bold text-white leading-snug mb-2">
+              <h3 className={`${cardTitleType} text-white mb-2`}>
                 {pair.us}
               </h3>
-              <p className="text-gray-300 text-[14px] leading-relaxed">
+              <p className={`${cardBodyType} text-gray-300`}>
                 {pair.usDetail}
               </p>
             </div>
@@ -468,7 +477,7 @@ const WhyUsSection = () => (
 );
 
 const PromiseStrip = () => (
-  <section className="py-16 md:py-20 relative overflow-hidden bg-[#101e30]">
+  <section className={`${sectionPad} relative overflow-hidden bg-[#101e30]`}>
     <div className="absolute top-[-30%] left-1/2 -translate-x-1/2 w-[80%] h-[100%] bg-brand-orange/[0.08] rounded-full blur-[150px] pointer-events-none" />
     <div className="absolute inset-0 bg-gradient-to-b from-white/[0.025] via-transparent to-transparent pointer-events-none" />
     <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/[0.08] to-transparent pointer-events-none" />
@@ -479,10 +488,10 @@ const PromiseStrip = () => (
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
       >
-        <h2 className="section-heading text-white leading-tight mb-4">
+        <h2 className={h2Dark}>
           Clear water. Protected finish. Zero hassle.
         </h2>
-        <p className="section-subtext max-w-2xl mx-auto mb-8">
+        <p className={`${subDark} max-w-2xl mx-auto ${headerBlock}`}>
           Weekly attention from a vetted tech, chemistry kept gentle on pebble
           and tile, canopy debris and equipment handled as a matter of course —
           billed as one flat monthly figure, with nothing to sign and no
@@ -507,18 +516,18 @@ const PromiseStrip = () => (
 const FaqSection = () => {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
   return (
-    <section className="py-20 md:py-24 bg-[#07111c] relative">
+    <section className={`${sectionPad} bg-[#07111c] relative`}>
       <div className="page-container max-w-3xl mx-auto px-4 sm:px-6">
         <m.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="text-center mb-12"
+          className={`text-center ${headerBlock}`}
         >
-          <span className="text-brand-orange-light font-bold tracking-[0.2em] uppercase text-xs mb-3 block">
+          <span className={sectionLabel}>
             Snell Isle Pool Service
           </span>
-          <h2 className="section-heading text-white">Questions, answered.</h2>
+          <h2 className={h2Dark}>Questions, answered.</h2>
         </m.div>
 
         <div className="space-y-4">
@@ -529,7 +538,7 @@ const FaqSection = () => {
             return (
               <div
                 key={index}
-                className={`faq-item glass-panel rounded-2xl overflow-hidden transition-colors hover:bg-white/10 ${isOpen ? 'is-open' : ''}`}
+                className={`faq-item glass-panel ${cardRadius} overflow-hidden transition-colors hover:bg-white/10 ${isOpen ? 'is-open' : ''}`}
               >
                 <button
                   type="button"

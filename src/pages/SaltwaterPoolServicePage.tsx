@@ -33,8 +33,13 @@ import { PHONE_DISPLAY, PHONE_HREF } from '@/lib/contact';
 import { usePageMeta, FONTS, NAV_FONTS } from '@/lib/usePageMeta';
 import { serviceSchema } from '@/lib/businessSchema';
 import { breadcrumbSchema } from '@/lib/breadcrumbSchema';
+import { cardBody, cardBodyType, cardRadius, cardTitle, cardTitleType, eyebrowType, finePrint, h2, h2Dark, headerGap, panelRadius, sectionPad, sub, subDark } from '@/lib/designTokens';
 
 const CANONICAL = '/services/saltwater-pool-service/';
+
+// Fine print on the dark sections: the standard's 13.5px / 1.5 (finePrint in
+// designTokens), in this page's light-on-dark gray.
+const finePrintDark = 'text-[13.5px] leading-[1.5] text-gray-500';
 
 // ── What every visit covers on a salt pool ─────────────────────────
 // The light band's content. Split three ways because a salt pool is three
@@ -298,28 +303,28 @@ const SaltwaterPoolServicePageInner = () => {
             three columns (proposal-card DNA), not three separate cards — so it
             reads as ONE visit covering three systems, and so it doesn't repeat
             the green page's three-card light band. */}
-        <section className="py-16 md:py-24 relative overflow-hidden bg-gradient-to-b from-[#e4e9f0] to-[#d6dde7]">
+        <section className={`${sectionPad} relative overflow-hidden bg-surface-alt`}>
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[70%] h-[50%] bg-brand-blue/[0.05] rounded-full blur-[140px] pointer-events-none" />
           <Container className="relative z-10">
-            <div className="text-center max-w-2xl mx-auto mb-10 md:mb-14">
-              <span className="text-brand-blue font-bold tracking-[0.2em] uppercase text-xs mb-3 block">
+            <div className="text-center max-w-2xl mx-auto">
+              <span className={`block mb-3 ${eyebrowType} text-brand-blue`}>
                 Every Visit
               </span>
-              <h2 className="section-heading text-[#0a1628] leading-tight mb-4">
+              <h2 className={h2}>
                 A salt pool is three systems, and we look after all three.
               </h2>
-              <p className="text-base sm:text-lg text-slate-600 leading-relaxed">
+              <p className={sub}>
                 Most services test the water and leave. On a salt pool the water is only a third
                 of it — the cell and the generator decide whether that water stays clear.
               </p>
             </div>
 
-            <div className="max-w-5xl mx-auto rounded-2xl overflow-hidden bg-white border border-black/5 shadow-sm">
+            <div className={`${headerGap} max-w-5xl mx-auto ${panelRadius} overflow-hidden bg-white border border-black/5 shadow-sm`}>
               <div className="bg-[#0a1628] px-6 sm:px-8 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                <p className="text-white font-display font-bold text-base sm:text-lg">
+                <p className={`${cardTitleType} text-white`}>
                   Weekly salt pool visit
                 </p>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-brand-blue-light">
+                <p className={`${eyebrowType} text-brand-blue-light`}>
                   All in the flat rate
                 </p>
               </div>
@@ -330,13 +335,13 @@ const SaltwaterPoolServicePageInner = () => {
                       <span className="w-10 h-10 rounded-full border border-brand-blue/30 flex items-center justify-center">
                         <sys.icon className="w-[18px] h-[18px] text-brand-blue" />
                       </span>
-                      <h3 className="text-[#0a1628] font-display font-bold text-lg">{sys.label}</h3>
+                      <h3 className={cardTitle}>{sys.label}</h3>
                     </div>
                     <ul className="flex flex-col gap-3.5">
                       {sys.items.map((item) => (
                         <li key={item} className="flex items-start gap-2.5">
                           <CheckCircle2 className="w-[18px] h-[18px] text-brand-blue shrink-0 mt-0.5" />
-                          <span className="text-slate-600 text-[15px] leading-snug">{item}</span>
+                          <span className={cardBody}>{item}</span>
                         </li>
                       ))}
                     </ul>
@@ -345,7 +350,7 @@ const SaltwaterPoolServicePageInner = () => {
               </div>
             </div>
 
-            <p className="text-center text-slate-500 text-sm max-w-xl mx-auto mt-10">
+            <p className={`${finePrint} text-center max-w-xl mx-auto mt-10`}>
               Every visit ends with the same photo report as the rest of our service — salinity
               and the full chemistry panel included.
             </p>
@@ -353,28 +358,28 @@ const SaltwaterPoolServicePageInner = () => {
         </section>
 
         {/* ── Algae in salt pools ───────────────────────────────── */}
-        <section className="py-16 md:py-24 relative overflow-hidden bg-[#07111c]">
+        <section className={`${sectionPad} relative overflow-hidden bg-[#07111c]`}>
           <div className="absolute top-0 right-1/4 w-[50%] h-[40%] bg-brand-blue/[0.06] rounded-full blur-[150px] pointer-events-none" />
           <Container className="relative z-10">
             <div className="grid grid-cols-1 lg:grid-cols-[0.85fr_1.15fr] gap-10 lg:gap-14 items-start">
               <div>
-                <span className="text-brand-blue-light font-bold tracking-[0.2em] uppercase text-xs mb-3 block">
+                <span className={`block mb-3 ${eyebrowType} text-brand-blue-light`}>
                   Algae &amp; Salt Pools
                 </span>
-                <h2 className="section-heading text-white leading-[1.1] mb-4">
+                <h2 className={h2Dark}>
                   Salt pools get algae too. Here&rsquo;s why.
                 </h2>
-                <p className="section-subtext mb-6">
+                <p className={`${subDark} mb-6`}>
                   A salt system doesn&rsquo;t replace chlorine — it makes it, a little at a time,
                   all day. That steady trickle holds a clean pool clean. The moment anything
                   cuts into it, the pool has less protection than it looks like it has, and in
                   Florida heat algae needs only a few days.
                 </p>
-                <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-6">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-gray-500 mb-2">
+                <div className={`${cardRadius} border border-white/10 bg-white/[0.04] p-6`}>
+                  <p className={`${eyebrowType} text-gray-500 mb-2`}>
                     The tell
                   </p>
-                  <p className="text-white font-semibold text-[15px] leading-relaxed">
+                  <p className={`${cardBodyType} text-white font-semibold`}>
                     The generator panel says everything is fine and the walls feel slippery
                     anyway. The panel reports what it is set to, not what the water holds.
                   </p>
@@ -394,11 +399,11 @@ const SaltwaterPoolServicePageInner = () => {
                       {String(i + 1).padStart(2, '0')}
                     </span>
                     <div>
-                      <h3 className="flex items-center gap-2.5 text-lg font-display font-bold text-white mb-2 leading-snug">
+                      <h3 className={`flex items-center gap-2.5 ${cardTitleType} text-white mb-2`}>
                         <cause.icon className="w-[18px] h-[18px] text-brand-blue-light shrink-0" />
                         {cause.title}
                       </h3>
-                      <p className="text-gray-400 leading-relaxed text-[15px]">{cause.body}</p>
+                      <p className={`${cardBodyType} text-gray-400`}>{cause.body}</p>
                     </div>
                   </m.li>
                 ))}
@@ -408,24 +413,24 @@ const SaltwaterPoolServicePageInner = () => {
         </section>
 
         {/* ── Clearing it ───────────────────────────────────────── */}
-        <section className="py-16 md:py-24 relative overflow-hidden">
+        <section className={`${sectionPad} relative overflow-hidden`}>
           <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/[0.06] to-transparent pointer-events-none" />
           <div className="absolute -bottom-24 -right-28 w-[460px] h-[460px] rounded-full bg-brand-blue/[0.05] blur-[150px] pointer-events-none" />
           <Container className="relative z-10">
-            <div className="max-w-2xl mb-10 md:mb-12">
-              <span className="text-brand-blue-light font-bold tracking-[0.2em] uppercase text-xs mb-3 block">
+            <div className="max-w-2xl">
+              <span className={`block mb-3 ${eyebrowType} text-brand-blue-light`}>
                 Chemical Treatment
               </span>
-              <h2 className="section-heading text-white leading-[1.1] mb-4">
+              <h2 className={h2Dark}>
                 Clearing algae in a salt pool is not a job for the cell.
               </h2>
-              <p className="section-subtext">
+              <p className={subDark}>
                 The instinct is to turn the generator up to 100% and wait. It almost never
                 works, and it is hard on the cell. This is the order that does.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
+            <div className={`${headerGap} grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5`}>
               {CLEAR_STEPS.map((step, i) => (
                 <m.div
                   key={step.title}
@@ -433,16 +438,16 @@ const SaltwaterPoolServicePageInner = () => {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.06 }}
-                  className="relative rounded-2xl border border-white/[0.08] bg-white/[0.04] p-6 shadow-[0_12px_30px_-16px_rgba(0,0,0,0.8)]"
+                  className={`relative ${cardRadius} border border-white/[0.08] bg-white/[0.04] p-6 shadow-[0_12px_30px_-16px_rgba(0,0,0,0.8)]`}
                 >
                   <div className="absolute inset-x-5 top-0 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent" />
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-brand-blue-light mb-3">
+                  <p className={`${eyebrowType} text-brand-blue-light mb-3`}>
                     Step {i + 1}
                   </p>
-                  <h3 className="font-display font-bold text-white text-base mb-2 leading-snug">
+                  <h3 className={`${cardTitleType} text-white mb-2`}>
                     {step.title}
                   </h3>
-                  <p className="text-gray-400 text-[15px] leading-relaxed">{step.body}</p>
+                  <p className={`${cardBodyType} text-gray-400`}>{step.body}</p>
                 </m.div>
               ))}
             </div>
@@ -451,9 +456,9 @@ const SaltwaterPoolServicePageInner = () => {
               initial={{ opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              className="mt-6 rounded-2xl border border-white/[0.08] bg-white/[0.04] p-6 md:p-7 flex flex-col sm:flex-row sm:items-center gap-5"
+              className={`mt-6 ${cardRadius} border border-white/[0.08] bg-white/[0.04] p-6 md:p-7 flex flex-col sm:flex-row sm:items-center gap-5`}
             >
-              <p className="text-gray-300 leading-relaxed text-[15px] flex-1">
+              <p className={`${cardBodyType} text-gray-300 flex-1`}>
                 Already solid green, salt or not? That&rsquo;s a recovery before it&rsquo;s weekly
                 service — honest timelines and a flat quote from photos.
               </p>
@@ -469,45 +474,45 @@ const SaltwaterPoolServicePageInner = () => {
         </section>
 
         {/* ── The generator ─────────────────────────────────────── */}
-        <section className="py-16 md:py-24 relative overflow-hidden bg-[#07111c]">
+        <section className={`${sectionPad} relative overflow-hidden bg-[#07111c]`}>
           <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/[0.06] to-transparent pointer-events-none" />
           <Container className="relative z-10">
-            <div className="max-w-2xl mb-10 md:mb-12">
-              <span className="text-brand-blue-light font-bold tracking-[0.2em] uppercase text-xs mb-3 block">
+            <div className="max-w-2xl">
+              <span className={`block mb-3 ${eyebrowType} text-brand-blue-light`}>
                 Salt Generators
               </span>
-              <h2 className="section-heading text-white leading-[1.1] mb-4">
+              <h2 className={h2Dark}>
                 When the salt system itself needs work.
               </h2>
-              <p className="section-subtext">
+              <p className={subDark}>
                 For pools on our weekly service, the generator is ours to keep running — not a
                 referral to someone else. Anything beyond routine care is quoted before it
                 happens.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-5">
+            <div className={`${headerGap} grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-5`}>
               {GENERATOR_WORK.map((c) => (
                 <m.div
                   key={c.title}
                   initial={{ opacity: 0, y: 16 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
-                  className="relative rounded-2xl border border-white/[0.08] bg-white/[0.04] p-6 shadow-[0_12px_30px_-16px_rgba(0,0,0,0.8)]"
+                  className={`relative ${cardRadius} border border-white/[0.08] bg-white/[0.04] p-6 shadow-[0_12px_30px_-16px_rgba(0,0,0,0.8)]`}
                 >
                   <div className="absolute inset-x-5 top-0 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent" />
                   <span className="w-11 h-11 rounded-xl bg-brand-blue/10 border border-brand-blue/20 flex items-center justify-center mb-4">
                     <c.icon className="w-5 h-5 text-brand-blue-light" />
                   </span>
-                  <h3 className="font-display font-bold text-white text-base mb-2 leading-snug">
+                  <h3 className={`${cardTitleType} text-white mb-2`}>
                     {c.title}
                   </h3>
-                  <p className="text-gray-400 text-[15px] leading-relaxed">{c.body}</p>
+                  <p className={`${cardBodyType} text-gray-400`}>{c.body}</p>
                 </m.div>
               ))}
             </div>
 
-            <p className="text-gray-500 text-sm mt-6">
+            <p className={`${finePrintDark} mt-6`}>
               Generator work, cell replacements and conversions are for pools on our weekly
               plan. We don&rsquo;t take one-off repair calls.
             </p>
@@ -515,15 +520,15 @@ const SaltwaterPoolServicePageInner = () => {
         </section>
 
         {/* ── Pricing ──────────────────────────────────────────── */}
-        <section className="py-16 md:py-24 relative overflow-hidden">
+        <section className={`${sectionPad} relative overflow-hidden`}>
           <div className="absolute top-[-30%] left-1/2 -translate-x-1/2 w-[80%] h-[100%] bg-brand-blue/[0.07] rounded-full blur-[150px] pointer-events-none" />
           <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/[0.08] to-transparent pointer-events-none" />
           <div className="page-container max-w-5xl mx-auto px-4 sm:px-6 text-center relative z-10">
             <m.div initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
-              <h2 className="section-heading text-white leading-tight mb-4">
+              <h2 className={h2Dark}>
                 One flat rate. The salt and the cell cleaning are in it.
               </h2>
-              <p className="section-subtext max-w-2xl mx-auto mb-8">
+              <p className={`${subDark} max-w-2xl mx-auto mb-8`}>
                 A salt pool costs the same to service with us as any other pool its size — most
                 residential pools land around $150 a month. The salt and the cell acid washes are
                 the two things other companies most often bill on top. Here they&rsquo;re part of
@@ -543,7 +548,7 @@ const SaltwaterPoolServicePageInner = () => {
                   <ClipboardCheck className="w-4 h-4 text-brand-blue-light" /> Photo report every visit
                 </span>
               </div>
-              <p className="text-[13px] text-gray-500 max-w-2xl mx-auto leading-relaxed">
+              <p className={`${finePrintDark} max-w-2xl mx-auto`}>
                 Weighing up salt against chlorine first?{' '}
                 <SmartLink
                   to="/pool-care/salt-water-vs-chlorine/"
@@ -562,15 +567,15 @@ const SaltwaterPoolServicePageInner = () => {
         </section>
 
         {/* ── FAQ ───────────────────────────────────────────────── */}
-        <section className="py-16 md:py-24 bg-[#07111c] relative">
+        <section className={`${sectionPad} bg-[#07111c] relative`}>
           <Container>
             <div className="max-w-2xl mx-auto">
-              <div className="text-center mb-10 md:mb-12">
-                <span className="text-brand-blue-light font-bold tracking-[0.2em] uppercase text-xs mb-3 block">
+              <div className="text-center">
+                <span className={`block mb-3 ${eyebrowType} text-brand-blue-light`}>
                   Salt Pool Questions
                 </span>
-                <h2 className="section-heading text-white mb-3">What salt pool owners ask us.</h2>
-                <p className="text-gray-400">
+                <h2 className={h2Dark}>What salt pool owners ask us.</h2>
+                <p className={subDark}>
                   Including the ones you can fix yourself.{' '}
                   <SmartLink to="/faq/" className="text-brand-orange hover:text-brand-orange-dark font-semibold">
                     See all FAQs &rarr;
@@ -578,7 +583,7 @@ const SaltwaterPoolServicePageInner = () => {
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-white/10 bg-white/[0.02] divide-y divide-white/[0.08]">
+              <div className={`${headerGap} ${cardRadius} border border-white/10 bg-white/[0.02] divide-y divide-white/[0.08]`}>
                 {SALT_FAQ.map((faq) => {
                   const isOpen = openFaq === faq.question;
                   return (

@@ -35,8 +35,13 @@ import { PHONE_DISPLAY, PHONE_HREF } from '@/lib/contact';
 import { usePageMeta, FONTS, NAV_FONTS } from '@/lib/usePageMeta';
 import { serviceSchema } from '@/lib/businessSchema';
 import { breadcrumbSchema } from '@/lib/breadcrumbSchema';
+import { cardBody, cardBodyType, cardRadius, cardTitle, cardTitleType, eyebrowType, finePrint, h2, h2Dark, headerGap, panelRadius, sectionPad, sub, subDark } from '@/lib/designTokens';
 
 const CANONICAL = '/services/storm-cleanup/';
+
+// Fine print on the dark sections: the standard's 13.5px / 1.5 (finePrint in
+// designTokens), in this page's light-on-dark gray.
+const finePrintDark = 'text-[13.5px] leading-[1.5] text-gray-500';
 
 // ── What the cleanup actually covers ───────────────────────────────
 const CLEANUP_STEPS: Array<{ icon: typeof Wind; title: string; body: string }> = [
@@ -252,43 +257,43 @@ const StormCleanupPageInner = () => {
             illness — claims stay at "what floodwater carries" and "your
             disinfectant is gone", which is what the sources support. No
             diagnosing, no scare statistics. */}
-        <section className="py-16 md:py-24 relative overflow-hidden bg-gradient-to-b from-[#e4e9f0] to-[#d6dde7]">
+        <section className={`${sectionPad} relative overflow-hidden bg-surface-alt`}>
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[70%] h-[50%] bg-brand-blue/[0.05] rounded-full blur-[140px] pointer-events-none" />
           <Container className="relative z-10">
-            <div className="text-center max-w-2xl mx-auto mb-10 md:mb-14">
-              <span className="text-brand-blue font-bold tracking-[0.2em] uppercase text-xs mb-3 block">
+            <div className="text-center max-w-2xl mx-auto">
+              <span className={`block mb-3 ${eyebrowType} text-brand-blue`}>
                 Why It Is Not Just Dirty
               </span>
-              <h2 className="section-heading text-[#0a1628] leading-tight mb-4">
+              <h2 className={h2}>
                 A storm pool is a health problem before it is a cleaning one.
               </h2>
-              <p className="text-base sm:text-lg text-slate-600 leading-relaxed">
+              <p className={sub}>
                 Two things happen at once in a hurricane, and it is the combination that
                 matters: contaminated water gets into the pool at the exact moment its
                 disinfectant is wiped out.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-6 max-w-5xl mx-auto mb-6">
+            <div className={`${headerGap} grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-6 max-w-5xl mx-auto mb-6`}>
               <m.div
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                className="rounded-2xl bg-white border border-brand-blue/15 shadow-[0_10px_30px_-18px_rgba(10,22,40,0.45)] p-6 sm:p-7"
+                className={`${cardRadius} bg-white border border-brand-blue/15 shadow-[0_10px_30px_-18px_rgba(10,22,40,0.45)] p-6 sm:p-7`}
               >
                 <span className="w-11 h-11 rounded-xl bg-brand-blue/10 border border-brand-blue/20 flex items-center justify-center mb-4">
                   <Droplets className="w-5 h-5 text-brand-blue" />
                 </span>
-                <h3 className="text-[#0a1628] font-display font-bold text-lg mb-3 leading-snug">
+                <h3 className={`${cardTitle} mb-3`}>
                   What the water brought in
                 </h3>
-                <p className="text-slate-600 text-[15px] leading-relaxed mb-3">
+                <p className={`${cardBody} mb-3`}>
                   Floodwater and heavy runoff carry sewage-associated bacteria, viruses and
                   protozoa. The CDC lists illness from contaminated floodwater ranging from
                   stomach upset through to dysentery and infectious hepatitis, and names
                   E.&nbsp;coli and Enterococci among the organisms routinely found in it.
                 </p>
-                <p className="text-slate-600 text-[15px] leading-relaxed">
+                <p className={cardBody}>
                   In Pinellas that water has usually crossed septic drainfields, storm drains,
                   lawns and street runoff on its way into your backyard. A screen enclosure
                   does not filter any of it.
@@ -300,21 +305,21 @@ const StormCleanupPageInner = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: 0.08 }}
-                className="rounded-2xl bg-white border border-brand-blue/15 shadow-[0_10px_30px_-18px_rgba(10,22,40,0.45)] p-6 sm:p-7"
+                className={`${cardRadius} bg-white border border-brand-blue/15 shadow-[0_10px_30px_-18px_rgba(10,22,40,0.45)] p-6 sm:p-7`}
               >
                 <span className="w-11 h-11 rounded-xl bg-brand-blue/10 border border-brand-blue/20 flex items-center justify-center mb-4">
                   <ShieldOff className="w-5 h-5 text-brand-blue" />
                 </span>
-                <h3 className="text-[#0a1628] font-display font-bold text-lg mb-3 leading-snug">
+                <h3 className={`${cardTitle} mb-3`}>
                   And the defence that was gone
                 </h3>
-                <p className="text-slate-600 text-[15px] leading-relaxed mb-3">
+                <p className={`${cardBody} mb-3`}>
                   A pool is safe because its disinfectant is held in a working range. Inches of
                   rain dilute chlorine and stabilizer together, the pump has been off for days,
                   and the debris load consumes whatever is left. By the time the water is still
                   again there is often no measurable sanitizer at all.
                 </p>
-                <p className="text-slate-600 text-[15px] leading-relaxed">
+                <p className={cardBody}>
                   The CDC is explicit that it is <em>properly maintained</em> disinfectant that
                   makes treated water low-risk. After a storm, that is precisely the thing your
                   pool no longer has.
@@ -327,17 +332,17 @@ const StormCleanupPageInner = () => {
               initial={{ opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              className="max-w-5xl mx-auto rounded-2xl bg-white border border-brand-blue/15 shadow-[0_10px_30px_-18px_rgba(10,22,40,0.45)] p-6 sm:p-7 mb-6"
+              className={`max-w-5xl mx-auto ${cardRadius} bg-white border border-brand-blue/15 shadow-[0_10px_30px_-18px_rgba(10,22,40,0.45)] p-6 sm:p-7 mb-6`}
             >
               <div className="flex items-start gap-4">
                 <span className="w-11 h-11 shrink-0 rounded-xl bg-brand-blue/10 border border-brand-blue/20 flex items-center justify-center">
                   <CalendarClock className="w-5 h-5 text-brand-blue" />
                 </span>
                 <div>
-                  <h3 className="text-[#0a1628] font-display font-bold text-lg mb-2 leading-snug">
+                  <h3 className={`${cardTitle} mb-2`}>
                     It gets less safe over the following week, not more
                   </h3>
-                  <p className="text-slate-600 text-[15px] leading-relaxed">
+                  <p className={cardBody}>
                     Research on storm-affected water systems found E.&nbsp;coli loads climbing
                     within 12 to 24 hours of a storm starting — and <em>Legionella</em> rising
                     four to five days later. That second window is the one people miss: the
@@ -353,17 +358,17 @@ const StormCleanupPageInner = () => {
               initial={{ opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              className="max-w-5xl mx-auto rounded-2xl border border-brand-orange/30 bg-brand-orange/[0.07] p-6 sm:p-7"
+              className={`max-w-5xl mx-auto ${cardRadius} border border-brand-orange/30 bg-brand-orange/[0.07] p-6 sm:p-7`}
             >
               <div className="flex items-start gap-4">
                 <span className="w-11 h-11 shrink-0 rounded-xl bg-brand-orange/15 border border-brand-orange/30 flex items-center justify-center">
                   <AlertTriangle className="w-5 h-5 text-[#c85400]" />
                 </span>
                 <div>
-                  <h3 className="text-[#0a1628] font-display font-bold text-lg mb-2 leading-snug">
+                  <h3 className={`${cardTitle} mb-2`}>
                     Clear water is not the same as safe water
                   </h3>
-                  <p className="text-slate-600 text-[15px] leading-relaxed">
+                  <p className={cardBody}>
                     This is the trap. Debris settles, the water goes clear again, and it looks
                     finished — with no sanitizer in it whatsoever. You cannot see bacteria, and
                     a pool that looks swimmable four days after a hurricane is exactly the one
@@ -374,7 +379,7 @@ const StormCleanupPageInner = () => {
               </div>
             </m.div>
 
-            <p className="text-center text-slate-500 text-sm max-w-2xl mx-auto mt-8">
+            <p className={`${finePrint} text-center max-w-2xl mx-auto mt-8`}>
               Nobody swims until the numbers are back in a safe band — and we will tell you
               when that is, in writing, rather than when it merely looks clear.
             </p>
@@ -386,28 +391,28 @@ const StormCleanupPageInner = () => {
             nothing for it. It is also where people talk themselves into
             draining — the pool is disgusting AND too full, right when the
             ground is at its most saturated. */}
-        <section className="py-16 md:py-24 relative overflow-hidden bg-[#07111c]">
+        <section className={`${sectionPad} relative overflow-hidden bg-[#07111c]`}>
           <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/[0.06] to-transparent pointer-events-none" />
           <div className="absolute top-1/4 -left-24 w-[420px] h-[420px] rounded-full bg-brand-blue/[0.06] blur-[140px] pointer-events-none" />
           <Container className="relative z-10">
             <div className="grid grid-cols-1 lg:grid-cols-[0.95fr_1.05fr] gap-8 lg:gap-12 items-start">
               <div className="lg:pt-2">
-                <span className="text-brand-blue-light font-bold tracking-[0.2em] uppercase text-xs mb-3 block">
+                <span className={`block mb-3 ${eyebrowType} text-brand-blue-light`}>
                   If It Overflowed
                 </span>
-                <h2 className="section-heading text-white leading-[1.1] mb-4">
+                <h2 className={h2Dark}>
                   Too full is a real problem — and still not a reason to drain it.
                 </h2>
-                <p className="section-subtext mb-6">
+                <p className={`${subDark} mb-6`}>
                   A foot of rain puts the water over the skimmer mouth, which means the skimmers
                   stop skimming and the surface debris just sits there. Worth fixing quickly. But
                   this is also the moment people decide to empty the pool out and start again,
                   and it is the worst possible moment to do it.
                 </p>
-                <div className="rounded-2xl border border-brand-orange/25 bg-brand-orange/[0.05] p-6">
+                <div className={`${cardRadius} border border-brand-orange/25 bg-brand-orange/[0.05] p-6`}>
                   <div className="flex items-start gap-3">
                     <AlertTriangle className="w-5 h-5 text-brand-orange-light shrink-0 mt-0.5" />
-                    <p className="text-white font-semibold text-[15px] leading-relaxed">
+                    <p className={`${cardBodyType} text-white font-semibold`}>
                       The ground is more saturated the day after a storm than at any other point
                       in the year. Taking the water out then is exactly when a shell is most
                       likely to lift.
@@ -416,9 +421,9 @@ const StormCleanupPageInner = () => {
                 </div>
               </div>
 
-              <div className="relative glass-panel rounded-3xl p-6 sm:p-8 overflow-hidden">
+              <div className={`relative glass-panel ${panelRadius} p-6 sm:p-8 overflow-hidden`}>
                 <div className="absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent" />
-                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-gray-500 mb-4">
+                <p className={`${eyebrowType} text-gray-500 mb-4`}>
                   How we bring it back down
                 </p>
                 <ul className="flex flex-col gap-4">
@@ -431,7 +436,7 @@ const StormCleanupPageInner = () => {
                   ].map((line) => (
                     <li key={line} className="flex items-start gap-3">
                       <CheckCircle2 className="w-5 h-5 text-brand-blue-light shrink-0 mt-0.5" />
-                      <span className="text-[15px] text-gray-300 leading-snug">{line}</span>
+                      <span className={`${cardBodyType} text-gray-300`}>{line}</span>
                     </li>
                   ))}
                 </ul>
@@ -485,29 +490,29 @@ const StormCleanupPageInner = () => {
             run storm debris through the customer's own filter because it is the
             only method they have, which is what turns a two-visit job into a
             fortnight or a drain quote. */}
-        <section className="py-16 md:py-24 relative overflow-hidden bg-[#07111c]">
+        <section className={`${sectionPad} relative overflow-hidden bg-[#07111c]`}>
           <div className="absolute top-0 right-1/4 w-[50%] h-[40%] bg-brand-blue/[0.06] rounded-full blur-[150px] pointer-events-none" />
           <Container className="relative z-10">
-            <div className="max-w-2xl mb-10 md:mb-12">
-              <span className="text-brand-blue-light font-bold tracking-[0.2em] uppercase text-xs mb-3 block">
+            <div className="max-w-2xl">
+              <span className={`block mb-3 ${eyebrowType} text-brand-blue-light`}>
                 Why We Are Faster
               </span>
-              <h2 className="section-heading text-white leading-[1.1] mb-4">
+              <h2 className={h2Dark}>
                 Two vacuums, because storm debris is not one thing.
               </h2>
-              <p className="section-subtext">
+              <p className={subDark}>
                 Sand behaves nothing like leaf litter, and a pool full of both needs a
                 different answer than either alone. Most services own one method and make
                 every pool fit it. We pick the tool for what is actually on your floor.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-6 mb-6">
+            <div className={`${headerGap} grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-6 mb-6`}>
               <m.div
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                className="relative glass-panel rounded-2xl p-7 md:p-8"
+                className={`relative glass-panel ${cardRadius} p-7 md:p-8`}
               >
                 <div className="absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent" />
                 <div className="flex items-center gap-3 mb-5">
@@ -515,21 +520,21 @@ const StormCleanupPageInner = () => {
                     <Waves className="w-6 h-6 text-brand-blue-light" />
                   </span>
                   <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-brand-blue-light">
+                    <p className={`${eyebrowType} text-brand-blue-light`}>
                       For sand and heavy silt
                     </p>
-                    <h3 className="text-xl font-display font-bold text-white leading-tight">
+                    <h3 className={`${cardTitleType} text-white`}>
                       Vacuumed straight to waste
                     </h3>
                   </div>
                 </div>
-                <p className="text-gray-300 leading-relaxed text-[15px] mb-4">
+                <p className={`${cardBodyType} text-gray-300 mb-4`}>
                   Storm surge and runoff drop fine sand and grit that will pack a filter solid
                   in a single pass. This one sends it out of the pool entirely, bypassing your
                   filter rather than loading it — so the heavy material is gone in one go
                   instead of being pushed through equipment that then has to be stripped.
                 </p>
-                <p className="text-gray-400 leading-relaxed text-[15px]">
+                <p className={`${cardBodyType} text-gray-400`}>
                   It costs some water, which we top back up. That is a fair trade when the
                   alternative is a blinded filter and three more visits.
                 </p>
@@ -540,7 +545,7 @@ const StormCleanupPageInner = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: 0.08 }}
-                className="relative glass-panel rounded-2xl p-7 md:p-8"
+                className={`relative glass-panel ${cardRadius} p-7 md:p-8`}
               >
                 <div className="absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent" />
                 <div className="flex items-center gap-3 mb-5">
@@ -548,21 +553,21 @@ const StormCleanupPageInner = () => {
                     <Filter className="w-6 h-6 text-white" />
                   </span>
                   <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-gray-400">
+                    <p className={`${eyebrowType} text-gray-400`}>
                       For leaf litter and sludge
                     </p>
-                    <h3 className="text-xl font-display font-bold text-white leading-tight">
+                    <h3 className={`${cardTitleType} text-white`}>
                       Filtered on board, water stays
                     </h3>
                   </div>
                 </div>
-                <p className="text-gray-300 leading-relaxed text-[15px] mb-4">
+                <p className={`${cardBodyType} text-gray-300 mb-4`}>
                   Our other vacuums carry their own filtration. The debris comes out and the
                   water goes back in, so the level does not drop — which matters when the
                   ground is already saturated and taking a pool down is the last thing anyone
                   should be doing.
                 </p>
-                <p className="text-gray-400 leading-relaxed text-[15px]">
+                <p className={`${cardBodyType} text-gray-400`}>
                   This is the one that clears pools other companies look at and quote a full
                   drain and acid wash on.
                 </p>
@@ -574,22 +579,22 @@ const StormCleanupPageInner = () => {
               initial={{ opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              className="relative rounded-2xl border border-brand-orange/25 bg-brand-orange/[0.05] p-6 md:p-8"
+              className={`relative ${cardRadius} border border-brand-orange/25 bg-brand-orange/[0.05] p-6 md:p-8`}
             >
               <div className="grid grid-cols-1 md:grid-cols-[auto_1fr] gap-6 md:gap-8 items-center">
                 <div className="text-center md:text-left md:border-r md:border-white/10 md:pr-8">
                   <span className="font-display font-black text-white text-5xl md:text-6xl leading-none block">
                     2
                   </span>
-                  <span className="text-brand-orange-light font-semibold text-sm uppercase tracking-[0.16em]">
+                  <span className={`${eyebrowType} text-brand-orange-light`}>
                     visits, typically
                   </span>
                 </div>
                 <div>
-                  <h3 className="font-display font-bold text-white text-lg mb-2 leading-snug">
+                  <h3 className={`${cardTitleType} text-white mb-2`}>
                     That is what having both gets you.
                   </h3>
-                  <p className="text-gray-300 text-[15px] leading-relaxed">
+                  <p className={`${cardBodyType} text-gray-300`}>
                     Most storm pools are done in two: the first clears the debris and rebuilds
                     the chemistry, the second confirms the numbers held and finishes the
                     polish. A service running everything through your filter cannot do that —
@@ -604,24 +609,24 @@ const StormCleanupPageInner = () => {
         </section>
 
         {/* ── What the cleanup covers ───────────────────────────── */}
-        <section className="py-16 md:py-24 relative overflow-hidden">
+        <section className={`${sectionPad} relative overflow-hidden`}>
           <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/[0.06] to-transparent pointer-events-none" />
           <div className="absolute -bottom-24 -right-28 w-[460px] h-[460px] rounded-full bg-brand-blue/[0.05] blur-[150px] pointer-events-none" />
           <Container className="relative z-10">
-            <div className="max-w-2xl mb-10 md:mb-12">
-              <span className="text-brand-blue-light font-bold tracking-[0.2em] uppercase text-xs mb-3 block">
+            <div className="max-w-2xl">
+              <span className={`block mb-3 ${eyebrowType} text-brand-blue-light`}>
                 What We Actually Do
               </span>
-              <h2 className="section-heading text-white leading-[1.1] mb-4">
+              <h2 className={h2Dark}>
                 Storm cleanup, start to finish.
               </h2>
-              <p className="section-subtext">
+              <p className={subDark}>
                 Same sequence every time, whether it was a squall line that dropped half a
                 tree in the pool or a named storm that took the power out for a week.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-5">
+            <div className={`${headerGap} grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-5`}>
               {CLEANUP_STEPS.map((step, i) => (
                 <m.div
                   key={step.title}
@@ -629,17 +634,17 @@ const StormCleanupPageInner = () => {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: (i % 2) * 0.06 }}
-                  className="relative rounded-2xl border border-white/[0.08] bg-white/[0.04] p-6 md:p-7 flex gap-5 shadow-[0_12px_30px_-16px_rgba(0,0,0,0.8)]"
+                  className={`relative ${cardRadius} border border-white/[0.08] bg-white/[0.04] p-6 md:p-7 flex gap-5 shadow-[0_12px_30px_-16px_rgba(0,0,0,0.8)]`}
                 >
                   <div className="absolute inset-x-5 top-0 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent" />
                   <div className="shrink-0 w-12 h-12 rounded-xl bg-brand-blue/10 border border-brand-blue/20 flex items-center justify-center">
                     <step.icon className="w-6 h-6 text-brand-blue-light" />
                   </div>
                   <div>
-                    <h3 className="text-lg font-display font-bold text-white mb-2 leading-snug">
+                    <h3 className={`${cardTitleType} text-white mb-2`}>
                       {step.title}
                     </h3>
-                    <p className="text-gray-400 leading-relaxed text-[15px]">{step.body}</p>
+                    <p className={`${cardBodyType} text-gray-400`}>{step.body}</p>
                   </div>
                 </m.div>
               ))}
@@ -665,23 +670,23 @@ const StormCleanupPageInner = () => {
             coached the customer through holding the pool themselves, on the
             one page whose entire job is to get the work booked. Replaced with
             the reason waiting costs them. */}
-        <section className="py-16 md:py-24 relative overflow-hidden bg-[#07111c]">
+        <section className={`${sectionPad} relative overflow-hidden bg-[#07111c]`}>
           <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/[0.06] to-transparent pointer-events-none" />
           <Container className="relative z-10">
-            <div className="max-w-2xl mb-10 md:mb-12">
-              <span className="text-brand-blue-light font-bold tracking-[0.2em] uppercase text-xs mb-3 block">
+            <div className="max-w-2xl">
+              <span className={`block mb-3 ${eyebrowType} text-brand-blue-light`}>
                 Why It Gets Worse
               </span>
-              <h2 className="section-heading text-white leading-[1.1] mb-4">
+              <h2 className={h2Dark}>
                 Every day it sits is a longer job.
               </h2>
-              <p className="section-subtext">
+              <p className={subDark}>
                 A storm pool does not hold steady while you wait for a call back. It moves in
                 one direction, and each stage costs more to reverse than the one before it.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-5">
+            <div className={`${headerGap} grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-5`}>
               {[
                 {
                   icon: CalendarClock,
@@ -704,16 +709,16 @@ const StormCleanupPageInner = () => {
                   initial={{ opacity: 0, y: 16 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
-                  className="relative rounded-2xl border border-white/[0.08] bg-white/[0.04] p-6 shadow-[0_12px_30px_-16px_rgba(0,0,0,0.8)]"
+                  className={`relative ${cardRadius} border border-white/[0.08] bg-white/[0.04] p-6 shadow-[0_12px_30px_-16px_rgba(0,0,0,0.8)]`}
                 >
                   <div className="absolute inset-x-5 top-0 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent" />
                   <span className="w-11 h-11 rounded-xl bg-brand-blue/10 border border-brand-blue/20 flex items-center justify-center mb-4">
                     <item.icon className="w-5 h-5 text-brand-blue-light" />
                   </span>
-                  <h3 className="font-display font-bold text-white text-base mb-2 leading-snug">
+                  <h3 className={`${cardTitleType} text-white mb-2`}>
                     {item.t}
                   </h3>
-                  <p className="text-gray-400 text-[15px] leading-relaxed">{item.b}</p>
+                  <p className={`${cardBodyType} text-gray-400`}>{item.b}</p>
                 </m.div>
               ))}
             </div>
@@ -737,16 +742,16 @@ const StormCleanupPageInner = () => {
             than the page base. Used here so the commercial moment reads as a
             distinct block. Going DOWN a step separates it without competing
             with the light band for attention. */}
-        <section className="py-16 md:py-24 relative overflow-hidden bg-[#02050a]">
+        <section className={`${sectionPad} relative overflow-hidden bg-[#02050a]`}>
           <div className="absolute top-[-30%] left-1/2 -translate-x-1/2 w-[80%] h-[100%] bg-brand-blue/[0.07] rounded-full blur-[150px] pointer-events-none" />
           <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/[0.08] to-transparent pointer-events-none" />
           <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-white/[0.06] to-transparent pointer-events-none" />
           <div className="page-container max-w-5xl mx-auto px-4 sm:px-6 text-center relative z-10">
             <m.div initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
-              <h2 className="section-heading text-white leading-tight mb-4">
+              <h2 className={h2Dark}>
                 Quoted from photos. Not by the hour.
               </h2>
-              <p className="section-subtext max-w-2xl mx-auto mb-8">
+              <p className={`${subDark} max-w-2xl mx-auto mb-8`}>
                 Text us a few pictures of the pool and we will come back with a flat number
                 for the cleanup — before anyone turns up. Emergency storm work is the easiest
                 place in this industry to run a meter on someone who has just had a rough
@@ -781,7 +786,7 @@ const StormCleanupPageInner = () => {
                 even if the power is still out.
               </p>
 
-              <p className="text-[13px] text-gray-500 max-w-2xl mx-auto leading-relaxed">
+              <p className={`${finePrintDark} max-w-2xl mx-auto`}>
                 Storm damage often turns into a{' '}
                 <SmartLink
                   to="/services/green-pool-cleanup/"
@@ -808,15 +813,15 @@ const StormCleanupPageInner = () => {
         </section>
 
         {/* ── FAQ ───────────────────────────────────────────────── */}
-        <section className="py-16 md:py-24 bg-[#07111c] relative">
+        <section className={`${sectionPad} bg-[#07111c] relative`}>
           <Container>
             <div className="max-w-2xl mx-auto">
-              <div className="text-center mb-10 md:mb-12">
-                <span className="text-brand-blue-light font-bold tracking-[0.2em] uppercase text-xs mb-3 block">
+              <div className="text-center">
+                <span className={`block mb-3 ${eyebrowType} text-brand-blue-light`}>
                   Storm Questions
                 </span>
-                <h2 className="section-heading text-white mb-3">Asked every hurricane season.</h2>
-                <p className="text-gray-400">
+                <h2 className={h2Dark}>Asked every hurricane season.</h2>
+                <p className={subDark}>
                   The ones that come up every June through November.{' '}
                   <SmartLink to="/faq/" className="text-brand-orange hover:text-brand-orange-dark font-semibold">
                     See all FAQs &rarr;
@@ -824,7 +829,7 @@ const StormCleanupPageInner = () => {
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-white/10 bg-white/[0.02] divide-y divide-white/[0.08]">
+              <div className={`${headerGap} ${cardRadius} border border-white/10 bg-white/[0.02] divide-y divide-white/[0.08]`}>
                 {STORM_FAQ.map((faq) => {
                   const isOpen = openFaq === faq.question;
                   return (
@@ -858,7 +863,7 @@ const StormCleanupPageInner = () => {
                 })}
               </div>
 
-              <p className="text-center text-gray-500 text-sm mt-8 max-w-lg mx-auto leading-relaxed">
+              <p className={`${finePrintDark} text-center mt-8 max-w-lg mx-auto`}>
                 Storms are the reason a lot of people stop doing this themselves. If you want it
                 handled year-round instead,{' '}
                 <SmartLink

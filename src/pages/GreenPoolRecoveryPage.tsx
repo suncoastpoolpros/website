@@ -33,8 +33,13 @@ import { PHONE_DISPLAY, PHONE_HREF } from '@/lib/contact';
 import { usePageMeta, FONTS, NAV_FONTS } from '@/lib/usePageMeta';
 import { serviceSchema } from '@/lib/businessSchema';
 import { breadcrumbSchema } from '@/lib/breadcrumbSchema';
+import { cardBody, cardBodyType, cardRadius, cardTitle, cardTitleType, eyebrowType, finePrint, h2, h2Dark, headerGap, panelRadius, sectionPad, sub, subDark } from '@/lib/designTokens';
 
 const CANONICAL = '/services/green-pool-cleanup/';
+
+// Fine print on the dark sections: the standard's 13.5px / 1.5 (finePrint in
+// designTokens), in this page's light-on-dark gray.
+const finePrintDark = 'text-[13.5px] leading-[1.5] text-gray-500';
 
 // ── The three tiers ────────────────────────────────────────────────
 // This page's centrepiece and its whole credibility. Competitors advertise
@@ -273,23 +278,23 @@ const GreenPoolRecoveryPageInner = () => {
             the section doing the persuading: naming the honest timeline is the
             whole differentiator against "clear in 24 hours". Site rule is
             exactly ONE light band per page. */}
-        <section className="py-16 md:py-24 relative overflow-hidden bg-gradient-to-b from-[#e4e9f0] to-[#d6dde7]">
+        <section className={`${sectionPad} relative overflow-hidden bg-surface-alt`}>
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[70%] h-[50%] bg-brand-blue/[0.05] rounded-full blur-[140px] pointer-events-none" />
           <Container className="relative z-10">
-            <div className="text-center max-w-2xl mx-auto mb-10 md:mb-14">
-              <span className="text-brand-blue font-bold tracking-[0.2em] uppercase text-xs mb-3 block">
+            <div className="text-center max-w-2xl mx-auto">
+              <span className={`block mb-3 ${eyebrowType} text-brand-blue`}>
                 Which Green Is Yours
               </span>
-              <h2 className="section-heading text-[#0a1628] leading-tight mb-4">
+              <h2 className={h2}>
                 Not all green pools are the same job.
               </h2>
-              <p className="text-base sm:text-lg text-slate-600 leading-relaxed">
+              <p className={sub}>
                 Anyone quoting the same turnaround for every pool hasn&rsquo;t looked at yours.
                 Here are the three states we actually find, and what each one honestly takes.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5 md:gap-6 max-w-5xl mx-auto">
+            <div className={`${headerGap} grid grid-cols-1 md:grid-cols-3 gap-5 md:gap-6 max-w-5xl mx-auto`}>
               {TIERS.map((tier, i) => (
                 <m.div
                   key={tier.label}
@@ -297,34 +302,34 @@ const GreenPoolRecoveryPageInner = () => {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.08 }}
-                  className="rounded-2xl bg-white border border-brand-blue/15 shadow-[0_10px_30px_-18px_rgba(10,22,40,0.45)] p-6 flex flex-col"
+                  className={`${cardRadius} bg-white border border-brand-blue/15 shadow-[0_10px_30px_-18px_rgba(10,22,40,0.45)] p-6 flex flex-col`}
                 >
                   <span className="w-11 h-11 rounded-xl bg-brand-blue/10 border border-brand-blue/20 flex items-center justify-center mb-4">
                     <tier.icon className="w-5 h-5 text-brand-blue" />
                   </span>
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-brand-blue mb-1.5">
+                  <p className={`${eyebrowType} text-brand-blue mb-1.5`}>
                     {tier.label}
                   </p>
-                  <h3 className="text-[#0a1628] font-display font-bold text-lg mb-3 leading-snug">
+                  <h3 className={`${cardTitle} mb-3`}>
                     {tier.headline}
                   </h3>
-                  <p className="text-slate-600 text-[15px] leading-relaxed mb-3">{tier.see}</p>
-                  <p className="text-slate-600 text-[15px] leading-relaxed mb-4">
+                  <p className={`${cardBody} mb-3`}>{tier.see}</p>
+                  <p className={`${cardBody} mb-4`}>
                     {tier.whatHappened}
                   </p>
 
                   <div className="mt-auto pt-4 border-t border-black/10">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-sc-azure mb-1">
+                    <p className={`${eyebrowType} text-sc-azure mb-1`}>
                       Realistic timeline
                     </p>
                     <p className="text-[#0a1628] font-semibold text-[15px] mb-3">{tier.timeline}</p>
-                    <p className="text-slate-600 text-sm leading-relaxed">{tier.takes}</p>
+                    <p className={cardBody}>{tier.takes}</p>
                   </div>
                 </m.div>
               ))}
             </div>
 
-            <p className="text-center text-slate-500 text-sm max-w-xl mx-auto mt-10">
+            <p className={`${finePrint} text-center max-w-xl mx-auto mt-10`}>
               Not sure which one you&rsquo;re looking at? Text us a photo and we&rsquo;ll tell you
               straight — including if it&rsquo;s a tier one you could handle yourself.
             </p>
@@ -332,23 +337,23 @@ const GreenPoolRecoveryPageInner = () => {
         </section>
 
         {/* ── What recovery involves ────────────────────────────── */}
-        <section className="py-16 md:py-24 relative overflow-hidden bg-[#07111c]">
+        <section className={`${sectionPad} relative overflow-hidden bg-[#07111c]`}>
           <div className="absolute top-0 right-1/4 w-[50%] h-[40%] bg-brand-blue/[0.06] rounded-full blur-[150px] pointer-events-none" />
           <Container className="relative z-10">
-            <div className="max-w-2xl mb-10 md:mb-12">
-              <span className="text-brand-blue-light font-bold tracking-[0.2em] uppercase text-xs mb-3 block">
+            <div className="max-w-2xl">
+              <span className={`block mb-3 ${eyebrowType} text-brand-blue-light`}>
                 How We Run It
               </span>
-              <h2 className="section-heading text-white leading-[1.1] mb-4">
+              <h2 className={h2Dark}>
                 Same order every time, because the order is what matters.
               </h2>
-              <p className="section-subtext">
+              <p className={subDark}>
                 Most failed green pool recoveries aren&rsquo;t short of chemicals. They&rsquo;re
                 done out of sequence — shock poured into water that was never going to hold it.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-5">
+            <div className={`${headerGap} grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-5`}>
               {PROCESS.map((step, i) => (
                 <m.div
                   key={step.title}
@@ -356,17 +361,17 @@ const GreenPoolRecoveryPageInner = () => {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: (i % 2) * 0.06 }}
-                  className="relative rounded-2xl border border-white/[0.08] bg-white/[0.04] p-6 md:p-7 flex gap-5 shadow-[0_12px_30px_-16px_rgba(0,0,0,0.8)]"
+                  className={`relative ${cardRadius} border border-white/[0.08] bg-white/[0.04] p-6 md:p-7 flex gap-5 shadow-[0_12px_30px_-16px_rgba(0,0,0,0.8)]`}
                 >
                   <div className="absolute inset-x-5 top-0 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent" />
                   <div className="shrink-0 w-12 h-12 rounded-xl bg-brand-blue/10 border border-brand-blue/20 flex items-center justify-center">
                     <step.icon className="w-6 h-6 text-brand-blue-light" />
                   </div>
                   <div>
-                    <h3 className="text-lg font-display font-bold text-white mb-2 leading-snug">
+                    <h3 className={`${cardTitleType} text-white mb-2`}>
                       {step.title}
                     </h3>
-                    <p className="text-gray-400 leading-relaxed text-[15px]">{step.body}</p>
+                    <p className={`${cardBodyType} text-gray-400`}>{step.body}</p>
                   </div>
                 </m.div>
               ))}
@@ -379,9 +384,9 @@ const GreenPoolRecoveryPageInner = () => {
               initial={{ opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              className="mt-6 rounded-2xl border border-brand-orange/20 bg-brand-orange/[0.04] p-6 md:p-7 flex flex-col sm:flex-row sm:items-center gap-5"
+              className={`mt-6 ${cardRadius} border border-brand-orange/20 bg-brand-orange/[0.04] p-6 md:p-7 flex flex-col sm:flex-row sm:items-center gap-5`}
             >
-              <p className="text-gray-300 leading-relaxed text-[15px] flex-1">
+              <p className={`${cardBodyType} text-gray-300 flex-1`}>
                 Stabilizer is the number that decides whether your chlorine can work at all —
                 and it&rsquo;s the one most services never mention until they&rsquo;re quoting you
                 a drain for it. Here&rsquo;s what it actually does.
@@ -398,37 +403,37 @@ const GreenPoolRecoveryPageInner = () => {
         </section>
 
         {/* ── Why it isn't one visit ────────────────────────────── */}
-        <section className="py-16 md:py-24 relative overflow-hidden">
+        <section className={`${sectionPad} relative overflow-hidden`}>
           <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/[0.06] to-transparent pointer-events-none" />
           <div className="absolute -bottom-24 -right-28 w-[460px] h-[460px] rounded-full bg-brand-blue/[0.05] blur-[150px] pointer-events-none" />
           <Container className="relative z-10">
             <div className="grid grid-cols-1 lg:grid-cols-[0.95fr_1.05fr] gap-8 lg:gap-12 items-start">
               <div className="lg:pt-2">
-                <span className="text-brand-blue-light font-bold tracking-[0.2em] uppercase text-xs mb-3 block">
+                <span className={`block mb-3 ${eyebrowType} text-brand-blue-light`}>
                   Set Expectations
                 </span>
-                <h2 className="section-heading text-white leading-[1.1] mb-4">
+                <h2 className={h2Dark}>
                   It is not a one-visit job, and nobody should tell you it is.
                 </h2>
-                <p className="section-subtext mb-6">
+                <p className={`${subDark} mb-6`}>
                   Killing the algae is the fast part — often the first afternoon. Our vacuum
                   pulls the settled sludge straight out, but the fine material left suspended in
                   the water still has to clear through the filter, and that is what takes days.
                 </p>
-                <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-6">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-gray-500 mb-2">
+                <div className={`${cardRadius} border border-white/10 bg-white/[0.04] p-6`}>
+                  <p className={`${eyebrowType} text-gray-500 mb-2`}>
                     The stage people quit on
                   </p>
-                  <p className="text-white font-semibold text-[15px] leading-relaxed">
+                  <p className={`${cardBodyType} text-white font-semibold`}>
                     Grey, milky water is not a setback. It is dead algae in suspension — the
                     proof it worked, and a filtration problem from that point on.
                   </p>
                 </div>
               </div>
 
-              <div className="relative glass-panel rounded-3xl p-6 sm:p-8 overflow-hidden">
+              <div className={`relative glass-panel ${panelRadius} p-6 sm:p-8 overflow-hidden`}>
                 <div className="absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent" />
-                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-gray-500 mb-4">
+                <p className={`${eyebrowType} text-gray-500 mb-4`}>
                   What the days look like
                 </p>
                 <ul className="flex flex-col gap-4">
@@ -440,11 +445,11 @@ const GreenPoolRecoveryPageInner = () => {
                   ].map((line) => (
                     <li key={line} className="flex items-start gap-3">
                       <CheckCircle2 className="w-5 h-5 text-brand-blue-light shrink-0 mt-0.5" />
-                      <span className="text-[15px] text-gray-300 leading-snug">{line}</span>
+                      <span className={`${cardBodyType} text-gray-300`}>{line}</span>
                     </li>
                   ))}
                 </ul>
-                <p className="text-gray-500 text-sm mt-5 pt-5 border-t border-white/10">
+                <p className={`${finePrintDark} mt-5 pt-5 border-t border-white/10`}>
                   Tier three runs longer at every stage, and the first day is mostly debris
                   removal before any chemistry is worth adding.
                 </p>
@@ -454,24 +459,24 @@ const GreenPoolRecoveryPageInner = () => {
         </section>
 
         {/* ── Pricing + the DIY exit ────────────────────────────── */}
-        <section className="py-16 md:py-24 relative overflow-hidden bg-[#07111c]">
+        <section className={`${sectionPad} relative overflow-hidden bg-[#07111c]`}>
           <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/[0.06] to-transparent pointer-events-none" />
           <Container className="relative z-10">
-            <div className="max-w-2xl mb-10 md:mb-12">
-              <span className="text-brand-blue-light font-bold tracking-[0.2em] uppercase text-xs mb-3 block">
+            <div className="max-w-2xl">
+              <span className={`block mb-3 ${eyebrowType} text-brand-blue-light`}>
                 What It Costs
               </span>
-              <h2 className="section-heading text-white leading-[1.1] mb-4">
+              <h2 className={h2Dark}>
                 One flat number, quoted from photos.
               </h2>
-              <p className="section-subtext">
+              <p className={subDark}>
                 Recovery work is the easiest place in this industry to run an hourly meter, and
                 a green pool is the easiest customer to run it on. We quote the job up front
                 instead.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-5 mb-6">
+            <div className={`${headerGap} grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-5 mb-6`}>
               {[
                 {
                   icon: Search,
@@ -497,16 +502,16 @@ const GreenPoolRecoveryPageInner = () => {
                   initial={{ opacity: 0, y: 16 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
-                  className="relative rounded-2xl border border-white/[0.08] bg-white/[0.04] p-6 shadow-[0_12px_30px_-16px_rgba(0,0,0,0.8)]"
+                  className={`relative ${cardRadius} border border-white/[0.08] bg-white/[0.04] p-6 shadow-[0_12px_30px_-16px_rgba(0,0,0,0.8)]`}
                 >
                   <div className="absolute inset-x-5 top-0 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent" />
                   <span className="w-11 h-11 rounded-xl bg-brand-blue/10 border border-brand-blue/20 flex items-center justify-center mb-4">
                     <c.icon className="w-5 h-5 text-brand-blue-light" />
                   </span>
-                  <h3 className="font-display font-bold text-white text-base mb-2 leading-snug">
+                  <h3 className={`${cardTitleType} text-white mb-2`}>
                     {c.title}
                   </h3>
-                  <p className="text-gray-400 text-[15px] leading-relaxed">{c.body}</p>
+                  <p className={`${cardBodyType} text-gray-400`}>{c.body}</p>
                 </m.div>
               ))}
             </div>
@@ -518,9 +523,9 @@ const GreenPoolRecoveryPageInner = () => {
               initial={{ opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              className="rounded-2xl border border-white/[0.08] bg-white/[0.04] p-6 md:p-7 flex flex-col sm:flex-row sm:items-center gap-5"
+              className={`${cardRadius} border border-white/[0.08] bg-white/[0.04] p-6 md:p-7 flex flex-col sm:flex-row sm:items-center gap-5`}
             >
-              <p className="text-gray-300 leading-relaxed text-[15px] flex-1">
+              <p className={`${cardBodyType} text-gray-300 flex-1`}>
                 If it&rsquo;s a tier one and you&rsquo;d rather have a go yourself, we&rsquo;re not
                 going to pretend you can&rsquo;t. The full step-by-step is written up — the same
                 order we use.
@@ -537,16 +542,16 @@ const GreenPoolRecoveryPageInner = () => {
         </section>
 
         {/* ── Keeping it ───────────────────────────────────────── */}
-        <section className="py-16 md:py-24 relative overflow-hidden">
+        <section className={`${sectionPad} relative overflow-hidden`}>
           <div className="absolute top-[-30%] left-1/2 -translate-x-1/2 w-[80%] h-[100%] bg-brand-blue/[0.07] rounded-full blur-[150px] pointer-events-none" />
           <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/[0.08] to-transparent pointer-events-none" />
           <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-white/[0.06] to-transparent pointer-events-none" />
           <div className="page-container max-w-5xl mx-auto px-4 sm:px-6 text-center relative z-10">
             <m.div initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
-              <h2 className="section-heading text-white leading-tight mb-4">
+              <h2 className={h2Dark}>
                 Clearing it is the easy half. Keeping it is the point.
               </h2>
-              <p className="section-subtext max-w-2xl mx-auto mb-8">
+              <p className={`${subDark} max-w-2xl mx-auto mb-8`}>
                 Nearly every green pool we recover was on nobody&rsquo;s schedule. Once it&rsquo;s
                 blue you can roll straight onto weekly service — same flat monthly rate as any
                 other pool, chemicals included, and the recovery is done being an emergency.
@@ -562,7 +567,7 @@ const GreenPoolRecoveryPageInner = () => {
                   <ClipboardCheck className="w-4 h-4 text-brand-blue-light" /> Photo report every visit
                 </span>
               </div>
-              <p className="text-[13px] text-gray-500 max-w-2xl mx-auto leading-relaxed">
+              <p className={`${finePrintDark} max-w-2xl mx-auto`}>
                 Green pool recovery across Pinellas County — St.&nbsp;Petersburg,{' '}
                 <SmartLink to="/clearwater-fl/" className="text-gray-400 hover:text-white transition-colors">
                   Clearwater
@@ -589,15 +594,15 @@ const GreenPoolRecoveryPageInner = () => {
         </section>
 
         {/* ── FAQ ───────────────────────────────────────────────── */}
-        <section className="py-16 md:py-24 bg-[#07111c] relative">
+        <section className={`${sectionPad} bg-[#07111c] relative`}>
           <Container>
             <div className="max-w-2xl mx-auto">
-              <div className="text-center mb-10 md:mb-12">
-                <span className="text-brand-blue-light font-bold tracking-[0.2em] uppercase text-xs mb-3 block">
+              <div className="text-center">
+                <span className={`block mb-3 ${eyebrowType} text-brand-blue-light`}>
                   Green Pool Questions
                 </span>
-                <h2 className="section-heading text-white mb-3">The ones we get asked first.</h2>
-                <p className="text-gray-400">
+                <h2 className={h2Dark}>The ones we get asked first.</h2>
+                <p className={subDark}>
                   Straight answers, including when you don&rsquo;t need us.{' '}
                   <SmartLink to="/faq/" className="text-brand-orange hover:text-brand-orange-dark font-semibold">
                     See all FAQs &rarr;
@@ -605,7 +610,7 @@ const GreenPoolRecoveryPageInner = () => {
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-white/10 bg-white/[0.02] divide-y divide-white/[0.08]">
+              <div className={`${headerGap} ${cardRadius} border border-white/10 bg-white/[0.02] divide-y divide-white/[0.08]`}>
                 {GREEN_FAQ.map((faq) => {
                   const isOpen = openFaq === faq.question;
                   return (

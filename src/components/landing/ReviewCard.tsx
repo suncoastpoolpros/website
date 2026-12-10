@@ -15,7 +15,7 @@ export const Stars = ({ className = '' }: { className?: string }) => (
   </span>
 );
 
-const QUOTE = 'mt-3 text-[15.5px] leading-[1.6] text-[rgba(36,58,85,0.86)]';
+const QUOTE = 'mt-3 text-[15px] leading-[1.6] text-[rgba(36,58,85,0.86)]';
 const PULL_QUOTE = 'mt-3 text-[23px] font-semibold leading-[1.35] tracking-[-0.4px] text-sc-navy';
 
 const card = (review: Review, open: string, close: string, pull = false) => (

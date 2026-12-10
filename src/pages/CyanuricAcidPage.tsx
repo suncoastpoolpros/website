@@ -26,6 +26,7 @@ import { Container } from '@/components/Container';
 import { PHONE_DISPLAY, PHONE_HREF } from '@/lib/contact';
 import { usePageMeta } from '@/lib/usePageMeta';
 import { breadcrumbSchema } from '@/lib/breadcrumbSchema';
+import { sectionPad, sectionPadBottom, h2, h2Dark, sub, subDark, subType, headerGap, eyebrowType, cardTitle, cardTitleType, cardBody, cardBodyType } from '@/lib/designTokens';
 
 // The science — what CYA actually does to chlorine (light-band cards).
 const SCIENCE_CARDS = [
@@ -201,9 +202,9 @@ const CyanuricAcidPageInner = () => {
         </section>
 
         {/* Pull stat */}
-        <section className="pb-16">
+        <section className={sectionPadBottom}>
           <Container>
-            <div className="max-w-5xl mx-auto text-center rounded-3xl border border-white/10 bg-white/[0.03] px-6 py-10 sm:py-12">
+            <div className="max-w-5xl mx-auto text-center rounded-[16px] border border-white/10 bg-white/[0.03] px-6 py-10 sm:py-12">
               <div className="font-display font-bold text-white leading-none text-5xl sm:text-6xl mb-4">
                 &lt;&nbsp;3%
               </div>
@@ -218,23 +219,23 @@ const CyanuricAcidPageInner = () => {
         </section>
 
         {/* ── 1. The science — light band, card grid ───────────────── */}
-        <section className="py-16 sm:py-20 bg-gradient-to-b from-[#e4e9f0] to-[#d6dde7] relative overflow-hidden">
+        <section className={`${sectionPad} bg-surface-alt relative overflow-hidden`}>
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[70%] h-[50%] bg-brand-blue/[0.05] rounded-full blur-[140px] pointer-events-none" />
           <Container className="relative z-10">
-            <div className="text-center mb-12 max-w-2xl mx-auto">
-              <span className="text-brand-blue font-bold tracking-[0.2em] uppercase text-xs mb-3 block">
+            <div className="text-center max-w-2xl mx-auto">
+              <span className={`${eyebrowType} text-brand-blue mb-3 block`}>
                 The Science
               </span>
-              <h2 className="font-display font-bold text-[#0a1628] text-3xl sm:text-4xl leading-tight mb-3">
+              <h2 className={`font-display ${h2}`}>
                 What cyanuric acid actually does to chlorine
               </h2>
-              <p className="text-slate-600 leading-relaxed">
+              <p className={sub}>
                 CYA (also called stabilizer or conditioner) and chlorine aren&rsquo;t two separate
                 dials &mdash; they&rsquo;re chemically tied together. Here&rsquo;s how.
               </p>
             </div>
 
-            <div className="grid gap-5 sm:grid-cols-2 max-w-5xl mx-auto">
+            <div className={`${headerGap} grid gap-5 sm:grid-cols-2 max-w-5xl mx-auto`}>
               {SCIENCE_CARDS.map((card, i) => (
                 <m.div
                   key={card.title}
@@ -242,24 +243,24 @@ const CyanuricAcidPageInner = () => {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.08 }}
-                  className="rounded-2xl bg-white border border-black/5 shadow-sm shadow-black/5 p-6"
+                  className="rounded-[12px] bg-white border border-card-line shadow-sm shadow-black/5 p-6"
                 >
                   <span className="w-11 h-11 rounded-xl bg-brand-blue/10 flex items-center justify-center mb-4">
                     <card.icon className="w-5 h-5 text-brand-blue" />
                   </span>
-                  <h3 className="text-[#0a1628] font-display font-bold text-lg mb-2">{card.title}</h3>
-                  <p className="text-slate-600 text-[15px] leading-relaxed">{card.text}</p>
+                  <h3 className={`font-display ${cardTitle} mb-2`}>{card.title}</h3>
+                  <p className={cardBody}>{card.text}</p>
                 </m.div>
               ))}
             </div>
 
             {/* The chemistry, stated plainly for the curious. */}
-            <div className="max-w-5xl mx-auto mt-8 rounded-2xl border border-brand-blue/20 bg-brand-blue/[0.06] p-6">
+            <div className="max-w-5xl mx-auto mt-8 rounded-[12px] border border-brand-blue/20 bg-brand-blue/[0.06] p-6">
               <div className="flex items-center gap-2.5 mb-2">
                 <Beaker className="w-[18px] h-[18px] text-brand-blue" />
-                <h3 className="text-[#0a1628] font-display font-bold text-base">The reaction, in one line</h3>
+                <h3 className={`font-display ${cardTitle}`}>The reaction, in one line</h3>
               </div>
-              <p className="text-slate-700 text-[15px] leading-relaxed">
+              <p className={cardBody}>
                 The active killer is hypochlorous acid (HOCl). Cyanuric acid reversibly binds it
                 &mdash; <span className="font-semibold">HOCl + CYA ⇌ chlorinated&nbsp;isocyanurate</span>{' '}
                 &mdash; pulling most of it out of play and feeding it back slowly. Raise CYA and the
@@ -270,23 +271,23 @@ const CyanuricAcidPageInner = () => {
         </section>
 
         {/* ── 2. The correlation — interactive ratio calculator ────── */}
-        <section className="py-16 sm:py-20">
+        <section className={sectionPad}>
           <Container>
-            <div className="text-center mb-12 max-w-2xl mx-auto">
-              <span className="text-brand-orange font-bold tracking-[0.2em] uppercase text-xs mb-3 block">
+            <div className="text-center max-w-2xl mx-auto">
+              <span className={`${eyebrowType} text-brand-orange mb-3 block`}>
                 The Correlation
               </span>
-              <h2 className="font-display font-bold text-white text-3xl sm:text-4xl leading-tight mb-3">
+              <h2 className={`font-display ${h2Dark}`}>
                 Your chlorine target moves with your CYA
               </h2>
-              <p className="text-gray-400 leading-relaxed">
+              <p className={subDark}>
                 The rule pros use: keep free chlorine around <span className="text-white font-semibold">7.5% of your CYA</span>,
                 and never below ~5%. Slide your CYA and watch the chlorine you actually need.
               </p>
             </div>
 
             {/* Interactive calculator */}
-            <div className="max-w-5xl mx-auto rounded-3xl border border-white/10 bg-white/[0.03] p-6 sm:p-8">
+            <div className={`${headerGap} max-w-5xl mx-auto rounded-[16px] border border-white/10 bg-white/[0.03] p-6 sm:p-8`}>
               <div className="flex items-center justify-between gap-4 mb-2">
                 <label htmlFor="cya-range" className="text-white font-semibold flex items-center gap-2">
                   <Gauge className="w-[18px] h-[18px] text-brand-orange" />
@@ -315,25 +316,25 @@ const CyanuricAcidPageInner = () => {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-4 text-center">
-                  <div className="text-gray-400 text-xs font-semibold uppercase tracking-wider mb-1.5">Minimum FC</div>
+                <div className="rounded-[12px] border border-white/10 bg-white/[0.02] p-4 text-center">
+                  <div className={`${eyebrowType} text-gray-400 mb-1.5`}>Minimum FC</div>
                   <div className="font-display font-bold text-white text-2xl tabular-nums">{minFc}</div>
                   <div className="text-gray-500 text-xs mt-0.5">don&rsquo;t drop below</div>
                 </div>
-                <div className="rounded-2xl border border-brand-blue/40 bg-brand-blue/[0.08] p-4 text-center">
-                  <div className="text-brand-blue-light text-xs font-semibold uppercase tracking-wider mb-1.5">Target FC</div>
+                <div className="rounded-[12px] border border-brand-blue/40 bg-brand-blue/[0.08] p-4 text-center">
+                  <div className={`${eyebrowType} text-brand-blue-light mb-1.5`}>Target FC</div>
                   <div className="font-display font-bold text-white text-2xl tabular-nums">{targetFc}</div>
                   <div className="text-brand-blue-light/70 text-xs mt-0.5">aim for this</div>
                 </div>
-                <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-4 text-center">
-                  <div className="text-gray-400 text-xs font-semibold uppercase tracking-wider mb-1.5">To clear algae</div>
+                <div className="rounded-[12px] border border-white/10 bg-white/[0.02] p-4 text-center">
+                  <div className={`${eyebrowType} text-gray-400 mb-1.5`}>To clear algae</div>
                   <div className="font-display font-bold text-white text-2xl tabular-nums">{slamFc}</div>
                   <div className="text-gray-500 text-xs mt-0.5">shock / SLAM level</div>
                 </div>
               </div>
 
               {locked && (
-                <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-amber-400/30 bg-amber-500/[0.08] p-4">
+                <div className="mt-4 flex items-start gap-2.5 rounded-[12px] border border-amber-400/30 bg-amber-500/[0.08] p-4">
                   <Lock className="w-[18px] h-[18px] text-amber-400 mt-0.5 shrink-0" />
                   <p className="text-amber-100/90 text-sm leading-relaxed">
                     At {cya} ppm CYA you&rsquo;d need <span className="font-semibold">{targetFc} ppm</span> of chlorine
@@ -343,13 +344,13 @@ const CyanuricAcidPageInner = () => {
                   </p>
                 </div>
               )}
-              <p className="text-gray-500 text-xs mt-4 text-center">
+              <p className="text-gray-500 text-[13.5px] leading-[1.5] mt-4 text-center">
                 A guideline, not a prescription &mdash; salt pools, indoor pools, and active algae all shift the numbers.
               </p>
             </div>
 
             {/* Ratio reference table */}
-            <div className="max-w-5xl mx-auto mt-8 overflow-hidden rounded-3xl border border-white/10">
+            <div className="max-w-5xl mx-auto mt-8 overflow-hidden rounded-[16px] border border-white/10">
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="bg-white/[0.05] text-gray-300 text-xs uppercase tracking-wider">
@@ -375,29 +376,29 @@ const CyanuricAcidPageInner = () => {
         </section>
 
         {/* ── Chlorine-lock warning band ───────────────────────────── */}
-        <section className="pb-4 sm:pb-8">
+        <section className={sectionPadBottom}>
           <Container>
-            <div className="max-w-5xl mx-auto rounded-3xl border border-amber-400/30 bg-gradient-to-br from-amber-500/[0.12] via-amber-500/[0.04] to-transparent p-7 sm:p-9 relative overflow-hidden">
+            <div className="max-w-5xl mx-auto rounded-[16px] border border-amber-400/30 bg-gradient-to-br from-amber-500/[0.12] via-amber-500/[0.04] to-transparent p-7 sm:p-9 relative overflow-hidden">
               <div className="absolute -top-16 -right-12 w-56 h-56 rounded-full bg-amber-500/10 blur-3xl pointer-events-none" />
               <div className="relative">
-                <div className="flex items-start gap-3.5 mb-4">
+                <div className="flex items-start gap-3.5">
                   <span className="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center shrink-0">
                     <Lock className="w-5 h-5 text-amber-400" />
                   </span>
                   <div>
-                    <span className="text-amber-400 font-bold tracking-[0.2em] uppercase text-xs block mb-1">
+                    <span className={`${eyebrowType} text-amber-400 block mb-1`}>
                       Chlorine Lock Warning
                     </span>
-                    <h2 className="font-display font-bold text-white text-2xl sm:text-3xl leading-tight">
+                    <h2 className={`font-display ${h2Dark}`}>
                       When CYA climbs too high to manage
                     </h2>
                   </div>
                 </div>
-                <p className="text-gray-300 leading-relaxed mb-6 max-w-2xl">
+                <p className={`${subType} text-gray-300 max-w-2xl`}>
                   Stabilizer only goes up &mdash; every stabilized chlorine tablet (&ldquo;trichlor&rdquo;) adds more.
                   Once it&rsquo;s too high, no amount of chlorine is practical. Watch for:
                 </p>
-                <ul className="grid gap-3 sm:grid-cols-2 mb-6">
+                <ul className="mt-8 grid gap-3 sm:grid-cols-2 mb-6">
                   {LOCK_SIGNS.map((sign) => (
                     <li key={sign} className="flex items-start gap-2.5 text-gray-200 text-[15px] leading-snug">
                       <span className="mt-2 w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0" />
@@ -418,22 +419,22 @@ const CyanuricAcidPageInner = () => {
         </section>
 
         {/* ── Health & safety / regulations (brand-blue accent) ────── */}
-        <section className="py-16 sm:py-20">
+        <section className={sectionPadBottom}>
           <Container>
-            <div className="text-center mb-12 max-w-2xl mx-auto">
-              <span className="text-brand-blue-light font-bold tracking-[0.2em] uppercase text-xs mb-3 block">
+            <div className="text-center max-w-2xl mx-auto">
+              <span className={`${eyebrowType} text-brand-blue-light mb-3 block`}>
                 Health &amp; Safety
               </span>
-              <h2 className="font-display font-bold text-white text-3xl sm:text-4xl leading-tight mb-3">
+              <h2 className={`font-display ${h2Dark}`}>
                 Why health departments regulate CYA
               </h2>
-              <p className="text-gray-400 leading-relaxed">
+              <p className={subDark}>
                 This isn&rsquo;t just about clear water &mdash; it&rsquo;s about whether the water is
                 actually killing what&rsquo;s in it. That&rsquo;s why CYA is written into pool code.
               </p>
             </div>
 
-            <div className="grid gap-5 md:grid-cols-3 max-w-5xl mx-auto">
+            <div className={`${headerGap} grid gap-5 md:grid-cols-3 max-w-5xl mx-auto`}>
               {HEALTH_CARDS.map((card, i) => (
                 <m.div
                   key={card.title}
@@ -441,18 +442,18 @@ const CyanuricAcidPageInner = () => {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.08 }}
-                  className="rounded-2xl border border-brand-blue/20 bg-brand-blue/[0.04] p-6 hover:bg-brand-blue/[0.08] transition-colors"
+                  className="rounded-[12px] border border-brand-blue/20 bg-brand-blue/[0.04] p-6 hover:bg-brand-blue/[0.08] transition-colors"
                 >
                   <span className="w-11 h-11 rounded-xl bg-brand-blue/15 border border-brand-blue/30 flex items-center justify-center mb-4">
                     <card.icon className="w-5 h-5 text-brand-blue-light" />
                   </span>
-                  <h3 className="text-white font-display font-bold text-lg mb-2">{card.title}</h3>
-                  <p className="text-gray-400 text-[15px] leading-relaxed">{card.text}</p>
+                  <h3 className={`font-display ${cardTitleType} text-white mb-2`}>{card.title}</h3>
+                  <p className={`${cardBodyType} text-gray-400`}>{card.text}</p>
                 </m.div>
               ))}
             </div>
 
-            <p className="max-w-3xl mx-auto mt-8 text-center text-gray-500 text-xs leading-relaxed">
+            <p className="max-w-3xl mx-auto mt-8 text-center text-gray-500 text-[13.5px] leading-[1.5]">
               Sources: CDC Model Aquatic Health Code (MAHC); Florida Administrative Code 64E-9
               (public swimming pools); CDC guidance on cyanuric acid and{' '}
               <span className="whitespace-nowrap">Cryptosporidium</span> inactivation. Limits cited are for
@@ -462,14 +463,14 @@ const CyanuricAcidPageInner = () => {
         </section>
 
         {/* ── Quick answers — FAQ accordion ────────────────────────── */}
-        <section className="pb-16 sm:pb-20">
+        <section className={sectionPadBottom}>
           <Container>
             <div className="max-w-5xl mx-auto">
-              <div className="text-center mb-10">
-                <h2 className="font-display font-bold text-white text-2xl sm:text-3xl mb-3">
+              <div className="text-center">
+                <h2 className={`font-display ${h2Dark}`}>
                   CYA &amp; chlorine, answered
                 </h2>
-                <p className="text-gray-400">
+                <p className={subDark}>
                   The questions homeowners ask most about stabilizer.{' '}
                   <a href="/faq/" className="text-brand-orange hover:text-brand-orange-dark font-semibold">
                     See all FAQs &rarr;
@@ -477,7 +478,7 @@ const CyanuricAcidPageInner = () => {
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-white/10 bg-white/[0.02] divide-y divide-white/[0.08]">
+              <div className={`${headerGap} rounded-[16px] border border-white/10 bg-white/[0.02] divide-y divide-white/[0.08]`}>
                 {CYA_FAQ.map((faq) => {
                   const isOpen = openFaq === faq.question;
                   return (
@@ -514,17 +515,17 @@ const CyanuricAcidPageInner = () => {
               {/* Cross-link to the volume calculator for dilution math. */}
               <Link
                 to="/tools/pool-volume-calculator/"
-                className="mt-6 flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/[0.02] hover:bg-white/[0.04] hover:border-white/20 transition-colors p-5 group"
+                className="mt-6 flex items-center justify-between gap-4 rounded-[12px] border border-white/10 bg-white/[0.02] hover:bg-white/[0.04] hover:border-white/20 transition-colors p-5 group"
               >
                 <span className="flex items-center gap-4 min-w-0">
                   <span className="w-11 h-11 rounded-xl bg-brand-blue/15 border border-brand-blue/30 flex items-center justify-center shrink-0">
                     <Calculator className="w-5 h-5 text-brand-blue-light" />
                   </span>
                   <span className="min-w-0">
-                    <span className="block text-white font-semibold text-[15px] leading-tight">
+                    <span className={`block ${cardTitleType} text-white`}>
                       Need to dilute high CYA?
                     </span>
-                    <span className="block text-gray-400 text-sm mt-0.5">
+                    <span className={`block ${cardBodyType} text-gray-400 mt-0.5`}>
                       Get your pool&rsquo;s gallons first &mdash; free volume calculator, any shape.
                     </span>
                   </span>
@@ -536,14 +537,14 @@ const CyanuricAcidPageInner = () => {
         </section>
 
         {/* Closing note — resource page for existing customers */}
-        <section className="page-container max-w-5xl mx-auto px-4 sm:px-6 pb-24 pt-4">
-          <div className="relative overflow-hidden rounded-3xl p-8 sm:p-12 text-center border border-white/10 bg-gradient-to-br from-brand-blue/15 via-white/[0.03] to-brand-orange/10">
+        <section className={`page-container max-w-5xl mx-auto px-4 sm:px-6 ${sectionPadBottom}`}>
+          <div className="relative overflow-hidden rounded-[16px] p-8 sm:p-12 text-center border border-white/10 bg-gradient-to-br from-brand-blue/15 via-white/[0.03] to-brand-orange/10">
             <div className="absolute -top-24 -right-24 w-64 h-64 rounded-full bg-brand-blue/10 blur-3xl pointer-events-none" />
             <div className="relative">
-              <h2 className="font-display font-bold text-white text-2xl sm:text-3xl mb-3">
+              <h2 className={`font-display ${h2Dark}`}>
                 Not sure where your CYA stands?
               </h2>
-              <p className="text-gray-400 max-w-lg mx-auto">
+              <p className={`${subDark} max-w-lg mx-auto`}>
                 We test stabilizer and balance your chlorine to match on every visit &mdash; so your
                 pool is genuinely sanitized, not just clear. Questions? Reach us anytime at{' '}
                 <a href={PHONE_HREF} className="text-brand-orange hover:text-brand-orange-dark font-semibold whitespace-nowrap">
@@ -551,7 +552,7 @@ const CyanuricAcidPageInner = () => {
                 </a>
                 .
               </p>
-              <p className="text-gray-500 text-sm max-w-lg mx-auto mt-4">
+              <p className="text-gray-500 text-[13.5px] leading-[1.5] max-w-lg mx-auto mt-4">
                 Got a full-sun pool out on the barrier islands? See how we handle{' '}
                 <Link to="/st-pete-beach-fl/" className="text-brand-orange hover:text-brand-orange-dark font-semibold">
                   pool service in St. Pete Beach

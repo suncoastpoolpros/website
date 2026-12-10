@@ -38,22 +38,37 @@ import {
 import { seminoleFaqs } from '@/pages/seminoleFaqs';
 import { HOURS_SHORT, PHONE_DISPLAY, PHONE_HREF } from '@/lib/contact';
 import { REVIEWS } from '@/lib/reviews';
+import {
+  cardBody,
+  cardBodyType,
+  cardBorder,
+  cardRadius,
+  cardTitle,
+  cardTitleType,
+  eyebrowType,
+  finePrint,
+  headerGap,
+  panelRadius,
+} from '@/lib/designTokens';
 
 /*
  * Everything below the Seminole hero, on the homepage design system (sectionKit,
  * the sc-* tokens, the gold/navy buttons), as Clearwater is, with Seminole's own
- * content and layouts: full-time homes (white into mist), inland conditions
- * (mist), the flat-rate checklist (white), how it runs (dark), service area
- * (mist), FAQ (white), quote (dark), guides (white). Every "Get my price" below
+ * content and layouts: full-time homes (white), inland conditions (light
+ * gray), the flat-rate checklist (white), how it runs (dark), service area
+ * (light gray), FAQ (white), quote (dark), guides (white). Every "Get my price" below
  * the hero opens the quote popup; the hero keeps its address search.
  *
  * Techs alternate, so nothing here promises one permanent person: the fixed
  * things are the day, the route and the documented checklist.
  */
 
-const muted = 'text-sc-muted';
+// The site-wide standard (src/lib/designTokens.ts): muted navy text, 12px
+// small cards, 16px large containers, the card-line border.
+const muted = 'text-ink-muted';
 const focusRing = 'rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sc-blue';
-const card = 'rounded-[20px] bg-white shadow-[0_0_0_1px_rgba(36,58,85,0.08)]';
+const card = `${cardRadius} ${cardBorder} bg-white`;
+const panel = `${panelRadius} ${cardBorder} bg-white`;
 
 /** Named in the hero bar, the service area and the schema. */
 export const NEIGHBORHOODS = [
@@ -91,12 +106,12 @@ const PILLARS = [
 ];
 
 const FullTimeHomes = () => (
-  <section aria-labelledby="sem-homes-title" className="bg-[linear-gradient(#fff,#f5f9fd)] pb-20 pt-16 sm:pb-24 lg:pb-28 lg:pt-[88px]">
+  <section aria-labelledby="sem-homes-title" className={`bg-white ${sectionY}`}>
     <Container>
-      <div className="grid items-end gap-10 min-[960px]:grid-cols-[1.1fr_0.9fr] min-[960px]:gap-16">
+      <div className="grid items-end gap-8 min-[960px]:grid-cols-[1.1fr_0.9fr] min-[960px]:gap-16">
         <div>
           <Eyebrow>Built for full-time homes</Eyebrow>
-          <h2 id="sem-homes-title" className={`${h2} text-sc-navy`}>
+          <h2 id="sem-homes-title" className={`${h2} text-ink`}>
             For the pool you swim in, not the one you visit.
           </h2>
           <p className={`${lead} max-w-[36rem]`}>
@@ -122,14 +137,14 @@ const FullTimeHomes = () => (
         </figure>
       </div>
 
-      <ul className="mt-12 grid gap-5 min-[960px]:grid-cols-3">
+      <ul className={`${headerGap} grid gap-5 min-[960px]:grid-cols-3`}>
         {PILLARS.map((p) => (
           <li key={p.title} className={`${card} p-7`}>
             <span aria-hidden="true" className="cw-tile grid h-11 w-11 place-items-center rounded-[12px] text-white">
               <p.icon className="h-5 w-5" strokeWidth={2} />
             </span>
-            <h3 className="mt-5 text-[18px] font-[650] leading-snug tracking-[-0.015em] text-sc-navy">{p.title}</h3>
-            <p className={`mt-2 text-[15px] leading-[1.6] ${muted}`}>{p.body}</p>
+            <h3 className={`mt-5 ${cardTitle}`}>{p.title}</h3>
+            <p className={`mt-2 ${cardBody}`}>{p.body}</p>
           </li>
         ))}
       </ul>
@@ -163,18 +178,18 @@ const FACTORS = [
 ];
 
 const InlandConditions = () => (
-  <section aria-labelledby="sem-inland-title" className={`bg-sc-mist ${sectionY}`}>
-    <Container className="grid items-start gap-10 min-[960px]:grid-cols-[0.85fr_1.15fr] min-[960px]:gap-16">
+  <section aria-labelledby="sem-inland-title" className={`bg-surface-alt ${sectionY}`}>
+    <Container className="grid items-start gap-8 min-[960px]:grid-cols-[0.85fr_1.15fr] min-[960px]:gap-16">
       <div className="min-[960px]:sticky min-[960px]:top-28">
         <Eyebrow>Built for inland Pinellas</Eyebrow>
-        <h2 id="sem-inland-title" className={`${h2} text-sc-navy`}>
+        <h2 id="sem-inland-title" className={`${h2} text-ink`}>
           Seminole pools have their own problems.
         </h2>
         <p className={lead}>
           A screened, tree-shaded pool doesn&rsquo;t fight salt air the way a beach pool does. It fights pollen, leaf
           load, hard fill water and the slow chemistry drift nobody sees until the water turns.
         </p>
-        <p className={`mt-6 inline-flex items-center gap-3 rounded-[14px] bg-white px-4 py-3 text-[14.5px] text-sc-navy ${card}`}>
+        <p className={`mt-6 inline-flex items-center gap-3 px-4 py-3 text-[14.5px] text-ink ${card}`}>
           <Sun aria-hidden="true" className="h-5 w-5 shrink-0 text-sc-blue" />
           Familiar faces who learn your screen, your trees and your water.
         </p>
@@ -189,8 +204,8 @@ const InlandConditions = () => (
             >
               <f.icon className="h-5 w-5 text-sc-blue" />
             </span>
-            <h3 className="mt-4 text-[17px] font-[650] leading-snug text-sc-navy">{f.title}</h3>
-            <p className={`mt-2 text-[14.5px] leading-[1.6] ${muted}`}>{f.body}</p>
+            <h3 className={`mt-4 ${cardTitle}`}>{f.title}</h3>
+            <p className={`mt-2 ${cardBody}`}>{f.body}</p>
           </li>
         ))}
       </ul>
@@ -218,7 +233,7 @@ const FlatRate = () => (
     <Container>
       <div className="mx-auto max-w-[44rem] text-center">
         <Eyebrow centered>One flat rate</Eyebrow>
-        <h2 id="sem-rate-title" className={`${h2} text-sc-navy`}>
+        <h2 id="sem-rate-title" className={`${h2} text-ink`}>
           The price we quote is the price you pay.
         </h2>
         <p className={`${lead} mx-auto max-w-[38rem]`}>
@@ -227,9 +242,9 @@ const FlatRate = () => (
         </p>
       </div>
 
-      <div className="mt-12 grid gap-5 min-[960px]:grid-cols-[1.25fr_1fr]">
-        <div className={`${card} p-7 sm:p-9`}>
-          <h3 className="flex items-center gap-3 text-[20px] font-[650] tracking-[-0.02em] text-sc-navy">
+      <div className={`${headerGap} grid gap-5 min-[960px]:grid-cols-[1.25fr_1fr]`}>
+        <div className={`${panel} p-7 sm:p-9`}>
+          <h3 className={`flex items-center gap-3 ${cardTitle}`}>
             <span aria-hidden="true" className="cw-tile grid h-10 w-10 place-items-center rounded-[11px] text-white">
               <Wallet className="h-5 w-5" />
             </span>
@@ -245,8 +260,8 @@ const FlatRate = () => (
           </ul>
         </div>
 
-        <div className="cw-dark rounded-[20px] p-7 text-white sm:p-9">
-          <h3 className="flex items-center gap-3 text-[20px] font-[650] tracking-[-0.02em]">
+        <div className={`cw-dark ${panelRadius} p-7 text-white sm:p-9`}>
+          <h3 className={`flex items-center gap-3 ${cardTitleType}`}>
             <span aria-hidden="true" className="grid h-10 w-10 place-items-center rounded-[11px] bg-white/[0.08] ring-1 ring-inset ring-white/15">
               <X className="h-5 w-5 text-white/70" />
             </span>
@@ -307,7 +322,7 @@ const HowItRuns = () => (
       </p>
 
       {/* A thread through the three steps on wide screens. */}
-      <ol className="relative mt-14 grid gap-10 min-[960px]:grid-cols-3 min-[960px]:gap-8">
+      <ol className={`relative ${headerGap} grid gap-10 min-[960px]:grid-cols-3 min-[960px]:gap-8`}>
         <span
           aria-hidden="true"
           className="absolute left-[22px] right-[22px] top-[22px] hidden h-px bg-[linear-gradient(90deg,rgba(142,203,255,0.6),rgba(142,203,255,0.15))] min-[960px]:block"
@@ -320,9 +335,9 @@ const HowItRuns = () => (
             >
               <s.icon className="h-5 w-5" strokeWidth={2.25} />
             </span>
-            <p className="mt-5 text-[12px] font-semibold uppercase tracking-[0.16em] text-sc-glacier">Step {i + 1}</p>
-            <h3 className="mt-1.5 text-[19px] font-[650] leading-snug text-white">{s.title}</h3>
-            <p className="mt-2 max-w-[22rem] text-[15px] leading-[1.6] text-white/[0.72]">{s.body}</p>
+            <p className={`mt-5 ${eyebrowType} text-sc-glacier`}>Step {i + 1}</p>
+            <h3 className={`mt-1.5 ${cardTitleType} text-white`}>{s.title}</h3>
+            <p className={`mt-2 max-w-[22rem] ${cardBodyType} text-white/[0.72]`}>{s.body}</p>
           </li>
         ))}
       </ol>
@@ -352,11 +367,11 @@ const chip = 'inline-flex rounded-full bg-white px-[13px] py-[7px] text-[14px] f
 const areaLink = `-my-3 inline-block py-3 font-semibold text-sc-blue underline decoration-sc-blue/30 decoration-1 underline-offset-[3px] transition hover:decoration-sc-blue ${focusRing}`;
 
 const ServiceArea = () => (
-  <section aria-labelledby="sem-area-title" className={`bg-sc-mist ${sectionY}`}>
-    <Container className="grid items-center gap-12 min-[1024px]:grid-cols-[1.1fr_0.9fr] min-[1024px]:gap-16">
+  <section aria-labelledby="sem-area-title" className={`bg-surface-alt ${sectionY}`}>
+    <Container className="grid items-center gap-8 min-[1024px]:grid-cols-[1.1fr_0.9fr] min-[1024px]:gap-16">
       <div>
         <Eyebrow>Where we run our routes</Eyebrow>
-        <h2 id="sem-area-title" className={`${h2} text-sc-navy`}>
+        <h2 id="sem-area-title" className={`${h2} text-ink`}>
           Pool service in every corner of Seminole.
         </h2>
         <p className={lead}>
@@ -364,7 +379,7 @@ const ServiceArea = () => (
           &ldquo;sometime this week.&rdquo;
         </p>
 
-        <ul aria-label="Seminole neighborhoods we serve" className="mt-7 flex flex-wrap gap-2">
+        <ul aria-label="Seminole neighborhoods we serve" className={`${headerGap} flex flex-wrap gap-2`}>
           {NEIGHBORHOODS.map((n) => (
             <li key={n} className={chip}>
               {n}
@@ -405,13 +420,13 @@ const Faq = () => {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
   return (
     <section aria-labelledby="sem-faq-title" className={`bg-white ${sectionY}`}>
-      <Container className="grid items-start gap-10 min-[960px]:grid-cols-[0.8fr_1.2fr] min-[960px]:gap-16">
+      <Container className="grid items-start gap-8 min-[960px]:grid-cols-[0.8fr_1.2fr] min-[960px]:gap-16">
         <div>
           <Eyebrow>Seminole pool service</Eyebrow>
-          <h2 id="sem-faq-title" className={`${h2} text-sc-navy`}>
+          <h2 id="sem-faq-title" className={`${h2} text-ink`}>
             Questions, answered.
           </h2>
-          <div className="mt-7 rounded-[18px] bg-sc-mist p-[22px]">
+          <div className={`mt-8 ${cardRadius} bg-surface-alt p-[22px]`}>
             <p className="text-[16px] font-bold text-sc-navy">Rather talk to a person?</p>
             <p className={`mt-1 text-[14px] ${muted}`}>{HOURS_SHORT}. Same-day reply on texts.</p>
             <a
@@ -498,7 +513,7 @@ const QuoteSection = () => {
 
   return (
     <section id="quote" aria-labelledby="sem-quote-title" className={`cw-dark scroll-mt-24 ${sectionY}`}>
-      <Container className="grid items-center gap-12 min-[960px]:grid-cols-2 min-[960px]:gap-14">
+      <Container className="grid items-center gap-8 min-[960px]:grid-cols-2 min-[960px]:gap-14">
         <div>
           <Eyebrow ice>Your Seminole quote</Eyebrow>
           <h2 id="sem-quote-title" className={`${h2} text-white`}>
@@ -532,12 +547,12 @@ const QuoteSection = () => {
           </p>
         </div>
 
-        <div className="rounded-[22px] bg-white p-6 shadow-[0_30px_60px_-24px_rgba(0,0,0,0.5)] sm:p-[30px]">
+        <div className={`${panelRadius} bg-white p-6 shadow-[0_30px_60px_-24px_rgba(0,0,0,0.5)] sm:p-[30px]`}>
           {submitted ? (
             <div className="py-6 text-center">
               <CheckCircle aria-hidden="true" className="mx-auto h-12 w-12 text-[#0e9f57]" />
-              <h3 className="mt-4 text-[20px] font-[650] text-sc-navy">Got it — we will be in touch today.</h3>
-              <p className={`mt-2 text-[15px] leading-[1.6] ${muted}`}>
+              <h3 className={`mt-4 ${cardTitle}`}>Got it — we will be in touch today.</h3>
+              <p className={`mt-2 ${cardBody}`}>
                 We will come back with your flat weekly rate and the day your pool would be on our Seminole route.
               </p>
               <button
@@ -562,7 +577,7 @@ const QuoteSection = () => {
               <div ref={turnstile.containerRef} aria-hidden="true" className="absolute -left-[9999px] h-px w-px" />
               <input type="hidden" name="service" value="weekly" />
 
-              <h3 className="text-[20px] font-[650] leading-tight text-sc-navy">Get your Seminole pool cleaning price</h3>
+              <h3 className={cardTitle}>Get your Seminole pool cleaning price</h3>
               <p className={`mt-1 text-[14px] ${muted}`}>Takes about a minute. No obligation.</p>
 
               <Segment
@@ -631,7 +646,7 @@ const QuoteSection = () => {
                   />
                 )}
               </button>
-              <p className="mt-3 text-[11.5px] leading-relaxed text-[#6b7280]">
+              <p className={`mt-3 ${finePrint}`}>
                 By submitting, you agree to get texts about your request from Suncoast Pool Pros. Msg &amp; data rates
                 may apply. Reply STOP to opt out.
               </p>
@@ -658,21 +673,21 @@ const GUIDES = [
 ];
 
 const Guides = () => (
-  <section aria-labelledby="sem-guides-title" className="bg-white py-[72px]">
+  <section aria-labelledby="sem-guides-title" className={`bg-white ${sectionY}`}>
     <Container>
       <Eyebrow>Free guides</Eyebrow>
-      <h2 id="sem-guides-title" className="mt-3 text-[24px] font-[650] leading-tight tracking-[-0.03em] text-sc-navy">
+      <h2 id="sem-guides-title" className={`${h2} text-ink`}>
         Clear answers, free to keep.
       </h2>
-      <ul className="mt-7 grid gap-4 min-[960px]:grid-cols-4">
+      <ul className={`${headerGap} grid gap-4 min-[960px]:grid-cols-4`}>
         {GUIDES.map((g) => (
           <li key={g.to}>
             <Link
               to={g.to}
-              className="block h-full rounded-2xl p-5 shadow-[0_0_0_1px_rgba(36,58,85,0.08)] transition-shadow hover:shadow-[0_0_0_1px_rgba(38,118,182,0.35)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sc-blue"
+              className={`block h-full ${cardRadius} ${cardBorder} p-5 transition-colors hover:border-sc-blue/35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sc-blue`}
             >
-              <span className="block text-[15.5px] font-semibold text-sc-navy">{g.title}</span>
-              <span className={`mt-1.5 block text-[13.5px] leading-snug ${muted}`}>{g.line}</span>
+              <span className={`block ${cardTitle}`}>{g.title}</span>
+              <span className={`mt-1.5 block ${cardBody}`}>{g.line}</span>
             </Link>
           </li>
         ))}

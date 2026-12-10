@@ -30,6 +30,7 @@ import { Container } from '@/components/Container';
 import { PHONE_DISPLAY, PHONE_HREF } from '@/lib/contact';
 import { usePageMeta } from '@/lib/usePageMeta';
 import { breadcrumbSchema } from '@/lib/breadcrumbSchema';
+import { sectionPad, sectionPadBottom, h2, h2Dark, sub, subDark, subType, headerGap, eyebrowType, cardTitle, cardTitleType, cardBody, cardBodyType } from '@/lib/designTokens';
 
 // The myth-buster — light band. The whole page hinges on this: a strong smell is
 // chloramines (used-up chlorine), which means too LITTLE free chlorine, not too much.
@@ -226,24 +227,24 @@ const PoolSmellPageInner = () => {
         </section>
 
         {/* ── 1. The myth-buster — light band, 3-card grid ─────────── */}
-        <section className="py-16 sm:py-20 bg-gradient-to-b from-[#e4e9f0] to-[#d6dde7] relative overflow-hidden">
+        <section className={`${sectionPad} bg-surface-alt relative overflow-hidden`}>
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[70%] h-[50%] bg-brand-blue/[0.05] rounded-full blur-[140px] pointer-events-none" />
           <Container className="relative z-10">
-            <div className="text-center mb-12 max-w-2xl mx-auto">
-              <span className="text-brand-blue font-bold tracking-[0.2em] uppercase text-xs mb-3 block">
+            <div className="text-center max-w-2xl mx-auto">
+              <span className={`${eyebrowType} text-brand-blue mb-3 block`}>
                 What You&rsquo;re Smelling
               </span>
-              <h2 className="font-display font-bold text-[#0a1628] text-3xl sm:text-4xl leading-tight mb-3">
+              <h2 className={`font-display ${h2}`}>
                 The smell is used-up chlorine
               </h2>
-              <p className="text-slate-600 leading-relaxed">
+              <p className={sub}>
                 A clean, properly chlorinated pool barely smells. That sharp smell is chloramines
                 &mdash; and spotting it is pool-care 101. If your water&rsquo;s getting to the smelly
                 stage, it&rsquo;s fair to ask how closely it&rsquo;s really being looked after.
               </p>
             </div>
 
-            <div className="grid gap-5 md:grid-cols-3 max-w-5xl mx-auto">
+            <div className={`${headerGap} grid gap-5 md:grid-cols-3 max-w-5xl mx-auto`}>
               {WHY_CARDS.map((card, i) => (
                 <m.div
                   key={card.title}
@@ -251,13 +252,13 @@ const PoolSmellPageInner = () => {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.08 }}
-                  className="rounded-2xl bg-white border border-black/5 shadow-sm shadow-black/5 p-6"
+                  className="rounded-[12px] bg-white border border-card-line shadow-sm shadow-black/5 p-6"
                 >
                   <span className="w-11 h-11 rounded-xl bg-brand-blue/10 flex items-center justify-center mb-4">
                     <card.icon className="w-5 h-5 text-brand-blue" />
                   </span>
-                  <h3 className="text-[#0a1628] font-display font-bold text-lg mb-2">{card.title}</h3>
-                  <p className="text-slate-600 text-[15px] leading-relaxed">{card.text}</p>
+                  <h3 className={`font-display ${cardTitle} mb-2`}>{card.title}</h3>
+                  <p className={cardBody}>{card.text}</p>
                 </m.div>
               ))}
             </div>
@@ -265,22 +266,22 @@ const PoolSmellPageInner = () => {
         </section>
 
         {/* ── 2. What feeds chloramines — dark 2x2 grid ────────────── */}
-        <section className="py-16 sm:py-20">
+        <section className={sectionPad}>
           <Container>
-            <div className="text-center mb-12 max-w-2xl mx-auto">
-              <span className="text-brand-orange font-bold tracking-[0.2em] uppercase text-xs mb-3 block">
+            <div className="text-center max-w-2xl mx-auto">
+              <span className={`${eyebrowType} text-brand-orange mb-3 block`}>
                 Where The Smell Comes From
               </span>
-              <h2 className="font-display font-bold text-white text-3xl sm:text-4xl leading-tight mb-3">
+              <h2 className={`font-display ${h2Dark}`}>
                 What turns chlorine into chloramines
               </h2>
-              <p className="text-gray-400 leading-relaxed">
+              <p className={subDark}>
                 Chloramines form when chlorine reacts with everything swimmers and nature bring in.
                 Knowing the sources is how you keep the smell from building back up.
               </p>
             </div>
 
-            <div className="grid gap-5 sm:grid-cols-2 max-w-4xl mx-auto">
+            <div className={`${headerGap} grid gap-5 sm:grid-cols-2 max-w-4xl mx-auto`}>
               {SOURCE_CARDS.map((card, i) => (
                 <m.div
                   key={card.title}
@@ -288,13 +289,13 @@ const PoolSmellPageInner = () => {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.08 }}
-                  className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 hover:bg-white/[0.05] transition-colors"
+                  className="rounded-[12px] border border-white/10 bg-white/[0.03] p-6 hover:bg-white/[0.05] transition-colors"
                 >
                   <span className="w-11 h-11 rounded-xl bg-brand-orange/15 flex items-center justify-center mb-4">
                     <card.icon className="w-5 h-5 text-brand-orange" />
                   </span>
-                  <h3 className="text-white font-display font-bold text-lg mb-2">{card.title}</h3>
-                  <p className="text-gray-400 text-[15px] leading-relaxed">{card.text}</p>
+                  <h3 className={`font-display ${cardTitleType} text-white mb-2`}>{card.title}</h3>
+                  <p className={`${cardBodyType} text-gray-400`}>{card.text}</p>
                 </m.div>
               ))}
             </div>
@@ -302,29 +303,29 @@ const PoolSmellPageInner = () => {
         </section>
 
         {/* ── Caution — the mistakes that make the smell worse ─────── */}
-        <section className="pb-4 sm:pb-8">
+        <section className={sectionPadBottom}>
           <Container>
-            <div className="max-w-4xl mx-auto rounded-3xl border border-amber-400/30 bg-gradient-to-br from-amber-500/[0.12] via-amber-500/[0.04] to-transparent p-7 sm:p-9 relative overflow-hidden">
+            <div className="max-w-4xl mx-auto rounded-[16px] border border-amber-400/30 bg-gradient-to-br from-amber-500/[0.12] via-amber-500/[0.04] to-transparent p-7 sm:p-9 relative overflow-hidden">
               <div className="absolute -top-16 -right-12 w-56 h-56 rounded-full bg-amber-500/10 blur-3xl pointer-events-none" />
               <div className="relative">
-                <div className="flex items-start gap-3.5 mb-4">
+                <div className="flex items-start gap-3.5">
                   <span className="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center shrink-0">
                     <AlertTriangle className="w-5 h-5 text-amber-400" />
                   </span>
                   <div>
-                    <span className="text-amber-400 font-bold tracking-[0.2em] uppercase text-xs block mb-1">
+                    <span className={`${eyebrowType} text-amber-400 block mb-1`}>
                       Don&rsquo;t Back Off The Chlorine
                     </span>
-                    <h2 className="font-display font-bold text-white text-2xl sm:text-3xl leading-tight">
+                    <h2 className={`font-display ${h2Dark}`}>
                       Four moves that make the smell worse
                     </h2>
                   </div>
                 </div>
-                <p className="text-gray-300 leading-relaxed mb-6 max-w-2xl">
+                <p className={`${subType} text-gray-300 max-w-2xl`}>
                   Almost every pool that &ldquo;smells too strong&rdquo; got there by treating the
                   smell as too much chlorine. Do the opposite of these and the smell clears fast.
                 </p>
-                <ul className="grid gap-3 sm:grid-cols-2">
+                <ul className="mt-8 grid gap-3 sm:grid-cols-2">
                   {MISTAKES.map((sign) => (
                     <li key={sign} className="flex items-start gap-2.5 text-gray-200 text-[15px] leading-snug">
                       <span className="mt-2 w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0" />
@@ -338,22 +339,22 @@ const PoolSmellPageInner = () => {
         </section>
 
         {/* ── 3. The fix — step timeline (centerpiece) ─────────────── */}
-        <section className="py-16 sm:py-20">
+        <section className={sectionPadBottom}>
           <Container>
-            <div className="text-center mb-12 max-w-2xl mx-auto">
-              <span className="text-brand-orange font-bold tracking-[0.2em] uppercase text-xs mb-3 block">
+            <div className="text-center max-w-2xl mx-auto">
+              <span className={`${eyebrowType} text-brand-orange mb-3 block`}>
                 Clear The Smell
               </span>
-              <h2 className="font-display font-bold text-white text-3xl sm:text-4xl leading-tight mb-3">
+              <h2 className={`font-display ${h2Dark}`}>
                 The fix is breakpoint chlorination
               </h2>
-              <p className="text-gray-400 leading-relaxed">
+              <p className={subDark}>
                 There&rsquo;s no air-freshener trick for a pool &mdash; you have to destroy the
                 chloramines. Here&rsquo;s the exact process that does it, in the order that works.
               </p>
             </div>
 
-            <ol className="grid gap-4 sm:gap-5 sm:grid-cols-2 lg:grid-cols-5 max-w-6xl mx-auto">
+            <ol className={`${headerGap} grid gap-4 sm:gap-5 sm:grid-cols-2 lg:grid-cols-5 max-w-6xl mx-auto`}>
               {TREATMENT_STEPS.map((step, i) => {
                 const StepIcon = [TestTube, Zap, RefreshCw, ShowerHead, Waves][i];
                 return (
@@ -363,7 +364,7 @@ const PoolSmellPageInner = () => {
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
                     transition={{ delay: i * 0.08 }}
-                    className="relative rounded-2xl border border-white/10 bg-white/[0.03] p-5 hover:bg-white/[0.05] transition-colors"
+                    className="relative rounded-[12px] border border-white/10 bg-white/[0.03] p-5 hover:bg-white/[0.05] transition-colors"
                   >
                     <div className="flex items-center gap-2.5 mb-3">
                       <span className="inline-flex w-9 h-9 rounded-full bg-brand-orange text-white font-display font-bold items-center justify-center shrink-0">
@@ -371,8 +372,8 @@ const PoolSmellPageInner = () => {
                       </span>
                       <StepIcon className="w-[18px] h-[18px] text-brand-orange/80" />
                     </div>
-                    <h3 className="text-white font-semibold mb-1.5 leading-snug">{step.title}</h3>
-                    <p className="text-gray-400 text-sm leading-relaxed">{step.text}</p>
+                    <h3 className={`${cardTitleType} text-white mb-1.5`}>{step.title}</h3>
+                    <p className={`${cardBodyType} text-gray-400`}>{step.text}</p>
                   </m.li>
                 );
               })}
@@ -381,17 +382,17 @@ const PoolSmellPageInner = () => {
             {/* Cross-link: dosing the shock to breakpoint needs the pool's gallons. */}
             <Link
               to="/tools/pool-volume-calculator/"
-              className="mt-6 mx-auto max-w-4xl flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/[0.02] hover:bg-white/[0.04] hover:border-white/20 transition-colors p-5 group"
+              className="mt-6 mx-auto max-w-4xl flex items-center justify-between gap-4 rounded-[12px] border border-white/10 bg-white/[0.02] hover:bg-white/[0.04] hover:border-white/20 transition-colors p-5 group"
             >
               <span className="flex items-center gap-4 min-w-0">
                 <span className="w-11 h-11 rounded-xl bg-brand-blue/15 border border-brand-blue/30 flex items-center justify-center shrink-0">
                   <Calculator className="w-5 h-5 text-brand-blue-light" />
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-white font-semibold text-[15px] leading-tight">
+                  <span className={`block ${cardTitleType} text-white`}>
                     Need your pool&rsquo;s gallons to dose the shock?
                   </span>
-                  <span className="block text-gray-400 text-sm mt-0.5">
+                  <span className={`block ${cardBodyType} text-gray-400 mt-0.5`}>
                     Free pool volume calculator &mdash; any shape, no email needed.
                   </span>
                 </span>
@@ -402,36 +403,36 @@ const PoolSmellPageInner = () => {
         </section>
 
         {/* ── If it keeps coming back — internal-link band ─────────── */}
-        <section className="pb-16 sm:pb-20">
+        <section className={sectionPadBottom}>
           <Container>
             <div className="max-w-4xl mx-auto">
-              <div className="text-center mb-8 max-w-2xl mx-auto">
-                <span className="text-brand-orange font-bold tracking-[0.2em] uppercase text-xs mb-3 block">
+              <div className="text-center max-w-2xl mx-auto">
+                <span className={`${eyebrowType} text-brand-orange mb-3 block`}>
                   If It Keeps Coming Back
                 </span>
-                <h2 className="font-display font-bold text-white text-2xl sm:text-3xl leading-tight mb-3">
+                <h2 className={`font-display ${h2Dark}`}>
                   A smell that returns is a chlorine problem
                 </h2>
-                <p className="text-gray-400 leading-relaxed">
+                <p className={subDark}>
                   If the smell is back within days of shocking, your free chlorine isn&rsquo;t holding.
                   These two are the usual reasons why.
                 </p>
               </div>
 
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className={`${headerGap} grid gap-4 sm:grid-cols-2`}>
                 <Link
                   to="/pool-care/cyanuric-acid/"
-                  className="group flex items-start gap-4 rounded-2xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.05] hover:border-white/20 transition-colors p-5"
+                  className="group flex items-start gap-4 rounded-[12px] border border-white/10 bg-white/[0.03] hover:bg-white/[0.05] hover:border-white/20 transition-colors p-5"
                 >
                   <span className="w-11 h-11 rounded-xl bg-brand-orange/15 flex items-center justify-center shrink-0">
                     <ShieldCheck className="w-5 h-5 text-brand-orange" />
                   </span>
                   <span className="min-w-0">
-                    <span className="flex items-center gap-1.5 text-white font-semibold text-[15px] leading-tight">
+                    <span className={`flex items-center gap-1.5 ${cardTitleType} text-white`}>
                       Chlorine that&rsquo;s locked up
                       <ArrowRight className="w-4 h-4 text-gray-500 group-hover:text-brand-orange group-hover:translate-x-0.5 transition-all" />
                     </span>
-                    <span className="block text-gray-400 text-sm mt-1 leading-relaxed">
+                    <span className={`block ${cardBodyType} text-gray-400 mt-1`}>
                       Too much stabilizer (CYA) keeps chlorine from reaching breakpoint, so chloramines
                       never fully clear. See the cyanuric acid guide.
                     </span>
@@ -440,17 +441,17 @@ const PoolSmellPageInner = () => {
 
                 <Link
                   to="/pool-care/cloudy-pool-water/"
-                  className="group flex items-start gap-4 rounded-2xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.05] hover:border-white/20 transition-colors p-5"
+                  className="group flex items-start gap-4 rounded-[12px] border border-white/10 bg-white/[0.03] hover:bg-white/[0.05] hover:border-white/20 transition-colors p-5"
                 >
                   <span className="w-11 h-11 rounded-xl bg-brand-orange/15 flex items-center justify-center shrink-0">
                     <Droplets className="w-5 h-5 text-brand-orange" />
                   </span>
                   <span className="min-w-0">
-                    <span className="flex items-center gap-1.5 text-white font-semibold text-[15px] leading-tight">
+                    <span className={`flex items-center gap-1.5 ${cardTitleType} text-white`}>
                       Smelly and a little hazy?
                       <ArrowRight className="w-4 h-4 text-gray-500 group-hover:text-brand-orange group-hover:translate-x-0.5 transition-all" />
                     </span>
-                    <span className="block text-gray-400 text-sm mt-1 leading-relaxed">
+                    <span className={`block ${cardBodyType} text-gray-400 mt-1`}>
                       Low free chlorine that lets chloramines build often clouds the water too. See the
                       cloudy pool water guide.
                     </span>
@@ -462,14 +463,14 @@ const PoolSmellPageInner = () => {
         </section>
 
         {/* ── Quick answers — mini FAQ accordion ───────────────────── */}
-        <section className="pb-16 sm:pb-20">
+        <section className={sectionPadBottom}>
           <Container>
             <div className="max-w-2xl mx-auto">
-              <div className="text-center mb-10">
-                <h2 className="font-display font-bold text-white text-2xl sm:text-3xl mb-3">
+              <div className="text-center">
+                <h2 className={`font-display ${h2Dark}`}>
                   Chlorine smell questions, answered
                 </h2>
-                <p className="text-gray-400">
+                <p className={subDark}>
                   The questions homeowners ask most about a smelly pool.{' '}
                   <a href="/faq/" className="text-brand-orange hover:text-brand-orange-dark font-semibold">
                     See all FAQs &rarr;
@@ -477,7 +478,7 @@ const PoolSmellPageInner = () => {
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-white/10 bg-white/[0.02] divide-y divide-white/[0.08]">
+              <div className={`${headerGap} rounded-[16px] border border-white/10 bg-white/[0.02] divide-y divide-white/[0.08]`}>
                 {SMELL_FAQ.map((faq) => {
                   const isOpen = openFaq === faq.question;
                   return (
@@ -515,18 +516,18 @@ const PoolSmellPageInner = () => {
         </section>
 
         {/* Closing CTA — smelly-pool searchers are high-intent, so offer to take it on */}
-        <section className="page-container max-w-5xl mx-auto px-4 sm:px-6 pb-24 pt-4">
-          <div className="relative overflow-hidden rounded-3xl p-8 sm:p-12 text-center border border-white/10 bg-gradient-to-br from-brand-blue/15 via-white/[0.03] to-brand-orange/10">
+        <section className={`page-container max-w-5xl mx-auto px-4 sm:px-6 ${sectionPadBottom}`}>
+          <div className="relative overflow-hidden rounded-[16px] p-8 sm:p-12 text-center border border-white/10 bg-gradient-to-br from-brand-blue/15 via-white/[0.03] to-brand-orange/10">
             <div className="absolute -top-24 -right-24 w-64 h-64 rounded-full bg-brand-orange/10 blur-3xl pointer-events-none" />
             <div className="relative">
-              <h2 className="font-display font-bold text-white text-2xl sm:text-3xl mb-3">
+              <h2 className={`font-display ${h2Dark}`}>
                 Rather not chase the chemistry?
               </h2>
-              <p className="text-gray-400 mb-7 max-w-md mx-auto">
+              <p className={`${subDark} max-w-md mx-auto`}>
                 We keep free chlorine steady and chloramines at zero across St. Petersburg and the
                 Tampa Bay area &mdash; clear, comfortable water every week for one flat rate.
               </p>
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+              <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
                 <a href="#quote" onClick={handleQuoteClick} className="btn-primary btn-primary-lg w-full sm:w-auto">
                   <MessageSquare className="w-[18px] h-[18px]" />
                   Get a Free Quote

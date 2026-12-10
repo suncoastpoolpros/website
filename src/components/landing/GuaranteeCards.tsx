@@ -1,4 +1,5 @@
 import { Handshake, RotateCcw, ShieldCheck, type LucideIcon } from 'lucide-react';
+import { cardBody, cardTitle, finePrint } from '@/lib/designTokens';
 
 /*
  * The three written promises ("Our promises, in writing."), shared by the
@@ -59,10 +60,10 @@ export const GuaranteeCards = ({
         }`}
       >
         <Icon aria-hidden="true" className="h-6 w-6 text-[#1f7fdb]" strokeWidth={1.75} />
-        <h3 className="mt-4 text-[18px] font-semibold tracking-[-0.02em] text-[#243a55]">{title}</h3>
-        <p className="mt-2 text-[15px] leading-[1.6] text-[rgba(36,58,85,0.74)]">{bodies[id] ?? body}</p>
+        <h3 className={`mt-4 ${cardTitle}`}>{title}</h3>
+        <p className={`mt-2 ${cardBody}`}>{bodies[id] ?? body}</p>
         <p className="mt-auto pt-5">
-          <span className="block border-t border-[rgba(36,58,85,0.1)] pt-4 text-[13px] leading-[1.5] text-[rgba(36,58,85,0.72)]">
+          <span className={`block border-t border-card-line pt-4 ${finePrint}`}>
             {fine}
           </span>
         </p>

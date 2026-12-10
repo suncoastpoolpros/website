@@ -13,6 +13,17 @@ import { usePageMeta, FONTS } from '@/lib/usePageMeta';
 import { serviceSchema } from '@/lib/businessSchema';
 import { breadcrumbSchema } from '@/lib/breadcrumbSchema';
 import { SERVICE_TILES } from '@/lib/serviceTiles';
+import {
+  cardBody,
+  cardBorder,
+  cardRadius,
+  cardTitle,
+  h2 as h2Token,
+  headerGap,
+  panelRadius,
+  sectionPad,
+  sub as subToken,
+} from '@/lib/designTokens';
 
 /*
  * One service page on the homepage's design: the light header, a text hero
@@ -68,10 +79,14 @@ export type ServiceLandingConfig = {
   schema: { serviceType: string; description: string };
 };
 
-const sectionY = 'py-[76px] lg:py-28';
-const h2 = 'text-balance text-[26px] font-semibold leading-[1.15] tracking-[-0.02em] text-sc-navy md:text-[30px]';
-const sub = 'mt-2.5 max-w-[40rem] text-pretty text-[16px] leading-[1.55] text-[rgba(36,58,85,0.72)] md:text-[17px]';
-const card = 'rounded-[12px] border border-[rgba(36,58,85,0.1)] bg-white shadow-[0_1px_2px_rgba(16,24,40,0.03)]';
+const sectionY = sectionPad;
+const h2 = h2Token;
+const sub = `${subToken} max-w-[40rem]`;
+const cardSurface = `${cardBorder} bg-white shadow-[0_1px_2px_rgba(16,24,40,0.03)]`;
+/** Small cards (the covers groups, steps, FAQ list, hero summary): 12px. */
+const card = `${cardRadius} ${cardSurface}`;
+/** The form card is a large container: 16px. */
+const panel = `${panelRadius} ${cardSurface}`;
 const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1f7fdb]';
 const fieldLabel = 'mb-1.5 mt-4 block text-[12px] font-semibold text-sc-muted';
 // 16px on phones so iOS doesn't zoom into the field on focus.
@@ -81,6 +96,14 @@ const inputClass =
 const checkItem = (text: string) => (
   <li key={text} className="flex items-start gap-2.5 text-[15px] leading-snug text-[rgba(36,58,85,0.8)]">
     <Check aria-hidden="true" className="mt-[2px] h-4 w-4 shrink-0 text-[#1f7fdb]" strokeWidth={2.5} />
+    <span>{text}</span>
+  </li>
+);
+
+// The same check row inside a card, at the card-description type (15px, 1.55).
+const cardCheckItem = (text: string) => (
+  <li key={text} className={`flex items-start gap-2.5 ${cardBody}`}>
+    <Check aria-hidden="true" className="mt-1 h-4 w-4 shrink-0 text-brand" strokeWidth={2.5} />
     <span>{text}</span>
   </li>
 );
@@ -149,15 +172,15 @@ const Covers = ({ c }: { c: ServiceLandingConfig }) => (
         {c.covers.title}
       </h2>
       <p className={sub}>{c.covers.sub}</p>
-      <ul className="mt-9 grid gap-3 sm:grid-cols-2 lg:mt-12">
+      <ul className={`${headerGap} grid gap-3 sm:grid-cols-2`}>
         {c.covers.groups.map(({ icon: Icon, title, items }) => (
           <li key={title} className={`${card} p-6`}>
             <div className="flex items-center gap-2.5">
-              <Icon aria-hidden="true" className="h-5 w-5 shrink-0 text-[#1f7fdb]" strokeWidth={1.6} />
-              <h3 className="text-[17px] font-semibold tracking-[-0.02em] text-[#243a55]">{title}</h3>
+              <Icon aria-hidden="true" className="h-5 w-5 shrink-0 text-brand" strokeWidth={1.6} />
+              <h3 className={cardTitle}>{title}</h3>
             </div>
             <ul className="mt-4 grid gap-2.5">
-              {items.map(checkItem)}
+              {items.map(cardCheckItem)}
             </ul>
           </li>
         ))}
@@ -167,13 +190,13 @@ const Covers = ({ c }: { c: ServiceLandingConfig }) => (
 );
 
 const Steps = ({ c }: { c: ServiceLandingConfig }) => (
-  <section aria-labelledby="steps-title" className={`bg-[#f7f9fc] ${sectionY}`}>
+  <section aria-labelledby="steps-title" className={`bg-surface-alt ${sectionY}`}>
     <Container>
       <h2 id="steps-title" className={h2}>
         {c.steps.title}
       </h2>
       <p className={sub}>{c.steps.sub}</p>
-      <ol className="mt-9 grid gap-3 lg:mt-12 lg:grid-cols-3">
+      <ol className={`${headerGap} grid gap-3 lg:grid-cols-3`}>
         {c.steps.items.map((s, i) => (
           <li key={s.title} className={`${card} p-6`}>
             <span
@@ -182,8 +205,8 @@ const Steps = ({ c }: { c: ServiceLandingConfig }) => (
             >
               {i + 1}
             </span>
-            <h3 className="mt-4 text-[17px] font-semibold tracking-[-0.02em] text-[#243a55]">{s.title}</h3>
-            <p className="mt-1.5 text-[15px] leading-[1.6] text-[rgba(36,58,85,0.72)]">{s.body}</p>
+            <h3 className={`mt-4 ${cardTitle}`}>{s.title}</h3>
+            <p className={`mt-1.5 ${cardBody}`}>{s.body}</p>
           </li>
         ))}
       </ol>
@@ -199,7 +222,7 @@ const QuoteForm = ({ c }: { c: ServiceLandingConfig }) => {
   const { submitted, setSubmitted, loading, error, turnstile, handleSubmit } = useQuoteFormSubmit(f.source);
   return (
     <section id="quote" aria-labelledby="form-title" className={`scroll-mt-24 bg-white ${sectionY}`}>
-      <Container className="grid items-center gap-10 min-[960px]:grid-cols-2 min-[960px]:gap-14">
+      <Container className="grid items-center gap-8 min-[960px]:grid-cols-2 min-[960px]:gap-14">
         <div>
           <h2 id="form-title" className={h2}>
             {f.title}
@@ -217,12 +240,12 @@ const QuoteForm = ({ c }: { c: ServiceLandingConfig }) => {
           </p>
         </div>
 
-        <div className={`${card} p-6 sm:p-[30px]`}>
+        <div className={`${panel} p-6 sm:p-[30px]`}>
           {submitted ? (
             <div className="py-6 text-center">
               <CheckCircle aria-hidden="true" className="mx-auto h-12 w-12 text-[#0e9f57]" />
-              <h3 className="mt-4 text-[20px] font-semibold text-sc-navy">{f.successTitle}</h3>
-              <p className="mt-2 text-[15px] leading-[1.6] text-sc-muted">{f.successBody}</p>
+              <h3 className={`mt-4 ${cardTitle}`}>{f.successTitle}</h3>
+              <p className={`mt-2 ${cardBody}`}>{f.successBody}</p>
               <button
                 type="button"
                 onClick={() => setSubmitted(false)}
@@ -238,7 +261,7 @@ const QuoteForm = ({ c }: { c: ServiceLandingConfig }) => {
               <div ref={turnstile.containerRef} aria-hidden="true" className="absolute -left-[9999px] h-px w-px" />
               <input type="hidden" name="service" value={f.service} />
 
-              <h3 className="text-[20px] font-semibold leading-tight tracking-[-0.02em] text-sc-navy">{f.formTitle}</h3>
+              <h3 className={cardTitle}>{f.formTitle}</h3>
               <p className="mt-1 text-[14px] text-sc-muted">Takes about a minute. No obligation.</p>
 
               {f.segments.map((sg) => (
@@ -307,8 +330,8 @@ const QuoteForm = ({ c }: { c: ServiceLandingConfig }) => {
 };
 
 const Faq = ({ c }: { c: ServiceLandingConfig }) => (
-  <section aria-labelledby="faq-title" className={`bg-[#f7f9fc] ${sectionY}`}>
-    <Container className="grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
+  <section aria-labelledby="faq-title" className={`bg-surface-alt ${sectionY}`}>
+    <Container className="grid gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
       <div>
         <h2 id="faq-title" className={h2}>
           Questions, answered.
@@ -347,13 +370,13 @@ const OtherServices = ({ c }: { c: ServiceLandingConfig }) => (
         More from the same local team.
       </h2>
       <p className={sub}>Every service we offer across St. Petersburg and Pinellas County.</p>
-      <ul className="mt-9 grid grid-cols-2 gap-3 lg:mt-12 lg:grid-cols-4">
+      <ul className={`${headerGap} grid grid-cols-2 gap-3 lg:grid-cols-4`}>
         {SERVICE_TILES.filter((t) => t.to !== c.path).map(({ icon: Icon, name, to }) => (
           <li key={name} className="flex">
             {to ? (
               <Link
                 to={to}
-                className={`flex min-h-[72px] w-full items-center gap-2.5 rounded-[12px] border border-[rgba(36,58,85,0.1)] bg-white px-4 py-3 shadow-[0_1px_2px_rgba(16,24,40,0.03)] transition-colors hover:border-[#1f7fdb] ${focusRing}`}
+                className={`flex min-h-[72px] w-full items-center gap-2.5 ${card} px-4 py-3 transition-colors hover:border-brand ${focusRing}`}
               >
                 <Icon aria-hidden="true" className="h-5 w-5 shrink-0 text-[#1f7fdb]" strokeWidth={1.6} />
                 <span className="min-w-0 text-[15px] font-semibold leading-tight tracking-[-0.012em] text-[#243a55]">{name}</span>

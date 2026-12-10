@@ -24,15 +24,33 @@ import { reviewCard } from '@/components/landing/ReviewCard';
 import { GuaranteeCards } from '@/components/landing/GuaranteeCards';
 import { REVIEWS } from '@/lib/reviews';
 import { stPeteBeachFaqs } from '@/pages/stPeteBeachFaqs';
+import {
+  cardBody,
+  cardBodyType,
+  cardBorder,
+  cardRadius,
+  cardTitle,
+  cardTitleType,
+  eyebrowType,
+  finePrint,
+  h2,
+  h2Dark,
+  sectionPad,
+  sub,
+  subDark,
+} from '@/lib/designTokens';
 
 /*
  * Everything below the St. Pete Beach hero. The page keeps its own layout and
  * copy, in the homepage brand: the site's primary button, blue #1f7fdb
  * accents on light sections, Geist headings at weight 600.
  *
- * Light sections alternate white and #f5f7fa, and their cards take the other
- * tone with a hairline border. Dark sections ("One pool, two lives", the
- * promise strip, the quote form) sit on the page's navy.
+ * Light sections alternate white and bg-surface-alt (#f7f9fc), and their cards
+ * take the other tone with a hairline border. Dark sections ("One pool, two
+ * lives", the promise strip, the quote form) sit on the page's navy.
+ *
+ * Section padding, the type scale and card radii are the site-wide standard
+ * (src/lib/designTokens.ts).
  *
  * Scroll fade-ins run only from 768px with motion allowed (Reveal); on
  * phones and for reduced motion everything is simply there.
@@ -40,13 +58,13 @@ import { stPeteBeachFaqs } from '@/pages/stPeteBeachFaqs';
 
 // ── Shared styles ──────────────────────────────────────────────────
 
-const h2Base = 'font-display text-3xl md:text-[2.5rem] font-semibold tracking-[-0.02em] leading-tight';
-const h2Light = `${h2Base} text-[#243a55]`;
-const h2Dark = `${h2Base} text-white`;
-const labelLight = 'block mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-[#1f7fdb]';
-const labelDark = 'block mb-3 text-xs font-bold uppercase tracking-[0.2em] text-brand-blue-light';
-const subLight = 'text-base sm:text-lg leading-relaxed text-[#475569]';
-const cardEdge = 'border border-[rgba(10,22,40,0.10)]';
+const h2Light = h2;
+const labelLight = `block mb-3 ${eyebrowType} text-brand`;
+const labelDark = `block mb-3 ${eyebrowType} text-brand-blue-light`;
+const subLight = sub;
+// The header block (label, h2, subhead) to the section's content: 32px, 48px desktop.
+const headerBlock = 'mb-8 lg:mb-12';
+const cardEdge = cardBorder;
 const iconBoxLight = 'flex items-center justify-center rounded-xl border border-[#1f7fdb]/20 bg-[#1f7fdb]/10';
 const primaryButton = 'btn-primary btn-primary-lg';
 const linkLight =
@@ -99,15 +117,15 @@ const Reveal = ({
 const PAGE_REVIEWS = ['Michelle M.', 'Jack K.'].flatMap((name) => REVIEWS.filter((r) => r.name === name));
 
 const ReviewsSection = () => (
-  <section aria-labelledby="spb-reviews-title" className="py-16 md:py-24 bg-white">
+  <section aria-labelledby="spb-reviews-title" className={`${sectionPad} bg-white`}>
     <Container>
-      <Reveal className="max-w-2xl mb-10 md:mb-12">
+      <Reveal className={`max-w-2xl ${headerBlock}`}>
         <span className={labelLight}>On the island every week</span>
         <h2 id="spb-reviews-title" className={h2Light}>
           Trusted by St. Pete Beach pool owners.
         </h2>
       </Reveal>
-      <ul className="grid grid-cols-1 gap-4 min-[600px]:grid-cols-2 [&>li]:border-[rgba(10,22,40,0.10)] [&>li]:bg-[#f5f7fa] [&>li]:shadow-none">
+      <ul className="grid grid-cols-1 gap-4 min-[600px]:grid-cols-2 [&>li]:border-card-line [&>li]:bg-surface-alt [&>li]:shadow-none">
         {PAGE_REVIEWS.map(reviewCard)}
       </ul>
     </Container>
@@ -148,11 +166,11 @@ const islandToll = [
 
 // Three columns from 800px (56px / 1fr / 1fr); one stacked column below.
 const IslandTollSection = () => (
-  <section aria-labelledby="spb-toll-title" className="py-16 md:py-24 bg-[#f5f7fa]">
+  <section aria-labelledby="spb-toll-title" className={`${sectionPad} bg-surface-alt`}>
     <Container>
-        <Reveal className="max-w-2xl mb-10 md:mb-12">
+        <Reveal className={`max-w-2xl ${headerBlock}`}>
           <span className={labelLight}>Why Beach Pools Are Different</span>
-          <h2 id="spb-toll-title" className={`${h2Light} mb-4`}>
+          <h2 id="spb-toll-title" className={h2Light}>
             St. Pete Beach pool service, built for barrier-island wear.
           </h2>
           <p className={subLight}>
@@ -165,24 +183,24 @@ const IslandTollSection = () => (
         </Reveal>
 
         <Reveal>
-          <ol className="overflow-hidden rounded-[16px] border border-[#e3e9f1] bg-white">
+          <ol className="overflow-hidden rounded-[16px] border border-card-line bg-white">
             {islandToll.map((item, i) => (
               <li
                 key={item.title}
-                className="grid gap-x-10 gap-y-2 border-[#e3e9f1] px-[22px] py-6 [&:not(:first-child)]:border-t min-[800px]:grid-cols-[56px_1fr_1fr] min-[800px]:px-9 min-[800px]:py-[30px]"
+                className="grid gap-x-10 gap-y-2 border-card-line px-[22px] py-6 [&:not(:first-child)]:border-t min-[800px]:grid-cols-[56px_1fr_1fr] min-[800px]:px-9 min-[800px]:py-[30px]"
               >
                 <p aria-hidden="true" className="pt-[3px] text-[14px] font-semibold tabular-nums text-sc-azure">
                   {String(i + 1).padStart(2, '0')}
                 </p>
                 <div>
-                  <h3 className="text-[20px] font-display font-semibold leading-[1.3] tracking-[-0.015em] text-[#243a55]">
+                  <h3 className={cardTitle}>
                     {item.title}
                   </h3>
-                  <p className="mt-2 text-[16px] leading-[1.55] text-[rgba(36,58,85,0.78)]">{item.problem}</p>
+                  <p className={`mt-2 ${cardBody}`}>{item.problem}</p>
                 </div>
                 <div>
-                  <p className="text-[11.5px] font-semibold uppercase tracking-[0.14em] text-sc-azure">What we do</p>
-                  <p className="mt-2 text-[16px] font-medium leading-[1.55] text-[#243a55]">{item.response}</p>
+                  <p className={`${eyebrowType} text-sc-azure`}>What we do</p>
+                  <p className={`mt-2 ${cardBodyType} font-medium text-ink`}>{item.response}</p>
                 </div>
               </li>
             ))}
@@ -193,8 +211,8 @@ const IslandTollSection = () => (
             the single biggest lever on a full-sun beach pool, so this is the
             natural place to send curious owners deeper (and it passes link
             equity to the pillar guide for SEO). */}
-        <Reveal className="mt-6 rounded-2xl border border-[#1f7fdb]/20 bg-[#1f7fdb]/[0.05] p-6 md:p-7 flex flex-col sm:flex-row sm:items-center gap-5">
-          <p className="text-[#475569] leading-relaxed text-[15px] flex-1">
+        <Reveal className={`mt-6 ${cardRadius} border border-[#1f7fdb]/20 bg-[#1f7fdb]/[0.05] p-6 md:p-7 flex flex-col sm:flex-row sm:items-center gap-5`}>
+          <p className={`${cardBody} flex-1`}>
             Getting that stabilizer-to-chlorine band right is honestly half the
             job out here — it's the line between water that's still sanitized at
             sunset and water that quit by lunch. Curious how it actually works?
@@ -255,18 +273,18 @@ const TwoModesSection = () => (
   <section
     id="one-pool-two-lives"
     aria-labelledby="spb-modes-title"
-    className="py-16 md:py-24 bg-[#07111c] relative overflow-hidden scroll-mt-16"
+    className={`${sectionPad} bg-[#07111c] relative overflow-hidden scroll-mt-16`}
   >
     <div className="absolute top-1/3 -right-20 w-[420px] h-[420px] rounded-full bg-brand-blue/[0.06] blur-[140px] pointer-events-none" />
     <div className="absolute bottom-0 -left-24 w-[420px] h-[420px] rounded-full bg-brand-blue/[0.05] blur-[140px] pointer-events-none" />
 
     <Container className="relative z-10">
-      <Reveal className="max-w-2xl mb-10 md:mb-12">
+      <Reveal className={`max-w-2xl ${headerBlock}`}>
         <span className={labelDark}>One Pool, Two Lives</span>
-        <h2 id="spb-modes-title" className={`${h2Dark} mb-4`}>
+        <h2 id="spb-modes-title" className={h2Dark}>
           Your retreat one month, a guest's highlight the next.
         </h2>
-        <p className="section-subtext">
+        <p className={subDark}>
           A lot of St. Pete Beach pools live a double life — your private getaway
           part of the year, a vacation rental or family hub the rest. From
           Gulf-front condos near the Don CeSar to single-family homes on Vina del
@@ -286,12 +304,12 @@ const TwoModesSection = () => (
                 : 'border-t border-white/[0.14] min-[800px]:border-l min-[800px]:border-t-0 min-[800px]:pl-14'
             }`}
           >
-            <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-sc-ice">{mode.label}</p>
-            <h3 className="mt-3 text-[26px] font-display font-semibold leading-[1.2] tracking-[-0.02em] text-white">
+            <p className={`${eyebrowType} text-sc-ice`}>{mode.label}</p>
+            <h3 className={`mt-3 ${cardTitleType} text-white`}>
               {mode.title}
             </h3>
-            <p className="mt-4 text-[16.5px] leading-[1.6] text-white/[0.74]">{mode.body}</p>
-            <p className="mt-[30px] text-[11.5px] font-semibold uppercase tracking-[0.14em] text-white/50">
+            <p className={`mt-4 ${cardBodyType} text-white/[0.74]`}>{mode.body}</p>
+            <p className={`mt-[30px] ${eyebrowType} text-white/50`}>
               {mode.listLabel}
             </p>
             <ul className="mt-3.5 grid gap-[11px] text-[15.5px] text-white/[0.92]">
@@ -334,11 +352,11 @@ const weeklyChecklist = [
 ];
 
 const WeeklyVisitSection = () => (
-  <section aria-labelledby="spb-weekly-title" className="py-16 md:py-24 bg-white">
+  <section aria-labelledby="spb-weekly-title" className={`${sectionPad} bg-white`}>
     <Container>
-      <Reveal className="max-w-2xl mb-10 md:mb-12">
+      <Reveal className={`max-w-2xl ${headerBlock}`}>
         <span className={labelLight}>What's In Every Weekly Visit</span>
-        <h2 id="spb-weekly-title" className={`${h2Light} mb-4`}>
+        <h2 id="spb-weekly-title" className={h2Light}>
           No mystery to it. Here's the actual checklist.
         </h2>
         <p className={subLight}>
@@ -354,19 +372,19 @@ const WeeklyVisitSection = () => (
           <Reveal
             key={item}
             delay={(i % 2) * 0.06}
-            className={`flex items-start gap-3 rounded-xl bg-[#f5f7fa] ${cardEdge} p-4 md:p-5`}
+            className={`flex items-start gap-3 ${cardRadius} bg-surface-alt ${cardEdge} p-4 md:p-5`}
           >
             <CheckCircle2 className="w-5 h-5 text-[#1f7fdb] shrink-0 mt-0.5" />
-            <p className="text-[#475569] text-[15px] leading-relaxed">{item}</p>
+            <p className={cardBody}>{item}</p>
           </Reveal>
         ))}
       </div>
 
       <Reveal className="mt-8 flex items-center justify-center gap-3 text-center">
         <ClipboardCheck className="w-5 h-5 text-[#1f7fdb] shrink-0" />
-        <p className="text-[#475569] text-[15px]">
+        <p className="text-ink-muted text-[15px]">
           Then it's all written up —
-          <span className="text-[#243a55]"> numbers, what got done, and photos in your inbox before we leave.</span>
+          <span className="text-ink"> numbers, what got done, and photos in your inbox before we leave.</span>
         </p>
       </Reveal>
     </Container>
@@ -398,11 +416,11 @@ const processSteps = [
 const ProcessSection = () => {
   const { open: openQuoteSheet } = useQuoteSheet();
   return (
-    <section aria-labelledby="spb-process-title" className="py-16 md:py-24 bg-[#f5f7fa]">
+    <section aria-labelledby="spb-process-title" className={`${sectionPad} bg-surface-alt`}>
       <Container>
-        <Reveal className="text-center max-w-2xl mx-auto mb-10 md:mb-14">
+        <Reveal className={`text-center max-w-2xl mx-auto ${headerBlock}`}>
           <span className={labelLight}>How Weekly Service Works</span>
-          <h2 id="spb-process-title" className={`${h2Light} mb-4`}>
+          <h2 id="spb-process-title" className={h2Light}>
             Simple for you. Thorough at the pool.
           </h2>
           <p className={subLight}>
@@ -416,15 +434,15 @@ const ProcessSection = () => {
             <Reveal
               key={item.step}
               delay={i * 0.1}
-              className={`rounded-2xl bg-white ${cardEdge} shadow-[0_1px_2px_rgba(10,22,40,0.04)] p-6 md:p-7`}
+              className={`${cardRadius} bg-white ${cardEdge} shadow-[0_1px_2px_rgba(10,22,40,0.04)] p-6 md:p-7`}
             >
               <div className={`${iconBoxLight} w-12 h-12 mb-5`}>
                 <item.icon className="w-6 h-6 text-[#1f7fdb]" />
               </div>
-              <h3 className="text-lg font-display font-semibold tracking-[-0.02em] text-[#243a55] mb-2 leading-snug">
+              <h3 className={`${cardTitle} mb-2`}>
                 {item.step}
               </h3>
-              <p className="text-[#475569] leading-relaxed text-[15px]">{item.body}</p>
+              <p className={cardBody}>{item.body}</p>
             </Reveal>
           ))}
         </div>
@@ -434,7 +452,7 @@ const ProcessSection = () => {
           <button type="button" onClick={openQuoteSheet} className={primaryButton}>
             Get My Beach Pool Quote
           </button>
-          <p className="text-[#475569] text-sm text-center">
+          <p className={`${finePrint} text-center`}>
             Flat monthly rate · Chemicals included · Cancel any time
           </p>
         </Reveal>
@@ -482,7 +500,7 @@ const SERVICES = [
 // Cards from 600px (two across, three from 900px); below 600px compact rows,
 // title and arrow only. Grey with white cards: it follows the dark hero and
 // sits above the white reviews.
-const serviceCard = `group flex w-full items-center justify-between gap-3 rounded-[14px] bg-white ${cardEdge} px-4 py-3.5 transition-colors hover:border-[#1f7fdb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1f7fdb] min-[600px]:flex-col min-[600px]:items-start min-[600px]:justify-start min-[600px]:p-6`;
+const serviceCard = `group flex w-full items-center justify-between gap-3 ${cardRadius} bg-white ${cardEdge} px-4 py-3.5 transition-colors hover:border-[#1f7fdb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1f7fdb] min-[600px]:flex-col min-[600px]:items-start min-[600px]:justify-start min-[600px]:p-6`;
 
 // A route goes through SmartLink (chunk preload on intent); a #hash is a plain
 // in-page jump.
@@ -498,11 +516,11 @@ const ServiceCardLink = ({ to, children }: { to: string; children: React.ReactNo
   );
 
 const ServicesSection = () => (
-  <section aria-labelledby="spb-services-title" className="py-16 md:py-24 bg-[#f5f7fa]">
+  <section aria-labelledby="spb-services-title" className={`${sectionPad} bg-surface-alt`}>
     <Container>
-      <Reveal className="max-w-2xl mb-10 md:mb-12">
+      <Reveal className={`max-w-2xl ${headerBlock}`}>
         <span className={labelLight}>Full-service pool care</span>
-        <h2 id="spb-services-title" className={`${h2Light} mb-4`}>
+        <h2 id="spb-services-title" className={h2Light}>
           Everything your St. Pete Beach pool needs, from one local team.
         </h2>
         <p className={subLight}>
@@ -513,10 +531,10 @@ const ServicesSection = () => (
         {SERVICES.map((svc) => (
           <li key={svc.to} className="flex">
             <ServiceCardLink to={svc.to}>
-              <span className="block text-[16px] font-display font-semibold tracking-[-0.02em] leading-snug text-[#243a55] min-[600px]:text-[17px]">
+              <span className={`block ${cardTitle}`}>
                 {svc.title}
               </span>
-              <span className="hidden flex-1 text-[14.5px] leading-[1.5] text-[#475569] min-[600px]:block">
+              <span className={`hidden flex-1 ${cardBody} min-[600px]:block`}>
                 {svc.line}
               </span>
               <span className="inline-flex shrink-0 items-center gap-1 text-[14px] font-semibold text-[#1f7fdb] min-[600px]:mt-2">
@@ -535,7 +553,7 @@ const ServicesSection = () => (
   </section>
 );
 
-// ── "St. Pete Beach, north to south" (light grey) ──────────────────
+// ── "St. Pete Beach, north to south" (white) ───────────────────────
 // The island top to bottom: a vertical line with a dot per stretch, NORTH at
 // the top and SOUTH at the bottom.
 const STRETCHES = [
@@ -561,21 +579,22 @@ const STRETCHES = [
   },
 ];
 
-const compass = 'text-[11px] font-semibold uppercase tracking-[0.2em] text-[#1f7fdb]';
+const compass = `${eyebrowType} text-brand`;
 
+// White: it follows the light-gray "how it works" section.
 const NorthToSouthSection = () => (
-  <section aria-labelledby="spb-area-title" className="py-16 md:py-24 bg-[#f5f7fa]">
-    <Container className="grid grid-cols-1 gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16 lg:items-start">
+  <section aria-labelledby="spb-area-title" className={`${sectionPad} bg-white`}>
+    <Container className="grid grid-cols-1 gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16 lg:items-start">
       <Reveal>
         <span className={labelLight}>Where we work</span>
-        <h2 id="spb-area-title" className={`${h2Light} mb-4`}>
+        <h2 id="spb-area-title" className={h2Light}>
           St. Pete Beach, north to south.
         </h2>
         <p className={subLight}>
           Our route runs the length of the island every week. Each stretch treats a pool a little differently, and
           your technician knows which one you&rsquo;re on.
         </p>
-        <p className="mt-6 text-[15px] leading-relaxed text-[#475569]">
+        <p className="mt-6 text-[15px] leading-relaxed text-ink-muted">
           Also nearby:{' '}
           <SmartLink to="/treasure-island-fl/" className={linkLight}>
             Treasure Island
@@ -608,10 +627,10 @@ const NorthToSouthSection = () => (
                 aria-hidden="true"
                 className="absolute left-0 top-[5px] h-3.5 w-3.5 rounded-full bg-white ring-[3px] ring-[#1f7fdb]"
               />
-              <h3 className="text-[17px] font-display font-semibold tracking-[-0.02em] leading-snug text-[#243a55]">
+              <h3 className={cardTitle}>
                 {s.name}
               </h3>
-              <p className="mt-1 text-[15px] leading-relaxed text-[#475569]">{s.body}</p>
+              <p className={`mt-1 ${cardBody}`}>{s.body}</p>
             </li>
           ))}
         </ol>
@@ -627,17 +646,17 @@ const NorthToSouthSection = () => (
 const PromiseStrip = () => (
   // Transparent — the page's navy and bg-mesh show through. The two hairline
   // rules top and bottom are what frame it as a distinct band.
-  <section aria-labelledby="spb-strip-title" className="py-16 md:py-24 relative overflow-hidden">
+  <section aria-labelledby="spb-strip-title" className={`${sectionPad} relative overflow-hidden`}>
     <div className="absolute top-[-30%] left-1/2 -translate-x-1/2 w-[80%] h-[100%] bg-brand-blue/[0.07] rounded-full blur-[150px] pointer-events-none" />
     <div className="absolute inset-0 bg-gradient-to-b from-white/[0.025] via-transparent to-transparent pointer-events-none" />
     <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/[0.08] to-transparent pointer-events-none" />
     <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-white/[0.06] to-transparent pointer-events-none" />
     <div className="page-container max-w-5xl mx-auto px-4 sm:px-6 text-center relative z-10">
       <Reveal>
-        <h2 id="spb-strip-title" className={`${h2Dark} mb-4`}>
+        <h2 id="spb-strip-title" className={h2Dark}>
           Salt-tested. Sun-ready. Always clear.
         </h2>
-        <p className="section-subtext max-w-2xl mx-auto mb-8">
+        <p className={`${subDark} max-w-2xl mx-auto ${headerBlock}`}>
           A consistent, vetted technician, full chemistry balance, and a
           photo-verified report after every visit — for one flat monthly rate.
           No contracts, no surprise chemical bills, no green water on the beach.
@@ -657,7 +676,7 @@ const PromiseStrip = () => (
         {/* Local service-area line — names the neighborhoods we cover for
             long-tail local search ("pool service [neighborhood]"). Real
             geography, kept truthful to the St. Pete Beach barrier island. */}
-        <p className="mt-8 text-[13px] text-gray-500 max-w-2xl mx-auto leading-relaxed">
+        <p className="mt-8 text-[13.5px] text-gray-500 max-w-2xl mx-auto leading-[1.5]">
           Serving pools across St. Pete Beach, FL — Pass-a-Grille, Vina del Mar,
           Don CeSar, Upham Beach, Belle Vista, and the Gulf Blvd condos and
           waterfront homes along Boca Ciega Bay.
@@ -671,9 +690,9 @@ const PromiseStrip = () => (
 const FaqSection = () => {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
   return (
-    <section aria-labelledby="spb-faq-title" className="py-16 md:py-24 bg-white">
+    <section aria-labelledby="spb-faq-title" className={`${sectionPad} bg-white`}>
       <div className="page-container max-w-3xl mx-auto px-4 sm:px-6">
-        <Reveal className="text-center mb-10 md:mb-12">
+        <Reveal className={`text-center ${headerBlock}`}>
           <span className={labelLight}>St. Pete Beach Pool Service</span>
           <h2 id="spb-faq-title" className={h2Light}>
             Questions, answered.
@@ -688,7 +707,7 @@ const FaqSection = () => {
             return (
               <div
                 key={index}
-                className={`faq-item rounded-2xl overflow-hidden bg-[#f5f7fa] ${cardEdge} transition-colors hover:bg-[#eef2f6] ${isOpen ? 'is-open' : ''}`}
+                className={`faq-item ${cardRadius} overflow-hidden bg-surface-alt ${cardEdge} transition-colors hover:bg-[#eef2f6] ${isOpen ? 'is-open' : ''}`}
               >
                 <button
                   type="button"
@@ -711,7 +730,7 @@ const FaqSection = () => {
                       id={panelId}
                       role="region"
                       aria-labelledby={buttonId}
-                      className="px-6 pb-6 text-[#475569] leading-relaxed border-t border-[rgba(10,22,40,0.08)] pt-4"
+                      className="px-6 pb-6 text-ink-muted leading-relaxed border-t border-card-line pt-4"
                     >
                       {faq.a}
                     </div>
@@ -768,11 +787,11 @@ const relatedGuides: Array<{
 ];
 
 const RelatedGuidesSection = () => (
-  <section aria-labelledby="spb-guides-title" className="py-16 md:py-24 bg-[#f5f7fa]">
+  <section aria-labelledby="spb-guides-title" className={`${sectionPad} bg-surface-alt`}>
     <Container>
-      <Reveal className="max-w-2xl mb-10 md:mb-12">
+      <Reveal className={`max-w-2xl ${headerBlock}`}>
         <span className={labelLight}>Pool Care, Explained</span>
-        <h2 id="spb-guides-title" className={`${h2Light} mb-4`}>
+        <h2 id="spb-guides-title" className={h2Light}>
           The stuff we'd tell you at the pool anyway.
         </h2>
         <p className={subLight}>
@@ -787,17 +806,17 @@ const RelatedGuidesSection = () => (
           <Reveal key={g.to} delay={(i % 2) * 0.06}>
             <SmartLink
               to={g.to}
-              className={`group rounded-2xl bg-white ${cardEdge} p-6 md:p-7 flex items-start gap-4 h-full transition-colors hover:border-[#1f7fdb]/40`}
+              className={`group ${cardRadius} bg-white ${cardEdge} p-6 md:p-7 flex items-start gap-4 h-full transition-colors hover:border-[#1f7fdb]/40`}
             >
               <div className={`${iconBoxLight} shrink-0 w-11 h-11`}>
                 <g.icon className="w-5 h-5 text-[#1f7fdb]" />
               </div>
               <div className="flex-1">
-                <h3 className="text-[17px] font-display font-semibold tracking-[-0.02em] text-[#243a55] mb-1.5 flex items-center gap-1.5">
+                <h3 className={`${cardTitle} mb-1.5 flex items-center gap-1.5`}>
                   {g.title}
                   <ArrowRight className="w-4 h-4 text-[#475569]/60 transition-all group-hover:text-[#1f7fdb] group-hover:translate-x-0.5" />
                 </h3>
-                <p className="text-[#475569] text-[14px] leading-relaxed">{g.blurb}</p>
+                <p className={cardBody}>{g.blurb}</p>
               </div>
             </SmartLink>
           </Reveal>
@@ -811,15 +830,15 @@ const RelatedGuidesSection = () => (
 // The homepage's three written promises (GuaranteeCards holds the terms),
 // with the plain cards on grey to sit on white.
 const PromisesSection = () => (
-  <section aria-labelledby="spb-promises-title" className="py-16 md:py-24 bg-white">
+  <section aria-labelledby="spb-promises-title" className={`${sectionPad} bg-white`}>
     <Container>
-      <Reveal className="max-w-2xl mb-10 md:mb-12">
+      <Reveal className={`max-w-2xl ${headerBlock}`}>
         <span className={labelLight}>In writing</span>
         <h2 id="spb-promises-title" className={h2Light}>
           Three promises, in your Service Agreement.
         </h2>
       </Reveal>
-      <GuaranteeCards className="min-[900px]:grid-cols-3 [&>li:not(:first-child)]:bg-[#f5f7fa]" />
+      <GuaranteeCards className="min-[900px]:grid-cols-3 [&>li:not(:first-child)]:bg-surface-alt" />
     </Container>
   </section>
 );

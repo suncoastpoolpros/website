@@ -5,6 +5,7 @@ import { LightPill, LightShell, gradientText, iconTileTone, lightFocus, navyPane
 import { sendContact } from '@/lib/contactSubmit';
 import { trackEvent, trackQuoteConversion } from '@/lib/analytics';
 import { usePageMeta, FONTS } from '@/lib/usePageMeta';
+import { cardBody, cardTitleType, eyebrowType, panelRadius } from '@/lib/designTokens';
 import {
   PHONE_DISPLAY,
   PHONE_HREF,
@@ -33,7 +34,8 @@ const PAGE_DESC =
 
 const focusRing = lightFocus;
 
-const card = 'rounded-[24px] bg-white ring-1 ring-sc-navy/[0.07] max-[641px]:rounded-[20px]';
+// The form, contact and price cards: large container cards, 16px corners.
+const card = `${panelRadius} bg-white ring-1 ring-card-line`;
 
 // Fields: 48px (50px on a phone), 16px text everywhere so no iPhone or iPad
 // zooms in on focus.
@@ -148,7 +150,7 @@ const ContactForm = () => {
       ) : (
         <>
           <h2 className="text-[22px] font-bold leading-tight text-sc-navy">Send us a message</h2>
-          <p className="mt-1.5 text-[14.5px] text-sc-navy/[0.72]">Most pools run $145 to $155 a month, chemicals included.</p>
+          <p className={`mt-1.5 ${cardBody}`}>Most pools run $145 to $155 a month, chemicals included.</p>
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-[18px]">
             <div>
@@ -229,7 +231,7 @@ const Row = ({
       <Icon aria-hidden="true" className="h-[18px] w-[18px]" strokeWidth={2} />
     </span>
     <div className="min-w-0">
-      <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-sc-azure">{label}</p>
+      <p className={`${eyebrowType} text-sc-azure`}>{label}</p>
       <div className="mt-0.5 text-[16px] font-medium leading-[1.45] text-sc-navy">{children}</div>
     </div>
   </div>
@@ -294,9 +296,9 @@ const PriceCard = () => {
   }, [warm]);
 
   return (
-    <div className={`relative flex flex-1 flex-col justify-center overflow-hidden rounded-[24px] ${navyPanel} px-[30px] py-7 max-[641px]:rounded-[20px] max-[641px]:px-5 max-[641px]:py-6`}>
-      <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-white/60">Want a price?</p>
-      <p className="mt-2 text-[19px] font-semibold leading-[1.35]">
+    <div className={`relative flex flex-1 flex-col justify-center overflow-hidden ${panelRadius} ${navyPanel} px-[30px] py-7 max-[641px]:px-5 max-[641px]:py-6`}>
+      <p className={`${eyebrowType} text-white/60`}>Want a price?</p>
+      <p className={`mt-2 ${cardTitleType}`}>
         Send your address or two photos and get a flat monthly price.
       </p>
       <button
@@ -325,8 +327,10 @@ export const ContactPage = () => {
       <Hero />
       {/* Desktop: form left, contact and price right, equal height. A
           tablet: the form full width, the two cards side by side under it.
-          A phone: one column, room at the foot for the bottom bar. */}
-      <div className="mx-auto w-full max-w-[1040px] px-6 pb-[104px] max-[901px]:max-w-[720px] max-[901px]:pb-[72px] max-[641px]:px-4 max-[641px]:pb-24">
+          A phone: one column, room at the foot for the bottom bar. It sits
+          on the canvas with the hero (one band); the foot is the standard
+          section padding, 88px / 112px (96px on a phone, for the bar). */}
+      <div className="mx-auto w-full max-w-[1040px] px-6 pb-24 max-[901px]:max-w-[720px] max-[641px]:px-4 sm:pb-[88px] lg:pb-[112px]">
         <div className="grid gap-6 min-[901px]:grid-cols-[1.15fr_0.85fr] max-[901px]:gap-5 max-[641px]:gap-4">
           <ContactForm />
           <div className="flex flex-col gap-5 min-[641px]:max-[901px]:grid min-[641px]:max-[901px]:grid-cols-[1.3fr_0.7fr] max-[641px]:gap-4">

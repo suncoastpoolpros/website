@@ -112,6 +112,19 @@
   --color-sc-azure-border: #1553c4;
   --color-sc-ice: #8ecbff; /* labels and text accents on dark (was gold) */
 
+  /* The site-wide standard (Dec 2026), shared by every page's sections. The
+     class strings that use them (section padding, the type scale, card
+     radii) are in src/lib/designTokens.ts. */
+  --color-ink: #243a55; /* navy text, rgb(36,58,85) */
+  --color-ink-muted: rgba(36, 58, 85, 0.72); /* subheads, descriptions, fine print */
+  --color-ink-faint: rgba(36, 58, 85, 0.55); /* eyebrow labels */
+  --color-brand: #1f7fdb; /* brand blue: icons, links, accents */
+  --color-surface-alt: #f7f9fc; /* the light gray section background */
+  --color-card-line: rgba(36, 58, 85, 0.1); /* card borders */
+  /* Included / guarantee green: the hero report card's "Water balanced"
+     (Tailwind's emerald-500). */
+  --color-ok: oklch(69.6% 0.17 162.48);
+
   /* The customer quote pages' type (QuoteProposalPage and its parts). Sizes
      only, no line heights, so each element keeps the line height it sets or
      inherits; "-desktop" is the size from 640px. Weights are Tailwind's
@@ -1368,102 +1381,162 @@ input[type="date"]::-webkit-date-and-time-value {
     0 0 0 1px rgba(255, 255, 255, 0.1),
     0 10px 20px -10px rgba(5, 15, 30, 0.6);
 }
-.phone-drop {
-  filter: drop-shadow(0 40px 50px rgba(5, 15, 30, 0.55)) drop-shadow(0 10px 18px rgba(5, 15, 30, 0.3));
+/* ---------------------------------------------------------------------------
+ * PhoneFrame (src/components/landing/PhoneFrame.tsx): the one phone mockup on
+ * the site. The spec is at 270px wide; the device is drawn at 300px and scaled
+ * by --pf-scale (0.9 = 270px), so every part scales together: each value below
+ * is the 270px spec value divided by 0.9.
+ *   body      black, 46px corners; the screen inset 9px, 37px corners, white
+ *   edge      layered box-shadow rings (no gradient border) + a drop shadow,
+ *             one set per surface (.pf--dark / .pf--light)
+ *   buttons   3px wide, 2px corners, 7.5px outside the body, a horizontal
+ *             metallic gradient (lighter on the outer edge)
+ *   island    86 x 26px black pill, 11px from the top of the screen
+ *   status    50px, white; the time 15.5px / 600 / -0.3px
+ *   home bar  104 x 4px #111 pill, 7px from the bottom, above the content
+ * ------------------------------------------------------------------------- */
+.pf {
+  --pf-scale: 0.9;
+  position: relative;
+  flex-shrink: 0;
+  width: calc(300px * var(--pf-scale));
+  height: calc(654px * var(--pf-scale));
 }
-/* PhoneReport's light variant (shadow="light"), for light sections: no
-   drop-shadow filter or blurred glow; a layered contact shadow on the frame,
-   a soft floor shadow under it, and a sheen across the screen (glare). */
-.phone-drop.phone-drop--light {
-  filter: none;
-}
-.phone-frame-light {
-  box-shadow:
-    0 0 0 1px rgba(15, 23, 42, 0.06),
-    0 2px 3px rgba(15, 23, 42, 0.1),
-    0 10px 18px -6px rgba(15, 23, 42, 0.16),
-    0 30px 50px -18px rgba(15, 23, 42, 0.24),
-    0 70px 90px -40px rgba(15, 23, 42, 0.28);
-}
-.phone-floor {
+.pf-device {
   position: absolute;
-  left: 15%;
-  bottom: -12px;
-  width: 70%;
-  height: 26px;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(15, 23, 42, 0.3), rgba(15, 23, 42, 0));
-  filter: blur(6px);
-  pointer-events: none;
+  left: 0;
+  top: 0;
+  width: 300px;
+  height: 654px;
+  transform: scale(var(--pf-scale));
+  transform-origin: 0 0;
 }
-.phone-glare {
+.pf-body {
   position: absolute;
   inset: 0;
-  border-radius: inherit;
+  border-radius: 51.11px;
+  background: #000;
+}
+.pf--dark .pf-body {
+  box-shadow:
+    0 0 0 2.22px #121214,
+    0 0 0 3.89px #303034,
+    0 0 0 5px #161618,
+    0 37.78px 77.78px -24.44px rgba(0, 0, 0, 0.75);
+}
+.pf--light .pf-body {
+  box-shadow:
+    0 0 0 2.22px #1c1c1e,
+    0 0 0 3.89px #48484c,
+    0 0 0 5px #232325,
+    0 33.33px 66.67px -22.22px rgba(15, 23, 42, 0.35);
+}
+.pf-button {
+  position: absolute;
+  width: 3.33px;
+  border-radius: 2.22px;
+}
+.pf-button--left {
+  left: -8.33px;
+}
+.pf-button--right {
+  right: -8.33px;
+}
+.pf--dark .pf-button--left {
+  background: linear-gradient(90deg, rgb(52, 52, 56), rgb(22, 22, 24));
+}
+.pf--dark .pf-button--right {
+  background: linear-gradient(270deg, rgb(52, 52, 56), rgb(22, 22, 24));
+}
+.pf--light .pf-button--left {
+  background: linear-gradient(90deg, rgb(74, 74, 78), rgb(31, 31, 33));
+}
+.pf--light .pf-button--right {
+  background: linear-gradient(270deg, rgb(74, 74, 78), rgb(31, 31, 33));
+}
+.pf-screen {
+  position: absolute;
+  inset: 10px;
+  overflow: hidden;
+  border-radius: 41.11px;
+  background: #fff;
+  /* Safari: clip the children to the rounded corners while scaled. */
+  isolation: isolate;
+}
+.pf-island {
+  position: absolute;
+  z-index: 40;
+  left: 50%;
+  top: 12.22px;
+  width: 95.56px;
+  height: 28.89px;
+  margin-left: -47.78px;
+  border-radius: 999px;
+  background: #000;
+}
+.pf-status {
+  position: absolute;
+  z-index: 30;
+  inset: 0 0 auto;
+  height: 55.56px;
+  background: #fff;
+  color: #000;
+}
+/* The two "ears" either side of the island, each item centred in its ear and
+   on the island's centre line. */
+.pf-ear {
+  position: absolute;
+  top: 12.22px;
+  height: 28.89px;
+  width: calc(50% - 47.78px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pf-ear--left {
+  left: 0;
+}
+.pf-ear--right {
+  right: 0;
+}
+.pf-time {
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Geist', sans-serif;
+  font-size: 17.22px;
+  font-weight: 600;
+  letter-spacing: -0.33px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+/* The screen below the status bar: what each phone shows. */
+.pf-content {
+  position: absolute;
+  inset: 55.56px 0 0;
+}
+.pf-home {
+  position: absolute;
+  z-index: 40;
+  left: 50%;
+  bottom: 7.78px;
+  width: 115.56px;
+  height: 4.44px;
+  margin-left: -57.78px;
+  border-radius: 999px;
+  background: #111;
   pointer-events: none;
-  z-index: 5;
-  background: linear-gradient(
-    115deg,
-    rgba(255, 255, 255, 0.22) 0%,
-    rgba(255, 255, 255, 0.06) 28%,
-    rgba(255, 255, 255, 0) 42%
-  );
 }
 
 /* ── Clearwater standard (ClearwaterStandard.tsx): six steps around the
    sample report phone. Three a side from 1000px; below that the steps, then
    the phone, cropped and faded. */
-.cs-section {
-  background: linear-gradient(#fff, #f5f9fd);
-  padding-block: 72px;
-  overflow-x: clip;
-}
 /* The gutter is on the element: px-4 on phones, then .page-container (the
    shared gutter and 1136px content width) from 768px. Don't add padding or a
    max-width here: an unlayered rule after .page-container would override it. */
 .cs-container {
   margin-inline: auto;
 }
-.cs-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 11.5px;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: #2676b6;
-}
-.cs-eyebrow::before,
-.cs-eyebrow::after {
-  content: '';
-  width: 24px;
-  height: 1px;
-  background: currentColor;
-  opacity: 0.5;
-}
-/* Space under the eyebrow only: a page that drops it (Palm Harbor) starts at
-   the heading. */
-.cs-eyebrow + .cs-h2 {
-  margin-top: 16px;
-}
-.cs-h2 {
-  font-size: 34px;
-  font-weight: 650;
-  line-height: 1.05;
-  letter-spacing: -0.04em;
-  color: #243a55;
-}
-.cs-lead {
-  margin: 18px auto 0;
-  max-width: 34rem;
-  font-size: 18px;
-  line-height: 1.6;
-  color: #5f6368;
-}
+/* Its margin-top is the section's header gap (mt-8 lg:mt-12 on the element). */
 .cs-stage {
   position: relative;
-  margin-top: 64px;
   display: flex;
   flex-direction: column;
   gap: 24px;
@@ -1509,20 +1582,6 @@ input[type="date"]::-webkit-date-and-time-value {
   align-items: flex-start;
   gap: 12px;
 }
-.cs-step-title {
-  display: block;
-  font-size: 17px;
-  font-weight: 600;
-  letter-spacing: -0.015em;
-  color: #243a55;
-}
-.cs-step-line {
-  display: block;
-  margin-top: 4px;
-  font-size: 14.5px;
-  line-height: 1.5;
-  color: #5f6368;
-}
 .cs-footer {
   margin-top: 64px;
   display: flex;
@@ -1530,18 +1589,6 @@ input[type="date"]::-webkit-date-and-time-value {
   align-items: center;
   justify-content: center;
   gap: 20px;
-}
-.cs-footnote {
-  font-size: 14.5px;
-  color: #5f6368;
-}
-@media (min-width: 768px) {
-  .cs-section {
-    padding-block: 112px 120px;
-  }
-  .cs-h2 {
-    font-size: 48px;
-  }
 }
 @media (min-width: 1000px) {
   .cs-stage {
@@ -1662,6 +1709,60 @@ input[type="date"]::-webkit-date-and-time-value {
   background-image:
     radial-gradient(900px 520px at 78% 18%, rgba(31, 127, 219, 0.16), rgba(31, 127, 219, 0) 62%),
     linear-gradient(180deg, #0a0d13 0%, #0f1520 100%);
+}
+/* The homepage report section's glow: a blue radial light centred on the
+   phone, behind it. 760px (520px on phones); the section clips it, so it
+   never adds sideways scroll. */
+.report-glow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 760px;
+  height: 760px;
+  margin: -380px 0 0 -380px;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(31, 127, 219, 0.42),
+    rgba(31, 127, 219, 0.16) 48%,
+    rgba(31, 127, 219, 0) 100%
+  );
+  pointer-events: none;
+}
+@media (max-width: 639px) {
+  .report-glow {
+    width: 520px;
+    height: 520px;
+    margin: -260px 0 0 -260px;
+  }
+}
+/* The homepage service cards (LandingBelowFold). The card is not a link; its
+   "Learn more" is. On desktop with a mouse the link is hidden until the card
+   is hovered or the link has keyboard focus, and the card's border turns
+   blue on hover. Tablets, phones and touch screens always show the link. */
+.svc-card {
+  border: 1px solid var(--color-card-line);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.svc-more {
+  color: rgba(36, 58, 85, 0.62);
+}
+@media (min-width: 1024px) and (hover: hover) {
+  .svc-more {
+    color: var(--color-brand);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+  .svc-card:hover .svc-more,
+  .svc-more:focus-visible {
+    opacity: 1;
+  }
+  .svc-card:hover {
+    border-color: rgba(31, 127, 219, 0.45);
+    box-shadow: 0 6px 20px rgba(36, 58, 85, 0.07);
+  }
 }
 /* The homepage's closing CTA card: the same near-black, its blue light
    centred at the top. (.cta-depth, the navy box, stays on Careers and FAQ.) */

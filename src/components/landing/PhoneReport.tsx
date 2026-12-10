@@ -2,7 +2,8 @@ import React, { useRef, useState } from 'react';
 import { HomeHeroPhone, useLiveClock, type ReportImage } from '@/components/Hero';
 
 /*
- * The homepage's phone mockup (Hero.tsx): an iPhone showing the real Gmail
+ * The homepage's phone mockup (Hero.tsx, drawn by the shared PhoneFrame): an
+ * iPhone showing the real Gmail
  * service-report email, for the homepage's report tour (Report in
  * LandingBelowFold), which drives the email's scroll through `scrollRef`.
  * (The city pages' phones are pictures now: ReportPhoneImage.)
@@ -35,10 +36,8 @@ export const WATERFRONT_REPORT_PHOTO = {
 type PhoneReportProps = {
   /** The sample customer's address in the report. */
   address?: React.ReactNode;
-  /** 'dark' (default) for dark sections, 'light' for light ones: see
-   *  HomeHeroPhone. */
+  /** The surface it sits on: PhoneFrame's 'dark' (default) or 'light' edge. */
   shadow?: 'dark' | 'light';
-  glare?: boolean;
   /** A fixed status-bar time; the visitor's live clock when unset. */
   time?: string;
   /** The email's scroll container (the part below Gmail's top bar). */
@@ -53,7 +52,6 @@ type PhoneReportProps = {
 export const PhoneReport = ({
   address,
   shadow = 'dark',
-  glare = false,
   time,
   scrollRef,
   phoneRef,
@@ -77,7 +75,6 @@ export const PhoneReport = ({
         reportPhoto={reportPhoto}
         address={address}
         shadow={shadow}
-        glare={glare}
         reportImage={reportImage}
       />
     </div>
@@ -88,7 +85,7 @@ export const PhoneReport = ({
   const hidden = reportImage ? {} : ({ 'aria-hidden': true, inert: true } as const);
   return (
     <div
-      className={`phone-drop pointer-events-none relative flex justify-center${shadow === 'light' ? ' phone-drop--light' : ''}`}
+      className="pointer-events-none relative flex justify-center"
       {...hidden}
       data-nosnippet=""
     >
