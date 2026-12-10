@@ -3,11 +3,13 @@ import {
   AlertCircle,
   ArrowRight,
   CalendarCheck,
+  CalendarPlus,
   Camera,
   Check,
   CheckCircle,
   CheckCircle2,
-  EyeOff,
+  CloudLightning,
+  Droplet,
   Home,
   KeyRound,
   MapPin,
@@ -15,22 +17,17 @@ import {
   Phone,
   Plane,
   Plus,
+  RefreshCw,
+  Wrench,
   XCircle,
 } from 'lucide-react';
 import { SmartLink as Link } from '@/components/SmartLink';
+import { HomeHeroPhone, type ReportImage } from '@/components/Hero';
 import { useQuoteFormSubmit } from '@/components/ServiceQuoteForm';
+import { AddressAutocomplete } from '@/components/landing/AddressAutocomplete';
 import { QuoteSegment } from '@/components/landing/QuoteSegment';
-import {
-  Container,
-  Eyebrow,
-  PhoneButton,
-  QuoteButton,
-  buttonClass,
-  h2,
-  lead,
-  leadOnDark,
-  sectionY,
-} from '@/components/landing/sectionKit';
+import { ShieldTick } from '@/components/landing/ShieldTick';
+import { Container, PhoneButton, QuoteButton, buttonClass } from '@/components/landing/sectionKit';
 import { treasureIslandFaqs } from '@/pages/treasureIslandFaqs';
 import { HOURS_SHORT, PHONE_DISPLAY, PHONE_HREF } from '@/lib/contact';
 import { REVIEWS } from '@/lib/reviews';
@@ -43,104 +40,116 @@ import {
   cardTitleType,
   eyebrowType,
   finePrint,
-  h2Type,
+  h2,
+  h2Dark,
   headerGap,
   panelRadius,
+  sectionPad,
+  sub,
   subDark,
 } from '@/lib/designTokens';
 
 /*
- * Everything below the Treasure Island hero, on the homepage design system
- * (sectionKit, the sc-* tokens, the gold/navy buttons), as Clearwater and
- * Seminole are, with this page's own angle: owners who aren't there. Built for
- * absentee owners (white), the two ways rental pools fail (light gray), how it
- * runs (dark), what usually goes wrong (white), service area (light gray),
- * FAQ (white), quote (dark), guides (white). Every "Get my price" below the
- * hero opens the quote popup; the hero keeps its address search.
+ * Everything below the Treasure Island hero, on the site-wide section
+ * standard (src/lib/designTokens.ts), written for this page's owners: most
+ * don't live at the pool. In order: services (gray), the 2-week guarantee
+ * (white), the sample report and what owners get (gray), what usually goes
+ * wrong (white), how it works (dark), neighborhoods (gray), FAQ (white),
+ * quote (dark), guides (white). No eyebrow labels above the headings.
+ *
+ * Every "Get my price" opens the quote popup. The one price on the page is in
+ * the quote section (and the meta description).
  *
  * Techs alternate, so nothing here promises one permanent person: the fixed
  * things are the day, the route and the documented checklist.
  */
 
-// The site-wide standard (src/lib/designTokens.ts): muted navy text, 12px
-// small cards, 16px large containers, the card-line border.
 const muted = 'text-ink-muted';
 const focusRing = 'rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sc-blue';
 const card = `${cardRadius} ${cardBorder} bg-white`;
+// The hairline between list rows.
+const rule = 'border-[rgba(36,58,85,0.12)]';
 
 /** Named in the hero bar, the service area and the schema. */
 export const NEIGHBORHOODS = ['Sunset Beach', 'Isle of Capri', 'Isle of Palms', 'Paradise Island', 'Sunshine Beach'];
 export const ZIPS = ['33706'];
 
-// ── A. Built for absentee owners ──────────────────────────────────────────
+// ── 2. Services ───────────────────────────────────────────────────────────
 
-const REVIEW = REVIEWS.find((r) => r.name === 'Jack K.') ?? REVIEWS[0];
-
-const ABSENTEE = [
+const SERVICES = [
   {
-    icon: KeyRound,
-    title: 'Familiar faces who know your property',
-    body: 'Background-checked techs on a consistent route learn your gate code, your equipment and where the cleaner leaves the key. Every visit runs off a documented checklist, so nothing depends on one person remembering.',
+    icon: CalendarCheck,
+    title: 'Weekly pool service',
+    body: 'Familiar faces on the same day each week, scheduled around your check-ins, with chemicals in the price.',
   },
   {
-    icon: Camera,
-    title: 'Photo proof in your inbox after every visit',
-    body: 'A timestamped report: what was done, what your water read, photos of the pool. Forward it to a guest or your property manager, or keep it for your records.',
+    icon: Droplet,
+    title: 'Saltwater pool service',
+    body: 'We clean the salt cell, test the generator and top up the salt on every visit, so it keeps making chlorine.',
   },
   {
-    icon: Home,
-    title: 'Guest-ready between bookings',
-    body: 'Weekly visits keep the pool balanced and clear going into your busy days. If a booking lands on the wrong side of the schedule, we can add a paid turnover clean. Just text us the date.',
+    icon: CalendarPlus,
+    title: 'Turnover cleans',
+    tag: 'For rentals',
+    body: "Booking lands between visits? Text us the date and we'll add a paid clean before check-in.",
   },
   {
-    icon: Plane,
-    title: 'Looked after through the off-season',
-    body: "Heading north for the summer? We catch slow algae, salt-cell wear and water-level problems early, so you come back to the pool you left.",
+    icon: RefreshCw,
+    title: 'Green pool cleanup',
+    body: 'Pool turned green while the house sat empty? We clear it without draining, at a flat price quoted from your photos.',
+  },
+  {
+    icon: CloudLightning,
+    title: 'Storm cleanup',
+    body: "When a Gulf storm fills the pool with debris, we clear it and rebalance the water, even while you're away.",
+  },
+  {
+    icon: Wrench,
+    title: 'Pool repair',
+    body: 'A failing pump or heater gets flagged in your report, then fixed at a price you approve first.',
   },
 ];
 
-const AbsenteeOwners = () => (
-  <section aria-labelledby="ti-owners-title" className={`bg-white ${sectionY}`}>
-    <Container>
-      <div className="grid items-end gap-8 min-[960px]:grid-cols-[1.1fr_0.9fr] min-[960px]:gap-16">
-        <div>
-          <Eyebrow>Built for absentee owners</Eyebrow>
-          <h2 id="ti-owners-title" className={`${h2} text-ink`}>
-            Pool service that works when you&rsquo;re not there.
-          </h2>
-          <p className={`${lead} max-w-[36rem]`}>
-            Most of our Treasure Island and Madeira Beach customers don&rsquo;t live at the pool we service. Vacation rentals, snowbird
-            homes, family beach houses: our weekly service is built around how owning from a distance actually works.
-          </p>
+// Desktop: the header block left, the list right (0.78fr / 1.22fr). An open
+// list, no boxes: a hairline over every item, and under the last row (the
+// last item on phones, the last two from 640px, where the list is two
+// columns).
+const Services = () => (
+  <section aria-labelledby="ti-services-title" className={`bg-surface-alt ${sectionPad}`}>
+    <Container className="grid gap-8 lg:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)] lg:items-center lg:gap-16">
+      <div>
+        <h2 id="ti-services-title" className={h2}>
+          Pool cleaning, repair and storm cleanup in Treasure Island.
+        </h2>
+        <p className={sub}>
+          One crew handles the weekly visits and everything else an island pool throws at you, from salt cells to storm
+          debris to a clean before the next guests arrive.
+        </p>
+        <div className="mt-7 flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:gap-6">
+          <QuoteButton />
+          <Link
+            to="/services/"
+            className={`self-center text-[15px] font-semibold text-brand hover:underline hover:underline-offset-[3px] sm:self-auto ${focusRing}`}
+          >
+            See all pool services →
+          </Link>
         </div>
-
-        <figure className={`${card} p-6 sm:p-7`}>
-          <p role="img" aria-label="Rated 5 out of 5" className="text-[14px] leading-none tracking-[0.06em] text-sc-gold">
-            ★★★★★
-          </p>
-          <blockquote className="mt-3 text-[16px] font-medium leading-[1.55] text-sc-navy">“{REVIEW.quote}”</blockquote>
-          <figcaption className={`mt-4 flex items-center gap-2.5 text-[13.5px] ${muted}`}>
-            <span
-              aria-hidden="true"
-              className="cw-tile grid h-8 w-8 place-items-center rounded-full text-[14px] font-semibold text-white"
-            >
-              {REVIEW.name.charAt(0)}
-            </span>
-            {REVIEW.name} · Google review
-          </figcaption>
-        </figure>
       </div>
 
-      <ul className={`${headerGap} grid gap-5 md:grid-cols-2`}>
-        {ABSENTEE.map((p) => (
-          <li key={p.title} className={`${card} flex gap-5 p-7`}>
-            <span aria-hidden="true" className="cw-tile grid h-11 w-11 shrink-0 place-items-center rounded-[12px] text-white">
-              <p.icon className="h-5 w-5" strokeWidth={2} />
-            </span>
-            <div>
-              <h3 className={cardTitle}>{p.title}</h3>
-              <p className={`mt-2 ${cardBody}`}>{p.body}</p>
+      <ul className="grid sm:grid-cols-2 sm:gap-x-8">
+        {SERVICES.map((s, i) => (
+          <li
+            key={s.title}
+            className={`border-t py-5 ${rule} ${i === SERVICES.length - 1 ? 'border-b' : ''} ${
+              i === SERVICES.length - 2 ? 'sm:border-b' : ''
+            }`}
+          >
+            <div className="flex items-center gap-3">
+              <s.icon aria-hidden="true" className="h-[22px] w-[22px] shrink-0 text-brand" strokeWidth={2} />
+              <h3 className={cardTitle}>{s.title}</h3>
+              {s.tag && <span className={`ml-auto text-[11px] font-semibold uppercase tracking-[0.09em] text-ink-faint`}>{s.tag}</span>}
             </div>
+            <p className={`mt-2 ${cardBody}`}>{s.body}</p>
           </li>
         ))}
       </ul>
@@ -148,83 +157,254 @@ const AbsenteeOwners = () => (
   </section>
 );
 
-// ── B. The two ways rental pools fail ─────────────────────────────────────
+// ── 3. Guarantee ──────────────────────────────────────────────────────────
 
-const GAPS = [
+// The Service Agreement's money-back guarantee: on weekly service, any time
+// before the third visit, everything paid is refunded.
+const GUARANTEE_FACTS = ['2-week money-back guarantee', 'No contract', 'Written into our Service Agreement'];
+
+const Guarantee = () => (
+  <section aria-labelledby="ti-guarantee-title" className={`bg-white text-center ${sectionPad}`}>
+    <Container>
+      <span aria-hidden="true" className="mx-auto grid h-[52px] w-[52px] place-items-center rounded-full bg-ok/[0.14]">
+        <ShieldTick className="h-7 w-7" />
+      </span>
+      {/* One sentence per line. From 640px each is whole on its line; on
+          phones a sentence may wrap. */}
+      <h2 id="ti-guarantee-title" className={`mt-5 ${h2}`}>
+        <span className="block sm:whitespace-nowrap">Two visits to judge us.</span>{' '}
+        <span className="block sm:whitespace-nowrap">A full refund if you&rsquo;re not happy.</span>
+      </h2>
+      <p className={`${sub} mx-auto max-w-[40rem]`}>
+        You get a photo report after each visit, so you can see the work for yourself even from another state. If it
+        isn&rsquo;t what you expected, tell us before the third visit and we&rsquo;ll refund everything you&rsquo;ve paid.
+      </p>
+      {/* One row from 640px, a 1px rule between items; stacked on phones.
+          The row is 568px of text, so from 640 to 767px it reaches 20px into
+          the container's side padding and the rules sit 10px from the text. */}
+      <ul className="mt-7 flex flex-col items-center gap-2 sm:-mx-5 sm:flex-row sm:justify-center sm:gap-0 md:mx-0">
+        {GUARANTEE_FACTS.map((f, i) => (
+          <li
+            key={f}
+            className={`text-[15px] font-semibold leading-[1.4] text-ink sm:whitespace-nowrap ${
+              i > 0 ? 'sm:ml-2.5 sm:border-l sm:border-card-line sm:pl-2.5 md:ml-5 md:pl-5 lg:ml-6 lg:pl-6' : ''
+            }`}
+          >
+            {f}
+          </li>
+        ))}
+      </ul>
+    </Container>
+  </section>
+);
+
+// ── 4. The report, and what owners get ────────────────────────────────────
+
+const REVIEW = REVIEWS.find((r) => r.name === 'Jack K.') ?? REVIEWS[0];
+
+// A picture of the report (rendered once from the report email's layout),
+// dated to match the email's subject line.
+const REPORT_IMAGE: ReportImage = {
+  src: '/pool-service-report-treasure-island.webp',
+  alt: 'Sample pool service report for a Treasure Island, FL pool, showing a note from the tech, water chemistry readings, chemicals added, tasks completed and photos',
+  width: 800,
+  height: 5174,
+};
+const REPORT_DATE = { long: 'Thursday, December 10, 2026', short: 'Dec 10' };
+
+const BENEFITS = [
   {
-    icon: Home,
-    when: 'During a booking',
-    title: 'The guest gap',
-    body: [
-      'A pool with six guests in it on a hot afternoon burns through sanitizer in a way an empty pool never does. Sunscreen, sweat and warm Gulf air can drop free chlorine to unsafe levels in a single day, even if the pool looked perfect at check-in.',
-      "So we chlorinate against a rental's real traffic, and every weekly visit leaves headroom for the days in between. What your guests step into is sanitary water, not water that only looks clean.",
-    ],
-    listTitle: 'The “looks fine, isn’t” risk',
-    list: ['Hot-tub rash bacteria (Pseudomonas)', 'Recreational water illness exposure', 'Bad reviews tied to “the pool”', 'Refund requests after the stay'],
+    icon: Camera,
+    title: 'Photo proof every visit',
+    body: 'Time-stamped photos, water readings and what we did. Forward it to a guest or your property manager.',
   },
   {
-    icon: EyeOff,
-    when: 'Between bookings',
-    title: 'The vacant-house gap',
-    body: [
-      "The opposite failure: a pool quietly drifts while nobody's watching. A salt cell crusts up, a pump seal weeps, stabilizer climbs until chlorine stops working. By the next check-in it's a recovery job instead of a routine week.",
-      'Weekly visits mean nothing drifts for more than seven days. We spot the small thing and flag it in your report, before it becomes a guest-facing problem.',
-    ],
-    listTitle: 'What we catch early',
-    list: ['Salt-cell scaling & voltage drop', 'Pump bearing & seal wear', 'Stabilizer (CYA) creep', 'Filter pressure trending up'],
+    icon: KeyRound,
+    title: 'The same familiar crew',
+    body: 'Background-checked techs on a set route who know your gate code and your equipment.',
+  },
+  {
+    icon: Home,
+    title: 'Ready for every booking',
+    body: 'Weekly visits keep the water balanced and clear going into your busy days.',
+  },
+  {
+    icon: Plane,
+    title: 'Off-season care',
+    body: 'Away for the summer? We catch algae, salt-cell wear and low water early.',
   },
 ];
 
-const RentalGaps = () => (
-  <section aria-labelledby="ti-gaps-title" className={`bg-surface-alt ${sectionY}`}>
-    <Container>
-      <div className="max-w-[44rem]">
-        <Eyebrow>How rental pools quietly fail</Eyebrow>
-        <h2 id="ti-gaps-title" className={`${h2} text-ink`}>
-          Two problems most absentee owners never see.
+// The shared phone (light edge) with the homepage's mail chrome. The email
+// scrolls under a finger or a wheel, scrollbar hidden, and never carries the
+// page along with it. The 300 x 654 box around the 270px phone is trimmed to
+// the phone itself, so the caption sits under the phone, not under the box.
+const ReportPhone = () => {
+  const [scrolled, setScrolled] = useState(false);
+  return (
+    <figure className="flex flex-col items-center" data-nosnippet="">
+      <div className="-mx-[15px] -my-[33px]">
+        <HomeHeroPhone
+          clock="9:48"
+          gmailScrolled={scrolled}
+          setGmailScrolled={setScrolled}
+          interactive
+          containScroll
+          annotation={false}
+          shadow="light"
+          reportImage={REPORT_IMAGE}
+          reportDate={REPORT_DATE}
+        />
+      </div>
+      <figcaption className={`mt-5 text-center ${finePrint}`}>
+        Sample report. Scroll inside the phone to see all of it.
+      </figcaption>
+    </figure>
+  );
+};
+
+// Desktop: the phone left, the text right (0.8fr / 1.2fr, 72px apart). Tablet:
+// the same, the benefits in one column. Phones: the text first, then the phone.
+const ReportAndBenefits = () => (
+  <section aria-labelledby="ti-report-title" className={`bg-surface-alt ${sectionPad}`}>
+    <Container className="grid items-center gap-12 sm:grid-cols-[270px_minmax(0,1fr)] sm:gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-[72px]">
+      <div className="min-w-0 sm:col-start-2 sm:row-start-1">
+        <h2 id="ti-report-title" className={h2}>
+          Pool service for Treasure Island vacation rentals and second homes.
         </h2>
-        <p className={lead}>
-          A pool can be failing two different ways at once: one that bites during a booking, one that bites between
-          them. Most weekly services only watch for one. We watch for both.
+        <p className={`${sub} max-w-[36rem]`}>
+          Most of our customers here don&rsquo;t live at the pool we look after. Every visit ends with a report in your
+          inbox, so you can check on it from anywhere.
         </p>
+
+        <ul className="mt-8 grid gap-6 lg:grid-cols-2 lg:gap-x-8 lg:gap-y-7">
+          {BENEFITS.map((b) => (
+            <li key={b.title} className="flex gap-4">
+              <b.icon aria-hidden="true" className="mt-[2px] h-[22px] w-[22px] shrink-0 text-brand" strokeWidth={2} />
+              <div className="min-w-0">
+                <h3 className={cardTitle}>{b.title}</h3>
+                <p className={`mt-1.5 ${cardBody}`}>{b.body}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+
+        <figure className={`mt-[34px] border-t pt-[26px] ${rule}`}>
+          <p role="img" aria-label="Rated 5 out of 5" className="text-[14px] leading-none tracking-[0.06em] text-sc-gold">
+            ★★★★★
+          </p>
+          <blockquote className="mt-3 text-[15px] leading-[1.6] text-ink">“{REVIEW.quote}”</blockquote>
+          <figcaption className={`mt-3 text-[13.5px] ${muted}`}>{REVIEW.name} · Google review</figcaption>
+        </figure>
       </div>
 
-      <div className={`${headerGap} grid gap-5 min-[960px]:grid-cols-2`}>
-        {GAPS.map((g) => (
-          <article key={g.title} className={`${card} p-7 sm:p-8`}>
-            <div className="flex items-center gap-3.5">
-              <span aria-hidden="true" className="cw-tile grid h-11 w-11 shrink-0 place-items-center rounded-[12px] text-white">
-                <g.icon className="h-5 w-5" />
-              </span>
-              <div>
-                <p className={`${eyebrowType} text-sc-blue`}>{g.when}</p>
-                <h3 className={cardTitle}>{g.title}</h3>
-              </div>
-            </div>
-            {g.body.map((para) => (
-              <p key={para.slice(0, 24)} className={`mt-4 ${cardBody}`}>
-                {para}
-              </p>
-            ))}
-            <div className="mt-6 rounded-[10px] bg-surface-alt p-5">
-              <p className={`${eyebrowType} text-sc-azure-dark`}>{g.listTitle}</p>
-              <ul className="mt-3 grid gap-2">
-                {g.list.map((item) => (
-                  <li key={item} className="flex items-start gap-2.5 text-[14.5px] leading-snug text-sc-navy/85">
-                    <Check aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-sc-blue" strokeWidth={2.5} />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </article>
-        ))}
+      <div className="flex justify-center sm:col-start-1 sm:row-start-1">
+        <ReportPhone />
       </div>
     </Container>
   </section>
 );
 
-// ── C. How it runs ────────────────────────────────────────────────────────
+// ── 5. What usually goes wrong ────────────────────────────────────────────
+
+const PAIRS = [
+  {
+    failure: 'You don’t know if anyone came',
+    failureDetail: "No report, no photo. You find out from a guest’s review whether the pool was serviced.",
+    us: 'A report in your inbox every visit',
+    usDetail: 'Photos and water readings after every clean. Forward them, or keep the paper trail.',
+  },
+  {
+    failure: 'Nobody knows your property',
+    failureDetail: "Whoever shows up doesn’t know the gate code, or that the salt cell needs a closer look.",
+    us: 'Familiar faces and a checklist',
+    usDetail: 'Background-checked techs on a set route, working from the same checklist every visit.',
+  },
+  {
+    failure: 'Surcharges at month-end',
+    failureDetail: '“High demand” fees and “extra acid” lines you can’t verify from a distance.',
+    us: 'One flat monthly rate',
+    usDetail: 'Weekly chemicals are in the price. Anything beyond weekly care is approved by you first.',
+  },
+  {
+    failure: 'Missed visits you hear about late',
+    failureDetail: 'The pool got skipped, and a guest texts you a green-pool photo on day one of their stay.',
+    us: 'GPS-verified weekly visits',
+    usDetail: "Every visit is GPS-confirmed at the property. If something’s off, we tell you that day.",
+  },
+];
+
+const THEM = 'What usually happens';
+const US = 'How we run it';
+
+// One table. From 640px two equal columns under a header row; on phones each
+// row becomes a stacked pair (what usually happens, then how we run it), each
+// cell with its own small label, the pairs apart. The phone labels are hidden
+// from 640px, where the header row names the columns.
+const cell = 'block align-top sm:table-cell sm:w-1/2 p-6 sm:p-5 lg:px-7 lg:py-6';
+const phoneLabel = `mb-2.5 block sm:hidden ${eyebrowType}`;
+
+const WhatGoesWrong = () => (
+  <section aria-labelledby="ti-wrong-title" className={`bg-white ${sectionPad}`}>
+    <Container>
+      <div className="mx-auto max-w-[44rem] text-center">
+        <h2 id="ti-wrong-title" className={h2}>
+          Four ways rental owners get burned by pool companies.
+        </h2>
+        <p className={`${sub} mx-auto max-w-[38rem]`}>
+          If you&rsquo;ve owned a Treasure Island rental for a while, you&rsquo;ve probably hit one of these. Here&rsquo;s
+          how we&rsquo;re set up to stop them.
+        </p>
+      </div>
+
+      <div className={`${headerGap} mx-auto max-w-[980px] sm:overflow-hidden sm:rounded-[16px] sm:border sm:border-card-line`}>
+        <table className="block w-full border-collapse text-left sm:table sm:table-fixed">
+          <thead className="hidden sm:table-header-group">
+            <tr>
+              <th scope="col" className={`bg-surface-alt px-5 py-4 lg:px-7 ${eyebrowType} text-ink-faint`}>
+                {THEM}
+              </th>
+              <th scope="col" className={`border-l border-card-line bg-[#eef4fb] px-5 py-4 lg:px-7 ${eyebrowType} text-ink`}>
+                {US}
+              </th>
+            </tr>
+          </thead>
+          <tbody className="grid gap-4 sm:table-row-group">
+            {PAIRS.map((p) => (
+              <tr
+                key={p.failure}
+                className={`block overflow-hidden ${cardRadius} border border-card-line sm:table-row sm:rounded-none sm:border-x-0 sm:border-b-0 sm:border-t`}
+              >
+                <td className={cell}>
+                  <span className={`${phoneLabel} text-ink-faint`}>{THEM}</span>
+                  <div className="flex gap-3">
+                    <XCircle aria-hidden="true" className="mt-[3px] h-5 w-5 shrink-0 text-ink-faint" strokeWidth={2} />
+                    <div>
+                      <p className={`${cardTitleType} text-ink/[0.78]`}>{p.failure}</p>
+                      <p className={`mt-1.5 ${cardBody}`}>{p.failureDetail}</p>
+                    </div>
+                  </div>
+                </td>
+                <td className={`${cell} border-t border-card-line bg-[#fbfdff] sm:border-l sm:border-t-0`}>
+                  <span className={`${phoneLabel} text-ink`}>{US}</span>
+                  <div className="flex gap-3">
+                    <CheckCircle2 aria-hidden="true" className="mt-[3px] h-5 w-5 shrink-0 text-ok" strokeWidth={2} />
+                    <div>
+                      <p className={cardTitle}>{p.us}</p>
+                      <p className={`mt-1.5 ${cardBody}`}>{p.usDetail}</p>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Container>
+  </section>
+);
+
+// ── 6. How it works ───────────────────────────────────────────────────────
 
 const STEPS = [
   {
@@ -248,14 +428,12 @@ const darkChip =
   'inline-flex items-center gap-2 rounded-full bg-white/[0.08] px-3.5 py-2 text-[13.5px] font-medium text-white ring-1 ring-inset ring-white/14';
 
 const HowItRuns = () => (
-  <section aria-labelledby="ti-runs-title" className={`cw-dark relative overflow-hidden ${sectionY}`}>
-    <div aria-hidden="true" className="cw-dark-glow absolute inset-0" />
-    <Container className="relative">
-      <Eyebrow ice>How weekly service runs</Eyebrow>
-      <h2 id="ti-runs-title" className={`${h2} text-white`}>
-        You don&rsquo;t manage it. We do.
+  <section aria-labelledby="ti-runs-title" className={`cw-dark ${sectionPad}`}>
+    <Container>
+      <h2 id="ti-runs-title" className={h2Dark}>
+        How weekly pool service works when you&rsquo;re not there.
       </h2>
-      <p className={`${leadOnDark} max-w-[36rem]`}>
+      <p className={`${subDark} max-w-[36rem]`}>
         The whole point of weekly service is one less thing in your inbox. Here&rsquo;s how it runs in the background.
       </p>
 
@@ -294,110 +472,20 @@ const HowItRuns = () => (
   </section>
 );
 
-// ── D. What usually goes wrong ────────────────────────────────────────────
-
-const PAIRS = [
-  {
-    failure: "You don't know if anyone came",
-    failureDetail:
-      "No report, no photo, no proof. You're a thousand miles away, finding out from a guest's review whether the pool was serviced this week.",
-    us: 'A documented report in your inbox every visit',
-    usDetail: 'Photos and chemistry readings land in your email after every clean. Forward them, or just keep the paper trail.',
-  },
-  {
-    failure: 'Nobody knows your property',
-    failureDetail:
-      "Whoever shows up doesn't know the gate code, the cleaner's schedule, or that the salt cell needs a closer look. Things get missed.",
-    us: 'Familiar faces and a documented checklist',
-    usDetail:
-      'Background-checked techs on a consistent route who learn your access and equipment, and the same checklist on every visit, so even a fill-in tech starts from your pool’s history.',
-  },
-  {
-    failure: 'Surcharges that show up at month-end',
-    failureDetail:
-      '“High demand” fees, “extra acid” lines, storm charges you can’t verify because you weren’t there. The bill drifts up and the explanation never lands.',
-    us: 'One flat monthly rate, all standard chemicals',
-    usDetail:
-      'The chemicals your pool goes through week to week are inside the monthly figure. A cleanup beyond weekly care, like after a storm, is priced and approved by you first.',
-  },
-  {
-    failure: 'Missed visits that surface during a booking',
-    failureDetail:
-      "The pool got skipped two weeks ago, and you find out when a guest texts a green-pool photo on day one of their stay.",
-    us: 'GPS-verified weekly visits and a real person to text',
-    usDetail: "Every visit is GPS-confirmed at the property. If something's off, we tell you that day, not after the next guest is in the house.",
-  },
-];
-
-const WhatGoesWrong = () => (
-  <section aria-labelledby="ti-wrong-title" className={`bg-white ${sectionY}`}>
-    <Container>
-      <div className="mx-auto max-w-[44rem] text-center">
-        <Eyebrow centered>What goes wrong with most services</Eyebrow>
-        <h2 id="ti-wrong-title" className={`${h2} text-ink`}>
-          Four ways rental owners get burned.
-        </h2>
-        <p className={`${lead} mx-auto max-w-[38rem]`}>
-          If you&rsquo;ve owned a Treasure Island rental for a while, you&rsquo;ve probably hit one of these. Here&rsquo;s
-          how our service is built to stop them.
-        </p>
-      </div>
-
-      <ul className={`${headerGap} grid gap-4`}>
-        {PAIRS.map((p) => (
-          <li key={p.failure} className={`${card} grid overflow-hidden min-[860px]:grid-cols-2`}>
-            <div className="border-b border-card-line bg-surface-alt p-6 sm:p-7 min-[860px]:border-b-0 min-[860px]:border-r">
-              <p className={`flex items-center gap-2 ${eyebrowType} text-sc-azure-dark`}>
-                <XCircle aria-hidden="true" className="h-4 w-4" />
-                What usually happens
-              </p>
-              <h3 className={`mt-2.5 ${cardTitleType} text-ink/80`}>{p.failure}</h3>
-              <p className={`mt-1.5 ${cardBody}`}>{p.failureDetail}</p>
-            </div>
-            <div className="p-6 sm:p-7">
-              <p className={`flex items-center gap-2 ${eyebrowType} text-sc-blue`}>
-                <CheckCircle2 aria-hidden="true" className="h-4 w-4" />
-                How we run it
-              </p>
-              <h3 className={`mt-2.5 ${cardTitle}`}>{p.us}</h3>
-              <p className={`mt-1.5 ${cardBody}`}>{p.usDetail}</p>
-            </div>
-          </li>
-        ))}
-      </ul>
-
-      <div className={`cw-dark relative mt-12 grid items-center gap-6 overflow-hidden ${panelRadius} px-6 py-8 sm:px-12 sm:py-11 min-[860px]:grid-cols-[1fr_auto]`}>
-        <div className="relative">
-          <Eyebrow ice>Off your plate</Eyebrow>
-          <h3 className={`mt-3 ${h2Type} text-white`}>
-            Guest-ready. Protected. Handled.
-          </h3>
-          <p className={`max-w-[34rem] ${subDark}`}>
-            One flat monthly rate covers the weekly visit, the chemistry and the photo proof. Nothing to sign, nothing
-            tacked on.
-          </p>
-        </div>
-        <QuoteButton className="relative justify-self-start min-[860px]:justify-self-end" />
-      </div>
-    </Container>
-  </section>
-);
-
-// ── E. Service area ───────────────────────────────────────────────────────
+// ── 7. Neighborhoods ──────────────────────────────────────────────────────
 
 const chip = 'inline-flex rounded-full bg-surface-alt px-[13px] py-[7px] text-[14px] font-medium text-sc-navy ring-1 ring-sc-navy/10';
 // Padding stretches the tap target to 44px; the negative margin keeps the line.
 const areaLink = `-my-3 inline-block py-3 font-semibold text-sc-blue underline decoration-sc-blue/30 decoration-1 underline-offset-[3px] transition hover:decoration-sc-blue ${focusRing}`;
 
 const ServiceArea = () => (
-  <section aria-labelledby="ti-area-title" className={`bg-surface-alt ${sectionY}`}>
+  <section aria-labelledby="ti-area-title" className={`bg-surface-alt ${sectionPad}`}>
     <Container className="grid items-start gap-8 min-[960px]:grid-cols-[0.95fr_1.05fr] min-[960px]:gap-16">
       <div>
-        <Eyebrow>Across the island</Eyebrow>
-        <h2 id="ti-area-title" className={`${h2} text-ink`}>
-          Pool service on every corner of Treasure Island.
+        <h2 id="ti-area-title" className={h2}>
+          Pool cleaning across Treasure Island and Madeira Beach.
         </h2>
-        <p className={lead}>
+        <p className={sub}>
           From the beach side to the bayside canals, on a set day every week, whether the house is full of guests or
           sitting empty.
         </p>
@@ -427,6 +515,7 @@ const ServiceArea = () => (
             </li>
           ))}
         </ul>
+        <p className={`mt-3 text-[13px] ${muted}`}>Also serving Madeira Beach.</p>
         <p className={`mt-5 flex items-center gap-2 text-[14px] ${muted}`}>
           <MapPin aria-hidden="true" className="h-4 w-4 text-sc-blue" />
           <span className="font-semibold text-sc-navy">ZIP code:</span> {ZIPS.join(' · ')}
@@ -439,17 +528,16 @@ const ServiceArea = () => (
   </section>
 );
 
-// ── F. FAQ ────────────────────────────────────────────────────────────────
+// ── 8. FAQ ────────────────────────────────────────────────────────────────
 
 const Faq = () => {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
   return (
-    <section aria-labelledby="ti-faq-title" className={`bg-white ${sectionY}`}>
+    <section aria-labelledby="ti-faq-title" className={`bg-white ${sectionPad}`}>
       <Container className="grid items-start gap-8 min-[960px]:grid-cols-[0.8fr_1.2fr] min-[960px]:gap-16">
         <div>
-          <Eyebrow>Treasure Island pool service</Eyebrow>
-          <h2 id="ti-faq-title" className={`${h2} text-ink`}>
-            Questions, answered.
+          <h2 id="ti-faq-title" className={h2}>
+            Vacation rental pool service FAQ.
           </h2>
           <div className={`mt-8 ${cardRadius} bg-surface-alt p-[22px]`}>
             <p className="text-[16px] font-bold text-sc-navy">Rather talk to a person?</p>
@@ -512,11 +600,15 @@ const Faq = () => {
   );
 };
 
-// ── G. Quote ──────────────────────────────────────────────────────────────
+// ── 9. Quote ──────────────────────────────────────────────────────────────
 
-// Same field names and values as the form this replaced (homeUse,
-// guestTurnover); the submit is useQuoteFormSubmit, shared with
-// ServiceQuoteForm, so the lead arrives as before.
+// homeUse decides the follow-up: a rental is asked when guests arrive
+// (guestTurnover), a seasonal home when it sits empty (emptySeason), our home
+// nothing. Only the question on screen is in the form, so changing the first
+// answer drops the other one; each follow-up sits in its own slot and mounts
+// empty whenever it comes back.
+// The submit is useQuoteFormSubmit (shared with ServiceQuoteForm), and
+// functions/api/contact.ts labels these keys and values in the email.
 const USE_OPTIONS = [
   { value: 'own-home', label: 'Our home' },
   { value: 'rental', label: 'Rental' },
@@ -526,36 +618,43 @@ const TURNOVER_OPTIONS = [
   { value: 'weekend', label: 'Fri / Sat' },
   { value: 'midweek', label: 'Midweek' },
   { value: 'varies', label: 'It varies' },
-  { value: 'not-rental', label: 'Not a rental' },
+];
+const EMPTY_OPTIONS = [
+  { value: 'summer', label: 'Summer' },
+  { value: 'winter', label: 'Winter' },
+  { value: 'varies', label: 'It varies' },
+];
+
+const QUOTE_POINTS = [
+  'Service day set around check-ins, not the other way round',
+  'A photo report after every visit you can forward to your manager',
+  'Most pools about $160 a month, chemicals included, no contract',
+  'Give us 2 weeks. Love it, or get a full refund.',
 ];
 
 const fieldLabel = `mb-1.5 mt-4 block text-[12px] font-semibold ${muted}`;
 // 16px on phones so iOS doesn't zoom into the field on focus.
 const inputClass =
-  'h-[46px] w-full rounded-[10px] bg-white px-3.5 text-base text-sc-navy ring-1 ring-inset ring-sc-navy/15 transition outline-none focus:ring-2 focus:ring-sc-blue min-[960px]:text-[15px]';
+  'h-[46px] w-full rounded-[10px] bg-white px-3.5 text-base text-sc-navy ring-1 ring-inset ring-sc-navy/15 transition outline-none placeholder:text-sc-navy/45 focus:ring-2 focus:ring-sc-blue min-[960px]:text-[15px]';
 
 const QuoteSection = () => {
   const { submitted, setSubmitted, loading, error, turnstile, handleSubmit } =
     useQuoteFormSubmit('treasure-island-quote-form');
+  const [use, setUse] = useState('');
 
   return (
-    <section id="quote" aria-labelledby="ti-quote-title" className={`cw-dark scroll-mt-24 ${sectionY}`}>
+    <section id="quote" aria-labelledby="ti-quote-title" className={`cw-dark scroll-mt-24 ${sectionPad}`}>
       <Container className="grid items-center gap-8 min-[960px]:grid-cols-2 min-[960px]:gap-14">
         <div>
-          <Eyebrow ice>Your Treasure Island quote</Eyebrow>
-          <h2 id="ti-quote-title" className={`${h2} text-white`}>
+          <h2 id="ti-quote-title" className={h2Dark}>
             Guest-ready pool service, priced before you book.
           </h2>
-          <p className={`${leadOnDark} max-w-[36rem]`}>
+          <p className={`${subDark} max-w-[36rem]`}>
             Tell us whether it&rsquo;s your home or a rental and when guests usually arrive. We&rsquo;ll set the service
             day around your calendar and send one flat monthly price the same day.
           </p>
           <ul className="mt-6 grid gap-3">
-            {[
-              'Service day set around check-ins, not the other way round',
-              'A photo report after every visit you can forward to your manager',
-              'One flat rate, chemicals included, no contract',
-            ].map((p) => (
+            {QUOTE_POINTS.map((p) => (
               <li key={p} className="flex items-start gap-3 text-[15.5px] leading-snug text-white/90">
                 <Check aria-hidden="true" className="mt-0.5 h-[18px] w-[18px] shrink-0 text-sc-glacier" strokeWidth={2.5} />
                 {p}
@@ -584,7 +683,10 @@ const QuoteSection = () => {
               </p>
               <button
                 type="button"
-                onClick={() => setSubmitted(false)}
+                onClick={() => {
+                  setUse('');
+                  setSubmitted(false);
+                }}
                 className={`mt-6 text-[15px] font-semibold text-sc-blue underline decoration-sc-blue/30 underline-offset-[3px] hover:decoration-sc-blue ${focusRing}`}
               >
                 Send another request
@@ -612,50 +714,58 @@ const QuoteSection = () => {
                 label="How is the property used?"
                 options={USE_OPTIONS}
                 missingText="Choose how the property is used."
+                onChange={setUse}
               />
-              <QuoteSegment
-                name="guestTurnover"
-                label="When do guests usually arrive?"
-                options={TURNOVER_OPTIONS}
-                missingText="Choose when guests usually arrive."
-              />
+              {use === 'rental' && (
+                <QuoteSegment
+                  name="guestTurnover"
+                  label="When do guests usually arrive?"
+                  options={TURNOVER_OPTIONS}
+                  missingText="Choose when guests usually arrive."
+                />
+              )}
+              {use === 'seasonal' && (
+                <QuoteSegment
+                  name="emptySeason"
+                  label="When is the home usually empty?"
+                  options={EMPTY_OPTIONS}
+                  missingText="Choose when the home is usually empty."
+                />
+              )}
 
-              <div className="grid gap-x-2.5 min-[960px]:grid-cols-2">
-                <div>
+              <div className="grid grid-cols-2 gap-x-2.5">
+                <div className="min-w-0">
                   <label htmlFor="quote-name" className={fieldLabel}>
                     Full name
                   </label>
                   <input id="quote-name" type="text" name="name" required autoComplete="name" className={inputClass} />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <label htmlFor="quote-phone" className={fieldLabel}>
                     Phone
                   </label>
                   <input id="quote-phone" type="tel" name="phone" required autoComplete="tel" className={inputClass} />
                 </div>
-                <div>
-                  <label htmlFor="quote-zip" className={fieldLabel}>
-                    ZIP code
-                  </label>
-                  <input
-                    id="quote-zip"
-                    type="text"
-                    name="zip"
-                    required
-                    inputMode="numeric"
-                    pattern="[0-9]*"
-                    maxLength={5}
-                    autoComplete="postal-code"
-                    className={inputClass}
-                  />
-                </div>
-                <div>
-                  <label htmlFor="quote-email" className={fieldLabel}>
-                    Email
-                  </label>
-                  <input id="quote-email" type="email" name="email" autoComplete="email" className={inputClass} />
-                </div>
               </div>
+
+              <label htmlFor="quote-address" className={fieldLabel}>
+                Property address
+              </label>
+              <AddressAutocomplete
+                id="quote-address"
+                name="address"
+                required
+                autoComplete="street-address"
+                placeholder="Street address, city, ZIP"
+                near="treasure-island"
+                inputClassName={inputClass}
+              />
+              <p className={`mt-1.5 ${finePrint}`}>Used only to look at your pool and price it.</p>
+
+              <label htmlFor="quote-email" className={fieldLabel}>
+                Email
+              </label>
+              <input id="quote-email" type="email" name="email" autoComplete="email" className={inputClass} />
 
               {error && (
                 <p role="alert" className="mt-4 flex items-start gap-2 rounded-[10px] bg-red-50 px-4 py-3 text-[14px] text-red-700">
@@ -685,7 +795,7 @@ const QuoteSection = () => {
   );
 };
 
-// ── H. Free guides ────────────────────────────────────────────────────────
+// ── 10. Free guides ───────────────────────────────────────────────────────
 
 // Matched to island pools: storms, salt, sun-driven stabilizer, recoveries.
 const GUIDES = [
@@ -700,11 +810,10 @@ const GUIDES = [
 ];
 
 const Guides = () => (
-  <section aria-labelledby="ti-guides-title" className={`bg-white ${sectionY}`}>
+  <section aria-labelledby="ti-guides-title" className={`bg-white ${sectionPad}`}>
     <Container>
-      <Eyebrow>Free guides</Eyebrow>
-      <h2 id="ti-guides-title" className={`${h2} text-ink`}>
-        Clear answers, free to keep.
+      <h2 id="ti-guides-title" className={h2}>
+        Pool care guides, free to keep.
       </h2>
       <ul className={`${headerGap} grid gap-4 min-[960px]:grid-cols-4`}>
         {GUIDES.map((g) => (
@@ -725,10 +834,11 @@ const Guides = () => (
 
 const TreasureIslandBelowFold = () => (
   <>
-    <AbsenteeOwners />
-    <RentalGaps />
-    <HowItRuns />
+    <Services />
+    <Guarantee />
+    <ReportAndBenefits />
     <WhatGoesWrong />
+    <HowItRuns />
     <ServiceArea />
     <Faq />
     <QuoteSection />

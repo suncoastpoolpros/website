@@ -280,7 +280,6 @@ const STEPS = [
 
 const Switching = () => (
   <section aria-labelledby="lg-switch-title" className={`cw-dark relative overflow-hidden ${sectionPad}`}>
-    <div aria-hidden="true" className="cw-dark-glow absolute inset-0" />
     <Container className="relative">
       <h2 id="lg-switch-title" className={h2Dark}>
         Switching pool service in Largo: three steps

@@ -359,7 +359,6 @@ const darkChip =
 
 const GettingStarted = () => (
   <section aria-labelledby="ph-start-title" className={`cw-dark relative overflow-hidden ${sectionPad}`}>
-    <div aria-hidden="true" className="cw-dark-glow absolute inset-0" />
     <Container className="relative">
       <h2 id="ph-start-title" className={h2Dark}>
         Switching takes one conversation.

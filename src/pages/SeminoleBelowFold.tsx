@@ -310,7 +310,6 @@ const darkChip =
 
 const HowItRuns = () => (
   <section aria-labelledby="sem-runs-title" className={`cw-dark relative overflow-hidden ${sectionY}`}>
-    <div aria-hidden="true" className="cw-dark-glow absolute inset-0" />
     <Container className="relative">
       <Eyebrow ice>How it runs</Eyebrow>
       <h2 id="sem-runs-title" className={`${h2} text-white`}>

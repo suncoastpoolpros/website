@@ -38,6 +38,10 @@ export const AddressAutocomplete = ({
   placeholder = "Enter your pool's address",
   near,
   onPick,
+  id,
+  required = false,
+  autoComplete = 'off',
+  inputClassName,
 }: {
   name: string;
   defaultValue?: string;
@@ -45,6 +49,15 @@ export const AddressAutocomplete = ({
   /** Rank suggestions nearest this city (a NEAR key in address-suggest.ts). */
   near?: string;
   onPick?: (s: Suggestion | null) => void;
+  /** The input's id, for a visible <label htmlFor> outside the field (a
+   *  form field). The field then has no icon and no hidden label of its
+   *  own, and takes `inputClassName` for its look. Without an id it is the
+   *  hero's bare address bar. */
+  id?: string;
+  required?: boolean;
+  /** 'off' by default, so the browser's own list doesn't stack on ours. */
+  autoComplete?: string;
+  inputClassName?: string;
 }) => {
   const [value, setValue] = useState(defaultValue);
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
@@ -129,16 +142,21 @@ export const AddressAutocomplete = ({
     }
   };
 
+  // A form field (`id`): a plain wrapper, labelled from outside.
+  const Wrapper = id ? 'div' : 'label';
   return (
-    <label className="relative min-w-0 flex-1">
-      <span className="sr-only">Your pool's address</span>
-      <MapPin className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-sc-navy/50" />
+    <Wrapper className="relative min-w-0 flex-1">
+      {!id && <span className="sr-only">Your pool's address</span>}
+      {!id && (
+        <MapPin className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-sc-navy/50" />
+      )}
       <input
         ref={inputRef}
+        id={id}
         name={name}
         type="text"
-        // Our own list replaces the browser's, so the two don't stack up.
-        autoComplete="off"
+        required={required}
+        autoComplete={autoComplete}
         // Phone keyboards: capitalize street names, and label return "Go".
         autoCapitalize="words"
         enterKeyHint="go"
@@ -157,7 +175,11 @@ export const AddressAutocomplete = ({
         onBlur={() => setOpen(false)}
         onKeyDown={handleKeyDown}
         placeholder={placeholder}
-        className="h-12 w-full rounded-[10px] bg-transparent pl-11 pr-3 text-[16.5px] text-sc-navy placeholder:text-sc-navy/50 focus:outline-none"
+        className={
+          id && inputClassName
+            ? inputClassName
+            : 'h-12 w-full rounded-[10px] bg-transparent pl-11 pr-3 text-[16.5px] text-sc-navy placeholder:text-sc-navy/50 focus:outline-none'
+        }
       />
       <ul
         ref={listRef}
@@ -191,6 +213,6 @@ export const AddressAutocomplete = ({
           © Mapbox
         </li>
       </ul>
-    </label>
+    </Wrapper>
   );
 };

@@ -14,11 +14,14 @@ export const QuoteSegment = ({
   label,
   options,
   missingText,
+  onChange,
 }: {
   name: string;
   label: string;
   options: { value: string; label: string }[];
   missingText: string;
+  /** Called with the new value on every pick (a page can show a follow-up question). */
+  onChange?: (value: string) => void;
 }) => {
   const [value, setValue] = useState('');
   const [missing, setMissing] = useState(false);
@@ -47,6 +50,7 @@ export const QuoteSegment = ({
               onClick={() => {
                 setValue(o.value);
                 setMissing(false);
+                onChange?.(o.value);
               }}
               className={`min-h-11 rounded-[10px] px-1 py-[11px] text-[14px] font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sc-blue ${
                 on ? 'bg-sc-navy text-white' : 'text-sc-navy ring-1 ring-inset ring-sc-navy/15 hover:ring-sc-navy/30'

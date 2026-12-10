@@ -90,7 +90,7 @@ const ClearwaterHero = () => {
             screen. Spacing between the h1, the sentence, the buttons and the
             trust line: 22px on phones, 28px from 641px (each block's own
             margin-top, and nothing else). */}
-        <h1 className="text-[clamp(29px,8.3vw,36px)] font-bold leading-[1.08] tracking-[-0.04em] text-balance text-white [text-shadow:0_2px_30px_rgba(8,16,28,0.35)] min-[641px]:text-[54px] min-[641px]:leading-[1.03] lg:text-[66px]">
+        <h1 className="text-[clamp(29px,8.3vw,36px)] font-semibold leading-[1.08] tracking-[-0.04em] text-balance text-white [text-shadow:0_2px_30px_rgba(8,16,28,0.35)] min-[641px]:text-[54px] min-[641px]:leading-[1.03] lg:text-[66px]">
           Weekly pool service{' '}
           <br />
           <span className="whitespace-nowrap">in Clearwater, FL</span>

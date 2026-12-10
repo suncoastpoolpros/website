@@ -703,12 +703,14 @@ input[type="date"]::-webkit-date-and-time-value {
   }
 }
 
-/* Clearwater below the hero (ClearwaterBelowFold). */
+/* The city pages' dark sections and panels (Clearwater, Largo, Palm Harbor,
+   Seminole, Treasure Island): the homepage's dark (.report-bg), near-black
+   with a soft blue light up and to the right. */
 .cw-dark {
-  background: linear-gradient(160deg, #28405e, #223752 55%, #1d304a);
-}
-.cw-dark-glow {
-  background: radial-gradient(60% 50% at 10% 0%, rgba(83, 165, 211, 0.16), transparent 60%);
+  background-color: #0a0d13;
+  background-image:
+    radial-gradient(900px 520px at 78% 18%, rgba(31, 127, 219, 0.16), rgba(31, 127, 219, 0) 62%),
+    linear-gradient(180deg, #0a0d13 0%, #0f1520 100%);
 }
 /* Blue icon tile and the review avatar. */
 .cw-tile {

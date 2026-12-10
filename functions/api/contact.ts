@@ -320,7 +320,7 @@ const composeBody = (p: SubmissionPayload): { html: string; text: string } => {
     if (v == null) continue;
     const s = String(v).trim();
     if (!s) continue;
-    rows.push([humanizeKey(k), safe(s, FIELD_MAX)]);
+    rows.push([humanizeKey(k), safe(humanizeValue(k, s), FIELD_MAX)]);
   }
 
   const text = rows.map(([k, v]) => `${k}: ${v}`).join('\n');
@@ -383,6 +383,10 @@ const humanizeKey = (key: string): string => {
     name: 'Name',
     address: 'Address',
     zip: 'Zip',
+    // The Treasure Island quote form's choices.
+    homeUse: 'Property use',
+    guestTurnover: 'Guests usually arrive',
+    emptySeason: 'Home usually empty',
     service: 'Service',
     source: 'Source',
     submittedAt: 'Submitted',
@@ -392,6 +396,15 @@ const humanizeKey = (key: string): string => {
     .replace(/([a-z])([A-Z])/g, '$1 $2')
     .replace(/^./, (c) => c.toUpperCase());
 };
+
+// The Treasure Island quote form sends its choices as slugs; the email and
+// the PoolLogic ticket show the labels the visitor picked.
+const CHOICE_LABELS: Record<string, Record<string, string>> = {
+  homeUse: { 'own-home': 'Our home', rental: 'Rental', seasonal: 'Seasonal' },
+  guestTurnover: { weekend: 'Fri / Sat', midweek: 'Midweek', varies: 'It varies' },
+  emptySeason: { summer: 'Summer', winter: 'Winter', varies: 'It varies' },
+};
+const humanizeValue = (key: string, value: string): string => CHOICE_LABELS[key]?.[value] ?? value;
 
 const safe = (s: string, max: number): string => s.slice(0, max);
 const safeTag = (s: string): string => s.replace(/[^a-z0-9_-]/gi, '_').slice(0, 50);

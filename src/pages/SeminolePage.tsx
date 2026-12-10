@@ -59,7 +59,7 @@ const SeminoleHero = () => (
     {/* z-20: above the neighborhood bar (z-10), so open suggestions paint over it. */}
     <div className="page-container relative z-20 mx-auto w-full max-w-[50rem] px-5 pb-14 pt-10 sm:px-8 md:pb-[110px]">
       {/* The page's one h1. Phones (640px and below): two lines, sized to the screen. */}
-      <h1 className="text-[clamp(29px,8.3vw,36px)] font-bold leading-[1.08] tracking-[-0.04em] text-balance text-white [text-shadow:0_2px_30px_rgba(8,16,28,0.35)] min-[641px]:text-[54px] min-[641px]:leading-[1.03] lg:text-[66px]">
+      <h1 className="text-[clamp(29px,8.3vw,36px)] font-semibold leading-[1.08] tracking-[-0.04em] text-balance text-white [text-shadow:0_2px_30px_rgba(8,16,28,0.35)] min-[641px]:text-[54px] min-[641px]:leading-[1.03] lg:text-[66px]">
         Weekly pool cleaning{' '}
         <br />
         <span className="whitespace-nowrap">in Seminole, FL</span>

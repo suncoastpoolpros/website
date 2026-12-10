@@ -321,6 +321,13 @@ type HomeHeroPhoneProps = {
    *  homepage). It fills the report area's width and scrolls with the
    *  subject and sender rows like the HTML report. */
   reportImage?: ReportImage;
+  /** A fixed date for the subject and sender rows, for a report picture
+   *  with its own date baked in; this week's Thursday when unset. */
+  reportDate?: { long: string; short: string };
+  /** With `interactive`: the email scrolls under a finger or a wheel
+   *  without carrying the page along at either end (overscroll contained),
+   *  and takes keyboard focus so arrow keys scroll it too. */
+  containScroll?: boolean;
 };
 
 export type ReportImage = { src: string; alt: string; width: number; height: number };
@@ -336,10 +343,14 @@ export const HomeHeroPhone = ({
   address,
   shadow = 'dark',
   reportImage,
+  reportDate: fixedDate,
+  containScroll = false,
 }: HomeHeroPhoneProps) => {
   const light = shadow === 'light';
   // This week's Thursday, at the hero report card's 9:42 AM.
-  const reportDate = useReportDate();
+  const thisWeek = useReportDate();
+  const reportDate = fixedDate ?? thisWeek;
+  const contained = interactive && containScroll;
   return (
     <>
             {/* Handwritten label + arrow — animates as if being written/drawn in. */}
@@ -420,8 +431,15 @@ export const HomeHeroPhone = ({
                           scroll together. Only the top icon bar stays pinned. */}
                       <div
                         ref={scrollBodyRef}
-                        className={`flex-1 min-h-0 bg-white ${interactive ? 'overflow-y-auto' : 'overflow-hidden'}`}
+                        className={`flex-1 min-h-0 bg-white ${interactive ? 'overflow-y-auto' : 'overflow-hidden'}${
+                          contained
+                            ? ' overscroll-contain [&::-webkit-scrollbar]:hidden focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sc-blue'
+                            : ''
+                        }`}
                         style={{ scrollbarWidth: 'none' }}
+                        // A scrollable region a keyboard can reach and a
+                        // screen reader can name.
+                        {...(contained ? { tabIndex: 0, role: 'region', 'aria-label': 'Sample service report' } : {})}
                         // Attached in BOTH modes: programmatic scrollTop (the
                         // mobile side wheel) fires scroll events too, so the
                         // Gmail header tint reacts the same as real scrolling.

@@ -1,4 +1,3 @@
-import { Check } from 'lucide-react';
 import { LandingHeader } from '@/components/landing/LandingHeader';
 import { QuoteButton } from '@/components/landing/sectionKit';
 import { Footer } from '@/components/Footer';
@@ -10,122 +9,121 @@ import TreasureIslandBelowFold, { NEIGHBORHOODS, ZIPS } from '@/pages/TreasureIs
 import { usePageMeta, FONTS } from '@/lib/usePageMeta';
 import { breadcrumbSchema } from '@/lib/breadcrumbSchema';
 
-// Keyword + city first, the brand after the pipe (the homepage's pattern).
-const PAGE_TITLE = 'Pool Cleaning in Treasure Island, FL | Suncoast Pool Pros';
+// Keyword first, the city after the pipe (the homepage's pattern).
+const PAGE_TITLE = 'Weekly pool cleaning service | Treasure Island Florida';
 const PAGE_DESC =
-  'Weekly pool cleaning in Treasure Island and Madeira Beach. Most pools $145 to $155 a month, chemicals included. Photo report after every visit. Call (727) 295-3621.';
+  'Weekly pool cleaning in Treasure Island for homes and rentals. Most pools about $160 a month, chemicals included. Free same-day quote.';
 const PAGE_URL = 'https://suncoastpoolpros.com/treasure-island-fl/';
 
-// The hero photo: a real canal-front pool in Treasure Island (location data
-// stripped from the files), graded brighter for an overcast day. Phones always
-// get the 800px file; wider screens pick 640 or 1120 by density.
-const PHOTO_SIZES = '(min-width: 1024px) 496px, 560px';
+// The hero photo, as on /clearwater-fl/: phones get the tall file; tablets
+// and desktops the wide photo (treasure-island-hero.jpg, served as its 1536
+// and 1920 webp encodes, with the jpg as the fallback). heroPreload reads the
+// same paths, so the preloads always match the file each screen paints.
+// The wide files carry dark bars baked into their top and bottom (~8% of the
+// height each), so from 768px the image box runs 9.25% past the hero's top
+// and bottom and the bars fall outside it.
+const HERO_IMG = {
+  mobile: '/treasure-island-hero-mobile-v2.webp',
+  tablet: '/treasure-island-hero-1536.webp',
+  desktop: '/treasure-island-hero-1536.webp',
+  wide: '/treasure-island-hero-1920.webp',
+  fallback: '/treasure-island-hero.jpg',
+};
 
-const HeroPhoto = () => (
-  <div className="relative mx-auto w-full min-w-0 max-w-[560px] lg:max-w-none">
-    <div className="relative aspect-[5/6] overflow-hidden rounded-[20px] bg-sc-sky/20 shadow-[0_40px_80px_-40px_rgba(16,32,52,0.55)] ring-1 ring-sc-navy/10 lg:aspect-auto lg:h-[min(640px,calc(100dvh-128px))]">
+// Phones (under 640px): the hero's two buttons at one width, 52px tall, 16px text.
+const phoneButton = 'max-sm:h-[52px] max-sm:w-[min(100%,330px)] max-sm:text-[16px]';
+
+// /clearwater-fl/'s "dark photo, centered" hero: the photo (a slow settle-in
+// zoom, desktop only), the tint darkest behind the text (.cw-hero-tint), the
+// content, and the neighborhood bar on the bottom edge (from 768px; the
+// content's bottom padding leaves it room). No price here: the one price on
+// the page is in the quote section.
+const TreasureIslandHero = () => (
+  <section className="relative flex min-h-[calc(100svh-64px)] items-center justify-center bg-[#1D304A] text-center">
+    <div className="absolute inset-0 overflow-hidden">
       <picture>
-        <source media="(max-width: 767px)" type="image/webp" srcSet="/treasure-island-fl-waterfront-pool-800.webp" />
-        <source media="(max-width: 767px)" srcSet="/treasure-island-fl-waterfront-pool-800.jpg" />
-        <source
-          type="image/webp"
-          sizes={PHOTO_SIZES}
-          srcSet="/treasure-island-fl-waterfront-pool-640.webp 640w, /treasure-island-fl-waterfront-pool-1120.webp 1120w"
-        />
+        <source media="(max-width: 767px)" srcSet={HERO_IMG.mobile} type="image/webp" />
+        <source media="(max-width: 1023px)" srcSet={HERO_IMG.tablet} type="image/webp" />
+        <source srcSet={`${HERO_IMG.desktop} 1x, ${HERO_IMG.wide} 2x`} type="image/webp" />
         <img
-          src="/treasure-island-fl-waterfront-pool-1120.jpg"
-          srcSet="/treasure-island-fl-waterfront-pool-640.jpg 640w, /treasure-island-fl-waterfront-pool-1120.jpg 1120w"
-          sizes={PHOTO_SIZES}
-          alt="Backyard pool beside a canal lined with boat docks and palm trees in Treasure Island, FL"
-          width={1120}
-          height={1344}
+          src={HERO_IMG.fallback}
+          alt="Waterfront pool with palm trees in Treasure Island, FL"
+          width={1500}
+          height={1000}
           fetchPriority="high"
-          decoding="async"
-          data-quote-image="/treasure-island-fl-waterfront-pool-1120.webp"
-          className="absolute inset-0 h-full w-full object-cover object-[50%_62%]"
+          // The quote popup's photo column: the clean, portrait phone file.
+          data-quote-image={HERO_IMG.mobile}
+          className="cw-hero-zoom absolute inset-0 h-full w-full object-cover object-[50%_70%] md:top-[-9.25%] md:h-[118.5%]"
         />
       </picture>
+      <div aria-hidden="true" className="cw-hero-tint absolute inset-0" />
     </div>
-  </div>
-);
 
-const inlineLink =
-  'font-semibold text-sc-navy underline decoration-sc-navy/30 decoration-1 underline-offset-[3px] transition hover:decoration-sc-navy';
+    {/* z-20: above the neighborhood bar (z-10). */}
+    <div className="page-container relative z-20 mx-auto w-full max-w-[50rem] px-4 pb-14 pt-10 sm:px-8 md:pb-[110px]">
+      {/* The page's one h1, two lines at every width: "in Treasure Island,
+          FL" never breaks. Phones scale with the screen (29 to 36px), 50px
+          on tablets, 58px from 1024px. Spacing between the h1, the sentence,
+          the buttons and the trust line: 22px on phones, 28px from 640px. */}
+      <h1 className="text-[clamp(26px,8.3vw,36px)] font-semibold leading-[1.06] tracking-[-0.03em] text-white [text-shadow:0_2px_30px_rgba(8,16,28,0.35)] sm:text-[50px] lg:text-[58px]">
+        Weekly pool cleaning <br />
+        <span className="whitespace-nowrap">in Treasure Island, FL</span>
+      </h1>
 
-// The homepage's light hero: text on the light section blue, the photo in a
-// framed card beside it (below it on phones and tablets, where the text column
-// is centered). Brighter than a dark-photo hero, which suited the overcast
-// photo badly.
-const TreasureIslandHero = () => (
-  <section className="relative bg-[#f5f9fd]">
-    <div className="page-container mx-auto grid w-full items-center gap-12 px-4 pb-16 pt-10 sm:px-8 sm:pt-14 lg:min-h-[calc(100dvh-64px)] lg:grid-cols-[minmax(0,1fr)_minmax(0,clamp(420px,calc(420px_+_(100vw_-_1024px)_*_0.8),496px))] lg:gap-x-[clamp(56px,calc(56px_+_(100vw_-_1024px)_*_0.34),88px)] lg:py-8">
-      <div className="min-w-0 text-center lg:text-left">
-        <p className="inline-flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 rounded-[999px] bg-white py-1 pl-1 pr-3 text-[12px] font-medium text-sc-navy/75 ring-1 ring-sc-navy/10 sm:gap-x-2 sm:pr-3.5 sm:text-[13px]">
-          <span className="whitespace-nowrap rounded-full bg-sc-blue/10 px-2.5 py-0.5 text-[11.5px] font-semibold text-[#1f6aa6] sm:text-[12px]">
-            Rentals &amp; second homes
+      <p className="mx-auto mt-[22px] max-w-[330px] text-pretty text-[16.5px] leading-[1.5] text-white [text-shadow:0_1px_12px_rgba(8,16,28,0.55)] sm:mt-7 sm:max-w-[600px] sm:text-balance sm:text-[19px] sm:leading-[1.55]">
+        For homes, vacation rentals and second homes. One flat monthly rate, every chemical included, and a photo
+        report after every visit.
+      </p>
+
+      {/* Opens the quote popup. The Call button sits beside it from 640px; on
+          phones the two stack, one width, 52px tall at 16px. */}
+      <div
+        id="get-price"
+        className="relative z-10 mx-auto mt-[22px] flex scroll-mt-24 flex-col items-center gap-3 sm:mt-7 sm:flex-row sm:justify-center sm:gap-4"
+      >
+        <QuoteButton className={phoneButton} />
+        <a href={PHONE_HREF} className={`btn-white ${phoneButton}`}>
+          Call {PHONE_DISPLAY}
+        </a>
+      </div>
+      <p className="mt-3.5 text-[14px] text-white/[0.88] [text-shadow:0_1px_12px_rgba(9,16,29,0.7)]">
+        Free quote, same-day reply.
+      </p>
+
+      {/* /clearwater-fl/'s trust row: from 640px one centered row, a 1px
+          divider with 16px either side between items. Phones: the rating
+          alone, then "No contract | Not happy..." (13px with 9px divider
+          spacing under 380px); under 345px the three stack. */}
+      <ul className="mt-[22px] flex flex-wrap items-center justify-center gap-y-2 text-[14px] font-medium text-white/[0.92] [text-shadow:0_1px_12px_rgba(9,16,29,0.7)] max-[379px]:text-[13px] sm:mt-7 sm:text-[14.5px]">
+        <li className="inline-flex items-center justify-center gap-2 max-sm:basis-full">
+          <span aria-hidden="true" className="text-[12px] tracking-[-0.02em] text-[#FFC226]">
+            ★★★★★
           </span>
-          <span className="whitespace-nowrap">Sunset Beach · Isle of Capri</span>
-        </p>
+          <span>
+            <span className="sr-only">Rated </span>5.0<span className="sr-only"> out of 5</span> on Google
+          </span>
+        </li>
+        <li className="sm:ml-4 sm:border-l sm:border-white/35 sm:pl-4">No contract</li>
+        <li className="ml-4 border-l border-white/35 pl-4 max-[379px]:ml-[9px] max-[379px]:pl-[9px] max-[345px]:ml-0 max-[345px]:basis-full max-[345px]:border-l-0 max-[345px]:pl-0">
+          Not happy in 2 weeks? Full refund.
+        </li>
+      </ul>
+    </div>
 
-        <hgroup className="mt-8 text-[clamp(30px,9.4vw,56px)] lg:mt-6">
-          {/* The page's one h1: the keyword, set as the headline's first line. */}
-          <h1 className="text-[1em] font-bold leading-[1.04] tracking-[-0.035em] text-sc-navy">
-            <span className="bg-[linear-gradient(90deg,#2676b6,#3f95cc)] box-decoration-clone bg-clip-text text-transparent">
-              Treasure Island
-            </span>{' '}
-            <br />
-            Pool Cleaning
-          </h1>
-          <p className="mt-3.5 text-[0.42em] font-semibold leading-tight tracking-[-0.01em] text-sc-navy/85 lg:mt-4">
-            Guest-ready. Year-round.
-          </p>
-        </hgroup>
-
-        <p className="mx-auto mt-4 max-w-[22rem] text-pretty text-[15.5px] leading-[1.65] text-sc-navy/[0.7] sm:max-w-[29.5rem] sm:text-lg lg:mx-0 lg:mt-5">
-          Weekly pool cleaning for Treasure Island and Madeira Beach homes, vacation rentals and second homes. Photo report after
-          every visit, wherever you are.
-        </p>
-
-        <div id="get-price" className="relative z-10 mx-auto mt-10 max-w-[34rem] scroll-mt-24 text-center lg:mx-0 lg:max-w-[473px] lg:text-left">
-          <QuoteButton />
-        </div>
-
-        <p className="mt-8 text-[14px] leading-relaxed text-sc-navy/70 sm:text-[14.5px] lg:mt-10">
-          Out of town? Call or text{' '}
-          <a href={PHONE_HREF} className={`${inlineLink} whitespace-nowrap`}>
-            {PHONE_DISPLAY}
-          </a>{' '}
-          any time.
-        </p>
-
-        <ul className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[13px] text-sc-navy/75 sm:text-[13.5px] lg:justify-start">
-          <li className="flex items-center gap-1.5">
-            <span aria-hidden="true" className="text-[11px] tracking-[-0.02em] text-[#e8a100]">
-              ★★★★★
-            </span>
-            <span>
-              <span className="sr-only">Rated </span>
-              <span className="font-semibold text-sc-navy">5.0</span>
-              <span className="sr-only"> out of 5</span> on Google
-            </span>
-          </li>
-          {['Photo report every visit', 'Trusted by local property managers'].map((t) => (
-            <li key={t} className="flex items-center gap-1.5">
-              <Check aria-hidden="true" className="h-4 w-4 shrink-0 text-sc-blue" strokeWidth={2.5} />
-              {t}
-            </li>
+    <div className="absolute inset-x-0 bottom-0 z-10 hidden border-t border-white/14 bg-[rgba(15,26,42,0.35)] px-8 py-[18px] backdrop-blur-[6px] md:block">
+      <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-sc-ice">Serving</p>
+        {/* Madeira Beach leads this bar only. NEIGHBORHOODS also feeds the
+            schema's areaServed as Treasure Island places, which it is not. */}
+        <ul
+          aria-label="Treasure Island neighborhoods we serve"
+          className="flex flex-wrap justify-center gap-x-5 gap-y-1.5 text-[13px] text-white/72"
+        >
+          {['Madeira Beach', ...NEIGHBORHOODS].map((n) => (
+            <li key={n}>{n}</li>
           ))}
         </ul>
-
-        <p className="mt-6 text-[12.5px] text-sc-navy/[0.72]">
-          <span className="font-semibold uppercase tracking-[0.12em] text-sc-blue">Serving</span>{' '}
-          {/* Madeira Beach leads this line only. NEIGHBORHOODS also feeds the
-              schema's areaServed as Treasure Island places, which it is not. */}
-          {['Madeira Beach', ...NEIGHBORHOODS].join(' · ')}
-        </p>
       </div>
-
-      <HeroPhoto />
     </div>
   </section>
 );
@@ -186,6 +184,12 @@ export const TreasureIslandPage = () => {
     title: PAGE_TITLE,
     description: PAGE_DESC,
     canonicalPath: '/treasure-island-fl/',
+    heroPreload: {
+      mobile: HERO_IMG.mobile,
+      tablet: HERO_IMG.tablet,
+      desktop: HERO_IMG.desktop,
+      wide: HERO_IMG.wide,
+    },
     // Inter for the page, Montserrat for the header's wordmark (the homepage's set).
     fontPreload: [FONTS.geist, FONTS.montserrat],
     jsonLd: PAGE_SCHEMA,
