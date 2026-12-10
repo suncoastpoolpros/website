@@ -1774,7 +1774,7 @@ input[type="date"]::-webkit-date-and-time-value {
   box-shadow: 0 30px 60px -30px rgba(20, 35, 55, 0.55);
 }
 /* The homepage hero h1 below 1024px: 40px, or less on a phone too narrow
-   for its longest line, "Pool cleaning service" (9.71em wide at this
+   for its longest line, "in St. Petersburg, FL" (9.64em wide at this
    tracking; 9.9 leaves a margin), so no line ever wraps. The 32px is the
    phone gutter. Scoped below 1024px: this is unlayered, and lg:text-[43px]
    takes over from there. */

@@ -117,10 +117,10 @@ const Hero = () => (
         {/* Three lines at every width. The spaces keep the words apart for
             crawlers and screen readers, which read a <br> as nothing. On
             phones the size follows the screen (.hero-h1, 40px at most) so the
-            longest line, "Pool cleaning service", never wraps. */}
+            longest line, "in St. Petersburg, FL", never wraps. */}
         <h1 className="hero-h1 font-semibold leading-[1.06] tracking-[-0.03em] text-[#243a55] lg:text-[43px] lg:leading-[1.07] lg:tracking-[-1px]">
-          Pool cleaning service <br />
-          St. Petersburg, FL <br />
+          Weekly pool cleaning <br />
+          in St. Petersburg, FL <br />
           Flat monthly rate
         </h1>
 

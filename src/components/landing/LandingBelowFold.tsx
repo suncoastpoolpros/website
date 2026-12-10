@@ -216,7 +216,7 @@ const ServicesSection = () => (
     <Container>
       <div className="text-center">
         <h2 id="services-title" className={`${h2} mx-auto max-w-[46rem] text-sc-navy`}>
-          Every pool service, from one local team.
+          Pool cleaning and service, from one local team.
         </h2>
         <p className={`${sub} mx-auto max-w-[38rem]`}>
           Weekly pool cleaning at one flat rate, plus recovery, repairs and commercial work when you need it.
@@ -726,7 +726,7 @@ const HowItWorks = () => (
     <Container className="grid gap-8 lg:grid-cols-[5fr_7fr] lg:gap-24">
       <div className="lg:self-center">
         <h2 id="how-title" className={`${h2} text-sc-navy`}>
-          Starting pool service in <span className="whitespace-nowrap">St. Petersburg</span> takes about a minute.
+          Starting pool service takes about a minute.
         </h2>
         <p className={`${sub} max-w-[420px]`}>
           You don't sign a contract, and you don't need to be home for any of it.
