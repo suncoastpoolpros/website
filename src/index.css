@@ -704,13 +704,36 @@ input[type="date"]::-webkit-date-and-time-value {
 }
 
 /* The city pages' dark sections and panels (Clearwater, Largo, Palm Harbor,
-   Seminole, Treasure Island): the homepage's dark (.report-bg), near-black
-   with a soft blue light up and to the right. */
+   Treasure Island): the homepage's dark (.report-bg), near-black with a soft
+   blue light up and to the right. Seminole has its own (.sem-dark). */
 .cw-dark {
   background-color: #0a0d13;
   background-image:
     radial-gradient(900px 520px at 78% 18%, rgba(31, 127, 219, 0.16), rgba(31, 127, 219, 0) 62%),
     linear-gradient(180deg, #0a0d13 0%, #0f1520 100%);
+}
+/* Seminole (SeminolePage / SeminoleBelowFold). Its two dark sections: near
+   black with the blue light up and to the LEFT (the homepage's light sits
+   right). */
+.sem-dark {
+  background-color: #0a0d13;
+  background-image:
+    radial-gradient(900px 520px at 22% 18%, rgba(31, 127, 219, 0.16), rgba(31, 127, 219, 0) 62%),
+    linear-gradient(180deg, #0a0d13 0%, #0f1520 100%);
+}
+/* The hero's tint over the photo, no colour filter on the image itself.
+   Phones: one even shade, so the text reads anywhere on the photo. From
+   640px: dark behind the left-aligned text, clearing to the right, with a
+   soft floor for the neighborhood bar. */
+.sem-hero-tint {
+  background: rgba(8, 15, 28, 0.62);
+}
+@media (min-width: 640px) {
+  .sem-hero-tint {
+    background:
+      linear-gradient(90deg, rgba(8, 15, 28, 0.88) 0%, rgba(8, 15, 28, 0.7) 34%, rgba(8, 15, 28, 0.22) 66%, rgba(8, 15, 28, 0) 100%),
+      linear-gradient(180deg, rgba(8, 15, 28, 0) 70%, rgba(8, 15, 28, 0.45) 100%);
+  }
 }
 /* Blue icon tile and the review avatar. */
 .cw-tile {

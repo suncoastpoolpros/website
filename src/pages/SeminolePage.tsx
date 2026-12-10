@@ -1,5 +1,5 @@
 import { LandingHeader } from '@/components/landing/LandingHeader';
-import { QuoteButton } from '@/components/landing/sectionKit';
+import { Container, QuoteButton } from '@/components/landing/sectionKit';
 import { Footer } from '@/components/Footer';
 import { StickyMobileCta } from '@/components/StickyMobileCta';
 import { LandingQuoteSheetProvider, useLandingQuoteSheet } from '@/components/landing/LandingQuoteSheet';
@@ -25,20 +25,24 @@ const HERO_IMG = {
   fallback: '/seminole-fl-screened-pool.jpg',
 };
 
-const shadowSoft = '[text-shadow:0_1px_8px_rgba(8,16,28,0.5)]';
+const shadow = '[text-shadow:0_1px_12px_rgba(8,15,28,0.55)]';
 
-// Phones (640px and below): the hero's two buttons at one width, 52px tall,
-// 16px text. Same override as the Clearwater hero's.
-const phoneButton = 'max-[641px]:h-[52px] max-[641px]:w-[min(100%,330px)] max-[641px]:text-[16px]';
+// The stats row under the buttons. Each value is read with its label.
+const STATS = [
+  { value: '5.0', stars: true, label: 'Rated on Google' },
+  { value: '2 weeks', label: 'Money-back guarantee' },
+  { value: 'No contract', label: 'Month to month' },
+];
 
-// "Dark photo, centered": Clearwater's hero (same classes and breakpoints)
-// with Seminole's copy, photo and neighborhoods along the bottom edge (md+).
-// Spacing between the h1, the sentence, the buttons and the trust row: 22px
-// on phones, 28px from 641px; the "Free quote" line sits 12px under the
-// buttons.
+// Left-aligned over the photo, inside the shared container (the edges every
+// section below shares). Layers: the photo (a slow settle-in zoom, desktop
+// only), the tint (.sem-hero-tint: one even shade on phones, dark behind the
+// text and clearing to the right from 640px), the content, and the
+// neighborhood bar on the bottom edge (from 768px; the content's bottom
+// padding leaves it room). No price here.
 const SeminoleHero = () => (
   // The photo layer clips itself (overflow-hidden), not the section.
-  <section className="relative flex min-h-[calc(100svh-64px)] items-center justify-center bg-[#1D304A] text-center">
+  <section className="relative flex min-h-[calc(100svh-64px)] items-center bg-[#0f1a2a]">
     <div className="absolute inset-0 overflow-hidden">
       <picture>
         <source media="(max-width: 767px)" srcSet={HERO_IMG.mobile} type="image/webp" />
@@ -53,58 +57,58 @@ const SeminoleHero = () => (
           className="cw-hero-zoom absolute inset-0 h-full w-full object-cover object-[50%_55%] md:object-[50%_22%]"
         />
       </picture>
-      <div aria-hidden="true" className="cw-hero-tint absolute inset-0" />
+      <div aria-hidden="true" className="sem-hero-tint absolute inset-0" />
     </div>
 
-    {/* z-20: above the neighborhood bar (z-10), so open suggestions paint over it. */}
-    <div className="page-container relative z-20 mx-auto w-full max-w-[50rem] px-5 pb-14 pt-10 sm:px-8 md:pb-[110px]">
-      {/* The page's one h1. Phones (640px and below): two lines, sized to the screen. */}
-      <h1 className="text-[clamp(29px,8.3vw,36px)] font-semibold leading-[1.08] tracking-[-0.04em] text-balance text-white [text-shadow:0_2px_30px_rgba(8,16,28,0.35)] min-[641px]:text-[54px] min-[641px]:leading-[1.03] lg:text-[66px]">
-        Weekly pool cleaning{' '}
-        <br />
+    <Container className="relative z-20 pb-14 pt-10 md:pb-[118px]">
+      {/* The page's one h1, two lines at every width. Phones 32 to 40px with
+          the screen (28px under 360px, where 32px no longer fits a line), 50px
+          on tablets, 58px from 1024px. */}
+      <h1 className="text-[clamp(32px,8.3vw,40px)] font-semibold leading-[1.05] tracking-[-0.03em] text-white [text-shadow:0_2px_30px_rgba(8,15,28,0.35)] max-[359px]:text-[28px] sm:text-[50px] lg:text-[58px]">
+        Weekly pool cleaning <br />
         <span className="whitespace-nowrap">in Seminole, FL</span>
       </h1>
 
-      <p className="mx-auto mt-[22px] max-w-[330px] text-pretty text-[16.5px] leading-[1.5] text-white [text-shadow:0_1px_12px_rgba(8,16,28,0.55)] min-[641px]:mt-7 min-[641px]:max-w-[600px] min-[641px]:text-balance min-[641px]:text-[19px] min-[641px]:leading-[1.55]">
-        Weekly service for Seminole pools, from Bardmoor to Bay Pines. One flat monthly rate, every chemical included,
-        and a photo report after every visit.
+      <p className={`mt-5 max-w-[35rem] text-pretty text-[17px] leading-[1.55] text-white/[0.92] sm:text-[19px] ${shadow}`}>
+        For the pools Seminole families swim in every day. Screened or open, chlorine or salt, on the same day each week.
       </p>
 
-      {/* Opens the 3-option quote popup: no address to type first. The Call
-          button sits beside it from 641px; on phones the two stack, one width
-          (min(100%, 330px)), 52px tall at 16px. */}
-      <div
-        id="get-price"
-        className="relative z-10 mx-auto mt-[22px] flex scroll-mt-24 flex-col items-center gap-3 min-[641px]:mt-7 min-[641px]:flex-row min-[641px]:justify-center min-[641px]:gap-4"
-      >
-        <QuoteButton className={phoneButton} />
-        <a href={PHONE_HREF} className={`btn-white ${phoneButton}`}>
+      {/* Opens the quote popup. Side by side from 640px; stacked, full width,
+          on phones. */}
+      <div id="get-price" className="relative z-10 mt-7 flex scroll-mt-24 flex-col gap-3 sm:flex-row sm:gap-4">
+        <QuoteButton className="max-sm:w-full" />
+        <a href={PHONE_HREF} className="btn-white max-sm:w-full">
           Call {PHONE_DISPLAY}
         </a>
       </div>
+      <p className={`mt-3.5 text-[13.5px] text-white/[0.75] ${shadow}`}>
+        Free quote the same day. Most pools need no site visit.
+      </p>
 
-      <p className={`mt-3 text-[13.5px] text-white/85 ${shadowSoft}`}>Free quote, same-day reply.</p>
-
-      {/* From 641px one centered row, a 1px divider with 16px either side
-          between items. Phones: two centered rows, the rating alone, then
-          "No contract | Not happy..." (13px with 9px divider spacing under
-          380px). Under 345px that second row no longer fits, so the three
-          items stack, with no divider at a row's start. */}
-      <ul className="mt-[22px] flex flex-wrap items-center justify-center gap-y-2 text-[14px] font-medium text-white/[0.92] [text-shadow:0_1px_12px_rgba(9,16,29,0.7)] max-[379px]:text-[13px] min-[641px]:mt-7 min-[641px]:text-[14.5px]">
-        <li className="inline-flex items-center justify-center gap-2 max-[641px]:basis-full">
-          <span aria-hidden="true" className="text-[12px] tracking-[-0.02em] text-[#FFC226]">
-            ★★★★★
-          </span>
-          <span>
-            <span className="sr-only">Rated </span>5.0<span className="sr-only"> out of 5</span> on Google
-          </span>
-        </li>
-        <li className="min-[641px]:ml-4 min-[641px]:border-l min-[641px]:border-white/35 min-[641px]:pl-4">No contract</li>
-        <li className="ml-4 border-l border-white/35 pl-4 max-[379px]:ml-[9px] max-[379px]:pl-[9px] max-[345px]:ml-0 max-[345px]:basis-full max-[345px]:border-l-0 max-[345px]:pl-0">
-          Not happy in 2 weeks? Full refund.
-        </li>
+      {/* From 640px one row, thin rules between, the value over its label.
+          Phones: three lines, value and label side by side. */}
+      <ul className={`mt-9 grid gap-2 sm:flex sm:gap-0 ${shadow}`}>
+        {STATS.map((s, i) => (
+          <li
+            key={s.label}
+            className={`flex items-baseline gap-2 sm:block ${i > 0 ? 'sm:ml-6 sm:border-l sm:border-white/25 sm:pl-6' : ''}`}
+          >
+            <span className="block text-[17px] font-semibold leading-tight text-white">
+              {s.value}
+              {s.stars && (
+                <>
+                  <span className="sr-only"> out of 5</span>
+                  <span aria-hidden="true" className="ml-1.5 text-[13px] tracking-[-0.02em] text-[#FFC226]">
+                    ★★★★★
+                  </span>
+                </>
+              )}
+            </span>
+            <span className="block text-[12px] leading-snug text-white/70 sm:mt-1">{s.label}</span>
+          </li>
+        ))}
       </ul>
-    </div>
+    </Container>
 
     <div className="absolute inset-x-0 bottom-0 z-10 hidden border-t border-white/14 bg-[rgba(15,26,42,0.35)] px-8 py-[18px] backdrop-blur-[6px] md:block">
       <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5">
