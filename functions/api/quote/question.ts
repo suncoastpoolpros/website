@@ -29,6 +29,7 @@ import {
   recentQuestionCount,
   recordLookupFailure,
   recordQuestion,
+  offeredTiers,
 } from '../_quotes';
 import { sendViaResend } from '../admin/_shared';
 import { escapeHtml } from '../_emailLayout';
@@ -102,9 +103,15 @@ export const onRequestPost = async (ctx: Ctx): Promise<Response> => {
 
   let plan = '';
   try {
-    const p = JSON.parse(row.proposal_json) as { tiers?: Array<{ name?: string; price?: string }>; price?: string };
-    plan = p.tiers?.length
-      ? p.tiers.map((t) => `${t.name ?? ''} ${t.price ?? ''}`.trim()).join(' / ')
+    const p = JSON.parse(row.proposal_json) as {
+      pricingMode?: string;
+      tiers?: Array<{ name?: string; price?: string }>;
+      price?: string;
+    };
+    // The plans the customer was shown; a one-price quote shows its price.
+    const plans = offeredTiers(p);
+    plan = plans.length
+      ? plans.map((t) => `${t.name ?? ''} ${t.price ?? ''}`.trim()).join(' / ')
       : String(p.price ?? '');
   } catch {
     /* the question matters more than the summary */

@@ -54,6 +54,9 @@ type Tier = {
   recommended?: boolean;
   /** The plan's own terms, shown on the sign screen. */
   finePrint?: string;
+  /** The plan's list; items from `sharedCount` on are what this plan adds. */
+  includes?: string[];
+  sharedCount?: number;
 };
 
 export type QuoteView = {
@@ -440,6 +443,21 @@ export const QuoteProposalPage = ({
                   : recurring
                     ? commitment
                     : plainDashes(currentTagline(t.tagline));
+              /*
+               * What else the yearly plan promises, from its own list: the
+               * PDF card prints "20% off equipment upgrade labor" and "Cancel
+               * any time, unused months refunded", and the page was the one
+               * place that left them out. The free month and the single
+               * payment are already the line above, so they are not repeated.
+               * Read from the quote, so an older quote shows what IT promised.
+               */
+              const extras =
+                total !== null && Array.isArray(t.includes)
+                  ? t.includes
+                      .slice(Math.max(0, t.sharedCount ?? t.includes.length))
+                      .filter((x) => x.trim() && !/month free|months? free|12th month|one payment|billed once/i.test(x))
+                      .map((x) => plainDashes(x.trim()))
+                  : [];
               return (
                 <label
                   key={t.name}
@@ -466,6 +484,9 @@ export const QuoteProposalPage = ({
                   <span className="min-w-0 flex-1">
                     <span className="block font-semibold">{plainDashes(planRowName(t.name, total !== null))}</span>
                     {detail && <span className={`block text-quote-small ${MUTED}`}>{detail}</span>}
+                    {extras.length > 0 && (
+                      <span className={`block text-quote-small ${MUTED}`}>{extras.join(" · ")}</span>
+                    )}
                   </span>
                   <span className="shrink-0 text-right tabular-nums">
                     {perMonth !== null && regularMonthly !== null && perMonth < regularMonthly && (

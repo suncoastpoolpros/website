@@ -301,7 +301,9 @@ export const QuoteDetail = ({ id, onBack }: { id: string; onBack: () => void }) 
 
   const status = statusOf({ acceptedAt: quote.accepted?.at ?? null, expiresAt: quote.expiresAt });
   const meta = STATUS_META[status];
-  const tiers = quote.proposal.tiers ?? [];
+  // The plans the customer was offered: none on a one-price quote, even when
+  // it still carries plan cards from switching shapes in the builder.
+  const tiers = quote.proposal.pricingMode === 'tiers' ? (quote.proposal.tiers ?? []) : [];
   const addOns = (quote.proposal.addOns ?? []).filter((a) => str(a?.label) || str(a?.price));
   const scope = str(quote.proposal.scope);
   const emailNote = str(quote.proposal.emailNote);

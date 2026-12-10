@@ -21,8 +21,9 @@ import {
   firstNameOf,
   renderEmail,
 } from './_emailLayout';
+import { billedOnceOf, planRowName, planSentenceName } from './_quotes';
 
-type Tier = { name?: string; price?: string; billingNote?: string };
+type Tier = { name?: string; price?: string; billingNote?: string; priceNote?: string };
 
 export type ConfirmationInput = {
   customerName: string;
@@ -59,11 +60,8 @@ const UNIT: Array<[RegExp, string]> = [
  */
 export const confirmationPrice = (proposal: ConfirmationInput['proposal'], plan: string, recurring: boolean): string => {
   const tier = (proposal.tiers ?? []).find((t) => String(t?.name ?? '').trim() === plan);
-  const once = /\$\s?([\d,]+(?:\.\d+)?) billed once/i.exec(String(tier?.billingNote ?? ''));
-  if (once) {
-    const total = Number(once[1].replace(/,/g, ''));
-    if (Number.isFinite(total)) return `${money(total)}/year, billed once up front`;
-  }
+  const once = billedOnceOf(tier);
+  if (once) return `${money(once.total)}/year, billed once up front`;
   const raw = String(tier?.price ?? proposal.price ?? '').trim();
   if (!raw) return '';
   const m = /^\$?\s*(\d[\d,]*(?:\.\d+)?)\s*(?:(?:\/|per\s+|a\s+)\s*([a-z]+))?\.?$/i.exec(raw);
@@ -91,13 +89,17 @@ export const composeConfirmationEmail = (
   const name = typeof c.addressTo === 'string' ? c.addressTo.trim() : firstNameOf(c.customerName);
   const heading = name ? `You’re all set, ${name}` : 'You’re all set';
   const plan = c.plan.trim();
-  const body = `Thanks for choosing Suncoast Pool Pros. Your ${plan} ${c.recurring ? 'plan' : 'job'} is confirmed.`;
+  // The name the customer picked on the page ("Pay yearly" for a stored "Pay
+  // Annually"), as the sign screen and the PDF print it.
+  const tier = (c.proposal.tiers ?? []).find((t) => String(t?.name ?? '').trim() === plan);
+  const shown = tier ? planRowName(plan, billedOnceOf(tier) !== null) : plan;
+  const body = `Thanks for choosing Suncoast Pool Pros. Your ${planSentenceName(shown)} ${c.recurring ? 'plan' : 'job'} is confirmed.`;
   const price = confirmationPrice(c.proposal, plan, c.recurring);
   const start = startLabel(c.preferredStart);
   const signed = c.signedAt.toLocaleDateString('en-US', { timeZone: 'America/New_York', dateStyle: 'long' });
 
   const summary: Array<[string, string]> = [
-    [c.recurring ? 'Plan' : 'Service', plan],
+    [c.recurring ? 'Plan' : 'Service', shown],
     ...(price ? ([['Price', price]] as Array<[string, string]>) : []),
     ...(start ? ([['Start requested', start]] as Array<[string, string]>) : []),
     ['Signed', signed],

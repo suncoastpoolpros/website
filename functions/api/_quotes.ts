@@ -333,6 +333,62 @@ export const docKindOf = (proposalJson: string | null | undefined): StoredDocKin
 };
 
 /**
+ * The plans a stored proposal actually OFFERS: its tiers when it was sent as
+ * two plans, and none when it was sent as one price.
+ *
+ * pricingMode decides, not whether `tiers` is filled in. The builder keeps the
+ * plan cards when the operator switches back to "One price" (so toggling to
+ * compare never loses edited wording), and those cards are saved with the
+ * quote. The customer page and the PDF already ignore them on a one-price
+ * quote. Reading them anyway is what refused a real signature: accept checked
+ * "Weekly service" against two plans the customer was never shown, and
+ * answered unknown_plan.
+ *
+ * Every server reader of tiers goes through this. Blank names are dropped,
+ * the same as the page does.
+ */
+export const offeredTiers = <T extends { name?: unknown }>(proposal: {
+  pricingMode?: unknown;
+  tiers?: T[] | null;
+}): T[] =>
+  proposal.pricingMode === 'tiers' && Array.isArray(proposal.tiers)
+    ? proposal.tiers.filter((t) => String(t?.name ?? '').trim() !== '')
+    : [];
+
+/**
+ * The up-front total on a yearly plan ("$1,815 billed once"), or null.
+ *
+ * Read from billingNote AND priceNote, as the quote page reads it
+ * (billedOnceTotal in src/lib/quotePage.ts). Plans saved before the note was
+ * split carry the total only in priceNote; reading billingNote alone sent such
+ * a yearly signing to PoolLogic as a monthly plan at the effective rate.
+ */
+export const billedOnceOf = (tier: { billingNote?: unknown; priceNote?: unknown } | undefined): { total: number; text: string } | null => {
+  if (!tier) return null;
+  const m = /\$\s?([\d,]+(?:\.\d+)?) billed once/i.exec(`${String(tier.billingNote ?? '')} ${String(tier.priceNote ?? '')}`);
+  if (!m) return null;
+  const total = Number(m[1].replace(/,/g, ''));
+  return Number.isFinite(total) ? { total, text: m[0] } : null;
+};
+
+/**
+ * MIRROR of planRowName in src/lib/quotePage.ts (functions can't import from
+ * src/; scripts/check-mirrors.mjs compares the two). The customer-facing name
+ * of a plan: the presets read "Pay monthly" / "Pay yearly" wherever the
+ * customer sees them; anything the operator named stays as named.
+ */
+export const planRowName = (name: string, annual: boolean): string => {
+  const n = name.trim();
+  if (/^pay monthly$/i.test(n)) return 'Pay monthly';
+  if (/^pay (annually|yearly)$/i.test(n) || (annual && /annual/i.test(n) && n.split(/\s+/).length <= 2))
+    return 'Pay yearly';
+  return n;
+};
+
+/** "Your yearly plan is confirmed", not "Your Pay yearly plan". MIRROR of planSentenceName. */
+export const planSentenceName = (shown: string): string => /^Pay (monthly|yearly)$/.exec(shown)?.[1] ?? shown;
+
+/**
  * Overwrite an existing quote in place.
  *
  * Exists because a commercial bid is downloaded more than once — you spot a

@@ -1,6 +1,7 @@
 /**
- * PoolLogic — the route and billing app. A signed quote becomes a billed
- * customer there through its onboarding webhook (routes/hono/webhooks.ts and
+ * PoolLogic — the route and billing app. A signed RECURRING quote becomes a
+ * billed customer there through its onboarding webhook (a one-time job becomes
+ * a work order instead: workOrderInPoolLogic below) (routes/hono/webhooks.ts and
  * _onboardingPayload.ts in the poollogic-web-app repo): name, phones, address,
  * email, monthly rate, billing cycle and start date, created unassigned to a
  * route.
@@ -90,5 +91,72 @@ export const onboardInPoolLogic = async (apiKey: string, c: PoolLogicCustomer): 
   } catch (err) {
     console.log('[poollogic] onboarding_error:', String(err).slice(0, 300));
     return 'PoolLogic: NOT created — PoolLogic didn\'t answer. Add them by hand.';
+  }
+};
+
+/**
+ * A signed ONE-TIME job (recovery, repair) → a work order in PoolLogic, never
+ * a billed customer. Onboarding made every signed quote a monthly-billed
+ * customer, so a $450 repair became "$450/month, Monthly".
+ *
+ * PoolLogic's lead endpoint (routes/hono/_leadIntake.ts in poollogic-web-app)
+ * is the way in: it opens a request, status Incoming, with customer_id NULL and
+ * the person's name, email, phone and address in the request's own lead
+ * columns. PoolLogic shows it as "<name>, not a customer yet". The office can
+ * assign and schedule it as is; a quote or invoice on it in PoolLogic needs
+ * "Create customer from this lead" first (prefilled from these fields).
+ *
+ * Field names are the ones that endpoint's reader (_leadPayload.ts) matches:
+ * `description` is the request's description, which is what the technician
+ * reads. Every call opens a NEW request, so this runs once per acceptance,
+ * which acceptQuote already guarantees.
+ */
+export type PoolLogicWorkOrder = {
+  name: string;
+  email: string;
+  phone: string | null;
+  address: string | null;
+  /** The request's title: "Signed quote #1004: One-time cleanup, $450". */
+  subject: string;
+  /** What the job is and how to reach them, as lines. */
+  description: string;
+};
+
+const WORK_ORDER_ENDPOINT = 'https://app.poollogic.app/api/webhooks/incoming/lead';
+
+export const workOrderInPoolLogic = async (apiKey: string, w: PoolLogicWorkOrder): Promise<string> => {
+  const email = w.email.trim();
+  const phone = w.phone?.trim() ?? '';
+  // PoolLogic refuses a lead it can't follow up on.
+  if (!email && !phone) return 'PoolLogic: work order NOT created — no email or phone to put on it. Add it by hand.';
+  const [first, ...rest] = w.name.trim().split(/\s+/);
+  const body = {
+    ...(rest.length ? { first_name: first, last_name: rest.join(' ') } : { name: first }),
+    ...(email ? { email } : {}),
+    ...(phone ? { phone } : {}),
+    ...(w.address?.trim() ? splitAddress(w.address) : {}),
+    // PoolLogic tags every customer-less request "Lead · <source>", and the
+    // contact form's leads arrive as "Website". This source is what tells the
+    // office a signed job from an inquiry: "Lead · Signed quote".
+    source: 'Signed quote',
+    subject: w.subject.slice(0, 200),
+    description: w.description.slice(0, 5000),
+  };
+  try {
+    const res = await fetch(WORK_ORDER_ENDPOINT, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(10_000),
+    });
+    const data = (await res.json().catch(() => ({}))) as { error?: string };
+    if (res.ok) {
+      return 'PoolLogic: work order created (a request, not a customer). Assign a technician and schedule it.';
+    }
+    console.log('[poollogic] work_order_failed:', res.status, String(data.error ?? '').slice(0, 300));
+    return `PoolLogic: work order NOT created (${res.status}${data.error ? `: ${data.error}` : ''}). Add it by hand.`;
+  } catch (err) {
+    console.log('[poollogic] work_order_error:', String(err).slice(0, 300));
+    return 'PoolLogic: work order NOT created — PoolLogic didn\'t answer. Add it by hand.';
   }
 };

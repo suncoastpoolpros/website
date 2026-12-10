@@ -45,7 +45,7 @@ import {
 import { cadenceLabel } from "./serviceCadence";
 import { filterTypeLabel } from "./filterService";
 import { scopeHeading } from "./scopeTemplates";
-import { bulletText, plainDashes } from "@/lib/quotePage";
+import { bulletText, plainDashes, shownPlanName } from "@/lib/quotePage";
 import {
   EXTRAS_COL_THEIRS,
   extrasIntroFor,
@@ -577,7 +577,7 @@ const TierCard = ({
           <Text style={styles.ribbonText}>BEST VALUE</Text>
         </View>
       ) : null}
-      <Text style={styles.tierName}>{tier.name.trim()}</Text>
+      <Text style={styles.tierName}>{shownPlanName(tier)}</Text>
       {tier.tagline.trim() ? (
         <Text style={styles.tierTagline}>{tier.tagline.trim()}</Text>
       ) : null}
@@ -697,7 +697,7 @@ export const ProposalDocument = ({
   const [baseTier, upgradeTier] = tiers;
   const delta = tierDelta(baseTier, upgradeTier);
   const finePrints = tiers
-    .map((t) => ({ name: t.name.trim(), text: t.finePrint.trim() }))
+    .map((t) => ({ name: shownPlanName(t), text: t.finePrint.trim() }))
     .filter((f) => f.text !== "");
   // The scope's Name heads it; a stored quote's old intro line becomes that
   // heading rather than printing twice (see scopeHeading).
@@ -976,7 +976,7 @@ export const ProposalDocument = ({
                   >
                     <TierCard
                       tier={tier}
-                      buildsOn={i > 0 ? tiers[i - 1].name.trim() : undefined}
+                      buildsOn={i > 0 ? shownPlanName(tiers[i - 1]) : undefined}
                       baseIncludes={i > 0 ? tiers[i - 1].includes : []}
                       delta={i > 0 ? delta : ""}
                       cadence={cadenceLabel(proposal.cadence)}

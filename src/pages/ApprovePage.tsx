@@ -30,7 +30,7 @@ import {
   QuoteHeader,
   QuoteSkeleton,
 } from "@/components/quote/QuoteHeader";
-import { billedOnceTotal, formatMoney, parseDisplayPrice, plainDashes } from "@/lib/quotePage";
+import { billedOnceTotal, formatMoney, parseDisplayPrice, plainDashes, planSentenceName, shownPlanName } from "@/lib/quotePage";
 
 /**
  * Where a quote link lands. Three URL shapes, one page (see @/lib/quoteLinks):
@@ -78,6 +78,17 @@ type Quote = QuoteView & {
   declinedAt?: string | null;
 };
 
+/**
+ * The accepted plan as the page named it ("Pay yearly" for a stored "Pay
+ * Annually"), for the confirmation. Only an offered plan is renamed; a
+ * one-price quote's label ("Weekly service") is used as recorded.
+ */
+const planShownAs = (q: QuoteView | null | undefined, name: string): string => {
+  const tier =
+    q?.proposal.pricingMode === "tiers" ? (q.proposal.tiers ?? []).find((t) => t.name === name) : undefined;
+  return tier ? shownPlanName(tier) : name;
+};
+
 type State =
   | { kind: "loading" }
   | { kind: "ready"; quote: Quote }
@@ -89,7 +100,7 @@ type State =
    * service is a plan, a one-off cleanup or an equipment repair is a job.
    * Optional because a quote accepted before this existed has none stored.
    */
-  | { kind: "accepted"; plan: string; jobKind?: string }
+  | { kind: "accepted"; plan: string; jobKind?: string; shown?: string }
   /** `retry`: the failure may pass (no answer, or a server fault), so offer
    *  to try again. A quote that is gone or expired has no retry. */
   | { kind: "error"; message: string; retry?: boolean };
@@ -348,6 +359,7 @@ export const ApprovePage = () => {
                 kind: "accepted",
                 plan: q.acceptedPlan,
                 jobKind: q.proposal?.jobKind,
+                shown: planShownAs(q, q.acceptedPlan),
               });
             else {
               setDeclinedAt(q.declinedAt ?? null);
@@ -393,7 +405,16 @@ export const ApprovePage = () => {
    * a phone call instead of a signature.
    */
   const pricingStale = !!quote?.pricingStale;
-  const tiers = quote?.proposal.tiers ?? [];
+  /*
+   * The plans this quote OFFERS, by the same rule as the proposal page: none
+   * unless it was sent as two plans. A one-price quote can still carry plan
+   * cards from switching shapes in the builder, and the customer never saw
+   * them.
+   */
+  const tiers =
+    quote?.proposal.pricingMode === "tiers"
+      ? (quote.proposal.tiers ?? []).filter((t) => t.name?.trim())
+      : [];
   /**
    * What a SINGLE-PRICE acceptance is recorded as.
    *
@@ -428,6 +449,21 @@ export const ApprovePage = () => {
    * shape this quote is. See the note at its render site.
    */
   const chosenTotal = chosen ? billedOnceTotal(chosen) : null;
+  /*
+   * The terms printed above the signature for the chosen plan.
+   *
+   * A later plan is the first one plus its own extras ("Everything in Pay
+   * Monthly, plus:" on the PDF), so the first plan's terms are its terms too.
+   * Showing only the chosen plan's own put the yearly signer in front of the
+   * free-month terms and NOT the filter service's limits, which the monthly
+   * signer of the very same service did see. The PDF prints both.
+   */
+  const planTerms = (() => {
+    if (!chosen) return [] as string[];
+    const own = chosen.finePrint?.trim() ?? "";
+    const base = chosen !== tiers[0] ? (tiers[0]?.finePrint?.trim() ?? "") : "";
+    return [base, own].filter((t, i, all) => t && all.indexOf(t) === i);
+  })();
   /*
    * The amount and the period it is billed for: "/month" on a monthly plan,
    * "/year" with the up-front total on the yearly one, and nothing on a
@@ -638,6 +674,7 @@ export const ApprovePage = () => {
           kind: "accepted",
           plan: data.plan ?? plan,
           jobKind: quote?.proposal.jobKind,
+          shown: planShownAs(quote, data.plan ?? plan),
         });
       else {
         submitLock.current = false;
@@ -769,7 +806,7 @@ export const ApprovePage = () => {
               You’re all set
             </h1>
             <p className="mt-2 text-lg font-semibold">
-              Your <span className="text-[#0f4d80]">{state.plan}</span>{" "}
+              Your <span className="text-[#0f4d80]">{planSentenceName(state.shown ?? state.plan)}</span>{" "}
               {jobKindOf(state.jobKind) === "recurring" ? "plan" : "job"} is
               confirmed.
             </p>
@@ -823,10 +860,10 @@ export const ApprovePage = () => {
                   Proposal #{quote.number}
                 </p>
               ) : null}
-              {/* The NAME is left exactly as quoted: it is the admin's own tier
-                  name and it is what the PDF, the email and the signed record
-                  all say. Shortening it here would make the page disagree with
-                  the document. */}
+              {/* The NAME is the one the customer picked on the page
+                  (shownPlanName: "Pay yearly"), which the PDF and the
+                  confirmation email also print. The signed record keeps the
+                  stored name ("Pay Annually"); only the office reads that. */}
               {/* THE PRICE COMES FROM WHICHEVER SHAPE THIS QUOTE IS.
                   A chosen tier has its own; a configured plan is resolved
                   from the options; a single-price quote has only
@@ -834,7 +871,7 @@ export const ApprovePage = () => {
                   signature screen named the job and left the customer to
                   sign without the number in front of them. */}
               <p className="mt-1 text-[18px] font-semibold tracking-[-0.01em] text-[#0a1628] sm:text-[19px]">
-                {plan}
+                {chosen ? shownPlanName(chosen) : plan}
                 {signingPrice && (
                   <>
                     <span className="font-normal text-[#9aa4b2]"> · </span>
@@ -1008,14 +1045,14 @@ export const ApprovePage = () => {
               <h3 className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-[#6b7280]">
                 Before we start
               </h3>
-              {chosen?.finePrint?.trim() && (
-                <p className="text-sm leading-relaxed text-[#374151]">
-                  {plainDashes(chosen.finePrint.trim())}
+              {planTerms.map((t, i) => (
+                <p key={i} className={`text-sm leading-relaxed text-[#374151] ${i ? "mt-2" : ""}`}>
+                  {plainDashes(t)}
                 </p>
-              )}
+              ))}
               {showsConditionTerm(jobKindOf(quote.proposal?.jobKind)) && (
                 <p
-                  className={`text-sm leading-relaxed text-[#374151] ${chosen?.finePrint?.trim() ? "mt-2" : ""}`}
+                  className={`text-sm leading-relaxed text-[#374151] ${planTerms.length ? "mt-2" : ""}`}
                 >
                   {plainDashes(PRICING_CONDITION_TERM)}
                 </p>

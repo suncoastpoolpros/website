@@ -166,6 +166,20 @@ export const planRowName = (name: string, annual: boolean): string => {
 };
 
 /**
+ * A tier's name everywhere the CUSTOMER reads it: the page's rows, the sign
+ * screen, the confirmation screen, the PDF (and, through its mirror in
+ * functions/api/_quotes.ts, the confirmation email). One name per plan, so the
+ * page's "Pay yearly" is never the PDF's "Pay Annually".
+ */
+export const shownPlanName = (tier: TierLike): string => planRowName(tier.name, billedOnceTotal(tier) !== null);
+
+/**
+ * The word a confirmation sentence uses: "Your yearly plan is confirmed", not
+ * "Your Pay yearly plan". Any other name is used whole.
+ */
+export const planSentenceName = (shown: string): string => /^Pay (monthly|yearly)$/.exec(shown)?.[1] ?? shown;
+
+/**
  * What prepaying earns, computed from the quote's own numbers: the up-front
  * total against twelve months at the regular rate. "One month free" when the
  * total is eleven months' worth; otherwise the dollar saving. Null when the

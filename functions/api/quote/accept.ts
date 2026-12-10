@@ -12,15 +12,17 @@
 import {
   TERMS_VERSION,
   acceptQuote,
+  billedOnceOf,
   findSignedSibling,
   getQuote,
   isPricingStale,
   isThrottled,
+  offeredTiers,
   recordLookupFailure,
 } from '../_quotes';
 import { sendViaResend } from '../admin/_shared';
-import { onboardInPoolLogic } from '../_poollogic';
-import { composeConfirmationEmail } from '../_confirmEmail';
+import { onboardInPoolLogic, workOrderInPoolLogic } from '../_poollogic';
+import { composeConfirmationEmail, confirmationPrice } from '../_confirmEmail';
 import { EMAIL_BIZ as BIZ } from '../_emailLayout';
 
 type Ctx = {
@@ -130,17 +132,22 @@ export const onRequestPost = async (ctx: Ctx): Promise<Response> => {
   // The plan must be one this quote actually offered — otherwise a crafted
   // request could record acceptance of a plan or price never sent.
   let proposal: {
-    tiers?: Array<{ name?: string; price?: string; billingNote?: string }>;
+    pricingMode?: string;
+    tiers?: Array<{ name?: string; price?: string; billingNote?: string; priceNote?: string }>;
     price?: string;
     jobKind?: string;
     addressTo?: string;
+    scope?: string;
   } = {};
   try {
     proposal = JSON.parse(row.proposal_json);
   } catch {
     return json({ ok: false, error: 'unreadable' }, 500);
   }
-  const offered = (proposal.tiers ?? []).map((t) => String(t?.name ?? '').trim()).filter(Boolean);
+  // Only the plans this quote OFFERS: a one-price quote can still carry plan
+  // cards the customer never saw (see offeredTiers).
+  const plans = offeredTiers(proposal);
+  const offered = plans.map((t) => String(t?.name ?? '').trim());
   const match = offered.find((n) => n.toLowerCase() === plan.toLowerCase());
   const acceptedPlan: string | undefined = offered.length ? match : plan || 'Proposal';
   if (offered.length && !match) return json({ ok: false, error: 'unknown_plan' }, 400);
@@ -223,20 +230,30 @@ export const onRequestPost = async (ctx: Ctx): Promise<Response> => {
    * as exactly that.
    */
   const cardPrice = (): string => {
-    const tier = (proposal.tiers ?? []).find((t) => String(t?.name ?? '').trim() === acceptedPlan);
+    const tier = plans.find((t) => String(t?.name ?? '').trim() === acceptedPlan);
     const headline = tier?.price ?? proposal.price ?? '';
-    const once = /\$\s?([\d,]+(?:\.\d+)?) billed once/i.exec(String(tier?.billingNote ?? ''));
+    const once = billedOnceOf(tier);
     if (!once || !headline) return headline;
     // The monthly figure the customer was shown: the up-front total over
     // twelve months, to the cent (QuoteProposalPage's monthlyEquivalent).
-    const total = Number(once[1].replace(/,/g, ''));
+    const total = once.total;
     const perMonth = Math.round((total / 12) * 100) / 100;
     const monthly = Number.isFinite(perMonth)
       ? `$${Number.isInteger(perMonth) ? perMonth.toLocaleString('en-US') : perMonth.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}/mo`
       : headline;
-    return `${monthly}, ${once[0]}`;
+    return `${monthly}, ${once.text}`;
   };
   const price = cardPrice();
+  const recurringJob = proposal.jobKind !== 'recovery' && proposal.jobKind !== 'repair';
+  /**
+   * The office line's price. A yearly plan keeps cardPrice's "$151.25/mo,
+   * $1,815 billed once": both numbers are needed to set the customer up. Any
+   * other price is shown as the customer saw it ("$165/month") rather than as
+   * the raw field ("165").
+   */
+  const officePrice = /billed once/i.test(price)
+    ? price
+    : confirmationPrice({ tiers: plans, price: proposal.price }, acceptedPlan ?? plan, recurringJob) || price;
   const when = new Date().toLocaleString('en-US', {
     timeZone: 'America/New_York',
     dateStyle: 'full',
@@ -253,10 +270,10 @@ export const onRequestPost = async (ctx: Ctx): Promise<Response> => {
   const owner = env.CONTACT_TO_EMAIL;
 
   /*
-   * The billed customer in PoolLogic — the one thing a signed quote sends
-   * anywhere (no texts, no Quo: texting is the CRM's job). Awaited before the
-   * emails because its outcome goes in the owner's email: a failure here is
-   * someone who won't be invoiced.
+   * The billed customer in PoolLogic (a work order, for a one-time job) — the
+   * one thing a signed quote sends anywhere (no texts, no Quo: texting is the
+   * CRM's job). Awaited before the emails because its outcome goes in the
+   * owner's email: a failure here is someone who won't be invoiced.
    *
    * The rate PoolLogic needs is a number per month — it bills that × months
    * covered. A yearly plan's price reads "$X/mo — $Y billed once", and Y / 12
@@ -270,15 +287,56 @@ export const onRequestPost = async (ctx: Ctx): Promise<Response> => {
       : null
     : (amounts[0] ?? null);
   let sanitization = '';
+  let gallons = '';
   try {
-    sanitization = String((JSON.parse(row.pool_json) as { sanitization?: unknown }).sanitization ?? '');
+    const pool = JSON.parse(row.pool_json) as { sanitization?: unknown; gallons?: unknown };
+    sanitization = String(pool.sanitization ?? '').trim();
+    gallons = String(pool.gallons ?? '').trim();
   } catch {
     // An unreadable pool record only costs the pool type.
   }
-  const poolLogicPending = env.POOLLOGIC_API_KEY
-    ? onboardInPoolLogic(env.POOLLOGIC_API_KEY, {
-        name: row.customer_name.trim() || signature,
-        email: row.customer_email.trim() || usableEmail,
+  const customerName = row.customer_name.trim() || signature;
+  const customerEmailOnFile = row.customer_email.trim() || usableEmail;
+  /*
+   * A ONE-TIME job (recovery, repair) goes in as a work order: a PoolLogic
+   * request holding the customer's details, with no customer created and
+   * nothing set to bill monthly. See workOrderInPoolLogic.
+   */
+  const workOrderDescription = (): string => {
+    const second = onboarding.secondContact;
+    const pool = [gallons ? `${gallons} gallons` : '', sanitization].filter(Boolean).join(', ');
+    return [
+      `Signed website quote${row.number ? ` #${row.number}` : ''}. One-time job, not a recurring customer.`,
+      `Service: ${acceptedPlan}`,
+      officePrice ? `Price: ${officePrice}` : '',
+      `Signed: "${onboarding.signature}" (typed), ${when} ET`,
+      onboarding.preferredStart ? `Preferred start: ${onboarding.preferredStart}` : '',
+      onboarding.accessNotes ? `Access notes: ${onboarding.accessNotes}` : '',
+      second
+        ? `Second contact: ${[second.name, second.phone, second.relationship ? `(${second.relationship})` : '']
+            .filter(Boolean)
+            .join(' ')}`
+        : '',
+      pool ? `Pool: ${pool}` : '',
+      proposal.scope?.trim() ? `\nScope:\n${proposal.scope.trim()}` : '',
+    ]
+      .filter(Boolean)
+      .join('\n');
+  };
+  const poolLogicPending = !env.POOLLOGIC_API_KEY
+    ? ''
+    : !recurringJob
+    ? workOrderInPoolLogic(env.POOLLOGIC_API_KEY, {
+        name: customerName,
+        email: customerEmailOnFile,
+        phone: row.customer_phone,
+        address: row.customer_address,
+        subject: `Signed quote${row.number ? ` #${row.number}` : ''}: ${acceptedPlan}${officePrice ? `, ${officePrice}` : ''}`,
+        description: workOrderDescription(),
+      })
+    : onboardInPoolLogic(env.POOLLOGIC_API_KEY, {
+        name: customerName,
+        email: customerEmailOnFile,
         phone: row.customer_phone,
         address: row.customer_address,
         sanitization,
@@ -289,8 +347,7 @@ export const onRequestPost = async (ctx: Ctx): Promise<Response> => {
         // Only what the customer told us for the tech — gate code, pets. The
         // plan and price already live in PoolLogic's own billing fields.
         notes: onboarding.accessNotes,
-      })
-    : '';
+      });
   const poolLogicResult = await poolLogicPending;
 
   if (apiKey) {
@@ -319,7 +376,7 @@ export const onRequestPost = async (ctx: Ctx): Promise<Response> => {
       row.customer_phone ? `Phone: ${row.customer_phone}` : '',
       row.customer_address ? `Service address: ${row.customer_address}` : '',
       ``,
-      `Plan accepted: ${acceptedPlan}${price ? `: ${price}` : ''}`,
+      `Plan accepted: ${acceptedPlan}${officePrice ? `: ${officePrice}` : ''}`,
       `Accepted: ${when} (ET)`,
       ip ? `IP: ${ip}` : '',
       ``,
@@ -373,8 +430,10 @@ export const onRequestPost = async (ctx: Ctx): Promise<Response> => {
       addressTo: proposal.addressTo,
       number: row.number ?? null,
       plan: acceptedPlan ?? plan,
-      recurring: proposal.jobKind !== 'recovery' && proposal.jobKind !== 'repair',
-      proposal,
+      recurring: recurringJob,
+      // The offered plans only, so a one-price quote's unused cards can't
+      // lend the confirmation a plan's price.
+      proposal: { ...proposal, tiers: plans },
       preferredStart: onboarding.preferredStart,
       signedAt: new Date(),
     });

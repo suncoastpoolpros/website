@@ -162,6 +162,50 @@ const CHECKS = [
    'the email review dialog must be a white panel'],
   ['src/components/admin/EmailReview.tsx', /className=\{fieldClass\}/,
    'the email review fields must use the stacked admin field (16px on phones, so iOS does not zoom)'],
+  // A one-price quote can carry plan cards it never offered (the builder keeps
+  // them when switching back). Accept checked the signature against them and
+  // refused it; every reader must go by pricingMode, and the send must drop them.
+  ['functions/api/quote/accept.ts', /const plans = offeredTiers\(proposal\)/,
+   'accept must check the plan against the plans OFFERED (pricingMode), not every stored tier'],
+  ['functions/api/quote/accept.ts', /proposal: \{ \.\.\.proposal, tiers: plans \}/,
+   'the confirmation email must price from the offered plans only'],
+  ['functions/api/quote/question.ts', /const plans = offeredTiers\(p\)/,
+   "the question email's plan line must list only the offered plans"],
+  ['functions/api/admin/quotes.ts', /const tiers = offeredTiers\(proposal\)/,
+   "Sent Quotes must price a one-price quote from its price, not a plan it never offered"],
+  ['src/components/admin/QuoteDetail.tsx', /quote\.proposal\.pricingMode === 'tiers' \? \(quote\.proposal\.tiers/,
+   'the quote detail must not show plans on a one-price quote'],
+  ['src/pages/ApprovePage.tsx', /quote\?\.proposal\.pricingMode === "tiers"/,
+   'the sign screen must read plans by pricingMode, as the proposal page does'],
+  ['src/components/admin/ProposalBuilder.tsx', /proposal: proposalAsSent\(data\)/g,
+   'both Send and Create link must store the proposal without unused plan cards', 2],
+  // Yearly plans saved before billingNote carry the total in priceNote only.
+  ['functions/api/_confirmEmail.ts', /billedOnceOf\(tier\)/,
+   'the confirmation email must read the yearly total from billingNote or priceNote'],
+  ['functions/api/quote/accept.ts', /const once = billedOnceOf\(tier\)/,
+   'PoolLogic must get a yearly plan as yearly even when the total is only in priceNote'],
+  // No quote without a price; two plans need two distinct names and prices.
+  ['src/components/admin/ProposalBuilder.tsx', /placeholdersFilled &&\n\s*priceReady/g,
+   'Send and Create link must stay blocked until the price (or both plans) is complete', 2],
+  // A later plan is the first plus extras: its signer sees the first plan's terms too.
+  ['src/pages/ApprovePage.tsx', /chosen !== tiers\[0\] \? \(tiers\[0\]\?\.finePrint/,
+   "the yearly signer must see the shared service terms, not only the yearly plan's own"],
+  // A signed one-time job (recovery, repair) is a PoolLogic WORK ORDER (a lead
+  // request, no customer), never an onboarded customer billed monthly.
+  ['functions/api/quote/accept.ts', /: !recurringJob\s*\?\s*workOrderInPoolLogic\(/,
+   'a one-time job must go to PoolLogic as a work order, not a monthly-billed customer'],
+  ['functions/api/_poollogic.ts', /WORK_ORDER_ENDPOINT = 'https:\/\/app\.poollogic\.app\/api\/webhooks\/incoming\/lead'/,
+   "the work order must use PoolLogic's lead endpoint, which opens a request with no customer"],
+  // One plan name for the customer everywhere: the page's "Pay yearly".
+  ['src/components/admin/ProposalDocument.tsx', /shownPlanName\(/g,
+   'the PDF must name the plans as the page does (card, fine print, "Everything in")', 3],
+  ['src/pages/ApprovePage.tsx', /\{chosen \? shownPlanName\(chosen\) : plan\}/,
+   'the sign screen must name the plan as the page does'],
+  ['functions/api/_confirmEmail.ts', /planRowName\(plan, billedOnceOf\(tier\) !== null\)/,
+   'the confirmation email must name the plan as the page does'],
+  // The yearly row lists what the PDF card promises (labor discount, refunds).
+  ['src/components/quote/QuoteProposalPage.tsx', /\.slice\(Math\.max\(0, t\.sharedCount \?\? t\.includes\.length\)\)/,
+   "the yearly row must show the plan's own extras from its includes"],
   // The tools page's "awaiting reply" tag counts by the Quotes page's own rule.
   ['src/components/admin/AdminHome.tsx', /statusOf\(q\) === 'awaiting'/,
    "the Sent Quotes tag must count awaiting quotes with statusOf, as the Quotes page's tab does"],

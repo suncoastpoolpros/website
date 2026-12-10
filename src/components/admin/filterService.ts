@@ -177,11 +177,11 @@ export const filterServiceTerms = ({ type, included }: FilterOption): string => 
   }
   switch (type) {
     case 'Cartridge':
-      return 'The included filter service covers replacement cartridge elements when they are due — parts and labour. Element life varies with use and typically runs 8 to 18 months. It does not include filter housing parts or other repairs; those are quoted separately, and always before any work is done.';
+      return 'The included filter service covers replacement cartridge elements when they are due — parts and labor. Element life varies with use and typically runs 8 to 18 months. It does not include filter housing parts or other repairs; those are quoted separately, and always before any work is done.';
     case 'DE':
-      return 'The included filter service covers one full DE split, disassembly, clean and recharge each year — parts and labour — plus routine backwashing and DE replenishment throughout the year. If your pool needs an additional teardown in the same year we quote it separately. It does not include DE grid replacement (including torn grids) or filter housing parts; those are quoted separately, and always before any work is done.';
+      return 'The included filter service covers one full DE split, disassembly, clean and recharge each year — parts and labor — plus routine backwashing and DE replenishment throughout the year. If your pool needs an additional teardown in the same year we quote it separately. It does not include DE grid replacement (including torn grids) or filter housing parts; those are quoted separately, and always before any work is done.';
     case 'Sand':
-      return 'The included sand media replacement covers the media and the labour to change it when due. It does not include laterals, filter housing parts or other repairs; those are quoted separately, and always before any work is done.';
+      return 'The included sand media replacement covers the media and the labor to change it when due. It does not include laterals, filter housing parts or other repairs; those are quoted separately, and always before any work is done.';
     default:
       return '';
   }
@@ -218,6 +218,10 @@ const LEGACY_FILTER_TERMS: string[] = [
   'Routine filter cleaning and backwashing are included in your service. Replacement filter elements, grids or media are quoted separately, and always before any work is done.',
   // Cartridge wording that briefly claimed backwashing.
   'Routine filter cleaning and backwashing are included in your service. Replacement cartridge elements are quoted separately, and always before any work is done.',
+  // The included terms as they read before "labour" became "labor" (Dec 2026).
+  'The included filter service covers replacement cartridge elements when they are due — parts and labour. Element life varies with use and typically runs 8 to 18 months. It does not include filter housing parts or other repairs; those are quoted separately, and always before any work is done.',
+  'The included filter service covers one full DE split, disassembly, clean and recharge each year — parts and labour — plus routine backwashing and DE replenishment throughout the year. If your pool needs an additional teardown in the same year we quote it separately. It does not include DE grid replacement (including torn grids) or filter housing parts; those are quoted separately, and always before any work is done.',
+  'The included sand media replacement covers the media and the labour to change it when due. It does not include laterals, filter housing parts or other repairs; those are quoted separately, and always before any work is done.',
 ];
 
 export const ALL_FILTER_TERMS: string[] = [

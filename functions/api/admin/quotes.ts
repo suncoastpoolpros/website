@@ -10,7 +10,7 @@
  * none has been), and that logic belongs next to the data rather than
  * duplicated in a component.
  */
-import { docKindOf, listQuotes } from '../_quotes';
+import { docKindOf, listQuotes, offeredTiers } from '../_quotes';
 import { type AdminContext, json, isAllowedOrigin, requireSession } from './_shared';
 
 type Tier = { name?: string; price?: string; recommended?: boolean };
@@ -35,7 +35,10 @@ export const onRequestGet = async (ctx: AdminContext): Promise<Response> => {
       } catch {
         /* a row we can't parse still deserves to be listed */
       }
-      const tiers = proposal.tiers ?? [];
+      // The plans the customer was offered. A one-price quote can still carry
+      // plan cards from switching shapes in the builder; listing those put a
+      // plan's price on a quote that was sent at one price.
+      const tiers = offeredTiers(proposal);
       const accepted = row.accepted_plan?.trim() ?? '';
       // The price that matters: what they accepted, else what we recommended,
       // else the single quoted price.

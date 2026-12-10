@@ -116,6 +116,23 @@ type SendStatus =
 
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
+/**
+ * The proposal as it is stored and sent: "Proposal for …" resolved to text (so
+ * a later change to how the default is worked out never renames a quote
+ * already sent), and no plan cards on a one-price quote.
+ *
+ * The builder keeps the cards when the operator switches back to "One price",
+ * so comparing shapes never loses edited wording. That is right for the draft
+ * and wrong for the record: a sent quote carrying two plans it never offered
+ * is how a one-price signature came to be refused. Every reader now checks
+ * pricingMode as well; this keeps the stored quote honest on its own.
+ */
+const proposalAsSent = (data: ProposalData): ProposalData["proposal"] => ({
+  ...data.proposal,
+  addressTo: addressToOf(data).trim(),
+  ...(data.proposal.pricingMode === "tiers" ? {} : { tiers: [] }),
+});
+
 export const ProposalBuilder = ({
   onCommercial,
 }: {
@@ -616,12 +633,43 @@ export const ProposalBuilder = ({
    * quote. It was a warning; now it is a stop, on both ways out.
    */
   const placeholdersFilled = scopePlaceholders.length === 0;
+
+  /*
+   * A QUOTE WITHOUT A PRICE CANNOT GO. Nothing checked this, so a blank price
+   * went out as a page with no number on it ("your price is in the proposal
+   * attached to your email", on an email with nothing attached), and two plans
+   * with no base rate went out as two plans with no amounts that the customer
+   * could still choose and sign for. PoolLogic then refused the customer for
+   * want of a rate.
+   *
+   * Two plans also need two distinct names: the name is what the customer's
+   * choice is recorded as, so two plans called the same thing would be one
+   * choice, and a blank name drops the plan from the page.
+   *
+   * The reason, without its "to send" ending, or '' when the price is ready.
+   */
+  const priceBlocker = useMemo(() => {
+    const p = data.proposal;
+    if (p.pricingMode !== "tiers") return p.price.trim() ? "" : "Enter the price";
+    const names = p.tiers.map((t) => t.name.trim());
+    if (names.length === 0 || names.some((n) => !n)) return "Name both plans";
+    if (new Set(names.map((n) => n.toLowerCase())).size !== names.length)
+      return "Give the two plans different names";
+    if (p.tiers.some((t) => !t.price.trim()))
+      // A base rate that is not a number ("Call for pricing") prices the
+      // monthly plan as typed and leaves the yearly plan blank.
+      return "Enter the base rate as a number, e.g. 165/mo,";
+    return "";
+  }, [data.proposal]);
+  const priceReady = priceBlocker === "";
+
   const canSend = useMemo(
     () =>
       EMAIL_RE.test(data.customer.email.trim()) &&
       filterAnswered &&
-      placeholdersFilled,
-    [data.customer.email, filterAnswered, placeholdersFilled],
+      placeholdersFilled &&
+      priceReady,
+    [data.customer.email, filterAnswered, placeholdersFilled, priceReady],
   );
 
   /**
@@ -633,8 +681,9 @@ export const ProposalBuilder = ({
     () =>
       data.customer.address.trim() !== "" &&
       filterAnswered &&
-      placeholdersFilled,
-    [data.customer.address, filterAnswered, placeholdersFilled],
+      placeholdersFilled &&
+      priceReady,
+    [data.customer.address, filterAnswered, placeholdersFilled, priceReady],
   );
 
   /**
@@ -659,7 +708,7 @@ export const ProposalBuilder = ({
       const { url } = await saveQuoteOnly(
         {
           ...data,
-          proposal: { ...data.proposal, addressTo: addressToOf(data).trim() },
+          proposal: proposalAsSent(data),
           proposalNumber,
           photos,
         },
@@ -817,7 +866,7 @@ export const ProposalBuilder = ({
       // default is worked out never renames a quote already sent.
       const sent = {
         ...data,
-        proposal: { ...data.proposal, addressTo: addressToOf(data).trim() },
+        proposal: proposalAsSent(data),
       };
       const blob = await renderProposalPdf({
         data: sent,
@@ -1018,7 +1067,9 @@ export const ProposalBuilder = ({
       ? `Answer “${inclusionQuestion(data.pool.filterType)}” to send.`
       : !placeholdersFilled
         ? "Replace the [bracketed] placeholder in the scope to send."
-        : "Enter a valid email address to send.";
+        : !priceReady
+          ? `${priceBlocker} to send.`
+          : "Enter a valid email address to send.";
   /** Why Create link can't be pressed yet: its tooltip, and the line under it on a phone. */
   const linkHint = canSaveLink
     ? ""
@@ -1026,7 +1077,9 @@ export const ProposalBuilder = ({
       ? "Answer the filter question to create a link."
       : !placeholdersFilled
         ? "Replace the [bracketed] placeholder in the scope to create a link."
-        : "Enter the service address to create a link.";
+        : !priceReady
+          ? `${priceBlocker} to create a link.`
+          : "Enter the service address to create a link.";
   const busy =
     status.kind === "saving" ||
     status.kind === "preparing" ||

@@ -110,7 +110,7 @@ const RECOVERY_ASSURANCES: string[] = [
  * does not hold. Diagnosis-before-parts is first for that reason.
  */
 const REPAIR_ASSURANCES: string[] = [
-  'A flat price covering parts and labour — you approve the figure below before anything is ordered',
+  'A flat price covering parts and labor — you approve the figure below before anything is ordered',
   'We diagnose before we replace; if a repair will do, we say so rather than quote you a new unit',
   'Anything we find that is not part of this job gets reported, not quietly added to the bill',
   'Manufacturer warranty registered in your name, with our own workmanship covered on top',

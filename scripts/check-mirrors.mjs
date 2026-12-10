@@ -192,6 +192,25 @@ check(
     'the proposal email says "no contract" on recurring service, but the quote page no longer does');
 }
 
+// 5e. The customer-facing plan name. The page, sign screen and PDF use
+// planRowName from src/lib/quotePage.ts; the confirmation email uses its copy
+// in functions/api/_quotes.ts. If they drift, the email names the plan the
+// customer signed for differently from the page they picked it on.
+{
+  const pageMod = await bundle('src/lib/quotePage.ts', 'quotePage.mjs');
+  for (const [name, annual] of [
+    ['Pay Monthly', false], ['pay monthly', false], ['Pay Annually', true], ['Pay Annually', false],
+    ['Pay Yearly', true], ['Complete Annual', true], ['Annual', true], ['Annual Plan Deluxe', true],
+    ['Weekly service', false], ['Gold', true], ['  Pay Monthly  ', false],
+  ]) {
+    const client = pageMod.planRowName(name, annual);
+    const worker = quotesMod.planRowName(name, annual);
+    check(client === worker, `planRowName differs ["${name}", ${annual}]: page "${client}" vs email "${worker}"`);
+    check(pageMod.planSentenceName(client) === quotesMod.planSentenceName(worker),
+      `planSentenceName differs for "${client}"`);
+  }
+}
+
 // 6. Literal NAP constants, compared straight from source.
 const contact = await readFile(path.join(ROOT, 'src/lib/contact.ts'), 'utf8');
 const literal = (src, name) => (new RegExp(`${name}\\s*=\\s*'([^']*)'`).exec(src) || [])[1];
