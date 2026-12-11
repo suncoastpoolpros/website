@@ -214,12 +214,109 @@ const Steps = ({ c }: { c: ServiceLandingConfig }) => (
   </section>
 );
 
-// The on-page form: a real <form> in the prerendered HTML. The submit is
+/** What the form card needs: its lead tags, title, questions and thank-you. */
+export type ServiceQuoteCardProps = Pick<
+  ServiceLandingConfig['form'],
+  'source' | 'service' | 'formTitle' | 'segments' | 'successTitle' | 'successBody'
+>;
+
+// The quote form card: a real <form> in the prerendered HTML. The submit is
 // useQuoteFormSubmit, shared with the other on-page forms, so leads arrive
 // through /api/contact like the rest, every named field as an email row.
+// Used by every page on this template, and by the weekly pool service page
+// (its own layout around the same card).
+export const ServiceQuoteCard = ({ f }: { f: ServiceQuoteCardProps }) => {
+  const { submitted, setSubmitted, loading, error, turnstile, handleSubmit } = useQuoteFormSubmit(f.source);
+  return (
+    <div className={`${panel} p-6 sm:p-[30px]`}>
+      {submitted ? (
+        <div className="py-6 text-center">
+          <CheckCircle aria-hidden="true" className="mx-auto h-12 w-12 text-[#0e9f57]" />
+          <h3 className={`mt-4 ${cardTitle}`}>{f.successTitle}</h3>
+          <p className={`mt-2 ${cardBody}`}>{f.successBody}</p>
+          <button
+            type="button"
+            onClick={() => setSubmitted(false)}
+            className={`mt-6 text-[15px] font-semibold text-[#1f7fdb] underline decoration-[#1f7fdb]/30 underline-offset-[3px] hover:decoration-[#1f7fdb] ${focusRing}`}
+          >
+            Send another request
+          </button>
+        </div>
+      ) : (
+        <form onSubmit={handleSubmit} className="relative">
+          {/* Honeypot: off-screen and out of the tab order; bots fill it. */}
+          <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] h-px w-px" />
+          <div ref={turnstile.containerRef} aria-hidden="true" className="absolute -left-[9999px] h-px w-px" />
+          <input type="hidden" name="service" value={f.service} />
+
+          <h3 className={cardTitle}>{f.formTitle}</h3>
+          <p className="mt-1 text-[14px] text-sc-muted">Takes about a minute. No obligation.</p>
+
+          {f.segments.map((sg) => (
+            <React.Fragment key={sg.name}>
+              <QuoteSegment name={sg.name} label={sg.label} options={sg.options} missingText={sg.missingText} />
+            </React.Fragment>
+          ))}
+
+          <div className="grid gap-x-2.5 min-[480px]:grid-cols-2">
+            <div>
+              <label htmlFor="quote-name" className={fieldLabel}>
+                Full name
+              </label>
+              <input id="quote-name" type="text" name="name" required autoComplete="name" className={inputClass} />
+            </div>
+            <div>
+              <label htmlFor="quote-phone" className={fieldLabel}>
+                Phone
+              </label>
+              <input id="quote-phone" type="tel" name="phone" required autoComplete="tel" className={inputClass} />
+            </div>
+            <div>
+              <label htmlFor="quote-zip" className={fieldLabel}>
+                ZIP code
+              </label>
+              <input
+                id="quote-zip"
+                type="text"
+                name="zip"
+                required
+                inputMode="numeric"
+                pattern="[0-9]*"
+                maxLength={5}
+                autoComplete="postal-code"
+                className={inputClass}
+              />
+            </div>
+            <div>
+              <label htmlFor="quote-email" className={fieldLabel}>
+                Email <span className="font-normal">(optional)</span>
+              </label>
+              <input id="quote-email" type="email" name="email" autoComplete="email" className={inputClass} />
+            </div>
+          </div>
+
+          {error && (
+            <p role="alert" className="mt-4 flex items-start gap-2 rounded-[10px] bg-red-50 px-4 py-3 text-[14px] text-red-700">
+              <AlertCircle aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
+              {error}
+            </p>
+          )}
+
+          <button type="submit" disabled={loading} className={`${buttonClass.primary} mt-5 w-full disabled:cursor-wait`}>
+            {loading ? 'Sending…' : 'Get my free quote'}
+          </button>
+          <p className="mt-3 text-[11.5px] leading-relaxed text-sc-muted">
+            By submitting, you agree to get texts about your request from Suncoast Pool Pros. Msg &amp; data rates may
+            apply. Reply STOP to opt out.
+          </p>
+        </form>
+      )}
+    </div>
+  );
+};
+
 const QuoteForm = ({ c }: { c: ServiceLandingConfig }) => {
   const f = c.form;
-  const { submitted, setSubmitted, loading, error, turnstile, handleSubmit } = useQuoteFormSubmit(f.source);
   return (
     <section id="quote" aria-labelledby="form-title" className={`scroll-mt-24 bg-white ${sectionY}`}>
       <Container className="grid items-center gap-8 min-[960px]:grid-cols-2 min-[960px]:gap-14">
@@ -240,90 +337,7 @@ const QuoteForm = ({ c }: { c: ServiceLandingConfig }) => {
           </p>
         </div>
 
-        <div className={`${panel} p-6 sm:p-[30px]`}>
-          {submitted ? (
-            <div className="py-6 text-center">
-              <CheckCircle aria-hidden="true" className="mx-auto h-12 w-12 text-[#0e9f57]" />
-              <h3 className={`mt-4 ${cardTitle}`}>{f.successTitle}</h3>
-              <p className={`mt-2 ${cardBody}`}>{f.successBody}</p>
-              <button
-                type="button"
-                onClick={() => setSubmitted(false)}
-                className={`mt-6 text-[15px] font-semibold text-[#1f7fdb] underline decoration-[#1f7fdb]/30 underline-offset-[3px] hover:decoration-[#1f7fdb] ${focusRing}`}
-              >
-                Send another request
-              </button>
-            </div>
-          ) : (
-            <form onSubmit={handleSubmit} className="relative">
-              {/* Honeypot: off-screen and out of the tab order; bots fill it. */}
-              <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] h-px w-px" />
-              <div ref={turnstile.containerRef} aria-hidden="true" className="absolute -left-[9999px] h-px w-px" />
-              <input type="hidden" name="service" value={f.service} />
-
-              <h3 className={cardTitle}>{f.formTitle}</h3>
-              <p className="mt-1 text-[14px] text-sc-muted">Takes about a minute. No obligation.</p>
-
-              {f.segments.map((sg) => (
-                <React.Fragment key={sg.name}>
-                  <QuoteSegment name={sg.name} label={sg.label} options={sg.options} missingText={sg.missingText} />
-                </React.Fragment>
-              ))}
-
-              <div className="grid gap-x-2.5 min-[480px]:grid-cols-2">
-                <div>
-                  <label htmlFor="quote-name" className={fieldLabel}>
-                    Full name
-                  </label>
-                  <input id="quote-name" type="text" name="name" required autoComplete="name" className={inputClass} />
-                </div>
-                <div>
-                  <label htmlFor="quote-phone" className={fieldLabel}>
-                    Phone
-                  </label>
-                  <input id="quote-phone" type="tel" name="phone" required autoComplete="tel" className={inputClass} />
-                </div>
-                <div>
-                  <label htmlFor="quote-zip" className={fieldLabel}>
-                    ZIP code
-                  </label>
-                  <input
-                    id="quote-zip"
-                    type="text"
-                    name="zip"
-                    required
-                    inputMode="numeric"
-                    pattern="[0-9]*"
-                    maxLength={5}
-                    autoComplete="postal-code"
-                    className={inputClass}
-                  />
-                </div>
-                <div>
-                  <label htmlFor="quote-email" className={fieldLabel}>
-                    Email <span className="font-normal">(optional)</span>
-                  </label>
-                  <input id="quote-email" type="email" name="email" autoComplete="email" className={inputClass} />
-                </div>
-              </div>
-
-              {error && (
-                <p role="alert" className="mt-4 flex items-start gap-2 rounded-[10px] bg-red-50 px-4 py-3 text-[14px] text-red-700">
-                  <AlertCircle aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
-                  {error}
-                </p>
-              )}
-
-              <button type="submit" disabled={loading} className={`${buttonClass.primary} mt-5 w-full disabled:cursor-wait`}>
-                {loading ? 'Sending…' : 'Get my free quote'}
-              </button>
-              <p className="mt-3 text-[11.5px] leading-relaxed text-sc-muted">
-                By submitting, you agree to get texts about your request from Suncoast Pool Pros. Msg &amp; data rates may
-                apply. Reply STOP to opt out.
-              </p>
-            </form>
-          )}
-        </div>
+        <ServiceQuoteCard f={f} />
       </Container>
     </section>
   );
