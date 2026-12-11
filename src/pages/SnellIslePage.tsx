@@ -1,277 +1,183 @@
-import React from 'react';
-import { m } from 'motion/react';
-import { Phone, Star, MapPin, ShieldCheck, Gem } from 'lucide-react';
+import { ShieldCheck } from 'lucide-react';
 import { LandingHeader } from '@/components/landing/LandingHeader';
+import { Container, QuoteButton } from '@/components/landing/sectionKit';
 import { Footer } from '@/components/Footer';
-import { Glass } from '@/components/Glass';
-import { Container } from '@/components/Container';
-import { useQuoteSheet } from '@/components/QuoteSheet';
 import { StickyMobileCta } from '@/components/StickyMobileCta';
-import { PHONE_E164 as PHONE, PHONE_DISPLAY } from '@/lib/contact';
+import { LandingQuoteSheetProvider, useLandingQuoteSheet } from '@/components/landing/LandingQuoteSheet';
+import { PHONE_DISPLAY, PHONE_HREF } from '@/lib/contact';
 import { snellIsleFaqs } from '@/pages/snellIsleFaqs';
-import { ServiceQuoteForm } from '@/components/ServiceQuoteForm';
-import { ReportPhoneImage } from '@/components/landing/ReportPhoneImage';
 import SnellIsleBelowFold from '@/pages/SnellIsleBelowFold';
-import { usePageMeta, FONTS, NAV_FONTS } from '@/lib/usePageMeta';
+import { usePageMeta, FONTS } from '@/lib/usePageMeta';
 import { breadcrumbSchema } from '@/lib/breadcrumbSchema';
 
-const PAGE_TITLE = 'Snell Isle Pool Service — Estate-Grade, Every Week';
+// Keyword first, the place after the pipe (the homepage's pattern).
+const PAGE_TITLE = 'Weekly pool cleaning service | Snell Isle St. Petersburg';
 const PAGE_DESC =
-  'Estate-grade weekly pool service for Snell Isle, St. Petersburg — finish-safe chemistry, mature-canopy debris handled, a familiar tech every visit.';
+  'Weekly pool cleaning on Snell Isle in St. Petersburg. Finish-safe chemistry, oak and palm debris cleared, photo report every visit. Free same-day quote.';
 const PAGE_URL = 'https://suncoastpoolpros.com/snell-isle-fl/';
 
-// The hero's report phone (ReportPhoneImage), desktop hero and phone section alike.
-const REPORT_ALT =
-  'Sample pool service report for a Snell Isle pool on a phone, showing the visit time and water chemistry readings';
-
-const HeroSection = () => {
-  const { open } = useQuoteSheet();
-  const handleQuote = (e: React.MouseEvent) => {
-    e.preventDefault();
-    open();
-  };
-
-  return (
-    <div className="relative min-h-[calc(100dvh-64px)] flex items-center overflow-hidden pt-8 pb-16">
-      {/* Background — established, bayfront-estate feel. Reuses the waterfront
-          placeholder via the city hero classes; swap to a dedicated Snell Isle
-          photo when one is uploaded (see heroPreload + index.css). */}
-      <div className="absolute inset-0 z-0">
-        <div className="absolute inset-0 bg-[#02060c]" />
-        <div
-          className="hero-bg-snellisle-desktop absolute -inset-y-[18%] inset-x-0 hidden md:block bg-cover bg-center"
-          aria-hidden
-        />
-        <div
-          className="hero-bg-snellisle-mobile absolute inset-0 md:hidden bg-cover bg-center"
-          aria-hidden
-        />
-
-        <div
-          className="hero-snellisle-tint absolute inset-0 pointer-events-none"
-          aria-hidden
-        />
-
-        {/* Single readability scrim (merged gradients — see index.css). */}
-        <div className="hero-snellisle-scrim absolute inset-0 pointer-events-none" aria-hidden />
-
-        {/* Deep-blue ambient glows for the established, premium tone. */}
-        <div className="hidden md:block absolute top-[18%] right-[8%] w-[42vw] h-[52vh] bg-brand-blue/14 rounded-full blur-[130px] animate-float" />
-        <div className="hidden md:block absolute bottom-[5%] left-[-12%] w-[42vw] h-[42vw] bg-[#0a2540]/35 rounded-full blur-[130px] animate-morph" />
-
-        {/* Bottom blend into the next section (#07111c). */}
-        <div className="absolute inset-x-0 bottom-0 h-72 bg-gradient-to-t from-[#07111c] from-25% via-[#07111c]/70 to-transparent pointer-events-none" />
-      </div>
-
-      <Container className="relative z-10 w-full">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-          <m.div
-            initial={{ opacity: 0, x: -40 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.9, ease: 'easeOut' }}
-            className="lg:col-span-7"
-          >
-            <Glass className="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-5 md:mb-8">
-              <MapPin className="w-3.5 h-3.5 text-brand-blue-light" />
-              <span className="text-xs font-semibold text-cyan-50 tracking-wider uppercase">
-                Snell Isle · St. Petersburg Waterfront
-              </span>
-            </Glass>
-
-            {/* Visual headline — a div, so the SEO h1 below carries keyword weight */}
-            <div className="font-display font-black text-white tracking-tight mb-4 md:mb-6 leading-[1.08]">
-              <span className="block text-[2rem] sm:text-5xl md:text-[3.4rem] leading-[1.04]">
-                Pristine Water.
-              </span>
-              <span className="block text-[2rem] sm:text-5xl md:text-[3.4rem] leading-[1.04] lg:whitespace-nowrap">
-                Every Single Week.
-              </span>
-            </div>
-
-            {/* SEO H1 — local keyword for this neighborhood page */}
-            <h1 className="text-shadow-city-h1 font-display font-normal text-white/90 text-xl md:text-[1.25rem] leading-snug mb-3 md:mb-5 tracking-tight">
-              Weekly pool service in Snell Isle, St. Petersburg, FL.
-            </h1>
-
-            {/* Mobile: tighter line, still keyword-complete (Snell Isle + finish-
-                safe chemistry + photo report). Full local copy with the landmark
-                names stays on desktop (md+) for richer local SEO. */}
-            <p className="text-shadow-city-body md:hidden text-[15px] text-gray-200 max-w-[34rem] leading-[1.6] mb-5">
-              <span className="text-white">Finish-safe chemistry, thorough equipment care, and a photo report after every visit</span> — built for Snell Isle's larger custom pools.
-            </p>
-            <p className="text-shadow-city-body hidden md:block text-[15px] sm:text-base text-gray-200 font-normal max-w-[38rem] leading-[1.65] mb-7">
-              <span className="text-white">Larger custom pools, premium finishes, and a mature tree canopy</span> —
-              Snell Isle pools ask more of a service than a standard backyard does. We deliver
-              finish-safe chemistry, thorough debris and equipment care, and a photo report after
-              every visit, from Brightwaters Blvd to Coffee Pot Bayou.
-            </p>
-
-            <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
-              <a href="#quote" onClick={handleQuote} className="btn-primary btn-primary-lg">
-                Get a Free Quote
-              </a>
-              <Glass
-                href={`tel:${PHONE}`}
-                className="glass-mobile-blur inline-flex items-center justify-center gap-2 px-6 py-3 text-white/90 hover:text-white rounded-lg font-semibold text-[15px]"
-              >
-                <Phone className="w-4 h-4 text-brand-blue-light" />
-                {PHONE_DISPLAY}
-              </Glass>
-            </div>
-            <p className="mt-3 text-[13px] text-gray-400">
-              In residence or away for months — reach us by call or text whenever, and the pool is looked after regardless.
-            </p>
-
-            {/* Trust strip — estate-specific signal */}
-            <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3 text-[13px] text-gray-400">
-              <div className="flex items-center gap-2">
-                <div className="flex gap-0.5 text-brand-orange">
-                  {[0, 1, 2, 3, 4].map((i) => (
-                    <Star key={i} className="w-4 h-4 fill-current" />
-                  ))}
-                </div>
-                <span className="font-semibold text-white/90">5.0</span>
-                <span className="text-gray-500">on Google</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-brand-blue-light" />
-                <span>Always Blue Guarantee</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Gem className="w-4 h-4 text-brand-blue-light" />
-                <span>Finish-safe chemistry</span>
-              </div>
-            </div>
-          </m.div>
-
-          {/* Right column: the service-report phone (a picture). DESKTOP ONLY
-              (lg+); on mobile it renders in its own section below the hero. */}
-          <div className="hidden lg:flex lg:col-span-5 justify-center items-center relative">
-            <ReportPhoneImage location="snell-isle" alt={REPORT_ALT} />
-          </div>
-        </div>
-      </Container>
-    </div>
-  );
+// The hero photo: a Suncoast technician cleaning a long pool, standing on
+// the left of the frame. A real <picture>, so it carries alt text.
+//
+// STAND-IN: the 4:5 crop of the photo made for an earlier homepage test
+// (pool-tech-hero, 1120px at most). Swap these for the owner's full-size
+// original once it's in, under NEW file names (images are cached for a
+// year). HERO_PRELOAD feeds both the <source>s and the head's preloads, so
+// the two can't drift.
+const HERO_IMG = {
+  phone: '/pool-tech-hero-640.webp 640w, /pool-tech-hero-800.webp 800w, /pool-tech-hero-1120.webp 1120w',
+  wide: '/pool-tech-hero-800.webp 800w, /pool-tech-hero-1120.webp 1120w',
+  fallback: '/pool-tech-hero-1120.jpg',
+  width: 1120,
+  height: 1400,
 };
+// Phones (under 640px): the photo at 135% of the screen width. Tablets: the
+// full width. Desktop: covering the hero, so at least the full width.
+const HERO_PRELOAD = [
+  { srcSet: HERO_IMG.phone, sizes: '135vw', media: '(max-width: 639px)', type: 'image/webp' },
+  { srcSet: HERO_IMG.wide, sizes: '100vw', media: '(min-width: 640px)', type: 'image/webp' },
+];
+// Where the pool is isn't confirmed, so the alt names the city only.
+const HERO_ALT = 'Suncoast Pool Pros technician cleaning a residential pool in St. Petersburg, FL';
 
-const PhoneShowcaseMobile = () => (
-  <section className="lg:hidden relative bg-[#07111c] py-12 flex justify-center">
-    <ReportPhoneImage location="snell-isle" alt={REPORT_ALT} />
+const shadow = '[text-shadow:0_1px_14px_rgba(8,15,28,0.5)]';
+
+/*
+ * The technician stays clear of the text at every size:
+ * - Phones and tablets: the photo pinned to the top (135% / 100% wide),
+ *   fading into solid navy; the text sits under it, at the bottom of the
+ *   hero. The clear photo above the text is at least 59vw on phones (230px
+ *   at 390) and 39vw on tablets (300px at 768): in vw, so it grows with the
+ *   photo, which is sized by the screen width, and the technician's place
+ *   against the text holds at every width.
+ * - Desktop (1024px up): the photo covers the hero (left 45%) and the text
+ *   sits in the right half (columns 7 to 12), over the water.
+ * The tint (.si-hero-tint) changes with the layout.
+ */
+const SnellIsleHero = () => (
+  <section className="relative flex min-h-[calc(100svh-64px)] flex-col justify-end overflow-hidden bg-[#080f1c] lg:justify-center">
+    <picture>
+      {HERO_PRELOAD.map(({ srcSet, sizes, media, type }) => (
+        <source key={media} media={media} type={type} srcSet={srcSet} sizes={sizes} />
+      ))}
+      <img
+        src={HERO_IMG.fallback}
+        alt={HERO_ALT}
+        width={HERO_IMG.width}
+        height={HERO_IMG.height}
+        fetchPriority="high"
+        className="absolute left-0 top-0 h-auto w-[135%] max-w-none sm:w-full lg:h-full lg:object-cover lg:object-[left_45%]"
+      />
+    </picture>
+    <div aria-hidden="true" className="si-hero-tint absolute inset-0" />
+
+    <Container className="relative z-10 pb-12 pt-[59vw] sm:pb-16 sm:pt-[39vw] lg:grid lg:grid-cols-12 lg:gap-x-8 lg:py-24">
+      <div className="lg:col-span-6 lg:col-start-7">
+        {/* The page's one h1. Under 360px, 28px, so each line stays one line. */}
+        <h1
+          className={`text-[32px] font-semibold leading-[1.06] tracking-[-0.03em] text-white max-[359px]:text-[28px] sm:text-[48px] lg:text-[clamp(40px,4.1vw,54px)] ${shadow}`}
+        >
+          Weekly pool service
+          <br />
+          <span className="whitespace-nowrap">on Snell Isle</span>
+        </h1>
+
+        {/* Phones get the shorter sentence. */}
+        <p className={`mt-4 text-[16px] leading-[1.55] text-white/[0.86] sm:hidden ${shadow}`}>
+          A familiar technician every week on Snell Isle. Finish-safe chemistry and a photo report after every visit.
+        </p>
+        <p className={`mt-5 hidden max-w-[34rem] text-pretty text-[17px] leading-[1.55] text-white/[0.86] sm:block lg:text-[18px] ${shadow}`}>
+          A familiar technician every week in Snell Isle, St. Petersburg. Chemistry that protects your finish, oak and
+          palm debris cleared, and a photo report after every visit.
+        </p>
+
+        <div className="mt-6 flex flex-col gap-3 sm:mt-7 sm:flex-row sm:gap-4">
+          <QuoteButton className="max-sm:w-full" />
+          <a href={PHONE_HREF} className="btn-white max-sm:w-full">
+            Call {PHONE_DISPLAY}
+          </a>
+        </div>
+        <p className={`mt-3 text-[13.5px] leading-[1.5] text-white/[0.66] ${shadow}`}>
+          Free quote the same day. Home or away for the season, the pool is looked after.
+        </p>
+
+        {/* One line from 375px (a little tighter below 390). Under 375px the
+            two items stack, with no divider. */}
+        <ul
+          className={`mt-6 flex items-center gap-x-4 whitespace-nowrap text-[13.5px] font-medium text-white/90 max-[389px]:gap-x-3 max-[389px]:text-[13px] max-[374px]:flex-col max-[374px]:items-start max-[374px]:gap-y-2 sm:mt-7 sm:gap-x-5 sm:text-[14px] ${shadow}`}
+        >
+          <li className="inline-flex items-center gap-2">
+            <span aria-hidden="true" className="text-[12px] tracking-[0.04em] text-[#FFC226] max-[389px]:text-[11px]">
+              ★★★★★
+            </span>
+            <span>
+              <span className="sr-only">Rated </span>5.0<span className="sr-only"> out of 5</span> on Google
+            </span>
+          </li>
+          <li className="inline-flex items-center gap-2 border-l border-white/25 pl-4 max-[389px]:pl-3 max-[374px]:border-l-0 max-[374px]:pl-0 sm:pl-5">
+            <ShieldCheck aria-hidden="true" className="h-4 w-4 text-sc-glacier" strokeWidth={2} />
+            Always Blue Guarantee
+          </li>
+        </ul>
+      </div>
+    </Container>
   </section>
 );
 
-// JSON-LD (LocalBusiness + FAQPage) injected client-side. usePageMeta handles
-// title/description/canonical/OG in the prerendered HTML; this slim effect adds
-// the JSON-LD (the documented exception — CLAUDE.md #9).
-// Page JSON-LD. Passed through the page-meta hook so it lands in the
-// PRERENDERED head — an effect never runs during renderToString, so the HTML
-// a crawler reads on first fetch would otherwise carry none of these nodes.
+// Page JSON-LD, through usePageMeta so it lands in the PRERENDERED head.
 const PAGE_SCHEMA = [
-      {
-        '@context': 'https://schema.org',
-        '@type': 'LocalBusiness',
-        '@id': 'https://suncoastpoolpros.com/#business',
-        name: 'Suncoast Pool Pros',
-        url: PAGE_URL,
-        telephone: '+1-727-295-3621',
-        priceRange: '$$',
-        areaServed: { '@type': 'Place', name: 'Snell Isle, St. Petersburg, FL' },
-        description:
-          'Weekly estate pool service for Snell Isle, St. Petersburg — finish-safe chemistry for pebble and tile, mature-canopy debris management, larger custom pools, consistent vetted technicians, and a photo report after every visit.',
-      },
-      {
-        '@context': 'https://schema.org',
-        '@type': 'FAQPage',
-        mainEntity: snellIsleFaqs.map((f) => ({
-          '@type': 'Question',
-          name: f.q,
-          acceptedAnswer: { '@type': 'Answer', text: f.a },
-        })),
-      },
-      breadcrumbSchema([
-        { name: 'Home', path: '/' },
-        { name: 'Snell Isle', path: '/snell-isle-fl/' },
-      ]),
-    ];
+  {
+    '@context': 'https://schema.org',
+    '@type': 'LocalBusiness',
+    '@id': 'https://suncoastpoolpros.com/#business',
+    name: 'Suncoast Pool Pros',
+    url: PAGE_URL,
+    telephone: '+1-727-295-3621',
+    priceRange: '$$',
+    areaServed: { '@type': 'Place', name: 'Snell Isle, St. Petersburg, FL' },
+    description:
+      'Weekly estate pool service for Snell Isle, St. Petersburg — finish-safe chemistry for pebble and tile, mature-canopy debris management, larger custom pools, consistent vetted technicians, and a photo report after every visit.',
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: snellIsleFaqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+  breadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'Snell Isle', path: '/snell-isle-fl/' },
+  ]),
+];
+
+// Phones: the sticky Call / Get my price bar opens the page's quote popup.
+const PopupStickyCta = () => <StickyMobileCta quote={useLandingQuoteSheet()} />;
 
 export const SnellIslePage = () => {
   usePageMeta({
     title: PAGE_TITLE,
     description: PAGE_DESC,
     canonicalPath: '/snell-isle-fl/',
-    heroPreload: {
-      mobile: '/snell-isle-mobile-sunset.webp',
-      desktop: '/waterfront-pool-st-petersburg.webp',
-      wide: '/waterfront-pool-st-petersburg-1920.webp',
-    },
-    fontPreload: [
-      ...NAV_FONTS,
-      FONTS.geist,
-      FONTS.montserrat400,
-      { href: FONTS.montserrat900, media: '(min-width: 768px)' },
-    ],
+    imagePreload: HERO_PRELOAD,
+    // Geist for the page, Montserrat for the header's wordmark (the homepage's set).
+    fontPreload: [FONTS.geist, FONTS.montserrat],
     jsonLd: PAGE_SCHEMA,
   });
 
+  // overflow-x-clip, not -hidden: hidden makes the wrapper a scroll
+  // container, and the sticky header would stop sticking.
   return (
-    <div className="force-static-motion min-h-screen bg-[#07111c] relative overflow-x-clip selection:bg-[#ff720f] selection:text-white">
-      <div className="absolute md:fixed inset-0 bg-mesh opacity-40 pointer-events-none" />
-      <div className="relative z-10">
+    <LandingQuoteSheetProvider>
+      <div className="landing-canvas force-static-motion relative min-h-screen overflow-x-clip bg-white font-sans text-sc-navy antialiased">
         <LandingHeader />
-        <HeroSection />
-        <PhoneShowcaseMobile />
+        <SnellIsleHero />
         <SnellIsleBelowFold />
-        {/* On-page quote form in place of the shared call-to-action band, so the page ships
-            a real <form> in its prerendered HTML (CLAUDE.md #13). The copy and the
-            two qualifying questions are this page's own. */}
-        <ServiceQuoteForm
-          layout="centered"
-          accent="blue"
-          eyebrow="Snell Isle Quote"
-          heading="A quote that starts with the finish."
-          intro={<>Pebble, quartz and older plaster each want their chemistry held differently, and a mature canopy changes how often the pool needs attention. Tell us both and we&rsquo;ll price it properly, the same day.</>}
-          points={[
-            "Chemistry held to protect the finish, not just to clear the water",
-            "Leaf and canopy debris handled every visit",
-            "One flat monthly rate, documented in a photo report",
-          ]}
-          service={{ value: 'weekly', label: 'Weekly pool service' }}
-          extraFields={[
-            {
-              id: "poolFinish",
-              label: "What is the pool finish?",
-              type: 'select',
-              required: true,
-              options: [
-                { value: "pebble", label: "Pebble (PebbleTec or similar)" },
-                { value: "quartz", label: "Quartz" },
-                { value: "plaster", label: "Plaster / marcite" },
-                { value: "tile", label: "Glass or full tile" },
-                { value: "unsure", label: "Not sure" },
-              ],
-            },
-            {
-              id: "treeCover",
-              label: "How much tree cover is over the pool?",
-              type: 'select',
-              required: true,
-              options: [
-                { value: "heavy", label: "Heavy canopy" },
-                { value: "some", label: "Some trees nearby" },
-                { value: "open", label: "Mostly open" },
-              ],
-            },
-          ]}
-          source="snell-isle-quote-form"
-          submitLabel="Get My Snell Isle Quote"
-          successTitle="Got it — we will be in touch today."
-          successBody="We will come back with your flat weekly rate and how we would care for that finish."
-          footnote={<>Photos of the pool surface help us quote it right — text them to {PHONE_DISPLAY}.</>}
-        />
         <Footer />
+        <PopupStickyCta />
       </div>
-      <StickyMobileCta />
-    </div>
+    </LandingQuoteSheetProvider>
   );
 };

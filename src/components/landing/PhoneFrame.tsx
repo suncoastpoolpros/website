@@ -2,8 +2,8 @@ import React from 'react';
 
 /*
  * The one phone mockup on the site. Every phone (the homepage's report phone,
- * the report phones on Clearwater, Largo, Palm Harbor, St. Pete Beach and
- * Snell Isle, and the old unrouted hero) is this frame with its own screen.
+ * the report phones on Clearwater, Largo, Palm Harbor and St. Pete Beach,
+ * and the old unrouted hero) is this frame with its own screen.
  *
  * The frame draws the body, the metallic edge, the side buttons, the dynamic
  * island, the white status bar (time, signal, wifi, battery) and the home

@@ -7,23 +7,21 @@ import { GMAIL_CONTENT_BOTTOM, GmailReplyBar, GmailToolbar } from '@/components/
  * shared PhoneFrame and Gmail chrome around public/report-screen-{location}-
  * {252,504,756}.avif/.webp, the email area of the old phone pictures (cropped
  * below Gmail's toolbar, above the Reply bar).
- *   st-pete-beach, snell-isle  the hero phones (each shows its own address)
- *   clearwater                 ClearwaterStandard's still frame (the pool
- *                              photo over the water chemistry; no address
- *                              shows, so Clearwater, Largo and Palm Harbor
- *                              share it)
+ *   st-pete-beach  the hero phone (it shows its own address)
+ *   clearwater     ClearwaterStandard's still frame (the pool photo over
+ *                  the water chemistry; no address shows, so Clearwater,
+ *                  Largo and Palm Harbor share it)
  *
- * Never lazy-loaded: the hero phones sit above the fold on desktop. The phone
+ * Never lazy-loaded: the hero phone sits above the fold on desktop. The phone
  * keeps the old picture's 300 x 654 layout box, with the 270px PhoneFrame
  * centred in it, so the pages around it lay out as before. `shadow` is the
  * surface it sits on. `alt` is required: each page names its own location.
  */
-export type ReportPhoneLocation = 'st-pete-beach' | 'snell-isle' | 'clearwater';
+export type ReportPhoneLocation = 'st-pete-beach' | 'clearwater';
 
 // Each picture's status-bar time and toolbar state, as the old pictures had them.
 const SCREENS: Record<ReportPhoneLocation, { time: string; scrolled: boolean }> = {
   'st-pete-beach': { time: '11:48', scrolled: false },
-  'snell-isle': { time: '11:48', scrolled: false },
   clearwater: { time: '10:14', scrolled: true },
 };
 
