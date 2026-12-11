@@ -17,25 +17,28 @@ const PAGE_DESC =
 const PAGE_URL = 'https://suncoastpoolpros.com/snell-isle-fl/';
 
 // The hero photo: a Suncoast technician cleaning a long pool, standing on
-// the left of the frame. A real <picture>, so it carries alt text.
+// the left of the frame (the owner's IMG_3688, landscape 4:3, uncropped).
+// A real <picture>, so it carries alt text. Made from the original: Display
+// P3 converted to sRGB, every size WebP at quality 60, a 1600 JPG fallback,
+// all metadata (location included) stripped. In the frame the technician
+// spans about 22-33% across and 18-51% down.
 //
-// STAND-IN: the 4:5 crop of the photo made for an earlier homepage test
-// (pool-tech-hero, 1120px at most). Swap these for the owner's full-size
-// original once it's in, under NEW file names (images are cached for a
-// year). HERO_PRELOAD feeds both the <source>s and the head's preloads, so
-// the two can't drift.
+// To replace it, add files under NEW names (images are cached for a year).
+// HERO_PRELOAD feeds both the <source>s and the head's preloads, so the two
+// can't drift.
+const HERO_SRCSET =
+  '/snell-isle-hero-960.webp 960w, /snell-isle-hero-1600.webp 1600w, /snell-isle-hero-2400.webp 2400w';
 const HERO_IMG = {
-  phone: '/pool-tech-hero-640.webp 640w, /pool-tech-hero-800.webp 800w, /pool-tech-hero-1120.webp 1120w',
-  wide: '/pool-tech-hero-800.webp 800w, /pool-tech-hero-1120.webp 1120w',
-  fallback: '/pool-tech-hero-1120.jpg',
-  width: 1120,
-  height: 1400,
+  fallback: '/snell-isle-hero-1600.jpg',
+  width: 1600,
+  height: 1200,
 };
 // Phones (under 640px): the photo at 135% of the screen width. Tablets: the
-// full width. Desktop: covering the hero, so at least the full width.
+// full width. Desktop: covering the hero, the full width (the 4:3 photo is
+// taller than the hero is, so cover scales it to the width).
 const HERO_PRELOAD = [
-  { srcSet: HERO_IMG.phone, sizes: '135vw', media: '(max-width: 639px)', type: 'image/webp' },
-  { srcSet: HERO_IMG.wide, sizes: '100vw', media: '(min-width: 640px)', type: 'image/webp' },
+  { srcSet: HERO_SRCSET, sizes: '135vw', media: '(max-width: 639px)', type: 'image/webp' },
+  { srcSet: HERO_SRCSET, sizes: '100vw', media: '(min-width: 640px)', type: 'image/webp' },
 ];
 // Where the pool is isn't confirmed, so the alt names the city only.
 const HERO_ALT = 'Suncoast Pool Pros technician cleaning a residential pool in St. Petersburg, FL';
