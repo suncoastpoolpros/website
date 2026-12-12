@@ -1070,7 +1070,7 @@ const QuoteSection = () => (
         <h2 id="vr-quote-title" className={h2Dark}>
           Request a vacation rental pool service quote.
         </h2>
-        <p className={subDark}>Two quick questions about the rental and your contact details. We reply the same day.</p>
+        <p className={subDark}>Three quick questions about the rental and your contact details. We reply the same day.</p>
         <p className="mt-4 text-[15px] leading-[1.55] text-white/[0.72]">
           <strong className="font-semibold text-white">Already have a pool company?</strong> Send us your last few service
           reports and we'll quote the same work, with the start-up inventory included.

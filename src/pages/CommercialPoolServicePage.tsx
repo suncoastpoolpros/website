@@ -250,7 +250,8 @@ const PropertyTypes = () => (
           <Link
             key={l.to}
             to={l.to}
-            className={`group inline-flex items-center gap-1.5 text-[15px] font-semibold text-brand ${focusRing}`}
+            // sc-blue, the links colour: 4.8:1 on white (the brand blue is 4.1:1).
+            className={`group inline-flex items-center gap-1.5 text-[15px] font-semibold text-sc-blue ${focusRing}`}
           >
             {l.text}
             <ArrowRight
@@ -750,7 +751,7 @@ const Proposal = () => (
           Request a commercial pool service proposal.
         </h2>
         <p className={subDark}>
-          Two quick questions about the site and your contact details. We reply the same day to set up a walk-through.
+          Three quick questions about the site and your contact details. We reply the same day to set up a walk-through.
         </p>
         <p className="mt-4 text-[15px] leading-[1.55] text-white/[0.72]">
           <strong className="font-semibold text-white">Already have a pool company?</strong> Send us your current scope or

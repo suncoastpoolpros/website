@@ -174,12 +174,13 @@ const TrialGuarantee = () => (
 
 // ── 1. Services ─────────────────────────────────────────────────────────────
 
-// Seven cards, one style. A card is not a link: its one link is the small
+// Six cards, one style. A card is not a link: its one link is the small
 // "Learn more" level with the icon (aria-label names the service), shown on
 // hover or focus on desktop and always on tablets, phones and touch screens
 // (.svc-card / .svc-more in index.css). Three columns on desktop, two on
-// tablets, one on phones. HOA and rec / therapy pools keep their pages and
-// their header and footer links; they're just not in this grid.
+// tablets, one on phones. Green pool cleanup, HOA and rec / therapy pools
+// keep their pages and their header and footer links; they're just not in
+// this grid (green pool cleanup left it Dec 12 2026 for vacation rentals).
 //
 // The descriptions and the one shortened name are the homepage's own:
 // SERVICE_TILES is shared with the service pages' "other services" row,
@@ -190,7 +191,6 @@ const TILE_COPY: Record<string, { name?: string; line: string }> = {
     name: 'Saltwater pool service',
     line: 'Salt cell cleaning and salt included, with the generator checked every visit.',
   },
-  '/services/green-pool-cleanup/': { line: 'Algae vacuumed out without draining, at a flat quote from photos.' },
   '/services/storm-cleanup/': { line: 'Hurricane and storm debris cleared, most pools in two visits.' },
   '/services/pool-repair/': { line: 'Pumps, filters, heaters and automation, quoted before any work starts.' },
   '/services/commercial-pool-service/': { line: 'Hotels, apartments and gyms, with visits up to daily.' },
