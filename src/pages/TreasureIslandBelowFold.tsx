@@ -276,6 +276,16 @@ const ReportAndBenefits = () => (
           Most of our customers here don&rsquo;t live at the pool we look after. Every visit ends with a report in your
           inbox, so you can check on it from anywhere.
         </p>
+        <p className={`mt-4 max-w-[36rem] ${cardBody}`}>
+          Renting it out on Airbnb or Vrbo? See{' '}
+          <Link
+            to="/services/vacation-rental-pool-service/"
+            className={`font-semibold text-sc-blue underline decoration-sc-blue/30 underline-offset-[3px] hover:decoration-sc-blue ${focusRing}`}
+          >
+            vacation rental pool service
+          </Link>
+          , with a start-up inventory and guest damage documented at every visit.
+        </p>
 
         <ul className="mt-8 grid gap-6 lg:grid-cols-2 lg:gap-x-8 lg:gap-y-7">
           {BENEFITS.map((b) => (

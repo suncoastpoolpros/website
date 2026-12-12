@@ -239,17 +239,28 @@ const PropertyTypes = () => (
           ))}
         </ul>
       </div>
-      <Link
-        to="/services/hoa-pool-service/"
-        className={`group mt-6 inline-flex items-center gap-1.5 text-[15px] font-semibold text-brand ${focusRing}`}
-      >
-        Managing an HOA pool? See HOA pool service
-        <ArrowRight
-          aria-hidden="true"
-          className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-[3px]"
-          strokeWidth={2.25}
-        />
-      </Link>
+      <div className="mt-6 flex flex-col items-start gap-3">
+        {[
+          { to: '/services/hoa-pool-service/', text: 'Managing an HOA pool? See HOA pool service' },
+          {
+            to: '/services/vacation-rental-pool-service/',
+            text: 'Running a vacation rental? See vacation rental pool service',
+          },
+        ].map((l) => (
+          <Link
+            key={l.to}
+            to={l.to}
+            className={`group inline-flex items-center gap-1.5 text-[15px] font-semibold text-brand ${focusRing}`}
+          >
+            {l.text}
+            <ArrowRight
+              aria-hidden="true"
+              className="h-4 w-4 shrink-0 transition-transform duration-150 group-hover:translate-x-[3px]"
+              strokeWidth={2.25}
+            />
+          </Link>
+        ))}
+      </div>
     </Container>
   </section>
 );

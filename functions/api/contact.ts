@@ -368,6 +368,7 @@ const humanizeService = (slug: string): string => {
     commercial: 'Commercial / HOA',
     hoa: 'HOA Pool Service',
     recreation: 'Recreation & Therapy Pools',
+    'vacation-rental': 'Vacation Rental Pool Service',
     other: 'Other',
   };
   return map[slug] ?? slug;
@@ -387,6 +388,10 @@ const humanizeKey = (key: string): string => {
     homeUse: 'Property use',
     guestTurnover: 'Guests usually arrive',
     emptySeason: 'Home usually empty',
+    // The vacation rental quote form's choices.
+    rentalType: 'Kind of rental',
+    poolOrSpa: 'Pool, spa or both',
+    bookings: 'How often it is booked',
     service: 'Service',
     source: 'Source',
     submittedAt: 'Submitted',

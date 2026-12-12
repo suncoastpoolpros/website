@@ -8,6 +8,7 @@ import {
   Building2,
   Users,
   HeartPulse,
+  Luggage,
 } from 'lucide-react';
 
 /**
@@ -99,6 +100,15 @@ export const services: Service[] = [
     blurb:
       'Pools and spas at hotels, apartment communities, gyms and businesses, serviced up to daily, with readings logged in a report after every visit.',
     icon: Building2,
+  },
+  {
+    slug: 'vacation-rental',
+    to: '/services/vacation-rental-pool-service/',
+    label: 'Vacation Rental Pool Service',
+    title: 'Vacation rental pool service',
+    blurb:
+      'Airbnb, Vrbo and short-term rental pools kept guest-ready once or twice a week, with a start-up inventory and photo proof of every visit.',
+    icon: Luggage,
   },
   {
     slug: 'hoa',

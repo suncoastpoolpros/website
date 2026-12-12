@@ -237,7 +237,7 @@ const IslandTollSection = () => (
 // "during a booking / between bookings" failure framing — this is about the
 // dual identity of the same pool, and tuning service to both modes.
 // Two open columns between hairline rules (one between them too); stacked
-// under 800px. The services' "Vacation rental pools" card links here.
+// under 800px.
 const MODES = [
   {
     label: "When it's yours",
@@ -482,8 +482,7 @@ const SERVICES = [
   {
     title: 'Vacation rental pools',
     line: 'Guest-ready water between Airbnb and VRBO stays, dosed for heavy use, with a report after every visit.',
-    // This page's own "One pool, two lives" section, not another page.
-    to: '#one-pool-two-lives',
+    to: '/services/vacation-rental-pool-service/',
   },
   {
     title: 'Storm cleanup',

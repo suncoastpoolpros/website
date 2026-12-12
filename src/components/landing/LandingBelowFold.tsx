@@ -174,7 +174,7 @@ const TrialGuarantee = () => (
 
 // ── 1. Services ─────────────────────────────────────────────────────────────
 
-// Six cards, one style. A card is not a link: its one link is the small
+// Seven cards, one style. A card is not a link: its one link is the small
 // "Learn more" level with the icon (aria-label names the service), shown on
 // hover or focus on desktop and always on tablets, phones and touch screens
 // (.svc-card / .svc-more in index.css). Three columns on desktop, two on
@@ -194,6 +194,9 @@ const TILE_COPY: Record<string, { name?: string; line: string }> = {
   '/services/storm-cleanup/': { line: 'Hurricane and storm debris cleared, most pools in two visits.' },
   '/services/pool-repair/': { line: 'Pumps, filters, heaters and automation, quoted before any work starts.' },
   '/services/commercial-pool-service/': { line: 'Hotels, apartments and gyms, with visits up to daily.' },
+  '/services/vacation-rental-pool-service/': {
+    line: 'Airbnb and Vrbo pools kept guest-ready, with photo proof of every visit.',
+  },
 };
 
 const HOME_TILES = SERVICE_TILES.flatMap(({ icon, name, to }) => {

@@ -328,6 +328,12 @@ type HomeHeroPhoneProps = {
    *  without carrying the page along at either end (overscroll contained),
    *  and takes keyboard focus so arrow keys scroll it too. */
   containScroll?: boolean;
+  /** The report itself, in place of `reportImage` and the HTML report (the
+   *  vacation rental page: the report picture with its own overlays). */
+  reportContent?: React.ReactNode;
+  /** An id for the scrolling email area, for a control outside the phone
+   *  that scrolls it (aria-controls). */
+  scrollBodyId?: string;
 };
 
 export type ReportImage = { src: string; alt: string; width: number; height: number };
@@ -345,6 +351,8 @@ export const HomeHeroPhone = ({
   reportImage,
   reportDate: fixedDate,
   containScroll = false,
+  reportContent,
+  scrollBodyId,
 }: HomeHeroPhoneProps) => {
   const light = shadow === 'light';
   // This week's Thursday, at the hero report card's 9:42 AM.
@@ -431,6 +439,7 @@ export const HomeHeroPhone = ({
                           scroll together. Only the top icon bar stays pinned. */}
                       <div
                         ref={scrollBodyRef}
+                        id={scrollBodyId}
                         className={`flex-1 min-h-0 bg-white ${interactive ? 'overflow-y-auto' : 'overflow-hidden'}${
                           contained
                             ? ' overscroll-contain [&::-webkit-scrollbar]:hidden focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sc-blue'
@@ -517,7 +526,7 @@ export const HomeHeroPhone = ({
                             the HTML ServiceReport. The width and height
                             reserve its box before it loads, so nothing moves
                             and the still frame can be measured at once. */}
-                        {reportImage ? (
+                        {reportContent ?? (reportImage ? (
                           <img
                             src={reportImage.src}
                             alt={reportImage.alt}
@@ -548,7 +557,7 @@ export const HomeHeroPhone = ({
                             alt: 'Waterfront infinity pool with palm trees in St. Petersburg, FL — cleaned and chemically balanced by Suncoast Pool Pros',
                           }}
                         />
-                        )}
+                        ))}
                       </div>
                 </div>
                 <GmailReplyBar />
