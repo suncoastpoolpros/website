@@ -110,6 +110,12 @@ const CONFIG: ServiceLandingConfig = {
       a: 'Yes. Once the quote is approved, we start on the agreed schedule, so there’s no gap in service.',
     },
   ],
+  // Under the covers: hotels, condos and gyms belong on the commercial page.
+  crossLink: {
+    lead: 'Managing a hotel, condo or gym pool?',
+    text: 'See commercial pool service.',
+    to: '/services/commercial-pool-service/',
+  },
   schema: {
     serviceType: 'HOA Pool Service',
     description:

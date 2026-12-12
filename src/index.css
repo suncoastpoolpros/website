@@ -673,6 +673,14 @@ input[type="date"]::-webkit-date-and-time-value {
     radial-gradient(900px 520px at 50% 0%, rgba(31, 127, 219, 0.16), rgba(31, 127, 219, 0) 62%),
     linear-gradient(180deg, #0a0d13 0%, #0f1520 100%);
 }
+/* The commercial pool service page's proposal section: near black with the
+   blue light up in the top right corner. */
+.cps-dark {
+  background-color: #0a0d13;
+  background-image:
+    radial-gradient(900px 520px at 80% 10%, rgba(31, 127, 219, 0.16), rgba(31, 127, 219, 0) 62%),
+    linear-gradient(180deg, #0a0d13 0%, #0f1520 100%);
+}
 /* Its hero tint. Phones and tablets: the photo pinned to the top, fading to
    solid navy where the text starts. Desktop: dark on the right behind the
    text, clear on the left, where the technician stands. */

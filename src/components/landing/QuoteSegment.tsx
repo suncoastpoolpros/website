@@ -15,6 +15,7 @@ export const QuoteSegment = ({
   options,
   missingText,
   onChange,
+  layout = 'grid',
 }: {
   name: string;
   label: string;
@@ -22,6 +23,9 @@ export const QuoteSegment = ({
   missingText: string;
   /** Called with the new value on every pick (a page can show a follow-up question). */
   onChange?: (value: string) => void;
+  /** 'wrap': each button as wide as its label, growing to fill the row and
+   *  wrapping when they don't fit (five or more options, or long labels). */
+  layout?: 'grid' | 'wrap';
 }) => {
   const [value, setValue] = useState('');
   const [missing, setMissing] = useState(false);
@@ -30,16 +34,18 @@ export const QuoteSegment = ({
   // Three fit one row; four go two by two on phones. From 768px the four are
   // equal while they fit, but a column never gets narrower than its label, so
   // a tight form card (Treasure Island at ~1024px) doesn't break "Not a rental".
-  const cols =
-    options.length === 4
-      ? 'grid-cols-2 min-[480px]:grid-cols-4 md:grid-cols-[repeat(4,minmax(max-content,1fr))]'
-      : 'grid-cols-3';
+  const wrap = layout === 'wrap';
+  const cols = wrap
+    ? 'flex flex-wrap'
+    : options.length === 4
+      ? 'grid grid-cols-2 min-[480px]:grid-cols-4 md:grid-cols-[repeat(4,minmax(max-content,1fr))]'
+      : 'grid grid-cols-3';
   return (
     <>
       <p id={labelId} className={labelClass}>
         {label}
       </p>
-      <div ref={ref} role="group" aria-labelledby={labelId} className={`relative grid gap-2 ${cols}`}>
+      <div ref={ref} role="group" aria-labelledby={labelId} className={`relative gap-2 ${cols}`}>
         {options.map((o) => {
           const on = value === o.value;
           return (
@@ -52,7 +58,7 @@ export const QuoteSegment = ({
                 setMissing(false);
                 onChange?.(o.value);
               }}
-              className={`min-h-11 rounded-[10px] px-1 py-[11px] text-[14px] font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sc-blue ${
+              className={`min-h-11 rounded-[10px] py-[11px] text-[14px] font-semibold transition ${wrap ? 'grow whitespace-nowrap px-3.5' : 'px-1'} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sc-blue ${
                 on ? 'bg-sc-navy text-white' : 'text-sc-navy ring-1 ring-inset ring-sc-navy/15 hover:ring-sc-navy/30'
               }`}
             >

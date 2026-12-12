@@ -40,7 +40,17 @@ const Panel = ({ open, className, children }: { open: boolean; className: string
   </div>
 );
 
-export const AreasPanel = ({ open, onQuote }: { open: boolean; onQuote: () => void }) => (
+// `quoteLabel`: the page's own wording for the footer button (default "Get a
+// free quote").
+export const AreasPanel = ({
+  open,
+  onQuote,
+  quoteLabel,
+}: {
+  open: boolean;
+  onQuote: () => void;
+  quoteLabel?: string;
+}) => (
   <Panel open={open} className="w-[640px]">
     <div className="grid grid-cols-4 gap-1.5 border-x border-[#e5e7eb] p-3.5">
       {AREA_GROUPS.map(([region, slugs]) => (
@@ -67,7 +77,7 @@ export const AreasPanel = ({ open, onQuote }: { open: boolean; onQuote: () => vo
     <div className="flex items-center justify-between gap-3 bg-[#1e3a5f] px-6 py-[11px] text-[13px] text-white/70">
       <span>Serving all of Pinellas County &amp; West Tampa</span>
       <button type="button" onClick={onQuote} className={footLinkClass}>
-        Get a free quote →
+        {quoteLabel ?? 'Get a free quote'} →
       </button>
     </div>
   </Panel>

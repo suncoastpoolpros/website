@@ -6,6 +6,7 @@ import { LandingHeader } from '@/components/landing/LandingHeader';
 import { LandingQuoteSheetProvider } from '@/components/landing/LandingQuoteSheet';
 import { StickyQuoteBar } from '@/components/landing/StickyQuoteBar';
 import { QuoteSegment } from '@/components/landing/QuoteSegment';
+import { AddressAutocomplete } from '@/components/landing/AddressAutocomplete';
 import { Container, QuoteButton, buttonClass } from '@/components/landing/sectionKit';
 import { useQuoteFormSubmit } from '@/components/ServiceQuoteForm';
 import { PHONE_DISPLAY, PHONE_HREF } from '@/lib/contact';
@@ -71,12 +72,21 @@ export type ServiceLandingConfig = {
     sub: string;
     points: string[];
     formTitle: string;
-    segments: { name: string; label: string; options: { value: string; label: string }[]; missingText: string }[];
+    segments: {
+      name: string;
+      label: string;
+      options: { value: string; label: string }[];
+      missingText: string;
+      /** 'wrap': buttons sized to their labels (QuoteSegment). */
+      layout?: 'grid' | 'wrap';
+    }[];
     successTitle: string;
     successBody: string;
   };
   faqs: { q: string; a: string }[];
   schema: { serviceType: string; description: string };
+  /** One line under the covers pointing at a sibling service page. */
+  crossLink?: { lead: string; text: string; to: string };
 };
 
 const sectionY = sectionPad;
@@ -182,6 +192,17 @@ const Covers = ({ c }: { c: ServiceLandingConfig }) => (
             <ul className="mt-4 grid gap-2.5">
               {items.map(cardCheckItem)}
             </ul>
+      {c.crossLink && (
+        <p className="mt-6 text-[15px] leading-[1.55] text-ink-muted">
+          {c.crossLink.lead}{' '}
+          <Link
+            to={c.crossLink.to}
+            className={`font-semibold text-brand underline decoration-brand/30 underline-offset-[3px] hover:decoration-brand ${focusRing}`}
+          >
+            {c.crossLink.text}
+          </Link>
+        </p>
+      )}
           </li>
         ))}
       </ul>
@@ -218,7 +239,16 @@ const Steps = ({ c }: { c: ServiceLandingConfig }) => (
 export type ServiceQuoteCardProps = Pick<
   ServiceLandingConfig['form'],
   'source' | 'service' | 'formTitle' | 'segments' | 'successTitle' | 'successBody'
->;
+> & {
+  /** A full-width street address field (sent as `address`, which also goes
+   *  to PoolLogic) in place of the ZIP. */
+  address?: { label: string; placeholder: string };
+  /** The email field's label and whether it's required (default: "Email
+   *  (optional)", not required). */
+  email?: { label: string; required: boolean };
+  /** The submit button (default "Get my free quote"). */
+  submitLabel?: string;
+};
 
 // The quote form card: a real <form> in the prerendered HTML. The submit is
 // useQuoteFormSubmit, shared with the other on-page forms, so leads arrive
@@ -254,44 +284,78 @@ export const ServiceQuoteCard = ({ f }: { f: ServiceQuoteCardProps }) => {
 
           {f.segments.map((sg) => (
             <React.Fragment key={sg.name}>
-              <QuoteSegment name={sg.name} label={sg.label} options={sg.options} missingText={sg.missingText} />
+              <QuoteSegment
+                name={sg.name}
+                label={sg.label}
+                options={sg.options}
+                missingText={sg.missingText}
+                layout={sg.layout}
+              />
             </React.Fragment>
           ))}
 
+          {/* Name and phone side by side from 480px. Then either the ZIP and
+              email beside each other, or a full-width address, then a
+              full-width email. */}
           <div className="grid gap-x-2.5 min-[480px]:grid-cols-2">
-            <div>
+            <div className="min-w-0">
               <label htmlFor="quote-name" className={fieldLabel}>
                 Full name
               </label>
               <input id="quote-name" type="text" name="name" required autoComplete="name" className={inputClass} />
             </div>
-            <div>
+            <div className="min-w-0">
               <label htmlFor="quote-phone" className={fieldLabel}>
                 Phone
               </label>
               <input id="quote-phone" type="tel" name="phone" required autoComplete="tel" className={inputClass} />
             </div>
-            <div>
-              <label htmlFor="quote-zip" className={fieldLabel}>
-                ZIP code
+            {!f.address && (
+              <div className="min-w-0">
+                <label htmlFor="quote-zip" className={fieldLabel}>
+                  ZIP code
+                </label>
+                <input
+                  id="quote-zip"
+                  type="text"
+                  name="zip"
+                  required
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  maxLength={5}
+                  autoComplete="postal-code"
+                  className={inputClass}
+                />
+              </div>
+            )}
+            {f.address && (
+              <div className="min-w-0 min-[480px]:col-span-2">
+                <label htmlFor="quote-address" className={fieldLabel}>
+                  {f.address.label}
+                </label>
+                <AddressAutocomplete
+                  id="quote-address"
+                  name="address"
+                  required
+                  autoComplete="street-address"
+                  placeholder={f.address.placeholder}
+                  inputClassName={inputClass}
+                />
+              </div>
+            )}
+            <div className={`min-w-0 ${f.address ? 'min-[480px]:col-span-2' : ''}`}>
+              <label htmlFor="quote-email" className={fieldLabel}>
+                {f.email ? f.email.label : 'Email'}
+                {!f.email?.required && <span className="font-normal"> (optional)</span>}
               </label>
               <input
-                id="quote-zip"
-                type="text"
-                name="zip"
-                required
-                inputMode="numeric"
-                pattern="[0-9]*"
-                maxLength={5}
-                autoComplete="postal-code"
+                id="quote-email"
+                type="email"
+                name="email"
+                required={f.email?.required}
+                autoComplete="email"
                 className={inputClass}
               />
-            </div>
-            <div>
-              <label htmlFor="quote-email" className={fieldLabel}>
-                Email <span className="font-normal">(optional)</span>
-              </label>
-              <input id="quote-email" type="email" name="email" autoComplete="email" className={inputClass} />
             </div>
           </div>
 
@@ -303,7 +367,7 @@ export const ServiceQuoteCard = ({ f }: { f: ServiceQuoteCardProps }) => {
           )}
 
           <button type="submit" disabled={loading} className={`${buttonClass.primary} mt-5 w-full disabled:cursor-wait`}>
-            {loading ? 'Sending…' : 'Get my free quote'}
+            {loading ? 'Sending…' : (f.submitLabel ?? 'Get my free quote')}
           </button>
           <p className="mt-3 text-[11.5px] leading-relaxed text-sc-muted">
             By submitting, you agree to get texts about your request from Suncoast Pool Pros. Msg &amp; data rates may
@@ -377,15 +441,17 @@ const Faq = ({ c }: { c: ServiceLandingConfig }) => (
   </section>
 );
 
-const OtherServices = ({ c }: { c: ServiceLandingConfig }) => (
-  <section aria-labelledby="more-title" className={`bg-white ${sectionY}`}>
+// Every other service, as tiles. Exported for the pages with their own
+// layout (commercial), which can set it on the light gray.
+export const OtherServices = ({ path, surface = 'white' }: { path: string; surface?: 'white' | 'alt' }) => (
+  <section aria-labelledby="more-title" className={`${surface === 'alt' ? 'bg-surface-alt' : 'bg-white'} ${sectionY}`}>
     <Container>
       <h2 id="more-title" className={h2}>
         More from the same local team.
       </h2>
       <p className={sub}>Every service we offer across St. Petersburg and Pinellas County.</p>
       <ul className={`${headerGap} grid grid-cols-2 gap-3 lg:grid-cols-4`}>
-        {SERVICE_TILES.filter((t) => t.to !== c.path).map(({ icon: Icon, name, to }) => (
+        {SERVICE_TILES.filter((t) => t.to !== path).map(({ icon: Icon, name, to }) => (
           <li key={name} className="flex">
             {to ? (
               <Link
@@ -436,7 +502,7 @@ export const ServiceLandingPage = ({ c }: { c: ServiceLandingConfig }) => {
           <Steps c={c} />
           <QuoteForm c={c} />
           <Faq c={c} />
-          <OtherServices c={c} />
+          <OtherServices path={c.path} />
         </main>
         <Footer />
         <StickyQuoteBar />

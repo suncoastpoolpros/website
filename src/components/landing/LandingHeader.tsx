@@ -47,7 +47,7 @@ const ALWAYS_SHOW_ABOVE = 80;
 
 export const LandingHeader = ({
   onQuote: onQuoteProp,
-  quoteLabel = 'Get my free quote',
+  quoteLabel: quoteLabelProp,
   strongPhone = true,
 }: {
   onQuote?: () => void;
@@ -56,6 +56,9 @@ export const LandingHeader = ({
   /** The desktop phone number in semibold navy rather than a nav-link grey. */
   strongPhone?: boolean;
 } = {}) => {
+  // A page's own label (commercial: "Request a proposal") also replaces the
+  // Service Areas menu's "Get a free quote".
+  const quoteLabel = quoteLabelProp ?? 'Get my free quote';
   // Every "Get a Quote" opens the 3-option quote popup unless a page says otherwise.
   const sheet = useQuoteSheet();
   const onQuote = onQuoteProp ?? sheet.open;
@@ -208,7 +211,7 @@ export const LandingHeader = ({
                   Service Areas
                   <ChevronDown className={`h-3.5 w-3.5 transition-transform ${areasOpen ? 'rotate-180' : ''}`} />
                 </button>
-                <AreasPanel open={areasOpen} onQuote={quoteFromMenu} />
+                <AreasPanel open={areasOpen} onQuote={quoteFromMenu} quoteLabel={quoteLabelProp} />
               </div>
 
               <div className="relative flex self-stretch" onMouseEnter={() => openMenu('services')} onMouseLeave={scheduleClose}>
