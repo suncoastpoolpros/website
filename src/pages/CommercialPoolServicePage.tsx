@@ -308,7 +308,12 @@ const Covers = () => (
 // The vendor file card. A fifth row, "Certificate of insurance", is to come
 // (owner's note): not before then.
 const VENDOR_FILE = [
-  { title: 'CPO certification', body: 'Our certificate number is on every proposal, so you can verify it.' },
+  // Each technician holds their own CPO certificate; the number of whoever
+  // serviced the pool goes on the service sheet kept there.
+  {
+    title: 'CPO certification',
+    body: "Your technician's certificate number is on the service sheet at the pool, so you can verify it.",
+  },
   {
     title: 'Proof of certification for the equipment room',
     body: 'A copy to keep on site for the health inspector.',
@@ -588,7 +593,7 @@ const FAQS = [
   },
   {
     q: 'Are you certified to service commercial pools in Florida?',
-    a: 'Yes. Florida requires anyone who services a public pool to be certified, and our technicians hold the Certified Pool Operator (CPO) certification. The certificate number is on every proposal.',
+    a: "Yes. Florida requires anyone who services a public pool to be certified, and our technicians hold the Certified Pool Operator (CPO) certification. Each technician's certificate number is on the service sheet at the pool.",
   },
   {
     q: 'How often can you service a commercial pool?',
