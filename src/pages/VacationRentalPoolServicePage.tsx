@@ -19,16 +19,24 @@ import { h2, h2Dark, headerGap, sectionPad, sub, subDark } from '@/lib/designTok
  * /services/vacation-rental-pool-service/, for hosts, property managers and
  * out-of-town owners of Airbnb, Vrbo and other short-term rental homes.
  *
- * Sections 1 to 8 are this page's own layouts (from the owner's approved
- * mockup). Sections 9 to 12 follow the commercial page's FAQ accordion, dark
- * quote section, area links and the shared "More from the same local team"
- * tiles. Every "Get a rental pool quote" (and the header and phone bar
- * buttons) scrolls to the form at #quote, which records the lead as a
- * vacation rental (service slug "vacation-rental", humanized in
- * functions/api/contact.ts) with the form's own three answers.
+ * Sections 1 to 9 are this page's own layouts (from the owner's approved
+ * mockups, the top half reworked Dec 13 2026). Sections 10 to 13 follow the
+ * commercial page's FAQ accordion, dark quote section, area links and the
+ * shared "More from the same local team" tiles. Every "Get a rental pool
+ * quote" (and the header and phone bar buttons) scrolls to the form at
+ * #quote, which records the lead as a vacation rental (service slug
+ * "vacation-rental", humanized in functions/api/contact.ts) with the form's
+ * own three answers.
  *
- * Section backgrounds: hero mist, white, gray, white, gray, mist, white,
- * gray, then the FAQ white, the form dark, the areas white, the tiles gray.
+ * Section backgrounds: hero mist, review white, comparison gray, emergency
+ * dark, inventory gray, guest damage white, how often mist, who it's for
+ * white, every visit gray, then the FAQ white, the form dark, the areas
+ * white, the tiles gray.
+ *
+ * Type in sections 1 to 9 (the owner's scale): h2 30px (27px phone), intro
+ * 17px, statements 20px, h3 16px, body 15px, captions 13px, small capital
+ * labels 12px; weights 400 and 600 only, except the review quote at 500. The
+ * report inside the hero phone is exempt: it copies the report picture.
  *
  * TODO(owner): the page has no photo of a rental pool of its own yet.
  */
@@ -49,6 +57,13 @@ const card =
 // The technician's note, in the phone and in the week of reports: pale blue
 // box, navy text, one weight.
 const techNote = 'rounded-[10px] border border-[#d6e6f5] bg-sc-mist font-normal text-ink';
+
+// The hero H1's size, shared with the review quote so the two always match.
+const displaySize = 'text-[clamp(32px,3.7vw,50px)]';
+// The intro paragraph under a section's h2 (17px at every width).
+const intro = 'mt-4 text-pretty text-[17px] leading-[1.55] text-ink-muted';
+// The gap from a section's heading block to its content, in sections 1 to 9.
+const contentGap = 'mt-10';
 
 // Plain green stroke check, no circle.
 const Tick = ({ className = '' }: { className?: string }) => (
@@ -73,12 +88,26 @@ const Buttons = ({ className = '', heroId }: { className?: string; heroId?: stri
   </div>
 );
 
-const SectionHead = ({ id, title, lead, center = false }: { id: string; title: string; lead?: string; center?: boolean }) => (
+// leadClass: the areas section (shared layout, unchanged) keeps the site's
+// standard subhead; this page's own sections use the 17px intro.
+const SectionHead = ({
+  id,
+  title,
+  lead,
+  center = false,
+  leadClass = intro,
+}: {
+  id: string;
+  title: string;
+  lead?: string;
+  center?: boolean;
+  leadClass?: string;
+}) => (
   <div className={center ? 'mx-auto max-w-[860px] text-center' : 'max-w-[700px]'}>
     <h2 id={id} className={h2}>
       {title}
     </h2>
-    {lead && <p className={sub}>{lead}</p>}
+    {lead && <p className={leadClass}>{lead}</p>}
   </div>
 );
 
@@ -96,10 +125,20 @@ const SCROLL_ID = 'vr-report-scroll';
 // rental's name over "Your Name Here" and its address (rows 495 to 625, x 100
 // to 700). Sizes on the picture are in cqw (hundredths of its width), so they
 // stay on it at any scale. The overlays are aria-hidden: the alt says it all.
+// The top slice is in the first screen (beside the text from 768px), so it
+// loads eagerly at high priority; the bottom slice is the same file.
 const ReportContent = () => (
   <div className="[container-type:inline-size]">
     <div className="relative aspect-[800/735] overflow-hidden">
-      <img src={REPORT_SRC} alt={REPORT_ALT} width={800} height={4562} loading="lazy" decoding="async" className="block h-auto w-full" />
+      <img
+        src={REPORT_SRC}
+        alt={REPORT_ALT}
+        width={800}
+        height={4562}
+        fetchPriority="high"
+        decoding="async"
+        className="block h-auto w-full"
+      />
       {/* TODO(owner): "Sandpiper Cottage" is an invented placeholder name. */}
       <div
         aria-hidden="true"
@@ -281,11 +320,14 @@ const ReportPhone = () => {
 
 const FLOW = ['Inventory first', 'Weekly or twice weekly', 'Damage documented', 'Emergency call-outs'];
 
-// Desktop: exactly one screen under the 64px header, the text left and the
-// phone right, both centred. Below 1024px the phone follows the text.
+// Desktop: exactly one screen under the 64px header, the text in 7 parts and
+// the phone centred in the other 5. Tablet (768 to 1023px): the text beside
+// the phone at its own width, one screen tall at 820 x 718, the button pair
+// free to wrap so "Call" never runs into the phone. Phones: the phone follows
+// the text.
 const Hero = () => (
-  <section className="bg-sc-mist pb-[72px] pt-8 lg:flex lg:min-h-[calc(100dvh-64px)] lg:items-center lg:py-7">
-    <Container className="grid w-full items-center gap-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-[72px]">
+  <section className="bg-sc-mist pb-[72px] pt-8 md:py-7 lg:flex lg:min-h-[calc(100dvh-64px)] lg:items-center">
+    <Container className="grid w-full items-center gap-10 md:grid-cols-[minmax(0,1fr)_auto] md:gap-7 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-[72px]">
       <div className="min-w-0">
         <nav aria-label="Breadcrumb" className="text-[13px] text-sc-navy/[0.72]">
           <ol className="flex flex-wrap items-center gap-1">
@@ -313,7 +355,7 @@ const Hero = () => (
         {/* Three lines from 640px, with real spaces between them in the
             text. Phones: one balanced paragraph, since a full line is
             wider than a phone at 32px. */}
-        <h1 className="mt-[18px] text-balance text-[clamp(32px,3.7vw,50px)] font-semibold leading-[1.06] tracking-[-0.03em] text-ink">
+        <h1 className={`mt-[18px] text-balance ${displaySize} font-semibold leading-[1.06] tracking-[-0.03em] text-ink`}>
           <span className="sm:block">Airbnb and vacation</span> <span className="sm:block">rental pool service</span>{' '}
           <span className="sm:block">in St. Petersburg, FL</span>
         </h1>
@@ -324,8 +366,8 @@ const Hero = () => (
           once or twice a week, with photo proof of every visit.
         </p>
         {/* #get-price: the phone bar appears once this scrolls away. */}
-        <Buttons className="mt-7 lg:mt-8" heroId="get-price" />
-        <ol className="mt-9 grid gap-x-7 gap-y-2.5 text-[14px] font-semibold text-ink min-[460px]:grid-cols-[repeat(2,max-content)]">
+        <Buttons className="mt-7 md:max-lg:flex-wrap md:max-lg:gap-3 lg:mt-8" heroId="get-price" />
+        <ol className="mt-9 grid gap-x-7 gap-y-2.5 text-[15px] font-semibold text-ink min-[460px]:grid-cols-[repeat(2,max-content)]">
           {FLOW.map((f, i) => (
             <li key={f} className="flex items-center gap-2">
               <span
@@ -344,186 +386,199 @@ const Hero = () => (
   </section>
 );
 
-// ── 2. Reviews (white) ────────────────────────────────────────────────────
+// ── 2. Review (white) ─────────────────────────────────────────────────────
 
-const COMPARE = {
-  backyard: [
-    'The same family swims in it all year.',
-    'The owner sees the water every day.',
-    'If a valve gets turned, someone knows who did it.',
-    'A cloudy afternoon is an annoyance.',
-  ],
-  rental: [
-    'A new group arrives every few days.',
-    'The owner may be hours away.',
-    'Guests move things, and nobody mentions it.',
-    'A cloudy afternoon ends up in a review.',
-  ],
+// One centred column, no card. The review is invented, so it is labelled an
+// example (data-nosnippet: not a real guest's words). The hidden extra: over
+// the stars (mouse), on a tap or click of the review, or with keyboard focus
+// on it, the fifth star turns gold and the quote cross-fades to the
+// five-star version (.vr-review in index.css). Both quotes share one grid
+// cell, so nothing moves; the five-star one is aria-hidden.
+const Review = () => {
+  const [on, setOn] = useState(false);
+  // text-balance! for the same reason as the hero intro (.landing-canvas p).
+  const quote = `[grid-area:1/1] ${displaySize} font-medium leading-[1.16] tracking-[-0.03em] text-balance! text-ink`;
+  return (
+    <section aria-labelledby="vr-review-title" className={`bg-white ${sectionPad}`}>
+      <Container className="flex flex-col items-center text-center">
+        <figure
+          data-nosnippet=""
+          tabIndex={0}
+          onClick={() => setOn((v) => !v)}
+          className={`vr-review flex flex-col items-center rounded-[12px] ${focusRing} ${on ? 'is-on' : ''}`}
+        >
+          <p role="img" aria-label="4 out of 5 stars" className="vr-stars text-[30px] leading-none tracking-[5px] text-[#F5A524]">
+            ★★★★<span className="vr-star5">★</span>
+          </p>
+          <blockquote className="mt-[22px] grid max-w-[860px]">
+            <p className={`vr-quote-a ${quote}`}>“Loved the house, but the pool was cloudy the day we arrived.”</p>
+            <p aria-hidden="true" className={`vr-quote-b ${quote}`}>
+              “Loved the house, and the pool was perfect the day we arrived.”
+            </p>
+          </blockquote>
+          <figcaption className={`mt-5 ${smallCaps}`}>Example guest review</figcaption>
+        </figure>
+        <h2 id="vr-review-title" className={`mt-11 max-w-[640px] md:mt-16 ${h2}`}>
+          One bad pool day can cost your vacation rental a five-star review.
+        </h2>
+        <p className={`${intro} max-w-[560px]`}>
+          Guests don't review the pool company. They review you. A green or cloudy pool goes into your listing's reviews
+          and stays there. One bad service is all it takes.
+        </p>
+      </Container>
+    </section>
+  );
 };
 
-const WHY = [
-  {
-    title: 'The same routine at every visit.',
-    body: 'Every visit follows the same five steps, so the pool your Friday guests find is as good as the one your last guests found.',
-  },
-  {
-    title: 'Set days, built around your bookings.',
-    body: 'Weekly or twice weekly, on days chosen so the pool is ready before guests arrive.',
-  },
-  {
-    title: 'Proof, every time.',
-    body: 'A GPS-verified, time-stamped photo report after every visit, so you can see the work was done.',
-  },
+// ── 3. Comparison (gray) ──────────────────────────────────────────────────
+
+const COMPARE = [
+  { home: 'The same family swims in it all year.', rental: 'A new group arrives every few days.' },
+  { home: 'The owner sees the water every day.', rental: 'The owner may be hours away.' },
+  { home: 'If a valve gets turned, someone knows who did it.', rental: 'Guests move things, and nobody mentions it.' },
+  { home: 'A cloudy afternoon is an annoyance.', rental: 'A cloudy afternoon ends up in a review.' },
 ];
 
-// Three columns, each hanging from a 2px navy rule (sections 2 and 7).
-const RuleColumns = ({ items, className = '' }: { items: { title: string; body: string }[]; className?: string }) => (
-  <ul className={`grid gap-7 md:grid-cols-3 md:gap-10 ${className}`}>
-    {items.map((w) => (
-      <li key={w.title} className="border-t-2 border-ink pt-4">
-        <h3 className={h3}>{w.title}</h3>
-        <p className="mt-2 text-[15px] leading-[1.55] text-ink-muted">{w.body}</p>
-      </li>
-    ))}
-  </ul>
-);
-
-const Reviews = () => (
-  <section aria-labelledby="vr-reviews-title" className={`bg-white ${sectionPad}`}>
+// A borderless list. From 768px: one grid, the backyard statement, an arrow
+// and the rental statement on each row, under two column labels (each row a
+// subgrid, so the columns line up); from 1024px the columns take their
+// content's width. Phones: the pairs stack, with "At home:" and "At a
+// rental:" in front. Those prefixes are real text, visually hidden from
+// 768px (where the column labels say it), so every pair reads aloud whole.
+const Comparison = () => (
+  <section aria-labelledby="vr-compare-title" className={`bg-surface-alt ${sectionPad}`}>
     <Container>
-      <div className="grid items-center gap-9 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] lg:gap-[72px]">
-        <div>
-          <h2 id="vr-reviews-title" className={h2}>
-            One bad pool day can cost your vacation rental a five-star review.
-          </h2>
-          <p className={sub}>
-            Guests don't review the pool company. They review you. A pool that's green, cloudy or closed when
-            they arrive goes into your listing's reviews, and it stays there. That's why rental pool service
-            isn't something to hand to just any company. It takes the same high-quality work at every visit, every
-            week.
-          </p>
+      <SectionHead id="vr-compare-title" title="Why a vacation rental pool needs more than backyard pool service." />
+      <div
+        className={`${contentGap} md:grid md:grid-cols-[minmax(0,1fr)_20px_minmax(0,1.15fr)] md:gap-x-5 md:gap-y-[22px] lg:w-fit lg:grid-cols-[max-content_24px_max-content] lg:gap-x-9`}
+      >
+        <div aria-hidden="true" className="max-md:hidden md:col-span-full md:grid md:grid-cols-subgrid">
+          <p className={`col-start-1 ${smallCaps}`}>A backyard pool</p>
+          <p className={`col-start-3 ${smallCaps} text-sc-blue`}>A rental pool</p>
         </div>
-        {/* Decorative: an illustration of a rating, not a review. */}
-        <div aria-hidden="true" className={`${card} p-7 text-center`}>
-          <p className="text-[44px] leading-none tracking-[4px] text-[#F5A524]">
-            ★★★★<span className="text-[rgba(36,58,85,0.14)]">★</span>
-          </p>
-          <p className="mt-4 text-[17px] font-semibold leading-[1.35] text-ink">
-            Guests rate the stay, not the pool company.
-          </p>
-          <p className="mt-2 text-[14.5px] leading-[1.55] text-ink-muted">
-            The pool is one of the first things they look at, and the first thing they mention.
-          </p>
-        </div>
+        <ul className="grid gap-y-[22px] md:col-span-full md:grid-cols-subgrid">
+          {COMPARE.map((c) => (
+            <li key={c.home} className="md:col-span-full md:grid md:grid-cols-subgrid md:items-baseline">
+              <p className="text-[15px] leading-[1.55] text-ink-muted md:text-[17px] md:leading-[1.45]">
+                <span className="font-semibold md:sr-only">At home: </span>
+                {c.home}
+              </p>
+              <span aria-hidden="true" className="text-[18px] leading-none text-sc-sky max-md:hidden">
+                →
+              </span>
+              <p className="mt-1 text-[17px] font-semibold leading-[1.4] text-ink md:mt-0 md:text-[20px] md:leading-[1.35] md:tracking-[-0.01em]">
+                <span className="text-sc-blue md:sr-only">At a rental: </span>
+                {c.rental}
+              </p>
+            </li>
+          ))}
+        </ul>
       </div>
-
-      <div className={`mt-10 grid overflow-hidden rounded-[16px] border md:grid-cols-2 ${hair}`}>
-        <div className="bg-surface-alt px-7 py-[26px]">
-          <h3 className={h3}>A backyard pool</h3>
-          <ul className="mt-3">
-            {COMPARE.backyard.map((l) => (
-              <li key={l} className="border-t border-[rgba(36,58,85,0.1)] py-3 text-[15.5px] leading-[1.45] text-ink-muted">
-                {l}
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div className="bg-ink px-7 py-[26px]">
-          <h3 className="text-[16px] font-semibold leading-[1.35] text-white">A rental pool</h3>
-          <ul className="mt-3">
-            {COMPARE.rental.map((l) => (
-              <li key={l} className="border-t border-white/[0.16] py-3 text-[15.5px] leading-[1.45] text-white/[0.92]">
-                {l}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-
-      <RuleColumns items={WHY} className="mt-12" />
     </Container>
   </section>
 );
 
-// ── 3. Emergency service (gray) ───────────────────────────────────────────
+// ── 4. Emergency service (dark) ───────────────────────────────────────────
 
 // TODO(owner): emergency response time, after-hours availability and
 // emergency pricing are not decided. The copy below promises none of the
 // three; fill them in here once they are.
 const INCIDENTS = [
   {
-    title: 'Poop or vomit in the pool.',
-    body: 'We remove it, raise the chlorine to the level the CDC sets for that kind of accident, and hold it there for the required time. A diarrhea accident takes much longer to clear than a solid one, and we tell you that up front.',
+    title: 'Poop or vomit in the pool',
+    body: 'We remove it, then treat the water to the chlorine level and hold time the CDC sets for that kind of accident. Diarrhea takes much longer to clear, and we tell you that up front.',
   },
   {
-    title: 'Broken glass in or around the pool.',
+    title: 'Broken glass in or around the pool',
     body: 'Glass is almost invisible underwater. We tell you plainly what it will take before anyone swims again.',
   },
   {
-    title: 'Green or cloudy water mid-stay.',
+    title: 'Green or cloudy water mid-stay',
     body: 'After a big group or a storm, we test, treat and tell you when the water is ready.',
   },
   {
-    title: 'Equipment that stopped running.',
+    title: 'Equipment that stopped running',
     body: 'We find out why, photograph it, and quote any repair before the work starts.',
   },
 ];
 const EMERGENCY_STEPS = [
-  { title: 'Close the pool.', body: 'Ask your guests to stay out, then call or text us.' },
-  { title: 'We treat and document.', body: 'What happened and what we did goes in a report with photos.' },
-  { title: 'You get the all-clear.', body: 'We tell you when the pool is safe to reopen, so you can tell your guests.' },
+  { title: 'Close the pool', body: 'Ask your guests to stay out, then call or text your emergency number.' },
+  { title: 'We treat and document', body: 'What happened and what we did goes in a report with photos.' },
+  { title: 'You get the all-clear', body: 'We tell you when the pool is safe to reopen, so you can tell your guests.' },
 ];
+const darkLabel = 'text-[12px] font-semibold uppercase leading-[1.5] tracking-[0.08em] text-white/[0.55]';
+const darkH3 = 'text-[16px] font-semibold leading-[1.35] text-white';
+const darkBody = 'text-[15px] leading-[1.55] text-white/[0.64]';
 
+// The quote section's dark background. No phone number, button, icons or
+// numbers here; red only on the guest's message (.vr-bubble) and under "a
+// dedicated emergency number". Desktop: the message, h2 and intro left, the
+// call-out panel right, then the three steps full width with an arrow
+// centred in each gap. Below 800px the steps stack, a down arrow between.
 const Emergency = () => (
-  <section aria-labelledby="vr-emergency-title" className={`bg-surface-alt ${sectionPad}`}>
+  <section aria-labelledby="vr-emergency-title" className={`cps-dark ${sectionPad}`}>
     <Container>
-      <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-[72px]">
+      <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-[72px]">
         <div>
-          <SectionHead
-            id="vr-emergency-title"
-            title="Emergency pool service for vacation rentals, when a guest has an accident."
-            lead="Poop in the pool, broken glass, water that turns green in the middle of a stay. On a rental these can't wait for the next regular visit, because the guests are still there. Call or text, and we'll tell you when we can be there and what it takes to make the pool safe again."
-          />
-          <a
-            href={PHONE_HREF}
-            className={`mt-[26px] inline-flex items-center gap-3 rounded-[12px] bg-ink px-[18px] py-[14px] text-[15px] leading-[1.35] text-white transition-colors hover:bg-ink/90 ${focusRing}`}
-          >
-            <span aria-hidden="true" className="vr-dot ml-1" />
-            <span>
-              Pool emergency? Call or text{' '}
-              <b className="whitespace-nowrap text-[19px] font-semibold">{PHONE_DISPLAY}</b>
-            </span>
-          </a>
-        </div>
-        <div className={card}>
-          <p className={`rounded-t-[16px] border-b bg-surface-alt px-[22px] py-3.5 ${smallCaps} ${hair}`}>
-            What we get called for
+          <div data-nosnippet="" className="vr-bubble max-w-[380px] px-4 pb-[14px] pt-[13px]">
+            <div className="flex items-baseline justify-between gap-4">
+              <p className="text-[12px] font-semibold uppercase leading-[1.5] tracking-[0.07em] text-white/60">
+                Message from your guest
+              </p>
+              <p className="shrink-0 text-[13px] leading-[1.5] text-white/[0.45]">Sat 6:32 PM</p>
+            </div>
+            <p className="mt-2 text-[15px] leading-[1.55] text-white">
+              “One of the kids had an accident in the pool. What do we do?”
+            </p>
+          </div>
+          <h2 id="vr-emergency-title" className={`mt-[26px] ${h2Dark}`}>
+            Emergency pool service for vacation rentals, when a guest has an accident.
+          </h2>
+          {/* TODO(owner): the actual emergency number, and how customers
+              receive it. */}
+          <p className={`${intro} text-white/[0.72]`}>
+            On a rental, an accident can't wait for the next regular visit, because the guests are still there. Every rental
+            customer gets{' '}
+            <strong className="font-semibold text-white underline decoration-red-500 decoration-2 underline-offset-4">
+              a dedicated emergency number
+            </strong>
+            . Call or text it, and we'll tell you when we can be there and what it takes to make the pool safe again.
           </p>
+        </div>
+        <div className="rounded-[18px] border border-white/10 bg-white/[0.035] shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_30px_60px_-30px_rgba(0,0,0,0.7)]">
+          <p className={`px-[26px] pb-4 pt-5 ${darkLabel}`}>What we get called for</p>
           <ul>
             {INCIDENTS.map((x) => (
-              <li key={x.title} className="border-b border-[rgba(36,58,85,0.08)] px-[22px] py-[18px] last:border-b-0">
-                <h3 className={h3}>{x.title}</h3>
-                <p className="mt-[5px] text-[14.5px] leading-[1.55] text-ink-muted">{x.body}</p>
+              <li key={x.title} className="border-t border-white/[0.08] px-[26px] py-[18px]">
+                <h3 className={darkH3}>{x.title}</h3>
+                <p className={`mt-[5px] ${darkBody}`}>{x.body}</p>
               </li>
             ))}
           </ul>
         </div>
       </div>
-      <ol className="mt-11 grid gap-3.5 min-[800px]:grid-cols-3">
+      <p className={`mt-14 ${darkLabel}`}>If it happens</p>
+      <ol className="mt-[18px] flex flex-col gap-11 min-[800px]:grid min-[800px]:grid-cols-3 min-[800px]:items-start min-[800px]:gap-x-[60px] lg:gap-x-[88px]">
         {EMERGENCY_STEPS.map((s, i) => (
-          <li
-            key={s.title}
-            className={`flex gap-3 rounded-[12px] border bg-white px-[18px] py-4 text-[15px] leading-[1.5] ${hair}`}
-          >
-            <span
-              aria-hidden="true"
-              className="mt-px grid h-[22px] w-[22px] shrink-0 place-items-center rounded-full bg-ink text-[12px] font-semibold text-white"
-            >
-              {i + 1}
-            </span>
-            <div className="min-w-0">
-              <h3 className="inline font-semibold text-ink">{s.title}</h3> <p className="inline text-ink-muted">{s.body}</p>
-            </div>
+          <li key={s.title} className="relative">
+            <h3 className={darkH3}>{s.title}</h3>
+            <p className={`mt-1.5 ${darkBody}`}>{s.body}</p>
+            {i < EMERGENCY_STEPS.length - 1 && (
+              <>
+                <span
+                  aria-hidden="true"
+                  className="absolute left-0 top-full flex h-11 items-center text-[20px] leading-none text-white/[0.38] min-[800px]:hidden"
+                >
+                  ↓
+                </span>
+                <span
+                  aria-hidden="true"
+                  className="absolute left-full top-1/2 hidden w-[60px] -translate-y-1/2 text-center text-[20px] leading-none text-white/[0.38] min-[800px]:block lg:w-[88px]"
+                >
+                  →
+                </span>
+              </>
+            )}
           </li>
         ))}
       </ol>
@@ -531,59 +586,91 @@ const Emergency = () => (
   </section>
 );
 
-// ── 4. Start-up inventory (white) ─────────────────────────────────────────
+// ── 5. Start-up inventory (gray) ──────────────────────────────────────────
 
-const INVENTORY = [
+// TODO(owner): the specs and serial numbers are invented, and only the
+// cleaner is a real make and model; real makes and models may replace the
+// other four rows. "Sandpiper Cottage" is the same invented rental name as
+// the hero report.
+const INVENTORY_ROWS = [
+  { item: 'Pump', spec: '2.2 HP variable speed, 230 V', serial: 'VS22-0418-7731' },
+  { item: 'Filter', spec: 'DE filter, 48 sq ft, with multiport valve', serial: 'DE48-1120-3056' },
+  { item: 'Pool heater', spec: 'Gas heater, 400,000 BTU', serial: 'GH40-0921-1184' },
+  { item: 'Salt system', spec: 'Salt chlorine generator, 40,000-gallon cell', serial: 'SC40-0622-5527' },
+  { item: 'Cleaner', spec: 'Dolphin Nautilus CC Plus robotic cleaner', serial: 'RC22-0315-9041' },
+];
+const INVENTORY_POINTS = [
   {
     title: 'Equipment we list.',
-    line: 'Each item with its condition and a photo.',
-    chips: ['Pump', 'Filter', 'Heater', 'Salt system', 'Pool cleaner', 'Automation', 'Valves', 'Timer'],
+    body: 'Pump, filter, heater, salt system, pool cleaner, automation, valves and timer, each with its specs and serial number.',
   },
+  { title: 'Property we photograph.', body: 'Pool surface, tile, deck, lights, spa and equipment pad.' },
   {
-    title: 'Property we photograph.',
-    line: 'As we found it, before any guest of yours is in question.',
-    chips: ['Pool surface', 'Tile and waterline', 'Deck', 'Pool lights', 'Spa', 'Equipment pad'],
+    title: 'Existing damage goes on record from day one.',
+    body: "Cracks, stains, leaks and worn parts are written down and photographed, so there's no question later about what was already there.",
   },
 ];
 
+// Desktop: the example card left, the text right. Below 1024px the text
+// comes first (it is first in the page order too), then the card, capped at
+// 600px from 640px. data-nosnippet: an example, not a record.
 const Inventory = () => (
-  <section aria-labelledby="vr-inventory-title" className={`bg-white ${sectionPad}`}>
-    <Container>
-      <SectionHead
-        id="vr-inventory-title"
-        title="We inventory your pool equipment and property before service starts."
-        lead="On a rental, nobody can say when something broke unless someone wrote down how it looked first. Before the first regular visit we go through the pool, the equipment and the area around it, and send you the record."
-      />
-      <div className="mt-10 grid gap-5 min-[900px]:grid-cols-2">
-        {INVENTORY.map((b) => (
-          <div key={b.title} className={`${card} px-[26px] py-6`}>
-            <h3 className={h3}>{b.title}</h3>
-            <p className="mt-1 text-[14.5px] leading-[1.55] text-ink-muted">{b.line}</p>
-            <ul className="mt-[18px] flex flex-wrap gap-2">
-              {b.chips.map((c) => (
-                <li
-                  key={c}
-                  className="rounded-full border border-card-line bg-sc-mist px-3 py-[7px] text-[14px] font-medium leading-tight text-ink"
-                >
-                  {c}
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
+  <section aria-labelledby="vr-inventory-title" className={`bg-surface-alt ${sectionPad}`}>
+    <Container className="grid items-center gap-10 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:gap-[72px]">
+      <div className="lg:col-start-2 lg:row-start-1">
+        <SectionHead
+          id="vr-inventory-title"
+          title="We inventory your pool equipment and property before service starts."
+          lead="On a rental, nobody can say when something broke unless someone wrote down how it looked first. Before the first regular visit we go through the pool, the equipment and the area around it, and send you the record."
+        />
+        <ul className={`${contentGap} grid gap-5`}>
+          {INVENTORY_POINTS.map((p) => (
+            <li key={p.title}>
+              <h3 className={h3}>{p.title}</h3>
+              <p className="mt-1 text-[15px] leading-[1.55] text-ink-muted">{p.body}</p>
+            </li>
+          ))}
+        </ul>
       </div>
-      <div className="mt-5 grid items-center gap-[18px] rounded-[16px] bg-ink px-7 py-[26px] text-white min-[900px]:grid-cols-[auto_1fr] min-[900px]:gap-7">
-        <p className="max-w-[17rem] text-[19px] font-semibold leading-[1.25]">Existing damage goes on record from day one.</p>
-        <p className="text-[15.5px] leading-[1.55] text-white/[0.85]">
-          Cracks, stains, leaks and worn parts are written down and photographed, so there's no question later about
-          what was already there. At every later visit, anything new is checked against the inventory.
+      <div
+        data-nosnippet=""
+        className={`${card} px-5 pb-[18px] pt-[22px] min-[481px]:px-7 min-[481px]:pb-[22px] min-[481px]:pt-[26px] sm:max-w-[600px] lg:col-start-1 lg:row-start-1 lg:max-w-none`}
+      >
+        <div className="flex items-baseline justify-between gap-4">
+          <h3 className={h3}>Start-up inventory</h3>
+          <p className={smallCaps}>Example</p>
+        </div>
+        <p className="mt-1 text-[13px] leading-[1.5] text-ink-muted">Sandpiper Cottage · St. Pete Beach</p>
+        <dl className="mt-4">
+          {INVENTORY_ROWS.map((r) => (
+            <div
+              key={r.item}
+              className="grid grid-cols-[88px_1fr] items-baseline gap-x-[18px] border-t border-[rgba(36,58,85,0.08)] py-3 min-[481px]:grid-cols-[104px_1fr]"
+            >
+              <dt className="text-[13px] font-semibold leading-[1.5] text-ink">{r.item}</dt>
+              <dd className="min-w-0">
+                <p className="text-[15px] leading-[1.55] text-ink">{r.spec}</p>
+                <p className="text-[13px] leading-[1.5] tabular-nums text-ink-muted">Serial #: {r.serial}</p>
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <div className={`${techNote} mt-2 px-[14px] py-3`}>
+          <p className="text-[12px] font-semibold uppercase leading-[1.5] tracking-[0.08em] text-sc-blue">Notes from Alex</p>
+          <p className="mt-1 text-[15px] leading-[1.55]">
+            DE filter pressure at 21 PSI. Will record baseline once cleaned. Multiport valve also leaks slightly on startup
+            but functions fine.
+          </p>
+        </div>
+        <p className="mt-4 text-[13px] leading-[1.5] text-ink-muted">
+          Recorded with photos before the first regular visit, and sent to you.
         </p>
       </div>
     </Container>
   </section>
 );
 
-// ── 5. Guest damage (gray) ────────────────────────────────────────────────
+// ── 6. Guest damage (white) ───────────────────────────────────────────────
 
 const DAMAGE_POINTS = [
   'Anything damaged, missing or moved, with photos',
@@ -591,23 +678,25 @@ const DAMAGE_POINTS = [
   'Every chemical added, and how much',
   'Photos of how we left the pool',
 ];
+// Twice-weekly visits on the set days, Monday and Thursday (no guesses at
+// when guests come and go).
 const WEEK_OF_REPORTS = [
-  { day: 'Fri, Dec 4 · before arrivals', time: '7:51 AM', cl: '4.0', ph: '7.4', photos: 4 },
+  { day: 'Thu, Dec 3', time: '7:51 AM', cl: '4.0', ph: '7.4', photos: 4 },
   {
-    day: 'Mon, Dec 7 · after the weekend',
+    day: 'Mon, Dec 7',
     time: '7:40 AM',
     cl: '2.0',
     ph: '7.6',
     photos: 7,
     note: 'Found: heater left on, and the cleaner out of the pool on the deck. Photographed, then reset.',
   },
-  { day: 'Fri, Dec 11 · before arrivals', time: '7:45 AM', cl: '4.0', ph: '7.5', photos: 4 },
+  { day: 'Thu, Dec 10', time: '7:45 AM', cl: '4.0', ph: '7.5', photos: 4 },
 ];
 
 // Desktop: the text left, a week of example reports right, on a thin line.
 // data-nosnippet: an example, not a record.
 const GuestDamage = () => (
-  <section aria-labelledby="vr-damage-title" className={`bg-surface-alt ${sectionPad}`}>
+  <section aria-labelledby="vr-damage-title" className={`bg-white ${sectionPad}`}>
     <Container className="grid items-start gap-11 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-[72px]">
       <div>
         <SectionHead
@@ -615,7 +704,7 @@ const GuestDamage = () => (
           title="Guest damage at your rental pool, documented with photos at every visit."
           lead="Guests pull cleaners out, turn valves and leave things in the water. We photograph what we find before we fix it, and it goes into a report you receive the same day."
         />
-        <ul className="mt-6 grid gap-2.5">
+        <ul className={`${contentGap} grid gap-2.5`}>
           {DAMAGE_POINTS.map((p) => (
             <li key={p} className="flex items-start gap-2.5 text-[15px] leading-[1.5] text-ink-muted">
               <Tick className="mt-0.5" />
@@ -635,14 +724,14 @@ const GuestDamage = () => (
                   <p className="text-[15px] font-semibold text-ink">{r.day}</p>
                   <p className="text-[13px] text-ink-muted">{r.time}</p>
                 </div>
-                <p className="mt-2 text-[13.5px] text-ink-muted">
+                <p className="mt-2 text-[13px] leading-[1.5] text-ink-muted">
                   Chlorine <b className="font-semibold text-ink">{r.cl}</b> · pH <b className="font-semibold text-ink">{r.ph}</b>{' '}
                   · {r.photos} photos
                 </p>
                 {r.note ? (
-                  <p className={`mt-2.5 px-3 py-2.5 text-[14px] leading-[1.5] ${techNote}`}>{r.note}</p>
+                  <p className={`mt-2.5 px-3 py-2.5 text-[15px] leading-[1.55] ${techNote}`}>{r.note}</p>
                 ) : (
-                  <p className="vr-ok mt-2.5 text-[14px] font-medium">Nothing to report. Pool ready.</p>
+                  <p className="vr-ok mt-2.5 text-[15px] font-semibold leading-[1.55]">Nothing to report. Pool ready.</p>
                 )}
               </div>
             </li>
@@ -653,7 +742,7 @@ const GuestDamage = () => (
   </section>
 );
 
-// ── 6. How often (mist) ───────────────────────────────────────────────────
+// ── 7. How often (mist) ───────────────────────────────────────────────────
 
 type Plan = 'weekly' | 'twice';
 const PLANS: { id: Plan; figure: string; title: string; body: string }[] = [
@@ -661,7 +750,7 @@ const PLANS: { id: Plan; figure: string; title: string; body: string }[] = [
     id: 'twice',
     figure: '2×',
     title: 'Booked most weeks.',
-    body: 'What most higher-volume rental pools need: one visit to recover the pool after the weekend, and one to get it ready before the next arrivals.',
+    body: 'What most higher-volume rental pools need: two set visits a week, Monday and Thursday, so the pool is never more than four days from its last service.',
   },
   {
     id: 'weekly',
@@ -676,26 +765,15 @@ const TOGGLE: { id: Plan; label: string }[] = [
 ];
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const DAY_COL = ['col-start-1', 'col-start-2', 'col-start-3', 'col-start-4', 'col-start-5', 'col-start-6', 'col-start-7'];
-// Guest bars and visits for each plan, by grid column.
-const WEEK: Record<Plan, { bars: { label: string; col: string; out?: boolean }[]; visits: { label: string; col: string }[] }> = {
-  twice: {
-    bars: [
-      { label: 'Checkout', col: 'col-[1/2]', out: true },
-      { label: 'Midweek guests', col: 'col-[2/5]' },
-      { label: 'Weekend guests', col: 'col-[5/8]' },
-    ],
-    visits: [
-      { label: 'Recovery visit', col: 'col-start-1' },
-      { label: 'Prep visit', col: 'col-start-5' },
-    ],
-  },
-  weekly: {
-    bars: [
-      { label: 'Checkout', col: 'col-[1/2]', out: true },
-      { label: 'Weekend guests', col: 'col-[5/8]' },
-    ],
-    visits: [{ label: 'Weekly visit', col: 'col-start-4' }],
-  },
+// The visits for each plan, by grid column. No guest bars: Airbnb stays start
+// and end on any day, so the week shows only the set visit days.
+// TODO(owner): confirm weekly customers are also serviced on Thursday.
+const WEEK: Record<Plan, { label: string; col: string }[]> = {
+  twice: [
+    { label: 'Monday visit', col: 'col-start-1' },
+    { label: 'Thursday visit', col: 'col-start-4' },
+  ],
+  weekly: [{ label: 'Weekly visit', col: 'col-start-4' }],
 };
 
 // Both plans' text is always there; the one not picked is dimmed, never
@@ -703,7 +781,7 @@ const WEEK: Record<Plan, { bars: { label: string; col: string; out?: boolean }[]
 // plan text says the same).
 const HowOften = () => {
   const [plan, setPlan] = useState<Plan>('twice');
-  const week = WEEK[plan];
+  const visits = WEEK[plan];
   return (
     <section aria-labelledby="vr-often-title" className={`bg-sc-mist ${sectionPad}`}>
       <Container>
@@ -712,7 +790,7 @@ const HowOften = () => {
           title="How often should an Airbnb or vacation rental pool be serviced?"
           lead="It comes down to how often the home is booked. Some rentals do fine on a weekly visit. Most busy ones need two."
         />
-        <div role="group" aria-label="Visit plan" className={`mt-8 inline-flex rounded-[12px] border bg-white p-1 ${hair}`}>
+        <div role="group" aria-label="Visit plan" className={`${contentGap} inline-flex rounded-[12px] border bg-white p-1 ${hair}`}>
           {TOGGLE.map((t) => (
             <button
               key={t.id}
@@ -749,7 +827,7 @@ const HowOften = () => {
                   }`}
                 >
                   {p.figure}
-                  <span className="ml-[3px] text-[14px] font-medium tracking-normal text-ink-muted"> a week</span>
+                  <span className="ml-[3px] text-[13px] font-normal tracking-normal text-ink-muted"> a week</span>
                 </p>
                 <div className="min-w-[15rem] flex-1">
                   <h3
@@ -769,35 +847,15 @@ const HowOften = () => {
             {DAYS.map((d, i) => (
               <p
                 key={d}
-                className={`row-start-1 ${DAY_COL[i]} text-center text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-muted sm:text-[12px]`}
+                className={`row-start-1 ${DAY_COL[i]} text-center text-[12px] font-semibold uppercase leading-[1.5] tracking-[0.08em] text-ink-muted`}
               >
                 {d}
               </p>
             ))}
-            {/* Bar text in sc-azure-dark (4.75:1 on the 12% tint; sc-blue
-                is 4.2:1). The one-day checkout bar is too narrow for its
-                word on phones: "Out" there, centred. */}
-            {week.bars.map((b) => (
-              <p
-                key={b.label}
-                className={`row-start-2 ${b.col} mx-[3px] flex h-[34px] items-center overflow-hidden whitespace-nowrap rounded-[8px] text-[11px] font-semibold text-sc-azure-dark md:px-3 md:text-[13px] ${
-                  b.out ? 'vr-bar-out max-sm:justify-center max-sm:px-1 sm:px-1.5' : 'vr-bar px-2'
-                }`}
-              >
-                {b.out ? (
-                  <>
-                    <span className="sm:hidden">Out</span>
-                    <span className="max-sm:hidden">{b.label}</span>
-                  </>
-                ) : (
-                  b.label
-                )}
-              </p>
-            ))}
-            {week.visits.map((v) => (
+            {visits.map((v) => (
               <div
                 key={v.label}
-                className={`row-start-3 ${v.col} justify-self-center text-center text-[12px] font-semibold leading-[1.3] text-ink sm:text-[12.5px]`}
+                className={`row-start-2 ${v.col} justify-self-center text-center text-[13px] font-semibold leading-[1.3] text-ink`}
               >
                 <span className="vr-visit-dot mx-auto mb-1.5 grid h-[34px] w-[34px] place-items-center rounded-full text-white">
                   <Check className="h-4 w-4" strokeWidth={3} />
@@ -807,7 +865,7 @@ const HowOften = () => {
             ))}
           </div>
           <p className="mt-4 text-[13px] leading-[1.5] text-ink-muted">
-            Example week. Your visit days are set around how your rental is booked.
+            Airbnb stays start and end on any day of the week, so we don't schedule around check-ins. We keep to set days.
           </p>
         </div>
 
@@ -820,7 +878,19 @@ const HowOften = () => {
   );
 };
 
-// ── 7. Who it's for (white) ───────────────────────────────────────────────
+// ── 8. Who it's for (white) ───────────────────────────────────────────────
+
+// Three columns, each hanging from a 2px navy rule.
+const RuleColumns = ({ items, className = '' }: { items: { title: string; body: string }[]; className?: string }) => (
+  <ul className={`grid gap-7 md:grid-cols-3 md:gap-10 ${className}`}>
+    {items.map((w) => (
+      <li key={w.title} className="border-t-2 border-ink pt-4">
+        <h3 className={h3}>{w.title}</h3>
+        <p className="mt-2 text-[15px] leading-[1.55] text-ink-muted">{w.body}</p>
+      </li>
+    ))}
+  </ul>
+);
 
 const WHO = [
   {
@@ -850,7 +920,7 @@ const WhoItsFor = () => (
         title="Pool service for Airbnb, Vrbo and short-term rental homes."
         lead="Whether you run one rental or look after a dozen, the service is built around someone who isn't at the pool."
       />
-      <RuleColumns items={WHO} className={headerGap} />
+      <RuleColumns items={WHO} className={contentGap} />
       <p className="mt-10 text-[15px] leading-[1.6] text-ink-muted">
         Managing a hotel, condo or apartment pool? See{' '}
         <Link to="/services/commercial-pool-service/" className={textLink}>
@@ -866,7 +936,7 @@ const WhoItsFor = () => (
   </section>
 );
 
-// ── 8. Every visit (gray) ─────────────────────────────────────────────────
+// ── 9. Every visit (gray) ─────────────────────────────────────────────────
 
 const RUN = [
   {
@@ -891,7 +961,7 @@ const EveryVisit = () => (
         title="What vacation rental pool cleaning and maintenance covers at every visit."
         lead="The same careful routine as our weekly service, in an order built for rentals: we look before we clean."
       />
-      <ol className="mt-11 grid gap-7 min-[900px]:grid-cols-5 min-[900px]:gap-0">
+      <ol className={`${contentGap} grid gap-7 min-[900px]:grid-cols-5 min-[900px]:gap-0`}>
         {RUN.map((s, i) => (
           <li key={s.title} className="relative pr-[22px]">
             {i < RUN.length - 1 && (
@@ -909,7 +979,7 @@ const EveryVisit = () => (
               {i + 1}
             </span>
             <h3 className={`mt-4 ${h3}`}>{s.title}</h3>
-            <p className="mt-1.5 text-[14.5px] leading-[1.55] text-ink-muted">{s.body}</p>
+            <p className="mt-1.5 text-[15px] leading-[1.55] text-ink-muted">{s.body}</p>
           </li>
         ))}
       </ol>
@@ -917,7 +987,7 @@ const EveryVisit = () => (
   </section>
 );
 
-// ── 9. FAQ (white) ────────────────────────────────────────────────────────
+// ── 10. FAQ (white) ───────────────────────────────────────────────────────
 
 // Word for word from the owner's brief; the FAQPage data reads this list.
 const FAQS = [
@@ -951,7 +1021,7 @@ const FAQS = [
   },
   {
     q: 'What if a guest has an accident in the pool?',
-    a: 'Ask your guests to stay out of the water and call or text us. For poop or vomit we remove it, raise the chlorine to the level the CDC sets for that kind of accident and hold it for the required time. We tell you when the pool is safe to reopen, and it all goes in a report.',
+    a: 'Ask your guests to stay out of the water and call or text your emergency number. For poop or vomit we remove it, raise the chlorine to the level the CDC sets for that kind of accident and hold it for the required time. We tell you when the pool is safe to reopen, and it all goes in a report.',
   },
 ];
 
@@ -1003,7 +1073,7 @@ const Faq = () => {
   );
 };
 
-// ── 10. Quote form (dark) ─────────────────────────────────────────────────
+// ── 11. Quote form (dark) ─────────────────────────────────────────────────
 
 const QUOTE_POINTS = [
   'Equipment and property inventoried',
@@ -1103,7 +1173,7 @@ const QuoteSection = () => (
   </section>
 );
 
-// ── 11. Areas (white) ─────────────────────────────────────────────────────
+// ── 12. Areas (white) ─────────────────────────────────────────────────────
 
 const AREAS = [
   { name: 'St. Petersburg', to: '/' },
@@ -1124,6 +1194,7 @@ const Areas = () => (
         id="vr-areas-title"
         title="Short-term rental pool service across Pinellas County and the beaches."
         lead="Based in St. Petersburg, with routes through St. Pete Beach, Treasure Island and up the county."
+        leadClass={sub}
       />
       <ul className={`${headerGap} flex flex-wrap gap-2.5`}>
         {AREAS.map((a) => (
@@ -1189,7 +1260,8 @@ export const VacationRentalPoolServicePage = () => {
         <LandingHeader quoteLabel={CTA} onQuote={scrollToQuote} />
         <main>
           <Hero />
-          <Reviews />
+          <Review />
+          <Comparison />
           <Emergency />
           <Inventory />
           <GuestDamage />
