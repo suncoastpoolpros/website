@@ -311,13 +311,15 @@ const Hero = () => (
           </ol>
         </nav>
         {/* Three lines from 640px, with real spaces between them in the
-            text. Phones: one balanced paragraph, since "Airbnb and vacation
-            rental" is wider than a phone at 32px. */}
+            text. Phones: one balanced paragraph, since a full line is
+            wider than a phone at 32px. */}
         <h1 className="mt-[18px] text-balance text-[clamp(32px,3.7vw,50px)] font-semibold leading-[1.06] tracking-[-0.03em] text-ink">
-          <span className="sm:block">Airbnb and vacation rental</span> <span className="sm:block">pool service</span>{' '}
+          <span className="sm:block">Airbnb and vacation</span> <span className="sm:block">rental pool service</span>{' '}
           <span className="sm:block">in St. Petersburg, FL</span>
         </h1>
-        <p className="mt-4 max-w-[36rem] text-pretty text-[18px] leading-[1.6] text-ink-muted">
+        {/* text-balance! (important): the unlayered `.landing-canvas p { text-wrap: pretty }`
+            in index.css beats a plain utility, so without the ! this stays pretty. */}
+        <p className="mt-4 max-w-[36rem] text-balance! text-[18px] leading-[1.6] text-ink-muted">
           Hire the wrong pool company and your guests find the problem before you do. We keep rental pools guest-ready
           once or twice a week, with photo proof of every visit.
         </p>
