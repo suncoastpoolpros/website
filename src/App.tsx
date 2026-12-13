@@ -1,9 +1,9 @@
 import React, { Suspense, useEffect, useState } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
 import { MotionConfig } from 'motion/react';
-import { QuoteSheetProvider } from '@/components/QuoteSheet';
+import { QuoteFromUrl, QuoteSheetProvider } from '@/components/QuoteSheet';
 import { ChunkErrorBoundary, clearChunkReloadFlag } from '@/components/ChunkErrorBoundary';
-import { initAnalytics, trackCallClick, trackPageView } from '@/lib/analytics';
+import { initAnalytics, trackCallClick, trackPageView, trackTextClick } from '@/lib/analytics';
 import { lazyRoute, type PreloadableComponent } from '@/lib/lazyRoute';
 import { parseQuoteLink } from '@/lib/quoteLinks';
 
@@ -253,20 +253,23 @@ export default function App() {
     return () => events.forEach((evt) => window.removeEventListener(evt, onFirstInteraction));
   }, []);
 
-  // Phone calls: one delegated listener covers every tel: link on the site
-  // (header, hero "or call", footer, city pages, sticky bars) without wiring
-  // each one, and it is live from the first paint, so a visitor's very first
-  // tap counts. Capture phase, so a link whose own handler stops the event
-  // still registers. Where it was tapped comes from the nearest data-cta (the
-  // location pages mark hero, sticky bar and FAQ), else header or footer.
+  // Phone calls and texts: one delegated listener covers every tel: and sms:
+  // link on the site (header, hero "or call", footer, city pages, sticky bars,
+  // the quote popup's "Open my messages") without wiring each one, and it is
+  // live from the first paint, so a visitor's very first tap counts. Capture
+  // phase, so it runs before the link opens the dialer or Messages, and a link
+  // whose own handler stops the event still registers. Both send the Google
+  // Ads call conversion. Where it was tapped comes from the nearest data-cta
+  // (the location pages mark hero, sticky bar and FAQ), else header or footer.
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
-      const link = (e.target as Element | null)?.closest?.('a[href^="tel:"]');
+      const link = (e.target as Element | null)?.closest?.('a[href^="tel:"], a[href^="sms:"]');
       if (!link) return;
       const location =
         link.closest<HTMLElement>('[data-cta]')?.dataset.cta ??
         (link.closest('header') ? 'header' : link.closest('footer') ? 'footer' : undefined);
-      trackCallClick({ location });
+      if (link.getAttribute('href')?.startsWith('sms:')) trackTextClick({ location });
+      else trackCallClick({ location });
     };
     document.addEventListener('click', onClick, { capture: true });
     return () => document.removeEventListener('click', onClick, { capture: true });
@@ -336,6 +339,10 @@ export default function App() {
           <Route path="*" element={<QuoteLinkOrNotFound />} />
         </Routes>
         <ChunkReloadReset />
+        {/* ?quote in the URL (Google Ads final URLs) opens the quote popup
+            once. Here, after the page in the same Suspense boundary, so the
+            page's own popup exists by the time it decides. */}
+        <QuoteFromUrl />
       </Suspense>
       </ChunkErrorBoundary>
       </MotionConfig>

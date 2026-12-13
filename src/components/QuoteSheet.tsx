@@ -12,4 +12,5 @@
 export {
   LandingQuoteSheetProvider as QuoteSheetProvider,
   useLandingQuoteSheet as useQuoteSheet,
+  QuoteFromUrl,
 } from '@/components/landing/LandingQuoteSheet';

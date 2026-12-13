@@ -27,8 +27,60 @@ type Ctx = {
   warm: () => void;
   close: () => void;
   isOpen: boolean;
+  /** 0 for the app root's provider, 1 for a page's own inside it. */
+  depth: number;
 };
 const LandingQuoteSheetContext = createContext<Ctx | null>(null);
+
+/*
+ * ?quote in the URL opens the popup once per page load: the final URL of a
+ * Google Ads ad, e.g. /clearwater-fl/?quote&gclid=…&gad_source=1. Any value
+ * works (?quote, ?quote=1). The URL is only read, never rewritten, so gclid,
+ * gad_source and the rest stay exactly as they arrived.
+ *
+ * The app root mounts a provider and most landing pages mount their own inside
+ * it; the page's own is the one its buttons open, so the deepest mounted
+ * provider takes it. Every provider registers here, and <QuoteFromUrl />
+ * decides. Not on the admin or on quote links (a quote link is a credential
+ * page with its own flow).
+ */
+const NO_AUTO_OPEN = /^\/(admin(\/|$)|quote[-/]|approve[-/])/;
+let quoteParamHandled = false;
+type Mounted = { depth: number; warm: () => void; open: () => void };
+const mountedProviders = new Set<Mounted>();
+
+/**
+ * Rendered by App.tsx after <Routes>, inside the routes' Suspense boundary.
+ * React hydrates that boundary in a pass of its own, after the app root (and
+ * the root's provider) has already mounted, so a decision taken from the
+ * root's effect ran before the page's provider existed and opened the wrong
+ * one. This component's effect runs in the same commit as the page, after the
+ * page's own effects, so by then every provider is registered.
+ *
+ * Once per page load, after the hydrated page is on screen: one frame later
+ * the deepest provider warms its popup (mounted hidden, exactly as a button
+ * press warms it), two frames after that it opens through the same open() as
+ * the buttons, so quote_popup_open and the rest of the tracking are unchanged.
+ * Closing is the normal close; the flag means it never reopens. Renders
+ * nothing, so the prerendered HTML is unchanged.
+ */
+export const QuoteFromUrl = () => {
+  useEffect(() => {
+    if (quoteParamHandled) return;
+    quoteParamHandled = true;
+    if (!new URLSearchParams(window.location.search).has('quote') || NO_AUTO_OPEN.test(window.location.pathname)) return;
+    requestAnimationFrame(() => {
+      let target: Mounted | undefined;
+      mountedProviders.forEach((p) => {
+        if (!target || p.depth > target.depth) target = p;
+      });
+      if (!target) return;
+      target.warm();
+      requestAnimationFrame(() => requestAnimationFrame(() => target?.open()));
+    });
+  }, []);
+  return null;
+};
 
 export const useLandingQuoteSheet = () => {
   const ctx = useContext(LandingQuoteSheetContext);
@@ -42,6 +94,8 @@ export const useOptionalLandingQuoteSheet = () => useContext(LandingQuoteSheetCo
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([tabindex="-1"]), select, textarea, [tabindex]:not([tabindex="-1"])';
 
 export const LandingQuoteSheetProvider = ({ children }: { children: React.ReactNode }) => {
+  const parent = useContext(LandingQuoteSheetContext);
+  const depth = parent ? parent.depth + 1 : 0;
   const [isOpen, setIsOpen] = useState(false);
   // Warmed = mounted early (hidden). Sticky: the popup then stays in the DOM
   // across open/close, so repeat opens are instant and answers survive a close.
@@ -76,6 +130,15 @@ export const LandingQuoteSheetProvider = ({ children }: { children: React.ReactN
   }, []);
   const onStep = useCallback((s: string) => void (step.current = s), []);
 
+  // Registered for ?quote (see QuoteFromUrl), with the latest open().
+  const openLatest = useRef(open);
+  openLatest.current = open;
+  useEffect(() => {
+    const self: Mounted = { depth, warm: () => setWarmed(true), open: () => openLatest.current() };
+    mountedProviders.add(self);
+    return () => void mountedProviders.delete(self);
+  }, [depth]);
+
   // Escape closes; Tab stays inside the popup.
   useEffect(() => {
     if (!isOpen) return;
@@ -109,7 +172,7 @@ export const LandingQuoteSheetProvider = ({ children }: { children: React.ReactN
   }, [sheet.visible, isOpen]);
 
   return (
-    <LandingQuoteSheetContext.Provider value={{ open, warm, close, isOpen }}>
+    <LandingQuoteSheetContext.Provider value={{ open, warm, close, isOpen, depth }}>
       {children}
 
       {(sheet.mounted || warmed) &&

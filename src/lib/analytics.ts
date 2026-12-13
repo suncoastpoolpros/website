@@ -16,8 +16,10 @@
 //     successful quote request (trackQuoteConversion)
 //   - a Google Ads call conversion plus GA4 phone_click on every tel: tap
 //     (trackCallClick, from one delegated listener in App.tsx)
-//   - contact (method: sms) when any sms: link is tapped, via one delegated
-//     click listener. Phone taps are phone_click only, not contact as well.
+//   - the same Google Ads call conversion plus GA4 contact (method: sms) on
+//     every sms: tap ("Text us", the popup's "Open my messages"...), from the
+//     same listener (trackTextClick). Phone taps are phone_click only, not
+//     contact as well.
 
 const GA_ID = (import.meta.env.VITE_GA_ID as string | undefined) || 'G-X5B7LL8BSV';
 // Google Ads, the second destination on the same gtag.js (one Google tag per
@@ -85,22 +87,9 @@ export function initAnalytics(): void {
   // subsequent SPA route changes are covered by trackPageView as before.
   trackPageView(window.location.pathname + window.location.hash);
 
-  // One delegated listener catches every sms: link on the site (the quote
-  // popup's "Text us", etc.) without wiring each one individually. A link
-  // inside an element with `data-cta="…"` (the location pages: hero, sticky
-  // bar, FAQ, quote section) also reports where it was. tel: links are not
-  // counted here: a phone tap is trackCallClick's phone_click (see App.tsx),
-  // and counting it twice in GA4 helped nobody.
-  document.addEventListener(
-    'click',
-    (e) => {
-      const link = (e.target as HTMLElement)?.closest?.('a[href^="sms:"]');
-      if (!link) return;
-      const location = link.closest<HTMLElement>('[data-cta]')?.dataset.cta;
-      trackEvent('contact', location ? { method: 'sms', location } : { method: 'sms' });
-    },
-    { capture: true },
-  );
+  // sms: taps are counted by trackTextClick, from App.tsx's delegated
+  // listener. It used to be a listener added here, which only existed once
+  // gtag had loaded, so a text tapped before that was never counted.
 }
 
 /** Manual SPA page_view. Called on every route change. */
@@ -159,6 +148,27 @@ export function trackCallClick(details: { location?: string } = {}): void {
     window.gtag('event', 'phone_click', details.location ? { location: details.location } : {});
   } catch {
     // Blocked or broken tag: the call goes through regardless.
+  }
+}
+
+/**
+ * A tap on a text link (any sms: link: "Text us", the quote popup's "Open my
+ * messages"): the same Google Ads conversion as a call (ADS_CALL_CONVERSION),
+ * and GA4's contact (method: sms). Called from App.tsx's delegated click
+ * listener in the capture phase, so it runs before the link's default action
+ * opens Messages, and it starts analytics itself, as trackCallClick does.
+ * An sms: link leaves the page in place, so anything still queued for a
+ * gtag.js that hasn't arrived yet goes out when it does. Never throws.
+ */
+export function trackTextClick(details: { location?: string } = {}): void {
+  try {
+    if (typeof window === 'undefined' || NOT_A_CALL_TO_US.test(window.location.pathname)) return;
+    initAnalytics();
+    if (typeof window.gtag !== 'function') return;
+    window.gtag('event', 'conversion', { send_to: ADS_CALL_CONVERSION });
+    window.gtag('event', 'contact', details.location ? { method: 'sms', location: details.location } : { method: 'sms' });
+  } catch {
+    // Blocked or broken tag: the text goes through regardless.
   }
 }
 
