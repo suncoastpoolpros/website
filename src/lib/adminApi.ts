@@ -584,8 +584,9 @@ export const emptyBusinessProfile = (): BusinessProfileDoc => ({
  * Record a commercial bid.
  *
  * Called on download, because that is when the bid becomes something a property
- * actually holds. Pass the token from a previous save to edit that row instead
- * of leaving a second near-identical one behind.
+ * actually holds, and when a view-only link is made (it returns that link).
+ * Pass the token from a previous save to edit that row instead of leaving a
+ * second near-identical one behind; the link stays the same.
  *
  * NEVER THROWS. A storage failure must not cost the operator their PDF — the
  * bid is still deliverable, it just is not on the list — so this resolves to
@@ -593,9 +594,15 @@ export const emptyBusinessProfile = (): BusinessProfileDoc => ({
  * and for the same reason.
  */
 export async function saveCommercialBid(
-  args: CommercialData & { token?: string | null; proposalNumber?: number | null },
+  args: CommercialData & {
+    token?: string | null;
+    proposalNumber?: number | null;
+    /** Stored so the bid's view-only link rebuilds the same PDF. */
+    business: BusinessProfile;
+    dateLabel: string;
+  },
   signal?: AbortSignal,
-): Promise<string | null> {
+): Promise<{ token: string; url: string } | null> {
   try {
     const res = await fetch('/api/admin/save-commercial', {
       method: 'POST',
@@ -607,21 +614,20 @@ export async function saveCommercialBid(
         bodies: args.bodies,
         bid: { ...args.bid, property: args.property },
         proposalNumber: args.proposalNumber ?? null,
+        business: args.business,
+        dateLabel: args.dateLabel,
       }),
     });
-    const data = (await res.json().catch(() => ({}))) as { ok?: boolean; token?: string };
-    return res.ok && data.ok && data.token ? data.token : null;
+    const data = (await res.json().catch(() => ({}))) as { ok?: boolean; token?: string; url?: string };
+    return res.ok && data.ok && data.token ? { token: data.token, url: data.url ?? '' } : null;
   } catch {
     return null;
   }
 }
 
-/** Sum of one frequency column across every body priced for it. */
-export const commercialTotal = (bodies: WaterBody[], field: keyof WaterBody): number =>
-  bodies.reduce((sum, b) => {
-    const n = Number(String(b[field]).replace(/[^0-9.]/g, ''));
-    return Number.isFinite(n) ? sum + n : sum;
-  }, 0);
+// The bid's sums (one frequency column across every body) live in
+// src/components/admin/commercialBid.ts, shared by the builder, the PDF and
+// the view-only bid page.
 
 /** Local yyyy-mm-dd (NOT toISOString, which shifts to UTC and can go back a day). */
 export const todayIso = (): string => {

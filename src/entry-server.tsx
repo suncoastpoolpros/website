@@ -68,6 +68,7 @@ import { PrivacyPolicyPage } from '@/pages/PrivacyPolicyPage';
 import { PoolLandingPage } from '@/pages/PoolLandingPage';
 import { AdminPage } from '@/pages/AdminPage';
 import { ApprovePage } from '@/pages/ApprovePage';
+import { BidPage } from '@/pages/BidPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 
 // Routes to prerender. Marketing pages benefit most from static HTML for SEO
@@ -128,6 +129,9 @@ export const PRERENDER_ROUTES = [
   // token lives in the query string precisely so this can stay a static file;
   // usePageMeta marks it noindex.
   '/approve',
+  // A commercial bid's view-only link (/bid-1015-k7m2p9x) is rewritten here
+  // by public/_redirects; the page reads the token from the path. noindex.
+  '/bid',
 ];
 
 // Rendered by scripts/prerender.mjs into dist/404.html (NOT into a route folder,
@@ -186,6 +190,7 @@ const Routing = () => (
     <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
     <Route path="/admin" element={<AdminPage />} />
     <Route path="/approve" element={<ApprovePage />} />
+    <Route path="/bid" element={<BidPage />} />
     <Route path="*" element={<NotFoundPage />} />
   </Routes>
 );

@@ -3,6 +3,7 @@ Allow: /
 Disallow: /admin
 Disallow: /quote-
 Disallow: /approve
+Disallow: /bid
 
 # /signup is kept out of search via a per-page noindex meta tag (it must stay
 # crawlable for Google to read that tag), not a Disallow rule.
@@ -15,5 +16,7 @@ Disallow: /approve
 # a signature. They already carry noindex, and Disallow is the belt to that
 # braces — safe here precisely because there is nothing to de-index (these URLs
 # have never been public, and a crawler that never fetches one can't leak it).
+# /bid* is the same for commercial bids: each link is one property's bid,
+# view-only, and noindex as well.
 
 Sitemap: https://suncoastpoolpros.com/sitemap.xml

@@ -28,7 +28,8 @@ import {
   Search,
   AlertCircle,
 } from 'lucide-react';
-import { approveUrl, quoteUrl } from '@/lib/quoteLinks';
+import { approveUrl, bidUrl, quoteUrl } from '@/lib/quoteLinks';
+import { copyText } from '@/lib/clipboard';
 import { formatPrice } from '@/lib/adminApi';
 import { QuoteDetail } from './QuoteDetail';
 import { STATUS_META, ago, isUnopened, onDate, openSummary, statusOf, type Status } from './quoteFormat';
@@ -40,6 +41,8 @@ type Quote = {
   number?: number | null;
   /** 'commercial' for a bid. Absent on every row written before bids existed. */
   docKind?: string;
+  /** A bid saved with what its view-only link needs; false on bids from before links. */
+  bidLinkReady?: boolean;
   name: string;
   email: string;
   phone: string | null;
@@ -204,15 +207,15 @@ export const QuotesList = () => {
    * Two links to the same quote. Both carry the same secret and open the same
    * one-page quote; the text link is the shape that reads well in a message.
    */
-  const copyLink = async (id: string, number: number | null | undefined, forText = false) => {
-    const url = forText ? quoteUrl(window.location.origin, id, number) : approveUrl(window.location.origin, id, number);
-    const key = forText ? `${id}:text` : id;
-    try {
-      await navigator.clipboard.writeText(url);
+  const copyLink = async (id: string, number: number | null | undefined, kind: 'text' | 'approve' | 'bid') => {
+    const origin = window.location.origin;
+    // A commercial bid's link is its view-only page, for forwarding again
+    // after the builder was cleared.
+    const url = kind === 'text' ? quoteUrl(origin, id, number) : kind === 'bid' ? bidUrl(origin, id, number) : approveUrl(origin, id, number);
+    const key = kind === 'approve' ? id : `${id}:${kind}`;
+    if (await copyText(url)) {
       setCopied(key);
       window.setTimeout(() => setCopied((c) => (c === key ? null : c)), 1800);
-    } catch {
-      window.prompt('Copy the link:', url);
     }
   };
 
@@ -364,7 +367,8 @@ export const QuotesList = () => {
                       q={q}
                       onOpen={() => setOpenId(q.id)}
                       copied={copied}
-                      onCopy={(forText) => copyLink(q.id, q.number, forText)}
+                      onCopy={(forText) => copyLink(q.id, q.number, forText ? 'text' : 'approve')}
+                      onCopyBid={() => copyLink(q.id, q.number, 'bid')}
                     />
                   ))}
                 </ul>
@@ -384,13 +388,16 @@ const QuoteCard = ({
   onOpen,
   copied,
   onCopy,
+  onCopyBid,
 }: {
   q: Quote;
   onOpen: () => void;
   copied: string | null;
   onCopy: (forText: boolean) => void;
+  onCopyBid: () => void;
   key?: Key;
 }) => {
+  const bid = q.docKind === 'commercial';
   const status = statusOf(q);
   const meta = STATUS_META[status];
   const approved = status === 'accepted';
@@ -440,8 +447,10 @@ const QuoteCard = ({
         </div>
         <div className="flex shrink-0 flex-col items-end gap-1.5 text-[12.5px]">
           <span className="flex items-center gap-1.5">
-            {/* A bid was never emailed, so it has no link and no opens. */}
-            {q.docKind === 'commercial' && (
+            {/* A bid is downloaded, or shared as a view-only link the board
+                opens: its opens show below, but it is never "Unopened" (it
+                may have gone out as a PDF attachment we cannot see). */}
+            {bid && (
               <span className="inline-flex items-center gap-1 rounded-full border border-[#e0e5eb] bg-white px-2 py-1 font-semibold text-[#5b6676]">
                 <Building2 className="h-3 w-3" aria-hidden="true" />
                 Bid
@@ -474,10 +483,12 @@ const QuoteCard = ({
             {declineMeta(q.declinedReason)?.recoverable ? ' · worth another go' : ''}
             {q.declinedAt ? ` · ${ago(q.declinedAt)}` : ''}
           </span>
+        ) : bid ? (
+          // Before the expiry check: a bid's link never expires (its own
+          // validity is stated in the bid).
+          <span>Downloaded or shared by you</span>
         ) : status === 'expired' ? (
           <span>Link expired {ago(q.expiresAt)}</span>
-        ) : q.docKind === 'commercial' ? (
-          <span>Downloaded, sent by you</span>
         ) : (
           <span>No answer yet</span>
         )}
@@ -492,7 +503,7 @@ const QuoteCard = ({
         </span>
         {/* Opened: replaces "Unopened" from the first real open. Awaiting only,
             the one status whose next step it informs. */}
-        {status === 'awaiting' && q.docKind !== 'commercial' && opened.opened && (
+        {(bid || status === 'awaiting') && opened.opened && (
           <span className="inline-flex items-center gap-1.5 text-[#10b981]">
             <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#10b981]" />
             {opened.text}
@@ -515,7 +526,23 @@ const QuoteCard = ({
         )}
       </div>
 
-      {status === 'awaiting' && q.docKind !== 'commercial' && (
+      {bid && !q.bidLinkReady && (
+        <p className="mt-3 text-[13px] text-[#5b6676]">Saved before bid links existed: send the PDF.</p>
+      )}
+      {bid && q.bidLinkReady && (
+        <div className="relative z-10 mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-[13px]">
+          <button
+            onClick={onCopyBid}
+            title="The view-only link: the bid, and the full PDF to print and sign"
+            className={`-my-2 inline-flex min-h-11 items-center gap-1.5 rounded-sm font-semibold text-[#0a1628] hover:underline ${ADMIN_FOCUS}`}
+          >
+            {copied === `${q.id}:bid` ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <Link2 className="h-3.5 w-3.5" aria-hidden="true" />}
+            {copied === `${q.id}:bid` ? 'Copied' : 'Copy bid link'}
+          </button>
+        </div>
+      )}
+
+      {status === 'awaiting' && !bid && (
         <div className="relative z-10 mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-[13px]">
           <button
             onClick={() => onCopy(true)}

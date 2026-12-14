@@ -48,6 +48,23 @@ export const quoteUrl = (origin: string, token: string, number?: number | null):
 export const approveUrl = (origin: string, token: string, number?: number | null): string =>
   build(origin, 'approve', token, number);
 
+/**
+ * A commercial bid's view-only link (/bid-1015-k7m2p9x): the bid, readable on
+ * any screen, and the full PDF to print and sign. Nothing on it accepts.
+ */
+export const bidUrl = (origin: string, token: string, number?: number | null): string =>
+  build(origin, 'bid', token, number);
+
+/**
+ * Read a bid link back out of a path. Bids only ever had short tokens, so only
+ * that shape is accepted (with or without the proposal number in front), and
+ * like parseQuoteLink nothing outside the function is referenced.
+ */
+export const parseBidLink = (pathname: string): ParsedQuoteLink | null => {
+  const m = /^\/bid-(?:\d+-)?([0123456789abcdefghjkmnpqrstvwxyz]{7})\/?$/i.exec(pathname);
+  return m ? { token: m[1].toLowerCase() } : null;
+};
+
 export type ParsedQuoteLink = { token: string };
 
 /**

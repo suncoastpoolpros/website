@@ -36,7 +36,7 @@ const ADS_CALL_CONVERSION = `${ADS_ID}/${CALL_LABEL}`;
  * links are customers' numbers) and quote links (no tracking at all there; see
  * initAnalytics).
  */
-const NOT_A_CALL_TO_US = /^\/(admin(\/|$)|quote[-/]|approve[-/])/;
+const NOT_A_CALL_TO_US = /^\/(admin(\/|$)|quote[-/]|approve[-/]|bid[-/])/;
 
 // Only send data from the live site — never localhost, the dev server, or
 // *.pages.dev preview deploys.
@@ -57,7 +57,8 @@ export function initAnalytics(): void {
    * Matched on the path prefix rather than by importing the parser, so this
    * file stays dependency-free and cannot be defeated by a parse edge case.
    */
-  if (/^\/(quote|approve)[-/]/.test(window.location.pathname)) return;
+  // A commercial bid's view-only link (/bid-…) carries a token the same way.
+  if (/^\/(quote|approve|bid)[-/]/.test(window.location.pathname)) return;
   initialized = true;
 
   const s = document.createElement('script');

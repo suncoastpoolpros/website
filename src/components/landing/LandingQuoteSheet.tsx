@@ -44,7 +44,7 @@ const LandingQuoteSheetContext = createContext<Ctx | null>(null);
  * decides. Not on the admin or on quote links (a quote link is a credential
  * page with its own flow).
  */
-const NO_AUTO_OPEN = /^\/(admin(\/|$)|quote[-/]|approve[-/])/;
+const NO_AUTO_OPEN = /^\/(admin(\/|$)|quote[-/]|approve[-/]|bid[-/])/;
 let quoteParamHandled = false;
 type Mounted = { depth: number; warm: () => void; open: () => void };
 const mountedProviders = new Set<Mounted>();

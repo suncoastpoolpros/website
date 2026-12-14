@@ -5,7 +5,7 @@ import { QuoteFromUrl, QuoteSheetProvider } from '@/components/QuoteSheet';
 import { ChunkErrorBoundary, clearChunkReloadFlag } from '@/components/ChunkErrorBoundary';
 import { initAnalytics, trackCallClick, trackPageView, trackTextClick } from '@/lib/analytics';
 import { lazyRoute, type PreloadableComponent } from '@/lib/lazyRoute';
-import { parseQuoteLink } from '@/lib/quoteLinks';
+import { parseBidLink, parseQuoteLink } from '@/lib/quoteLinks';
 
 // Routes are lazy-loaded so the homepage hydration only has to parse
 // LandingPage code (~36 KB gz), not every page on the site. On real iPhone
@@ -69,6 +69,7 @@ const PoolLandingPage = lazyRoute(() => import('@/pages/PoolLandingPage').then((
 // it's Disallow-ed in robots.txt.
 const AdminPage = lazyRoute(() => import('@/pages/AdminPage').then((m) => m.AdminPage));
 const ApprovePage = lazyRoute(() => import('@/pages/ApprovePage').then((m) => m.ApprovePage));
+const BidPage = lazyRoute(() => import('@/pages/BidPage').then((m) => m.BidPage));
 const NotFoundPage = lazyRoute(() => import('@/pages/NotFoundPage').then((m) => m.NotFoundPage));
 
 // On route change, jump to top (unless navigating to an in-page #anchor) and
@@ -92,9 +93,11 @@ const ScrollToTop = () => {
      * token even though page_path was only "/approve".
      *
      * These pages are one customer each and have no analytic value anyway, so
-     * there is nothing to trade off — they are simply not tracked.
+     * there is nothing to trade off — they are simply not tracked. A
+     * commercial bid's view-only link (/bid-…) is the same: its token opens
+     * a property's bid.
      */
-    if (parseQuoteLink(pathname, search)) return;
+    if (parseQuoteLink(pathname, search) || parseBidLink(pathname)) return;
     trackPageView(pathname + (hash || ''));
   }, [pathname, hash, search]);
   return null;
@@ -171,6 +174,7 @@ export const ROUTE_COMPONENTS: Record<string, PreloadableComponent> = {
   '/privacy-policy': PrivacyPolicyPage,
   '/admin': AdminPage,
   '/approve': ApprovePage,
+  '/bid': BidPage,
 };
 
 /**
@@ -190,16 +194,21 @@ export const ROUTE_COMPONENTS: Record<string, PreloadableComponent> = {
  */
 const QuoteLinkOrNotFound = () => {
   const { pathname, search } = useLocation();
+  // A commercial bid's view-only link (/bid-1015-k7m2p9x) resolves the same
+  // way, rewritten to the prerendered /bid/ page.
+  if (parseBidLink(pathname)) return <BidPage />;
   return parseQuoteLink(pathname, search) ? <ApprovePage /> : <NotFoundPage />;
 };
 
 /** Preload the chunk the catch-all above will render for an unmatched path, so
- *  a cold visit to dist/404.html (or a rewritten quote link) hydrates without a
- *  Suspense fallback mismatch. Used by src/main.tsx. */
+ *  a cold visit to dist/404.html (or a rewritten quote or bid link) hydrates
+ *  without a Suspense fallback mismatch. Used by src/main.tsx. */
 export const preloadCatchAll = () =>
-  parseQuoteLink(window.location.pathname, window.location.search)
-    ? ApprovePage.preload()
-    : NotFoundPage.preload();
+  parseBidLink(window.location.pathname)
+    ? BidPage.preload()
+    : parseQuoteLink(window.location.pathname, window.location.search)
+      ? ApprovePage.preload()
+      : NotFoundPage.preload();
 
 export default function App() {
   const isMobile = useIsMobile();
@@ -335,6 +344,7 @@ export default function App() {
           <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
           <Route path="/admin" element={<AdminPage />} />
           <Route path="/approve" element={<ApprovePage />} />
+          <Route path="/bid" element={<BidPage />} />
           {/* Catch-all 404 — must be last. */}
           <Route path="*" element={<QuoteLinkOrNotFound />} />
         </Routes>

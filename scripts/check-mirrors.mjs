@@ -114,6 +114,25 @@ for (const [token, number] of [
 const legacy = linksMod.parseQuoteLink('/approve/', '?t=kQ7-vZ2x9AbCdEf');
 check(legacy?.token === 'kQ7-vZ2x9AbCdEf', 'legacy ?t= link no longer parses');
 
+// A commercial bid's view-only link: the worker builds it (save-commercial
+// returns it), the page parses it. Bids only ever had short tokens.
+for (const [token, number] of [
+  ['k7m2p9x', 1015],
+  ['k7m2p9x', null],
+  ['0123456', 9],
+]) {
+  const client = linksMod.bidUrl(ORIGIN, token, number);
+  const worker = quotesMod.bidUrl(ORIGIN, token, number);
+  check(client === worker, `bidUrl differs [${token}/${number}]: client "${client}" vs worker "${worker}"`);
+  check(
+    linksMod.parseBidLink(new URL(worker).pathname)?.token === token,
+    `bidUrl does not round-trip [${token}/${number}]: "${worker}"`,
+  );
+  // A bid link is never mistaken for a quote link, or the other way round.
+  check(!linksMod.parseQuoteLink(new URL(worker).pathname, ''), `a bid link parses as a quote link: "${worker}"`);
+  check(!linksMod.parseBidLink(new URL(linksMod.quoteUrl(ORIGIN, token, number)).pathname), 'a quote link parses as a bid link');
+}
+
 // 5a. Visit frequencies. The builder's CADENCES and the worker's VISIT_LABELS
 // must name the same frequencies the same way: a cadence missing from the
 // worker's copy signs a customer with no "Visits:" line in the office email or

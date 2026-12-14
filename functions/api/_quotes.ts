@@ -1074,3 +1074,7 @@ export const quoteUrl = (origin: string, token: string, number?: number | null):
 /** The link that goes in the email, alongside the PDF that explains it. */
 export const approveUrl = (origin: string, token: string, number?: number | null): string =>
   quoteLink(origin, 'approve', token, number);
+
+/** A commercial bid's view-only link, for a manager to forward to the board. */
+export const bidUrl = (origin: string, token: string, number?: number | null): string =>
+  quoteLink(origin, 'bid', token, number);

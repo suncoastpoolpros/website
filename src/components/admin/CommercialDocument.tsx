@@ -31,6 +31,24 @@ import { Document, Page, Text, View, StyleSheet } from '@react-pdf/renderer';
 import type { BusinessProfile, CommercialData, WaterBody } from '@/lib/adminApi';
 import { classificationFor, CLASSIFICATION_DISCLAIMER } from './commercialClassification';
 import {
+  ACCEPTANCE_TEXT,
+  BETWEEN_VISITS_BODY,
+  BETWEEN_VISITS_HEAD,
+  BODIES_INTRO,
+  CLASSIFICATION_INTRO,
+  EXCLUDED_INTRO,
+  RECEIVE_INTRO,
+  SUMMARY_NOTE,
+  bidTotals,
+  bodyMetaParts,
+  contactLine as contactLineOf,
+  dailyServiceNote,
+  insuranceLines as insuranceLinesOf,
+  isPriced,
+  moneyOrBlank,
+  num,
+} from './commercialBid';
+import {
   COMMERCIAL_CONTINUITY,
   COMMERCIAL_EXCLUSIONS,
   COMMERCIAL_REPORTING,
@@ -211,35 +229,14 @@ const styles = StyleSheet.create({
 
 // ---------------------------------------------------------------------------
 
-const KIND_LABEL: Record<string, string> = {
-  pool: 'Swimming pool',
-  spa: 'Spa',
-  wading: 'Wading pool',
-  feature: 'Water feature',
-};
+// The arithmetic and the body and insurance lines are shared with the
+// view-only bid page (commercialBid.ts), so the two can never disagree.
 
-const num = (v: string): number => {
-  const n = Number(String(v ?? '').replace(/[^0-9.]/g, ''));
-  return Number.isFinite(n) ? n : 0;
-};
-
-const money = (n: number): string =>
-  n > 0 ? `$${n.toLocaleString('en-US', { maximumFractionDigits: 0 })}` : '—';
-
-const sum = (bodies: WaterBody[], field: keyof WaterBody): number =>
-  bodies.reduce((t, b) => t + num(String(b[field])), 0);
+/** A price, or a dash for a frequency not offered. */
+const money = (n: number): string => moneyOrBlank(n) || '—';
 
 /** "48,000 gal · DE · permit 12-3456" — only the parts that were filled in. */
-const bodyMetaLine = (b: WaterBody): string =>
-  [
-    KIND_LABEL[b.kind] ?? '',
-    b.gallons.trim() ? `${b.gallons.trim()} gal` : '',
-    b.filterType.trim() ? `${b.filterType.trim()} filter` : '',
-    b.permittedGpm.trim() ? `${b.permittedGpm.trim()} GPM permitted` : '',
-    b.permitNumber.trim() ? `Permit ${b.permitNumber.trim()}` : '',
-  ]
-    .filter((x) => x)
-    .join('  ·  ');
+const bodyMetaLine = (b: WaterBody): string => bodyMetaParts(b).join('  ·  ');
 
 /**
  * One priced row. A FACTORY rather than a component: @react-pdf/renderer
@@ -337,15 +334,8 @@ export const CommercialDocument = ({
   const classification = classificationFor(property.classification);
   const exclusions = bid.exclusions.length ? bid.exclusions : COMMERCIAL_EXCLUSIONS;
 
-  const totals = {
-    twice: sum(bodies, 'price2x'),
-    thrice: sum(bodies, 'price3x'),
-    fivex: sum(bodies, 'price5x'),
-    daily: sum(bodies, 'price7x'),
-  };
-  const priced = bodies.filter(
-    (b) => num(b.price2x) + num(b.price3x) + num(b.price5x) + num(b.price7x) > 0,
-  );
+  const totals = bidTotals(bodies);
+  const priced = bodies.filter(isPriced);
 
   const recommended = bid.logModel === 'daily' ? 'daily' : 'audited';
   // The audited-log column has no single price of its own — it is whichever
@@ -353,22 +343,8 @@ export const CommercialDocument = ({
   // the daily model has one number, because there is only one way to buy it.
   const auditedHeadline = totals.thrice || totals.fivex || totals.twice;
 
-  const contactLine = [property.contactName.trim(), property.contactTitle.trim()]
-    .filter((x) => x)
-    .join(', ');
-
-  const insuranceLines = [
-    business.glPerOccurrence.trim()
-      ? `General liability: $${business.glPerOccurrence.trim()} per occurrence${
-          business.glAggregate.trim() ? `, $${business.glAggregate.trim()} aggregate` : ''
-        }`
-      : '',
-    business.workersComp === 'carried' ? "Workers' compensation carried on all field staff" : '',
-    business.licenseNumber.trim() ? `Florida licence ${business.licenseNumber.trim()}` : '',
-    business.certificationNumber.trim()
-      ? `Public Pool Service Technician certification ${business.certificationNumber.trim()} — posted in your equipment room as 64E-9.018 requires`
-      : '',
-  ].filter((x) => x);
+  const contactLine = contactLineOf(property);
+  const insuranceLines = insuranceLinesOf(business);
 
   return (
     <Document
@@ -423,8 +399,7 @@ export const CommercialDocument = ({
               </View>
             </View>
             <Text style={styles.summaryNote}>
-              All chemicals, filter service and the reporting described in this proposal are included
-              at every frequency. The full breakdown by body of water is on the pricing page.
+              {SUMMARY_NOTE} The full breakdown by body of water is on the pricing page.
             </Text>
           </View>
         ) : null}
@@ -455,10 +430,7 @@ export const CommercialDocument = ({
         {classification ? (
           <View style={styles.section}>
             <View wrap={false}>
-              <SectionHead
-                label="Your Pool Under Florida Law"
-                intro="Stated up front because it decides what this proposal can and cannot promise."
-              />
+              <SectionHead label="Your Pool Under Florida Law" intro={CLASSIFICATION_INTRO} />
               <Text style={styles.classStatus}>{classification.status}</Text>
             </View>
             <Text style={styles.classTest}>
@@ -474,10 +446,7 @@ export const CommercialDocument = ({
         {/* ---------- 5. Bodies of water ---------- */}
         <View style={styles.section}>
           <View wrap={false}>
-            <SectionHead
-              label="Bodies of Water Covered"
-              intro="Each is surveyed, scoped and priced separately, so scope can be adjusted without renegotiating the whole agreement."
-            />
+            <SectionHead label="Bodies of Water Covered" intro={BODIES_INTRO} />
             {bodies.slice(0, 1).map((b) => (
               <View style={styles.tRow} key={b.id}>
                 <View style={styles.bodyCol}>
@@ -530,16 +499,8 @@ export const CommercialDocument = ({
         <View style={styles.section} wrap={false}>
           <SectionHead label="Who Covers The Days Between Visits" />
           <View style={styles.amberBox}>
-            <Text style={styles.amberHead}>
-              Florida requires pH and disinfectant to be tested and logged at least once every 24
-              hours a regulated public pool is open.
-            </Text>
-            <Text style={styles.amberText}>
-              That duty rests with the owner or operator, and no schedule of two, three or five
-              visits a week satisfies it on its own. Rather than leave that unsaid, both workable
-              arrangements are set out below with their prices. Whichever you choose, it is written
-              into the agreement.
-            </Text>
+            <Text style={styles.amberHead}>{BETWEEN_VISITS_HEAD}</Text>
+            <Text style={styles.amberText}>{BETWEEN_VISITS_BODY}</Text>
           </View>
 
           <View style={styles.logRow}>
@@ -581,8 +542,7 @@ export const CommercialDocument = ({
         {/* ---------- 8. Reporting ---------- */}
         {bulletSection({
           label: 'What You Receive',
-          intro:
-            "A board's record of the pool should survive being read by somebody else — an inspector, an insurer, an owner with a complaint.",
+          intro: RECEIVE_INTRO,
           items: COMMERCIAL_REPORTING,
         })}
 
@@ -606,7 +566,7 @@ export const CommercialDocument = ({
         {/* ---------- 11. Exclusions ---------- */}
         {bulletSection({
           label: 'Not Included',
-          intro: 'Stated plainly so this proposal can be compared line by line against any other.',
+          intro: EXCLUDED_INTRO,
           items: exclusions,
         })}
 
@@ -646,10 +606,7 @@ export const CommercialDocument = ({
             </View>
           </View>
           {totals.daily > 0 ? (
-            <Text style={styles.disclaimer}>
-              Daily service — seven visits weekly, with the every-24-hours testing entirely ours —
-              is {money(totals.daily)} per month for the same bodies of water.
-            </Text>
+            <Text style={styles.disclaimer}>{dailyServiceNote(money(totals.daily))}</Text>
           ) : null}
           <View style={{ marginTop: 8 }}>
             <Text style={styles.para}>{chemicalTerm(bid.chemicalBandPct)}</Text>
@@ -678,10 +635,7 @@ export const CommercialDocument = ({
 
         <View style={styles.signBox} wrap={false}>
           <Text style={styles.sectionLabel}>Acceptance</Text>
-          <Text style={styles.signIntro}>
-            To proceed, indicate the service frequency selected and return one signed copy. We will
-            confirm the start date and provide the certificate of insurance before the first visit.
-          </Text>
+          <Text style={styles.signIntro}>{ACCEPTANCE_TEXT}</Text>
           <View style={styles.signRow}>
             <View style={styles.signCell}>
               <View style={styles.signRule} />

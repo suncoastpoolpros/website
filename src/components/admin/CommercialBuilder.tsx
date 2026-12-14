@@ -22,8 +22,12 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowRight,
+  Check,
+  Copy,
   Download,
+  ExternalLink,
   Home,
+  Link2,
   LoaderCircle,
   Plus,
   ShieldCheck,
@@ -35,12 +39,9 @@ import { ADMIN_COLUMN, ADMIN_CONTROL_SKIN } from './adminTheme';
 import { useBusinessProfile, useCommercialDraft } from '@/lib/useAdminDraft';
 import { commercialDateLabel, commercialFilename, renderCommercialPdf } from '@/lib/commercialPdf';
 import { reserveProposalNumber, saveCommercialBid } from '@/lib/adminApi';
-import {
-  commercialTotal,
-  newWaterBody,
-  type CustomerInfo,
-  type WaterBody,
-} from '@/lib/adminApi';
+import { newWaterBody, type CustomerInfo, type WaterBody } from '@/lib/adminApi';
+import { copyText } from '@/lib/clipboard';
+import { bidTotals, moneyOrBlank } from './commercialBid';
 import { toTitleCase, formatUsPhone } from '@/lib/textFormat';
 import { Section } from './adminUi';
 import {
@@ -75,8 +76,34 @@ const FREQUENCIES = [
 const priceInput =
   `h-11 w-full border ${ADMIN_CONTROL_SKIN} px-3 text-[15px] placeholder-[#8a95a3] transition-[border-color,box-shadow]`;
 
-const money = (n: number): string =>
-  n > 0 ? `$${n.toLocaleString('en-US', { maximumFractionDigits: 0 })}` : '—';
+/** The PDF's formatting (commercialBid.ts): a price, or a dash for none. */
+const money = (n: number): string => moneyOrBlank(n) || '—';
+
+/**
+ * Which stored bid this draft is: the number and date printed on it, its row
+ * (token) and, once made, its view-only link. Kept in localStorage beside the
+ * draft (scpp_commercial_draft) because a ref alone was lost on a reload or a
+ * trip to the other builder, and the next save then inserted a NEW row with a
+ * new number and link while the board kept the old one, showing the old
+ * price. Cleared only by "Clear", which starts a new bid.
+ */
+type BidRef = { token: string | null; number: number | null; dateLabel: string | null; url: string };
+const BID_REF_KEY = 'scpp_commercial_bid_ref';
+const EMPTY_BID_REF: BidRef = { token: null, number: null, dateLabel: null, url: '' };
+const readBidRef = (): BidRef => {
+  try {
+    const v = JSON.parse(window.localStorage.getItem(BID_REF_KEY) || 'null') as Partial<BidRef> | null;
+    if (!v || typeof v !== 'object') return EMPTY_BID_REF;
+    return {
+      token: typeof v.token === 'string' && v.token ? v.token : null,
+      number: typeof v.number === 'number' ? v.number : null,
+      dateLabel: typeof v.dateLabel === 'string' && v.dateLabel ? v.dateLabel : null,
+      url: typeof v.url === 'string' ? v.url : '',
+    };
+  } catch {
+    return EMPTY_BID_REF;
+  }
+};
 
 export const CommercialBuilder = ({
   handoff = null,
@@ -96,19 +123,34 @@ export const CommercialBuilder = ({
   const [building, setBuilding] = useState(false);
   const [buildError, setBuildError] = useState('');
   /**
-   * The number reserved for THIS bid, held across repeat downloads.
-   *
-   * Reserving on every click meant downloading twice produced two documents
-   * with two different numbers — so the copy you emailed and the copy on your
-   * desk disagreed about which proposal they were — and burnt a number from a
-   * shared sequence each time. Re-downloading after a typo is the normal case,
-   * not the exception.
+   * This bid's identity: the number and date printed on it, its stored row
+   * and its view-only link (see BidRef). Read from localStorage on mount and
+   * written on every change, so it survives a reload or a trip to the other
+   * builder exactly as the draft does, and "Clear" is the only thing that
+   * starts a new bid.
    */
-  const reservedNumberRef = useRef<number | null>(null);
-  /** The stored row for this bid, so a re-download edits it rather than
-   *  leaving a second near-identical record behind. */
-  const savedTokenRef = useRef<string | null>(null);
-  const [saved, setSaved] = useState(false);
+  const [initialRef] = useState(readBidRef);
+  const bidRef = useRef<BidRef>(initialRef);
+  const writeRef = (patch: Partial<BidRef>) => {
+    bidRef.current = { ...bidRef.current, ...patch };
+    try {
+      window.localStorage.setItem(BID_REF_KEY, JSON.stringify(bidRef.current));
+    } catch {
+      /* Private mode: the identity lasts as long as this page does. */
+    }
+  };
+  const [saved, setSaved] = useState(!!initialRef.token);
+  /** The view-only link, once one has been made for this bid. */
+  const [bidLink, setBidLink] = useState(initialRef.url);
+  const [linking, setLinking] = useState(false);
+  const [linkCopied, setLinkCopied] = useState(false);
+  /**
+   * One action at a time across Download and Create link. Two at once each
+   * reserved a number and inserted a row: a PDF saying #1015 and a link
+   * opening #1016. A ref, not state: it is set before the next click can read
+   * it, where a state update is not.
+   */
+  const busyRef = useRef(false);
 
   /**
    * Apply a hand-off from the residential builder — ONLY into blank fields.
@@ -163,26 +205,95 @@ export const CommercialBuilder = ({
   const setExclusions = (next: string[]) => update('bid', 'exclusions', next);
 
   // ---- totals ----
-  const totals = useMemo(
-    () => ({
-      twice: commercialTotal(data.bodies, 'price2x'),
-      thrice: commercialTotal(data.bodies, 'price3x'),
-      fivex: commercialTotal(data.bodies, 'price5x'),
-      daily: commercialTotal(data.bodies, 'price7x'),
-    }),
-    [data.bodies],
-  );
+  // The same arithmetic as the PDF and the bid page (commercialBid.ts).
+  const totals = useMemo(() => bidTotals(data.bodies), [data.bodies]);
 
   const anyPriced = totals.twice + totals.thrice + totals.fivex > 0;
 
   const doClear = () => {
     clearDraft();
     setConfirmClear(false);
-    // A new bid gets a new number. Without this, the next property would be
-    // quoted under the last one's proposal number.
-    reservedNumberRef.current = null;
-    savedTokenRef.current = null;
+    // A new bid gets a new number, row and link. Without this, the next
+    // property would be quoted under the last one's proposal number.
+    bidRef.current = EMPTY_BID_REF;
+    try {
+      window.localStorage.removeItem(BID_REF_KEY);
+    } catch {
+      /* nothing stored */
+    }
     setSaved(false);
+    setBidLink('');
+  };
+
+  /**
+   * This bid's number and date, reserved on first use and then held, so every
+   * download and the link print the same ones. The number is only tried
+   * again while nothing has been saved: once a row exists (even one saved
+   * without a number, if the reservation failed), its number is the bid's.
+   */
+  const reserve = async (): Promise<{ proposalNumber: number | null; dateLabel: string }> => {
+    if (bidRef.current.number == null && !bidRef.current.token) writeRef({ number: await reserveProposalNumber() });
+    if (!bidRef.current.dateLabel) writeRef({ dateLabel: commercialDateLabel() });
+    return { proposalNumber: bidRef.current.number, dateLabel: bidRef.current.dateLabel ?? commercialDateLabel() };
+  };
+
+  /** Save (or re-save) this bid's row, and keep its token (and link, once made). */
+  const save = async (proposalNumber: number | null, dateLabel: string) => {
+    const result = await saveCommercialBid({
+      ...data,
+      token: bidRef.current.token,
+      proposalNumber,
+      business: profile.business,
+      dateLabel,
+    });
+    if (result) {
+      writeRef({ token: result.token, ...(bidRef.current.url && result.url ? { url: result.url } : {}) });
+      setSaved(true);
+      // Re-saving keeps the same link, now showing the corrected bid.
+      if (bidRef.current.url) setBidLink(bidRef.current.url);
+    }
+    return result;
+  };
+
+  /**
+   * The view-only link a manager can forward to the board: the bid on any
+   * screen, and the full PDF to print and sign. It saves the bid exactly as a
+   * download does (same row, same number), then copies the link.
+   */
+  const createLink = async () => {
+    if (busyRef.current) return;
+    if (!data.property.name.trim()) {
+      setBuildError('Add the property name first: it is what the link and the bid are filed under.');
+      return;
+    }
+    busyRef.current = true;
+    setLinking(true);
+    setBuildError('');
+    try {
+      const { proposalNumber, dateLabel } = await reserve();
+      const result = await save(proposalNumber, dateLabel);
+      if (!result?.url) {
+        setBuildError('Could not create the link. Check your connection and try again.');
+        return;
+      }
+      writeRef({ url: result.url });
+      setBidLink(result.url);
+      // No prompt if the clipboard refuses: the link is on screen with its own Copy.
+      if (await copyText(result.url, { prompt: false })) {
+        setLinkCopied(true);
+        window.setTimeout(() => setLinkCopied(false), 2000);
+      }
+    } finally {
+      busyRef.current = false;
+      setLinking(false);
+    }
+  };
+
+  const copyLink = async () => {
+    if (await copyText(bidLink)) {
+      setLinkCopied(true);
+      window.setTimeout(() => setLinkCopied(false), 2000);
+    }
   };
 
   /**
@@ -199,18 +310,16 @@ export const CommercialBuilder = ({
    * you will refer to on the phone.
    */
   const downloadPdf = async () => {
-    if (building) return;
+    if (busyRef.current) return;
+    busyRef.current = true;
     setBuilding(true);
     setBuildError('');
     try {
-      if (reservedNumberRef.current == null) {
-        reservedNumberRef.current = await reserveProposalNumber();
-      }
-      const proposalNumber = reservedNumberRef.current;
+      const { proposalNumber, dateLabel } = await reserve();
       const blob = await renderCommercialPdf({
         data,
         business: profile.business,
-        dateLabel: commercialDateLabel(),
+        dateLabel,
         proposalNumber,
       });
       const url = URL.createObjectURL(blob);
@@ -226,15 +335,7 @@ export const CommercialBuilder = ({
        * answer "what did we quote this property, and when" in three months.
        * A storage outage should cost you the record, not the bid.
        */
-      const token = await saveCommercialBid({
-        ...data,
-        token: savedTokenRef.current,
-        proposalNumber,
-      });
-      if (token) {
-        savedTokenRef.current = token;
-        setSaved(true);
-      }
+      await save(proposalNumber, dateLabel);
       // Revoked on the next tick, not immediately: Safari has not finished
       // reading the blob when click() returns and lands on an empty file.
       setTimeout(() => URL.revokeObjectURL(url), 4000);
@@ -242,6 +343,7 @@ export const CommercialBuilder = ({
       setBuildError('Could not build the PDF. Check the fields and try again.');
       console.error('commercial pdf failed', err);
     } finally {
+      busyRef.current = false;
       setBuilding(false);
     }
   };
@@ -947,7 +1049,7 @@ export const CommercialBuilder = ({
             )}
             <button
               onClick={downloadPdf}
-              disabled={building}
+              disabled={building || linking}
               className="btn-primary flex w-full gap-3 py-4 text-lg disabled:cursor-not-allowed"
             >
               {building ? (
@@ -960,10 +1062,64 @@ export const CommercialBuilder = ({
                 </>
               )}
             </button>
+            {/* The view-only link: for a manager to forward to the board
+                instead of an attachment. It shows the bid and offers the full
+                PDF to print and sign; nothing on it accepts. */}
+            <button
+              type="button"
+              onClick={createLink}
+              disabled={linking || building}
+              className="mt-3 flex min-h-12 w-full items-center justify-center gap-2.5 rounded-[12px] border border-[#cfd7e0] bg-white px-4 py-3 text-base font-semibold text-[#0a1628] transition-colors hover:border-brand-blue hover:bg-[#f6f9fc] disabled:cursor-wait disabled:opacity-70"
+            >
+              {linking ? (
+                <LoaderCircle className="h-5 w-5 animate-spin" />
+              ) : (
+                <Link2 className="h-5 w-5 text-brand-blue" />
+              )}
+              {bidLink ? 'Update the link' : 'Create a link to share'}
+            </button>
+            {bidLink && (
+              <div className="mt-3 rounded-[12px] border border-[#d4e6f4] bg-[#f1f7fc] p-3">
+                <label htmlFor="cp-bid-link" className="text-xs font-semibold text-[#3d4a5c]">
+                  View-only link{linkCopied ? ' (copied)' : ''}
+                </label>
+                <div className="mt-1.5 flex gap-2">
+                  <input
+                    id="cp-bid-link"
+                    readOnly
+                    value={bidLink}
+                    onFocus={(e) => e.currentTarget.select()}
+                    className="min-w-0 flex-1 rounded-[10px] border border-[#cfd7e0] bg-white px-3 text-sm text-[#0a1628]"
+                  />
+                  <button
+                    type="button"
+                    onClick={copyLink}
+                    className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-[10px] border border-[#cfd7e0] bg-white px-3 text-sm font-semibold text-[#0a1628] hover:border-brand-blue"
+                  >
+                    {linkCopied ? <Check className="h-4 w-4 text-brand-blue" /> : <Copy className="h-4 w-4" />}
+                    {linkCopied ? 'Copied' : 'Copy'}
+                  </button>
+                  <a
+                    href={bidLink}
+                    target="_blank"
+                    rel="noopener"
+                    className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-[10px] border border-[#cfd7e0] bg-white px-3 text-sm font-semibold text-[#0a1628] hover:border-brand-blue"
+                  >
+                    <ExternalLink className="h-4 w-4" />
+                    Open
+                  </a>
+                </div>
+                <p className="mt-2 text-xs leading-relaxed text-[#5b6676]">
+                  The manager can forward this to the board. It shows the bid and lets anyone download the full PDF
+                  to print and sign; nothing on it accepts. Saving again (a download or Update the link) changes what
+                  it shows, and the link stays the same.
+                </p>
+              </div>
+            )}
             <p className="mt-2 text-center text-xs leading-relaxed text-[#5b6676]">
               {saved
                 ? 'Saved to Sent Quotes. Downloading again updates that record rather than adding another.'
-                : 'A commercial bid isn’t accepted by tapping a link — it goes into a board packet and comes back countersigned, so the document ends in a signature block and you attach it yourself.'}
+                : 'A commercial bid isn’t accepted by tapping a link: it goes into a board packet and comes back countersigned. Attach the PDF yourself, or share a view-only link the board can read and print from.'}
             </p>
           </div>
         </div>

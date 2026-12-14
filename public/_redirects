@@ -30,6 +30,11 @@
 /quote-*    /approve/  200
 /approve-*  /approve/  200
 
+# A commercial bid's view-only link (/bid-1015-k7m2p9x), for a property
+# manager to forward to the board. Same mechanism: the prerendered /bid/ page
+# reads the token out of the path. View only; nothing on it accepts.
+/bid-*      /bid/      200
+
 # Retired URLs → 301 to a live page. These must come BEFORE the /* catch-all
 # (Cloudflare matches top-down, first hit wins); otherwise the catch-all would
 # serve the homepage at 200 and the old URL would linger as a soft-404 in Search

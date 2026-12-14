@@ -1,0 +1,177 @@
+/**
+ * The commercial bid's arithmetic and wording, shared by the PDF
+ * (CommercialDocument) and the view-only bid page (src/pages/BidPage.tsx).
+ *
+ * Kept out of CommercialDocument on purpose: that file imports
+ * @react-pdf/renderer (~1.4MB), and the bid page must not pull it in just to
+ * add up a price column. The page loads the PDF code only when someone asks
+ * for the PDF (src/lib/commercialPdf.tsx).
+ */
+import type { BusinessProfile, CommercialData, CommercialProperty, WaterBody } from '@/lib/adminApi';
+
+export const KIND_LABEL: Record<string, string> = {
+  pool: 'Swimming pool',
+  spa: 'Spa',
+  wading: 'Wading pool',
+  feature: 'Water feature',
+};
+
+/** A typed price ("$1,250", "1250") as a number; anything else is 0. */
+export const num = (v: string): number => {
+  const n = Number(String(v ?? '').replace(/[^0-9.]/g, ''));
+  return Number.isFinite(n) ? n : 0;
+};
+
+/** "$1,250", or "" for nothing priced (the PDF prints its own blank mark). */
+export const moneyOrBlank = (n: number): string =>
+  n > 0 ? `$${n.toLocaleString('en-US', { maximumFractionDigits: 0 })}` : '';
+
+/** One frequency column summed across every body of water. */
+export const sum = (bodies: WaterBody[], field: keyof WaterBody): number =>
+  bodies.reduce((t, b) => t + num(String(b[field])), 0);
+
+/** The monthly totals at each frequency, and the daily comparison. */
+export const bidTotals = (bodies: WaterBody[]) => ({
+  twice: sum(bodies, 'price2x'),
+  thrice: sum(bodies, 'price3x'),
+  fivex: sum(bodies, 'price5x'),
+  daily: sum(bodies, 'price7x'),
+});
+
+/** Whether a body has a price at any frequency. */
+export const isPriced = (b: WaterBody): boolean =>
+  num(b.price2x) + num(b.price3x) + num(b.price5x) + num(b.price7x) > 0;
+
+/** "Swimming pool · 48,000 gal · DE filter" — only the parts that were filled in. */
+export const bodyMetaParts = (b: WaterBody): string[] =>
+  [
+    KIND_LABEL[b.kind] ?? '',
+    b.gallons.trim() ? `${b.gallons.trim()} gal` : '',
+    b.filterType.trim() ? `${b.filterType.trim()} filter` : '',
+    b.permittedGpm.trim() ? `${b.permittedGpm.trim()} GPM permitted` : '',
+    b.permitNumber.trim() ? `Permit ${b.permitNumber.trim()}` : '',
+  ].filter((x) => x);
+
+/** "Jane Doe, Community Manager". */
+export const contactLine = (p: CommercialProperty): string =>
+  [p.contactName.trim(), p.contactTitle.trim()].filter((x) => x).join(', ');
+
+/**
+ * The insurance, licence and certification lines. Every one is left out while
+ * blank, so a limit we do not carry can never reach a board.
+ */
+export const insuranceLines = (business: BusinessProfile): string[] =>
+  [
+    business.glPerOccurrence.trim()
+      ? `General liability: $${business.glPerOccurrence.trim()} per occurrence${
+          business.glAggregate.trim() ? `, $${business.glAggregate.trim()} aggregate` : ''
+        }`
+      : '',
+    business.workersComp === 'carried' ? "Workers' compensation carried on all field staff" : '',
+    business.licenseNumber.trim() ? `Florida licence ${business.licenseNumber.trim()}` : '',
+    business.certificationNumber.trim()
+      ? `Public Pool Service Technician certification ${business.certificationNumber.trim()} — posted in your equipment room as 64E-9.018 requires`
+      : '',
+  ].filter((x) => x);
+
+// ── Wording both the PDF and the bid page print ────────────────────────────
+// One copy, so the page a board reads can never say something different from
+// the PDF it downloads from that page. (The page passes them through
+// plainDashes; the PDF prints them as written.)
+
+export const CLASSIFICATION_INTRO = 'Stated up front because it decides what this proposal can and cannot promise.';
+export const BODIES_INTRO =
+  'Each is surveyed, scoped and priced separately, so scope can be adjusted without renegotiating the whole agreement.';
+export const BETWEEN_VISITS_HEAD =
+  'Florida requires pH and disinfectant to be tested and logged at least once every 24 hours a regulated public pool is open.';
+export const BETWEEN_VISITS_BODY =
+  'That duty rests with the owner or operator, and no schedule of two, three or five visits a week satisfies it on its own. Rather than leave that unsaid, both workable arrangements are set out below with their prices. Whichever you choose, it is written into the agreement.';
+export const RECEIVE_INTRO =
+  "A board's record of the pool should survive being read by somebody else — an inspector, an insurer, an owner with a complaint.";
+export const EXCLUDED_INTRO = 'Stated plainly so this proposal can be compared line by line against any other.';
+/** The note under the three monthly prices (each medium adds where the breakdown is). */
+export const SUMMARY_NOTE = 'All chemicals, filter service and the reporting described in this proposal are included at every frequency.';
+/** Under the pricing table, when daily service is priced. */
+export const dailyServiceNote = (amount: string): string =>
+  `Daily service — seven visits weekly, with the every-24-hours testing entirely ours — is ${amount} per month for the same bodies of water.`;
+/** How a bid is accepted: a signed copy of the PDF, never a tap on a page. */
+export const ACCEPTANCE_TEXT =
+  'To proceed, indicate the service frequency selected and return one signed copy. We will confirm the start date and provide the certificate of insurance before the first visit.';
+
+// ── Reading a stored bid back (the bid page) ────────────────────────────────
+
+const str = (v: unknown): string => (typeof v === 'string' ? v : v == null ? '' : String(v));
+const obj = (v: unknown): Record<string, unknown> => (v && typeof v === 'object' ? (v as Record<string, unknown>) : {});
+
+/**
+ * A stored bid as the PDF and the page expect it: every field present and a
+ * string, so a row saved by an older builder (or missing a field) renders with
+ * blanks rather than throwing.
+ */
+export const readStoredBid = (raw: {
+  property?: unknown;
+  bodies?: unknown;
+  bid?: unknown;
+  business?: unknown;
+}): { data: CommercialData; business: BusinessProfile } => {
+  const p = obj(raw.property);
+  const b = obj(raw.bid);
+  const biz = obj(raw.business);
+  const bodies = (Array.isArray(raw.bodies) ? raw.bodies : []).map((x, i) => {
+    const w = obj(x);
+    return {
+      id: str(w.id) || `b${i}`,
+      label: str(w.label),
+      kind: str(w.kind) || 'pool',
+      gallons: str(w.gallons),
+      permitNumber: str(w.permitNumber),
+      filterType: str(w.filterType),
+      filter: str(w.filter),
+      feeders: str(w.feeders),
+      permittedGpm: str(w.permittedGpm),
+      notes: str(w.notes),
+      price2x: str(w.price2x),
+      price3x: str(w.price3x),
+      price5x: str(w.price5x),
+      price7x: str(w.price7x),
+    };
+  });
+  return {
+    data: {
+      property: {
+        name: str(p.name),
+        address: str(p.address),
+        managementCompany: str(p.managementCompany),
+        contactName: str(p.contactName),
+        contactTitle: str(p.contactTitle),
+        email: str(p.email),
+        phone: str(p.phone),
+        classification: str(p.classification),
+        unitCount: str(p.unitCount),
+      },
+      bodies,
+      bid: {
+        logModel: str(b.logModel) || 'audited',
+        scopeNotes: str(b.scopeNotes),
+        exclusions: Array.isArray(b.exclusions) ? b.exclusions.map(str) : [],
+        repairThreshold: str(b.repairThreshold),
+        afterHoursMultiplier: str(b.afterHoursMultiplier),
+        termMonths: str(b.termMonths),
+        noticeDays: str(b.noticeDays),
+        escalatorPct: str(b.escalatorPct),
+        chemicalBandPct: str(b.chemicalBandPct),
+        paymentTerms: str(b.paymentTerms),
+        bidValidDays: str(b.bidValidDays),
+        // Never served to the public page (see functions/api/bid/[token].ts).
+        emailNote: '',
+      },
+    },
+    business: {
+      glPerOccurrence: str(biz.glPerOccurrence),
+      glAggregate: str(biz.glAggregate),
+      workersComp: str(biz.workersComp),
+      licenseNumber: str(biz.licenseNumber),
+      certificationNumber: str(biz.certificationNumber),
+    },
+  };
+};

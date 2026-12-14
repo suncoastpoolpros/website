@@ -54,10 +54,15 @@ export const onRequestGet = async (ctx: AdminContext): Promise<Response> => {
        * one signal on this screen that is meant to prompt a phone call.
        */
       const docKind = docKindOf(row.proposal_json);
+      // A bid can be shared as a view-only link only if it was saved with the
+      // snapshot the link's page and PDF need (see functions/api/bid/[token].ts).
+      const business = (proposal as { business?: unknown }).business;
+      const bidLinkReady = docKind === 'commercial' && !!business && typeof business === 'object';
 
       return {
         id: row.id,
         docKind,
+        bidLinkReady,
         number: row.number ?? null,
         name: row.customer_name,
         email: row.customer_email,

@@ -11,14 +11,19 @@
  * before saying what is outstanding. The document kind lives inside
  * proposal_json (see docKindOf), so this needed no migration.
  *
- * NO CUSTOMER LINK IS ISSUED. The row has a token because the token is the
- * primary key, but a commercial bid is not accepted by tapping a link — it goes
- * into a board packet and comes back countersigned — and the approve page is
- * built to render a residential proposal. Serving one there would show a board
- * a broken version of their own bid, so /api/quote/:token refuses these rows
- * outright.
+ * A VIEW-ONLY LINK, NEVER AN ACCEPT LINK (Dec 2026). A commercial bid is not
+ * accepted by tapping a link: it goes into a board packet and comes back
+ * countersigned. So the approve page still refuses these rows, and the link
+ * returned here (/bid-1015-…, see functions/api/bid/[token].ts) only shows the
+ * bid and offers the full PDF to print and sign. A manager forwards it to the
+ * board instead of an attachment.
+ *
+ * The PDF behind that link is rebuilt from this row, so the row carries what
+ * the PDF needs beyond the bid itself: the business profile as it was (the
+ * insurance limits, licence and certification live in the admin's browser,
+ * not on the server) and the date printed on it.
  */
-import { proposalNumberOrNull, saveQuote, updateQuote } from '../_quotes';
+import { bidUrl, getQuote, proposalNumberOrNull, saveQuote, updateQuote } from '../_quotes';
 import {
   type AdminContext,
   json,
@@ -37,6 +42,17 @@ type Payload = {
   bodies?: unknown;
   bid?: unknown;
   proposalNumber?: number | null;
+  /** The business profile printed on the PDF (insurance, licence, certification). */
+  business?: Record<string, unknown>;
+  /** The date printed under the masthead, e.g. "December 13, 2026". */
+  dateLabel?: string;
+};
+
+/** The profile's five fields, as short strings, and nothing else. */
+const BUSINESS_FIELDS = ['glPerOccurrence', 'glAggregate', 'workersComp', 'licenseNumber', 'certificationNumber'];
+const cleanBusiness = (raw: unknown): Record<string, string> => {
+  const src = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+  return Object.fromEntries(BUSINESS_FIELDS.map((k) => [k, String(src[k] ?? '').trim().slice(0, 80)]));
 };
 
 export const onRequestPost = async (ctx: AdminContext): Promise<Response> => {
@@ -75,26 +91,52 @@ export const onRequestPost = async (ctx: AdminContext): Promise<Response> => {
       // The bodies of water go where a residential quote keeps its pool: it is
       // the same question, asked of a property with more than one answer.
       pool: { bodies: payload.bodies ?? [] },
-      proposal: { docKind: 'commercial', bid: payload.bid ?? {}, bodies: payload.bodies ?? [] },
+      proposal: {
+        docKind: 'commercial',
+        bid: payload.bid ?? {},
+        bodies: payload.bodies ?? [],
+        business: cleanBusiness(payload.business),
+        dateLabel: String(payload.dateLabel ?? '').trim().slice(0, 40),
+      },
     };
 
     const db = (env as { DB?: unknown }).DB;
     const existing = String(payload.token ?? '').trim();
+    const number = proposalNumberOrNull(payload.proposalNumber);
+    const origin = new URL(request.url).origin;
 
     // Re-download after fixing a typo is the normal case, so an existing row is
     // edited rather than duplicated. If it has since been deleted, fall through
-    // and insert — losing the record entirely would be the worse outcome.
-    if (existing && (await updateQuote(db, existing, record))) {
-      return json({ ok: true, token: existing, updated: true }, 200);
+    // and insert — losing the record entirely would be the worse outcome. The
+    // link stays the same either way, so one already forwarded shows the fix.
+    const prior = existing ? await getQuote(db, existing) : null;
+    if (prior) {
+      /**
+       * A save without the snapshot (an admin tab still running the bundle
+       * from before links existed) must not wipe it from a bid whose link is
+       * already out: the board's page would lose its insurance lines.
+       */
+      let priorProposal: Record<string, unknown> = {};
+      try {
+        priorProposal = JSON.parse(prior.proposal_json) as Record<string, unknown>;
+      } catch {
+        /* nothing to keep */
+      }
+      if (payload.business === undefined && priorProposal.business) record.proposal.business = priorProposal.business as Record<string, string>;
+      if (payload.dateLabel === undefined && typeof priorProposal.dateLabel === 'string') record.proposal.dateLabel = priorProposal.dateLabel;
+      // Only ever a bid: a residential quote's token must never be overwritten
+      // with a bid (it falls through to a new row instead).
+      if (priorProposal.docKind === 'commercial' && (await updateQuote(db, prior.id, record))) {
+        // The stored number, not the request's: the row's is what the page and
+        // its PDF print, so it is what the link carries.
+        return json({ ok: true, token: prior.id, url: bidUrl(origin, prior.id, prior.number ?? null), updated: true }, 200);
+      }
     }
 
-    const token = await saveQuote(db, {
-      ...record,
-      number: proposalNumberOrNull(payload.proposalNumber),
-    });
+    const token = await saveQuote(db, { ...record, number });
     if (!token) return json({ ok: false, error: 'storage_unavailable' }, 503);
 
-    return json({ ok: true, token, updated: false }, 200);
+    return json({ ok: true, token, url: bidUrl(origin, token, number), updated: false }, 200);
   } catch (err) {
     console.log('[admin/save-commercial] server_error:', String(err).slice(0, 300));
     return json({ ok: false, error: 'server_error' }, 500);
