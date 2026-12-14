@@ -26,7 +26,7 @@ import {
   selectTone,
 } from "./adminStackedFields";
 import { ADMIN_BELOW_HEADER, ADMIN_COLUMN } from "./adminTheme";
-import { BuilderActionBar, LinkButton } from "./BuilderActionBar";
+import { BuilderActionBar } from "./BuilderActionBar";
 import { PreviewPanel } from "./PreviewPanel";
 import { useProposalDraft } from "@/lib/useAdminDraft";
 import {
@@ -1121,7 +1121,11 @@ export const ProposalBuilder = ({
         ? "Replace the [bracketed] placeholder in the scope to send."
         : !priceReady
           ? `${priceBlocker} to send.`
-          : "Enter a valid email address to send.";
+          : // Only the email is missing. No email is the texted lead, and
+            // Create link is the way to quote them, so point at it.
+            canSaveLink
+            ? "No email? Create a link and text it."
+            : "Add the address to create a link, or an email to send.";
   /** Why Create link can't be pressed yet: its tooltip, and the line under it on a phone. */
   const linkHint = canSaveLink
     ? ""
@@ -2405,21 +2409,6 @@ export const ProposalBuilder = ({
                 dropZone
               />
             </Section>
-            {/* Create link does not fit in a phone's action bar, so on a
-                phone it ends the form, with what it still needs under it. */}
-            <div className="md:hidden">
-              <LinkButton
-                action={linkAction}
-                hint={linkHint}
-                hintId="link-hint-form"
-                className="block"
-              />
-              {linkHint && (
-                <p id="link-hint-form" className="mt-1.5 text-center text-[13px] text-[#5b6676]">
-                  {linkHint}
-                </p>
-              )}
-            </div>
               </>
             )}
           </div>

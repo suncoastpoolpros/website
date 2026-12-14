@@ -4,9 +4,11 @@
  * possible yet. Its content sits on the standard admin column.
  *
  * Tablet and up (768px): one 76px row, the note on the left and the three
- * buttons on the right. A phone: the note centred on top, then Preview and
- * Review & send; Create link doesn't fit, so the builder repeats it at the end
- * of the form (see LinkButton).
+ * buttons on the right. A phone: the note centred on top, then all three in
+ * one row, Preview shrunk to its eye icon so Create link and Review & send
+ * share the rest. Create link has to be reachable on a phone without
+ * scrolling the whole form: a texted lead with no email address is exactly
+ * the quote that's built on a phone.
  *
  * On a phone the bar steps aside while a field has focus. With the keyboard
  * up, a fixed bar either covers the field being typed in or rides up on top of
@@ -56,12 +58,13 @@ export type BarAction = {
   busy: boolean;
 };
 
-/** The Create link button: in the bar from 768px, at the end of the form on a phone. */
+/** The Create link button. */
 export const LinkButton = ({
   action,
   hint,
   hintId,
   className,
+  buttonClassName = 'h-12 text-[15px]',
 }: {
   action: BarAction;
   /** Why it can't be pressed yet; '' when it can. */
@@ -69,6 +72,8 @@ export const LinkButton = ({
   hintId: string;
   /** The wrapper's layout; the button fills it. */
   className: string;
+  /** The button's height and text size. */
+  buttonClassName?: string;
 }) => (
   // The tooltip sits on a wrapper as well: a disabled button gets no pointer
   // events, so some browsers never show its own title.
@@ -79,7 +84,7 @@ export const LinkButton = ({
       disabled={action.disabled}
       title={hint || undefined}
       aria-describedby={hint ? hintId : undefined}
-      className={`${OUTLINE_ACTION} h-12 w-full text-[15px]`}
+      className={`${OUTLINE_ACTION} w-full ${buttonClassName}`}
     >
       {action.busy ? (
         <>
@@ -143,15 +148,19 @@ export const BuilderActionBar = ({
             type="button"
             onClick={onPreview}
             aria-haspopup="dialog"
-            className={`${OUTLINE_ACTION} h-[50px] w-[116px] shrink-0 text-[16px] md:h-12 md:w-[130px] md:text-[15px]`}
+            aria-label="Preview"
+            title="Preview"
+            className={`${OUTLINE_ACTION} h-[50px] w-[50px] shrink-0 text-[16px] md:h-12 md:w-[130px] md:text-[15px]`}
           >
-            <Eye className="h-[18px] w-[18px]" aria-hidden="true" /> Preview
+            <Eye className="h-[18px] w-[18px]" aria-hidden="true" />
+            <span className="max-md:hidden">Preview</span>
           </button>
           <LinkButton
             action={link}
             hint={linkHint}
             hintId="link-hint-bar"
-            className="hidden w-[150px] shrink-0 md:block"
+            className="block min-w-0 flex-1 md:w-[150px] md:flex-none md:shrink-0"
+            buttonClassName="h-[50px] text-[15px] md:h-12"
           />
           {linkHint && (
             <span id="link-hint-bar" className="sr-only">
@@ -162,7 +171,7 @@ export const BuilderActionBar = ({
             type="button"
             onClick={send.onClick}
             disabled={send.disabled}
-            className={`${PRIMARY_ACTION} h-[50px] min-w-0 flex-1 text-[16px] md:h-12 md:w-[190px] md:flex-none md:text-[15px]`}
+            className={`${PRIMARY_ACTION} h-[50px] min-w-0 flex-1 text-[15px] md:h-12 md:w-[190px] md:flex-none`}
           >
             {send.busy ? (
               <>
@@ -170,7 +179,7 @@ export const BuilderActionBar = ({
               </>
             ) : (
               <>
-                Review &amp; send <Send className="h-[18px] w-[18px]" aria-hidden="true" />
+                Review &amp; send <Send className="h-[18px] w-[18px] max-md:hidden" aria-hidden="true" />
               </>
             )}
           </button>
