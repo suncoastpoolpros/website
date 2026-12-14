@@ -24,6 +24,7 @@ import {
   Mail,
   MessageSquare,
   Phone,
+  Plus,
   RefreshCw,
   Search,
   AlertCircle,
@@ -34,7 +35,7 @@ import { formatPrice } from '@/lib/adminApi';
 import { QuoteDetail } from './QuoteDetail';
 import { STATUS_META, ago, isUnopened, onDate, openSummary, statusOf, type Status } from './quoteFormat';
 import { declineMeta } from './declineReasons';
-import { ADMIN_BUTTON_OUTLINE, ADMIN_COLUMN, ADMIN_CONTROL, ADMIN_FOCUS, CONTAINER } from './adminTheme';
+import { ADMIN_BUTTON_OUTLINE, ADMIN_BUTTON_PRIMARY, ADMIN_COLUMN, ADMIN_CONTROL, ADMIN_FOCUS, CONTAINER } from './adminTheme';
 
 type Quote = {
   id: string;
@@ -121,10 +122,11 @@ const TABS: Array<[('all' | Status), string]> = [
   ['expired', 'Expired'],
 ];
 
-// Small buttons with a hit area stretched to 44px by an invisible ::before.
-const SMALL_HIT = "relative before:absolute before:-inset-y-1.5 before:inset-x-0 before:content-['']";
+/** Refresh: an outlined button the height of the search box beside it. */
+const REFRESH_BUTTON = `${ADMIN_BUTTON_OUTLINE} h-11 shrink-0 px-3.5 text-[14px]`;
 
-export const QuotesList = () => {
+/** `onNewProposal` opens the Service Proposal builder (the admin home's button). */
+export const QuotesList = ({ onNewProposal }: { onNewProposal: () => void }) => {
   const [load, setLoad] = useState<Load>({ kind: 'loading' });
   const [filter, setFilter] = useState<'all' | Status>('all');
   const [query, setQuery] = useState('');
@@ -233,20 +235,24 @@ export const QuotesList = () => {
     );
   }
 
-  const headerButton = `${ADMIN_BUTTON_OUTLINE} ${SMALL_HIT} px-2.5 py-2 text-[13px] sm:px-3 sm:text-[14px]`;
+  const refreshIcon = <RefreshCw className={`h-4 w-4 shrink-0 ${refreshing ? 'animate-spin' : ''}`} aria-hidden="true" />;
 
   return (
     <div className={`${ADMIN_COLUMN} pb-16 pt-6 sm:pt-10`}>
-      <div className="mb-6 sm:mb-8">
-        <div className="flex items-center justify-between gap-3">
-          <h1 className="text-[26px] font-bold leading-tight tracking-[-0.02em] text-[#0a1628]">Quotes</h1>
-          <div className="flex shrink-0 items-center gap-2">
-            <button onClick={() => fetchQuotes(true)} className={headerButton}>
-              <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} aria-hidden="true" /> Refresh
-            </button>
-          </div>
-        </div>
+      {/* Title and New proposal, laid out as on the admin home: from 640px the
+          button sits to the right of the title and its line; on a phone it runs
+          full width under them. */}
+      <div className="mb-6 sm:mb-8 sm:grid sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-x-6">
+        <h1 className="text-[26px] font-bold leading-tight tracking-[-0.02em] text-[#0a1628]">Quotes</h1>
         <p className="mt-1 text-[14px] text-[#5b6676]">Everything sent, and what came back.</p>
+        <button
+          type="button"
+          onClick={onNewProposal}
+          className={`${ADMIN_BUTTON_PRIMARY} mt-[14px] h-12 w-full text-[16px] sm:col-start-2 sm:row-span-2 sm:row-start-1 sm:mt-0 sm:h-11 sm:w-auto sm:self-center sm:px-[18px] sm:text-[15px]`}
+        >
+          <Plus className="h-4 w-4 shrink-0" aria-hidden="true" strokeWidth={2.25} />
+          New proposal
+        </button>
       </div>
 
       {load.kind === 'loading' && (
@@ -258,7 +264,12 @@ export const QuotesList = () => {
       {load.kind === 'error' && (
         <div role="alert" className="rounded-[12px] border border-[#f0c8c8] bg-[#fdf1f0] p-6 text-center text-[14px] text-[#0a1628]">
           <AlertCircle className="mx-auto mb-3 h-7 w-7 text-[#d64545]" aria-hidden="true" />
-          Couldn&apos;t load your quotes. Check the connection and try Refresh.
+          Couldn&apos;t load your quotes. Check the connection and try again.
+          <div className="mt-4">
+            <button type="button" onClick={() => fetchQuotes(true)} disabled={refreshing} className={REFRESH_BUTTON}>
+              {refreshIcon} Try again
+            </button>
+          </div>
         </div>
       )}
 
@@ -306,9 +317,10 @@ export const QuotesList = () => {
             })}
           </div>
 
-          {/* Search, and the Sort beside it (under it on a phone). */}
+          {/* Search, then Sort and Refresh beside it. On a phone the search runs
+              full width and Sort and Refresh share the row under it. */}
           <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:gap-3">
-            <label className="relative block flex-1">
+            <label className="relative block min-w-0 flex-1">
               <span className="sr-only">Search quotes</span>
               <Search
                 className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8a95a3]"
@@ -321,27 +333,32 @@ export const QuotesList = () => {
                 className={`${ADMIN_CONTROL} w-full pl-10 pr-3`}
               />
             </label>
-            <label className="relative block sm:w-[188px] sm:shrink-0">
-              <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[14px] text-[#5b6676]">
-                Sort
-              </span>
-              <select
-                value={sort}
-                onChange={(e) => chooseSort(e.target.value as SortKey)}
-                aria-label="Sort quotes"
-                className={`${ADMIN_CONTROL} w-full cursor-pointer appearance-none pl-[50px] pr-9 font-semibold`}
-              >
-                {SORTS.map((s) => (
-                  <option key={s.key} value={s.key}>
-                    {s.label}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown
-                className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5b6676]"
-                aria-hidden="true"
-              />
-            </label>
+            <div className="flex gap-2 sm:shrink-0 sm:gap-3">
+              <label className="relative block min-w-0 flex-1 sm:w-[188px] sm:flex-none">
+                <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[14px] text-[#5b6676]">
+                  Sort
+                </span>
+                <select
+                  value={sort}
+                  onChange={(e) => chooseSort(e.target.value as SortKey)}
+                  aria-label="Sort quotes"
+                  className={`${ADMIN_CONTROL} w-full cursor-pointer appearance-none pl-[50px] pr-9 font-semibold`}
+                >
+                  {SORTS.map((s) => (
+                    <option key={s.key} value={s.key}>
+                      {s.label}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown
+                  className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5b6676]"
+                  aria-hidden="true"
+                />
+              </label>
+              <button type="button" onClick={() => fetchQuotes(true)} disabled={refreshing} className={REFRESH_BUTTON}>
+                {refreshIcon} Refresh
+              </button>
+            </div>
           </div>
 
           {visible.length === 0 ? (

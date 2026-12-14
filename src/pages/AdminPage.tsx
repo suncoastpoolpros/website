@@ -119,7 +119,7 @@ export const AdminPage = () => {
         />
       )}
       {auth === 'unlocked' && doc === 'inspection' && <InspectionBuilder />}
-      {auth === 'unlocked' && doc === 'quotes' && <QuotesList />}
+      {auth === 'unlocked' && doc === 'quotes' && <QuotesList onNewProposal={() => pickDoc('proposal')} />}
       {auth === 'unlocked' && doc === 'leads' && <LeadFinder onSessionExpired={expired} />}
     </main>
   );
