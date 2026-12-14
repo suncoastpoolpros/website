@@ -3,16 +3,19 @@ import { Check, ChevronDown, ChevronLeft, ChevronRight, ListChecks, Mail, Messag
 import { sendContact } from '@/lib/contactSubmit';
 import { trackEvent, trackQuoteConversion } from '@/lib/analytics';
 import { useTurnstile } from '@/lib/turnstile';
-import { HOURS_SHORT, PHONE_DISPLAY, PHONE_E164, PHONE_HREF } from '@/lib/contact';
+import { PHONE_DISPLAY, PHONE_E164, PHONE_HREF } from '@/lib/contact';
 
 /*
  * The quote popup (hosted by LandingQuoteSheet), opened by every quote button
- * on the site. The first screen asks HOW the visitor wants their quote:
- * texting two photos, a call, or five quick questions. Contact details come
- * last, never first: someone who has already tapped through a few answers is
- * far more likely to finish.
+ * on the site and by ?quote in the URL. The first screen asks HOW the visitor
+ * wants their quote: a text, a call, or a few quick questions. Contact
+ * details come last, never first: someone who has already tapped through a
+ * few answers is far more likely to finish.
  *
- * From 761px wide: a fixed 520 × 560 window; below it, the same design as a
+ * It is shared by every page, so no screen names a city. The number is always
+ * written (727) 295-3621, and nothing ever says the office is closed.
+ *
+ * From 761px wide: a fixed 480 × 560 window; below it, the same design as a
  * bottom sheet min(600px, 100dvh − 24px) tall (index.css, .qs-panel). Every
  * screen is the same size, so nothing jumps between steps: a heading, its
  * content centred in the space left, and a grey footer strip.
@@ -29,8 +32,6 @@ const LEAD_SOURCE = 'quote-popup';
 // After a tap, hold the chosen state this long before moving on, so it reads.
 const ADVANCE_MS = 220;
 const SMS_BODY = 'Hi! Here are photos of my pool and equipment, plus my address. Can I get a flat-rate quote?';
-// The popup writes the number without parentheses: 727 295-3621.
-const PHONE_SHORT = PHONE_DISPLAY.replace(/^\((\d{3})\)\s*/, '$1 ');
 
 /** An answer: its title and an optional one-line description. */
 type Option = [string, string?];
@@ -133,14 +134,6 @@ const isHome = (poolType?: string) => !poolType || poolType === RESIDENTIAL;
  *  answered, the shorter home path. */
 const stepsFor = (poolType?: string) => [POOL_TYPE, ...(isHome(poolType) ? HOME_QUESTIONS : FACILITY_QUESTIONS)];
 
-const CALL_TIMES: [string, string, string][] = [
-  // value, option label, how the thank-you reads it ("We'll call you …")
-  ['asap', 'As soon as possible', 'as soon as possible'],
-  ['morning', 'Morning (8–12)', 'in the morning, between 8 and 12'],
-  ['afternoon', 'Afternoon (12–4)', 'in the afternoon, between 12 and 4'],
-  ['late', 'Late afternoon (4–6)', 'in the late afternoon, between 4 and 6'],
-];
-
 export type QuoteScreen = 'choose' | 'question' | 'contact' | 'text' | 'call' | 'done';
 type SendBy = 'text' | 'email';
 /** How to reach the visitor if a question comes up before the quote is sent. */
@@ -154,19 +147,6 @@ const REACH_OPTIONS: [Reach, string, string][] = [
 type Fields = { name: string; phone: string; email: string; address: string };
 type Errors = Partial<Record<string, string>>;
 
-/** Mon–Sat, 8 AM–6 PM in St. Petersburg (America/New_York), right now. */
-export const isOpenNow = (now = new Date()) => {
-  const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'America/New_York',
-    weekday: 'short',
-    hour: 'numeric',
-    hourCycle: 'h23',
-  }).formatToParts(now);
-  const day = parts.find((p) => p.type === 'weekday')?.value;
-  const hour = Number(parts.find((p) => p.type === 'hour')?.value);
-  return day !== 'Sun' && hour >= 8 && hour < 18;
-};
-
 const smsHref = () => {
   const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   return `sms:${PHONE_E164}${ios ? '&' : '?'}body=${encodeURIComponent(SMS_BODY)}`;
@@ -176,9 +156,14 @@ const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:o
 // The site's primary button (.btn-primary in index.css), full width.
 const primaryButton = 'btn-primary btn-primary-lg w-full disabled:cursor-wait';
 const rowBorder = 'border border-[rgba(36,58,85,0.12)] bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04)]';
-// The highlighted card: the "Text us 2 photos" row, the number cards, a chosen answer.
+// A chosen answer in the questions: blue border plus a 1px blue ring.
 const featuredCard =
   'rounded-[12px] border border-[#1f7fdb] bg-[rgba(31,127,219,0.045)] shadow-[0_0_0_1px_#1f7fdb,0_1px_2px_rgba(16,24,40,0.04)]';
+// The number boxes on the call and text screens: the "Text us" row's resting
+// look, a 1px blue border and no ring, 84px tall with the chooser rows' side
+// padding.
+const numberBox =
+  'flex min-h-[84px] items-center gap-4 rounded-[12px] border border-[#1f7fdb] bg-[rgba(31,127,219,0.045)] px-[18px] shadow-[0_1px_2px_rgba(16,24,40,0.04)] min-[761px]:px-6';
 const greyPanel = 'rounded-[12px] border border-[rgba(36,58,85,0.08)] bg-[#f7f9fc]';
 const panelLabel = 'text-[13px] font-semibold text-[rgba(36,58,85,0.72)]';
 const numberCls = 'text-[24px] font-semibold tracking-[-0.015em] tabular-nums text-[#1c2f47]';
@@ -234,7 +219,7 @@ export const QuotePopup = ({
   const [reach, setReach] = useState<Reach>('text');
   const [reachChosen, setReachChosen] = useState(false);
   const [fields, setFields] = useState<Fields>({ name: '', phone: '', email: '', address: '' });
-  const [callback, setCallback] = useState({ name: '', phone: '', when: 'asap' });
+  const [callback, setCallback] = useState({ name: '', phone: '' });
   const [errors, setErrors] = useState<Errors>({});
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -243,10 +228,7 @@ export const QuotePopup = ({
     name: string;
     sendBy: SendBy;
     reach?: Reach;
-    when: string;
-    open: boolean;
   } | null>(null);
-  const [openNow, setOpenNow] = useState(true);
   const [copied, setCopied] = useState(false);
   const bodyRef = useRef<HTMLDivElement>(null);
   const advanceTimer = useRef<number | null>(null);
@@ -260,11 +242,6 @@ export const QuotePopup = ({
 
   const step = screen === 'question' ? `q${qIndex + 1}` : screen;
   useEffect(() => onStep(step), [step, onStep]);
-
-  // Office hours are checked each time the popup opens.
-  useEffect(() => {
-    if (active) setOpenNow(isOpenNow());
-  }, [active]);
 
   useEffect(() => () => void (advanceTimer.current && clearTimeout(advanceTimer.current)), []);
 
@@ -345,7 +322,7 @@ export const QuotePopup = ({
       ['qp-address', !f.address.trim() && 'Enter the pool’s address.'],
     ]);
     if (!valid) return;
-    const result = { kind: 'form' as const, name: f.name, sendBy, reach, when: '', open: openNow };
+    const result = { kind: 'form' as const, name: f.name, sendBy, reach };
     if (honeypot(e.currentTarget)) return finish(result);
     await send(
       {
@@ -375,13 +352,11 @@ export const QuotePopup = ({
       ['qp-cb-phone', digits(c.phone) < 10 && 'Enter a 10-digit phone number.'],
     ]);
     if (!valid) return;
-    const when = CALL_TIMES.find(([v]) => v === c.when) ?? CALL_TIMES[0];
-    const result = { kind: 'callback' as const, name: c.name, sendBy, when: when[2], open: openNow };
+    const result = { kind: 'callback' as const, name: c.name, sendBy };
     if (honeypot(e.currentTarget)) return finish(result);
-    await send(
-      { method: 'callback', name: c.name.trim(), phone: c.phone.trim(), when: when[1], source: `${LEAD_SOURCE}-callback` },
-      result,
-    );
+    // No "best time" any more: a callback means as soon as we can, and the
+    // backend needs no such field.
+    await send({ method: 'callback', name: c.name.trim(), phone: c.phone.trim(), source: `${LEAD_SOURCE}-callback` }, result);
   };
 
   const send = async (payload: Record<string, unknown>, result: NonNullable<typeof done>) => {
@@ -398,7 +373,7 @@ export const QuotePopup = ({
       });
       finish(result);
     } catch (err) {
-      setSubmitError(`Something went wrong. Please call or text ${PHONE_SHORT}.`);
+      setSubmitError(`Something went wrong. Please call or text ${PHONE_DISPLAY}.`);
       console.error('Quote popup submit failed:', err);
     } finally {
       setSubmitting(false);
@@ -413,7 +388,7 @@ export const QuotePopup = ({
 
   const copyNumber = async () => {
     try {
-      await navigator.clipboard.writeText(PHONE_SHORT);
+      await navigator.clipboard.writeText(PHONE_DISPLAY);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -440,24 +415,19 @@ export const QuotePopup = ({
     <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] h-px w-px" />
   );
 
-  const statusDot = (open: boolean) => (
-    <span aria-hidden="true" className={`inline-block h-2 w-2 shrink-0 rounded-full ${open ? 'bg-[#22a35a] shadow-[0_0_0_3px_rgba(34,163,90,0.15)]' : 'bg-[#a3acb8]'}`} />
-  );
-
-  const aside = 'shrink-0 text-[13px] tabular-nums text-[rgba(36,58,85,0.72)]';
-
-  const methodRow = (method: 'form' | 'text' | 'call', Icon: typeof Phone, title: string, right: React.ReactNode, featured = false) => (
+  // A chooser row. Border, background, shadow and the hover, press and
+  // "another row is hovered" states are .qp-row in index.css (hover only on
+  // devices that have it, no motion with reduced motion).
+  const methodRow = (method: 'form' | 'text' | 'call', Icon: typeof Phone, title: string, tag?: React.ReactNode) => (
     <button
       type="button"
       onClick={() => chooseMethod(method)}
-      className={`flex min-h-[84px] w-full items-center gap-4 rounded-[12px] px-[18px] text-left transition-[border-color] min-[761px]:px-6 ${focusRing} ${
-        featured ? featuredCard : `${rowBorder} hover:border-[rgba(36,58,85,0.24)]`
-      }`}
+      className={`qp-row flex min-h-[84px] w-full items-center gap-4 rounded-[12px] px-[18px] text-left min-[761px]:px-6 ${focusRing} ${tag ? 'is-featured' : ''}`}
     >
       <Icon className="h-6 w-6 shrink-0 text-[#1f7fdb]" strokeWidth={1.75} />
       <span className="min-w-0 flex-1 text-[17px] font-semibold tracking-[-0.01em] text-[#243a55]">{title}</span>
-      {right}
-      <ChevronRight className="-mr-1 h-5 w-5 shrink-0 text-[rgba(36,58,85,0.28)]" strokeWidth={1.75} />
+      {tag}
+      <ChevronRight className="qp-chev -mr-1 h-5 w-5 shrink-0" strokeWidth={1.75} />
     </button>
   );
 
@@ -481,19 +451,18 @@ export const QuotePopup = ({
       <h2 id={headingId} className="text-balance text-[30px] font-semibold leading-[1.12] tracking-[-0.025em] text-[#243a55] min-[761px]:text-[34px]">
         Get your free quote
       </h2>
-      <p className={subCls}>Choose what’s easiest. Most quotes go out the same day.</p>
+      {/* Balanced, so a phone never leaves one word on the last line. */}
+      <p className="mt-2 text-balance text-[15px] leading-[1.5] text-sc-muted">3 easy ways to get yours. Most quotes go out the same day.</p>
       <Spacer />
-      <div className="flex flex-col gap-3">
+      <div className="qp-rows flex flex-col gap-3">
         {methodRow(
           'text',
           MessageSquare,
-          'Text us 2 photos',
+          'Text us',
           <span className="shrink-0 rounded-full bg-[rgba(42,120,184,0.1)] px-2 py-[2px] text-[11.5px] font-semibold text-[#2a78b8]">Fastest</span>,
-          true,
         )}
-        {methodRow('call', Phone, 'Talk to a real person', <span className={`${aside} max-[760px]:hidden`}>{PHONE_SHORT}</span>)}
-        {/* Under 420px the time would push the title onto two lines. */}
-        {methodRow('form', ListChecks, 'Answer 5 quick questions', <span className={`${aside} max-[419px]:hidden`}>~60 sec</span>)}
+        {methodRow('call', Phone, 'Give us a call')}
+        {methodRow('form', ListChecks, 'Answer a few questions')}
       </div>
       <Spacer />
     </div>
@@ -673,15 +642,20 @@ export const QuotePopup = ({
   const textScreen = (
     <div className={screenCls}>
       <h2 id={headingId} className={`pt-2 ${h2Cls}`}>
-        The fastest way to a free quote
+        Text us for your free quote
       </h2>
+      {/* The list sits straight on the popup, in line with the heading, with
+          the same gap above and below it at every width: three equal
+          flexible gaps (above the list, below it, under the number), so on
+          a phone the button no longer sits 16px under the list while the
+          gap above it is ~110px. */}
       <Spacer />
-      <div className={`${greyPanel} px-[22px] pb-[22px] pt-5`}>
-        <p className={panelLabel}>What to text us</p>
+      <div>
+        <p className={panelLabel}>Just text these 3 quick things</p>
         <ol className="mt-4 grid gap-4">
-          {['A photo of your pool', 'A photo of your equipment pad', 'Your home address'].map((item, i) => (
+          {['A photo of your pool', 'A photo of your pump and filter', 'Your address'].map((item, i) => (
             <li key={item} className="flex items-center gap-5 text-[17px] font-medium text-[#1c2f47]">
-              <span aria-hidden="true" className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#1c2f47] text-[12.5px] font-semibold text-white">
+              <span aria-hidden="true" className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#1f7fdb] text-[12.5px] font-semibold text-white">
                 {i + 1}
               </span>
               {item}
@@ -689,14 +663,14 @@ export const QuotePopup = ({
           ))}
         </ol>
       </div>
-      <Spacer className="max-[760px]:hidden" />
+      <Spacer />
 
-      {/* Phones: right under the list, one tap opens Messages with the text
+      {/* Phones: under the list, one tap opens Messages with the text
           written. */}
       <a
         href={active ? smsHref() : `sms:${PHONE_E164}`}
         onClick={() => trackEvent('quote_text_click')}
-        className={`mt-4 min-[761px]:hidden ${primaryButton}`}
+        className={`min-[761px]:hidden ${primaryButton}`}
       >
         <MessageSquare className="h-[18px] w-[18px]" strokeWidth={2} />
         Open my messages
@@ -705,10 +679,10 @@ export const QuotePopup = ({
       {/* A computer: the number to text from a phone, and a link for Macs
           with Messages. */}
       <div className="hidden min-[761px]:block">
-        <div className={`flex h-16 items-center justify-between gap-4 pl-[22px] pr-[14px] ${featuredCard}`}>
+        <div className={`${numberBox} justify-between`}>
           <p className={numberCls}>
             <span className="sr-only">Text </span>
-            {PHONE_SHORT}
+            {PHONE_DISPLAY}
           </p>
           <button type="button" onClick={copyNumber} className={smallButton}>
             {copied ? <Check className="h-4 w-4 text-[#1f7fdb]" strokeWidth={2.25} /> : null}
@@ -733,19 +707,19 @@ export const QuotePopup = ({
   const callScreen = (
     <div className={screenCls}>
       <h2 id={headingId} className={`pt-2 ${h2Cls}`}>
-        Talk to a real person
+        Give us a call
       </h2>
-      <p className={subCls}>Call our local St. Pete team for your flat monthly rate.</p>
+      <p className={subCls}>Talk to a real person about your flat monthly rate.</p>
       <Spacer />
 
       <a
         href={PHONE_HREF}
         onClick={() => trackEvent('quote_call_click')}
-        aria-label={`Call ${PHONE_SHORT}`}
-        className={`flex h-16 shrink-0 items-center gap-3 pl-[22px] pr-[14px] ${featuredCard} ${focusRing}`}
+        aria-label={`Call ${PHONE_DISPLAY}`}
+        className={`${numberBox} shrink-0 ${focusRing}`}
       >
-        <Phone className="h-5 w-5 shrink-0 text-[#1f7fdb]" strokeWidth={1.75} />
-        <span className={`min-w-0 flex-1 ${numberCls}`}>{PHONE_SHORT}</span>
+        <Phone className="h-6 w-6 shrink-0 text-[#1f7fdb]" strokeWidth={1.75} />
+        <span className={`min-w-0 flex-1 ${numberCls}`}>{PHONE_DISPLAY}</span>
         <span aria-hidden="true" className={smallButton}>
           Call
         </span>
@@ -753,8 +727,11 @@ export const QuotePopup = ({
       <Spacer />
 
       <form noValidate onSubmit={submitCallback} className={`relative grid gap-3 px-[18px] pb-[18px] pt-[14px] min-[761px]:px-[22px] min-[761px]:pb-5 min-[761px]:pt-4 ${greyPanel}`}>
-        <p className={panelLabel}>Or we’ll call you</p>
-        <div className="grid grid-cols-2 gap-3">
+        <p className={panelLabel}>Or leave your number and we’ll call you back.</p>
+        {/* Side by side from 400px. Narrower, each half is too small for a
+            typed (727) 295-3621 (cut at 375px, no room left at 390), so
+            they stack. */}
+        <div className="grid grid-cols-2 gap-3 max-[399px]:grid-cols-1">
           <div>
             <label htmlFor="qp-cb-name" className="sr-only">
               First name
@@ -789,29 +766,9 @@ export const QuotePopup = ({
             {fieldError('qp-cb-phone')}
           </div>
         </div>
-        <div className="grid gap-1.5 min-[761px]:flex min-[761px]:items-center min-[761px]:gap-4">
-          <label htmlFor="qp-cb-when" className="shrink-0 text-[14px] font-medium text-[#243a55]">
-            Best time to call
-          </label>
-          <div className="relative min-w-0 flex-1">
-            <select
-              id="qp-cb-when"
-              value={callback.when}
-              onChange={(e) => setCallback((c) => ({ ...c, when: e.target.value }))}
-              className={`${inputCls(false)} h-11 appearance-none pr-10`}
-            >
-              {CALL_TIMES.map(([v, label]) => (
-                <option key={v} value={v}>
-                  {label}
-                </option>
-              ))}
-            </select>
-            <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-sc-navy/50" strokeWidth={1.75} />
-          </div>
-        </div>
         {honeypotField}
         <button type="submit" disabled={submitting} className={primaryButton}>
-          {submitting ? 'Sending…' : 'Request a callback'}
+          {submitting ? 'Sending…' : 'Call me back'}
         </button>
         {submitError && (
           <p role="alert" className="text-center text-[13.5px] font-medium text-[#c23b3b]">
@@ -837,22 +794,21 @@ export const QuotePopup = ({
           ? `Your free quote is on its way by ${done.sendBy === 'text' ? 'text' : 'email'}. Keep an eye on your ${done.sendBy === 'text' ? 'messages' : 'inbox'}.${
               done.reach ? ` If we need anything first, we’ll ${REACH_OPTIONS.find(([v]) => v === done.reach)![2]} you.` : ''
             }`
-          : !done.open && done.when === CALL_TIMES[0][2]
-            ? 'We’re closed right now. We’ll call you first thing when we open.'
-            : `We’ll call you ${done.when}.`}
+          : 'We’ll call you back as soon as possible.'}
       </p>
       <p className="mt-6 text-[14px] text-sc-muted">
         Need it sooner? Call{' '}
         <a href={PHONE_HREF} className={`font-semibold text-sc-navy underline decoration-sc-navy/30 underline-offset-[3px] hover:decoration-sc-navy ${focusRing}`}>
-          {PHONE_SHORT}
+          {PHONE_DISPLAY}
         </a>
       </p>
     </div>
   );
 
   // ── Footer strip ────────────────────────────────────────────────────────
-  const footer: React.ReactNode =
-    screen === 'choose' ? (
+  // The chooser's trust line, also on the call screen (in place of an
+  // open/closed status: the popup never says the office is closed).
+  const trustLine = (
       <span className="inline-flex items-center justify-center gap-x-1.5 whitespace-nowrap text-[12px] min-[761px]:gap-x-2 min-[761px]:text-[13.5px]">
         <span className="inline-flex items-center gap-1.5">
           <Stars className="text-[11px]" />
@@ -870,13 +826,12 @@ export const QuotePopup = ({
         <span aria-hidden="true">·</span>
         <span>Free quote</span>
       </span>
+  );
+  const footer: React.ReactNode =
+    screen === 'choose' || screen === 'call' ? (
+      trustLine
     ) : screen === 'text' ? (
       'Most quotes are sent within the hour.'
-    ) : screen === 'call' ? (
-      <span className="inline-flex items-center gap-2">
-        {statusDot(openNow)}
-        {openNow ? 'Open now · until 6 PM' : `Closed now · ${HOURS_SHORT}`}
-      </span>
     ) : screen === 'question' ? (
       home ? 'Takes about 60 seconds.' : 'Takes about 90 seconds.'
     ) : screen === 'contact' ? (

@@ -1506,8 +1506,9 @@ input[type="date"]::-webkit-date-and-time-value {
 }
 /* Sizes: the same on every screen of the popup, so nothing resizes between
    steps. Phones (≤760): a bottom sheet min(600px, 100dvh − 24px) tall.
-   From 761: a 520 × 560 window, never taller than the screen minus 16px top
-   and bottom; on a shorter screen its body scrolls inside it. */
+   From 761 (tablets too): a 480 × 560 window, centred, never taller than the
+   screen minus 16px top and bottom; on a shorter screen its body scrolls
+   inside it. */
 .qs-host {
   align-items: flex-end;
 }
@@ -1527,7 +1528,7 @@ input[type="date"]::-webkit-date-and-time-value {
     padding: 16px;
   }
   .qs-panel {
-    width: 520px;
+    width: 480px;
     height: 560px;
     max-height: calc(100dvh - 32px);
     border-radius: 16px;
@@ -1552,6 +1553,66 @@ input[type="date"]::-webkit-date-and-time-value {
   .qs-pad {
     padding-left: 32px;
     padding-right: 32px;
+  }
+}
+
+/* The chooser's three rows. Resting: a hairline border on white; "Text us"
+   (.is-featured) a 1px blue border on a light blue tint, no ring. Hover (only
+   on devices with a real hover, so a tap never leaves one stuck): the row
+   lifts 2px with a soft shadow and a blue border, its chevron nudges right
+   and turns blue. While another row is hovered, "Text us" drops its
+   highlight (its "Fastest" tag stays). Pressed: back down, small shadow.
+   Reduced motion: no movement and no transitions. */
+.qp-row {
+  border: 1px solid rgba(36, 58, 85, 0.12);
+  background-color: #fff;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease,
+    border-color 0.18s ease,
+    background-color 0.18s ease;
+}
+.qp-row.is-featured {
+  border-color: #1f7fdb;
+  background-color: rgba(31, 127, 219, 0.045);
+}
+.qp-chev {
+  color: rgba(36, 58, 85, 0.28);
+  transition:
+    transform 0.18s ease,
+    color 0.18s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .qp-row:hover {
+    transform: translateY(-2px);
+    border-color: #1f7fdb;
+    box-shadow:
+      0 10px 24px -8px rgba(16, 24, 40, 0.18),
+      0 2px 6px rgba(16, 24, 40, 0.06);
+  }
+  .qp-row:hover .qp-chev {
+    transform: translateX(3px);
+    color: #1f7fdb;
+  }
+  .qp-rows:has(.qp-row:not(.is-featured):hover) .qp-row.is-featured {
+    border-color: rgba(36, 58, 85, 0.12);
+    background-color: #fff;
+  }
+}
+.qp-row:active {
+  transform: translateY(0);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
+}
+@media (prefers-reduced-motion: reduce) {
+  .qp-row,
+  .qp-chev {
+    transition: none;
+  }
+  .qp-row:hover,
+  .qp-row:active,
+  .qp-row:hover .qp-chev {
+    transform: none;
   }
 }
 
