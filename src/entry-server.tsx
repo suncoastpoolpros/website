@@ -30,6 +30,7 @@ import { BelleairBeachPage } from '@/pages/BelleairBeachPage';
 import { GulfportPage } from '@/pages/GulfportPage';
 import { TreasureIslandPage } from '@/pages/TreasureIslandPage';
 import { StPeteBeachPage } from '@/pages/StPeteBeachPage';
+import { InYourAreaPage } from '@/pages/InYourAreaPage';
 import { SnellIslePage } from '@/pages/SnellIslePage';
 import { SeminolePage } from '@/pages/SeminolePage';
 import { LargoPage } from '@/pages/LargoPage';
@@ -81,6 +82,8 @@ export const PRERENDER_ROUTES = [
   '/gulfport-fl',
   '/treasure-island-fl',
   '/st-pete-beach-fl',
+  // The door hanger campaign's page (noindex, so not in the sitemap).
+  '/in-your-area',
   '/snell-isle-fl',
   '/seminole-fl',
   '/largo-fl',
@@ -153,6 +156,7 @@ const Routing = () => (
     <Route path="/gulfport-fl" element={<GulfportPage />} />
     <Route path="/treasure-island-fl" element={<TreasureIslandPage />} />
     <Route path="/st-pete-beach-fl" element={<StPeteBeachPage />} />
+    <Route path="/in-your-area" element={<InYourAreaPage />} />
     <Route path="/snell-isle-fl" element={<SnellIslePage />} />
     <Route path="/seminole-fl" element={<SeminolePage />} />
     <Route path="/largo-fl" element={<LargoPage />} />

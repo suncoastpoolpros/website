@@ -14,7 +14,9 @@ import { useOptionalLandingQuoteSheet } from '@/components/landing/LandingQuoteS
 // while the form is on screen (Palm Harbor, Clearwater). `hideFrom="md"`
 // keeps it to phones only (Clearwater); by default it runs up to 1024px.
 // `tone="dark"` is the dark translucent version with an outlined Call (St. Pete
-// Beach). With `formId` the page needs no popup provider.
+// Beach). With `formId` the page needs no popup provider. `onQuote` replaces
+// the scroll with the page's own action (the door hanger page scrolls to its
+// hero form and puts the cursor in the first field).
 //
 // Needs a LandingQuoteSheetProvider above it only when there is no formId.
 export const StickyQuoteBar = ({
@@ -22,6 +24,7 @@ export const StickyQuoteBar = ({
   formId,
   hideFrom = 'lg',
   tone = 'light',
+  onQuote: onQuoteProp,
 }: {
   label?: string;
   /** The on-page quote form to scroll to, instead of opening the popup. */
@@ -29,6 +32,8 @@ export const StickyQuoteBar = ({
   /** The width it steps aside from: 768px (md) or 1024px (lg, the default). */
   hideFrom?: 'md' | 'lg';
   tone?: 'light' | 'dark';
+  /** The quote button's own action, in place of the popup or the scroll to `formId`. */
+  onQuote?: () => void;
 } = {}) => {
   const sheet = useOptionalLandingQuoteSheet();
   const dark = tone === 'dark';
@@ -53,10 +58,11 @@ export const StickyQuoteBar = ({
   }, [formId]);
 
   useEffect(() => {
-    if (shown && !formId) sheet?.warm();
-  }, [shown, sheet, formId]);
+    if (shown && !formId && !onQuoteProp) sheet?.warm();
+  }, [shown, sheet, formId, onQuoteProp]);
 
   const onQuote = () => {
+    if (onQuoteProp) return onQuoteProp();
     if (!formId) return sheet?.open();
     const form = document.getElementById(formId);
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

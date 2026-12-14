@@ -395,6 +395,15 @@ const humanizeKey = (key: string): string => {
     service: 'Service',
     source: 'Source',
     submittedAt: 'Submitted',
+    // The door hanger page (/in-your-area/): its start question and the
+    // campaign tags it sends with every lead.
+    start_timing: 'Wants to start',
+    lead_source: 'Lead source',
+    offer_code: 'Offer code',
+    utm_source: 'UTM source',
+    utm_medium: 'UTM medium',
+    utm_campaign: 'UTM campaign',
+    landing_page: 'Landing page',
   };
   if (overrides[key]) return overrides[key];
   return key

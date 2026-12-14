@@ -28,6 +28,7 @@ const BelleairBeachPage = lazyRoute(() => import('@/pages/BelleairBeachPage').th
 const GulfportPage = lazyRoute(() => import('@/pages/GulfportPage').then((m) => m.GulfportPage));
 const TreasureIslandPage = lazyRoute(() => import('@/pages/TreasureIslandPage').then((m) => m.TreasureIslandPage));
 const StPeteBeachPage = lazyRoute(() => import('@/pages/StPeteBeachPage').then((m) => m.StPeteBeachPage));
+const InYourAreaPage = lazyRoute(() => import('@/pages/InYourAreaPage').then((m) => m.InYourAreaPage));
 const SnellIslePage = lazyRoute(() => import('@/pages/SnellIslePage').then((m) => m.SnellIslePage));
 const SeminolePage = lazyRoute(() => import('@/pages/SeminolePage').then((m) => m.SeminolePage));
 const LargoPage = lazyRoute(() => import('@/pages/LargoPage').then((m) => m.LargoPage));
@@ -137,6 +138,7 @@ export const ROUTE_COMPONENTS: Record<string, PreloadableComponent> = {
   '/gulfport-fl': GulfportPage,
   '/treasure-island-fl': TreasureIslandPage,
   '/st-pete-beach-fl': StPeteBeachPage,
+  '/in-your-area': InYourAreaPage,
   '/snell-isle-fl': SnellIslePage,
   '/seminole-fl': SeminolePage,
   '/largo-fl': LargoPage,
@@ -307,6 +309,7 @@ export default function App() {
           <Route path="/gulfport-fl" element={<GulfportPage />} />
           <Route path="/treasure-island-fl" element={<TreasureIslandPage />} />
           <Route path="/st-pete-beach-fl" element={<StPeteBeachPage />} />
+          <Route path="/in-your-area" element={<InYourAreaPage />} />
           <Route path="/snell-isle-fl" element={<SnellIslePage />} />
           <Route path="/seminole-fl" element={<SeminolePage />} />
           <Route path="/largo-fl" element={<LargoPage />} />
