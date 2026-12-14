@@ -83,6 +83,23 @@ export const TERMS_VERSION = '10-27-2026';
 export const QUOTE_TTL_DAYS = 30;
 
 /**
+ * How often to visit, by the cadence stored on a quote, for whoever books the
+ * route (the office email and the PoolLogic notes on signing: PoolLogic has no
+ * frequency field). Mirrors CADENCES' builder labels in
+ * src/components/admin/serviceCadence.ts; scripts/check-mirrors.mjs fails the
+ * build if the two disagree.
+ */
+export const VISIT_LABELS: Readonly<Record<string, string>> = {
+  weekly: 'Weekly',
+  biweekly: 'Every other week',
+  twice: 'Twice a week',
+};
+
+/** The visit frequency for a stored cadence, or '' when unknown (never a guess). */
+export const visitsOf = (cadence: unknown): string =>
+  typeof cadence === 'string' && Object.hasOwn(VISIT_LABELS, cadence) ? VISIT_LABELS[cadence] : '';
+
+/**
  * Crockford base32, lowercase: the digits and letters minus i, l, o and u.
  * Excluding those means no 0/O or 1/l ambiguity when a link is read aloud or
  * retyped, and dropping u makes an accidental word in a customer-facing URL

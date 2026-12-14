@@ -107,7 +107,7 @@ export type ProposalData = {
      */
     jobKind?: string;
     /**
-     * How often we come, on a recurring quote — 'weekly' | 'biweekly'.
+     * How often we come, on a recurring quote — 'weekly' | 'biweekly' | 'twice'.
      *
      * Prints under the rate on the plan cards and the PDF, because a monthly
      * price with no cadence is a number with nothing to divide it by. Absent

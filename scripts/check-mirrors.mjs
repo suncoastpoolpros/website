@@ -23,6 +23,9 @@
  * WHAT REMAINS DUPLICATED, AND IS CHECKED HERE
  *   - the quote-link builders, in src/lib/quoteLinks.ts and functions/api/_quotes.ts
  *   - the token alphabet and length, in the same two files
+ *   - the visit-frequency labels, CADENCES in src/components/admin/serviceCadence.ts
+ *     and VISIT_LABELS in functions/api/_quotes.ts (the office email and the
+ *     PoolLogic notes on signing)
  *   - the business NAP, in src/lib/contact.ts and the two send-* workers
  *
  * Run: `npm run check:mirrors` (also runs as part of `npm run build`).
@@ -110,6 +113,21 @@ for (const [token, number] of [
 // Legacy ?t= links are in customers' inboxes and can never be reissued.
 const legacy = linksMod.parseQuoteLink('/approve/', '?t=kQ7-vZ2x9AbCdEf');
 check(legacy?.token === 'kQ7-vZ2x9AbCdEf', 'legacy ?t= link no longer parses');
+
+// 5a. Visit frequencies. The builder's CADENCES and the worker's VISIT_LABELS
+// must name the same frequencies the same way: a cadence missing from the
+// worker's copy signs a customer with no "Visits:" line in the office email or
+// the PoolLogic notes, so a twice-weekly customer is booked like any other.
+const cadenceMod = await bundle('src/components/admin/serviceCadence.ts', 'cadence.mjs');
+const builderVisits = Object.fromEntries(cadenceMod.CADENCES.map((c) => [c.key, c.label]));
+check(
+  JSON.stringify(Object.entries(builderVisits).sort()) === JSON.stringify(Object.entries(quotesMod.VISIT_LABELS).sort()),
+  `visit frequencies differ: builder CADENCES ${JSON.stringify(builderVisits)} vs worker VISIT_LABELS ${JSON.stringify(quotesMod.VISIT_LABELS)}`,
+);
+for (const c of cadenceMod.CADENCES) {
+  check(quotesMod.visitsOf(c.key) === c.label, `visitsOf("${c.key}") is "${quotesMod.visitsOf(c.key)}", not "${c.label}"`);
+}
+check(quotesMod.visitsOf('constructor') === '' && quotesMod.visitsOf(undefined) === '', 'visitsOf answers for a cadence that does not exist');
 
 // 5b. The token alphabet and length, compared straight from source. These are
 // duplicated because the generator must run in the worker and the parser in the
@@ -279,5 +297,5 @@ if (failures.length) {
 }
 
 console.log(
-  '✓ Mirror check: quote links, token constants, NAP and the homepage areaServed agree.',
+  '✓ Mirror check: quote links, token constants, visit frequencies, NAP and the homepage areaServed agree.',
 );

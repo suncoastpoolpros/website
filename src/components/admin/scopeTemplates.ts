@@ -38,7 +38,10 @@ export type ScopeTemplate = {
    */
   kind: JobKind;
   /**
-   * How often we come, on the two templates that say so in their prose.
+   * How often we come, on the templates that say so in their prose (weekly,
+   * twice-weekly, bi-weekly). The vacation rental template leaves it unset on
+   * purpose: rentals are normally weekly or twice a week, its prose names no
+   * frequency, and the one picked on the builder is kept.
    *
    * Same argument as `kind`, applied to the other thing a template already
    * decides: inserting "Bi-Weekly Pool Cleaning" is the operator stating the
@@ -62,9 +65,10 @@ export type ScopeTemplate = {
    * The intro line this template used to open its text with, before the Name
    * took over that job. A stored quote that starts with it is known to be
    * this template, so it gets this Name and service line, and the old line
-   * is not printed twice.
+   * is not printed twice. Absent on templates added after the Name field:
+   * nothing stored ever opened with their intro.
    */
-  legacyIntro: string;
+  legacyIntro?: string;
   build: (ctx: ScopeContext) => string;
 };
 
@@ -118,6 +122,23 @@ const saltLine = ({ sanitization }: ScopeContext): string[] =>
     ? ['• Check the salt cell and chlorine generator output, cleaning the cell as needed.']
     : [];
 
+/** Bullets every full visit shares, so one wording fix reaches every template. */
+const SKIM = '• Skim the surface and empty the skimmer, pump and cleaner baskets.';
+const VACUUM = '• Vacuum the pool floor as needed.';
+
+/** A full weekly-standard visit: the weekly and twice-weekly templates' bullets. */
+const fullVisit = (ctx: ScopeContext): string[] => [
+  '• Test and balance water chemistry: chlorine, pH, total alkalinity, cyanuric acid and calcium hardness. This keeps the water safe to swim in and correctly balanced, so it is neither acidic enough to etch plaster and corrode metal nor hard enough to leave scale on tile and inside the heater.',
+  '• Brush walls, steps and the waterline tile as needed: brushing helps stop algae getting a foothold and keeps the surface finish clean and even.',
+  SKIM,
+  VACUUM,
+  filterLine(ctx, true),
+  ...saltLine(ctx),
+  '• Check the water level and report anything that looks like a leak.',
+  '• Inspect the equipment: pump, filter, heater and timer. We report any issues.',
+  '• Send a GPS-stamped photo service report after every visit: it shows your chemical readings and any notes from your technician, such as whether the pool was shocked.',
+];
+
 /*
  * Bullets are written "Lead: detail". The quote page sets everything up to the
  * colon in weight and the rest muted, and a bullet with no colon in weight
@@ -136,17 +157,22 @@ export const SCOPE_TEMPLATES: ScopeTemplate[] = [
     cadence: 'weekly',
     build: (ctx) =>
       [
-        '• Test and balance water chemistry: chlorine, pH, total alkalinity, cyanuric acid and calcium hardness. This keeps the water safe to swim in and correctly balanced, so it is neither acidic enough to etch plaster and corrode metal nor hard enough to leave scale on tile and inside the heater.',
-        '• Brush walls, steps and the waterline tile as needed: brushing helps stop algae getting a foothold and keeps the surface finish clean and even.',
-        '• Skim the surface and empty the skimmer, pump and cleaner baskets.',
-        '• Vacuum the pool floor as needed.',
-        filterLine(ctx, true),
-        ...saltLine(ctx),
-        '• Check the water level and report anything that looks like a leak.',
-        '• Inspect the equipment: pump, filter, heater and timer. We report any issues.',
-        '• Send a GPS-stamped photo service report after every visit: it shows your chemical readings and any notes from your technician, such as whether the pool was shocked.',
+        ...fullVisit(ctx),
         '',
         'Includes all routine chemicals. Service continues on a recurring weekly schedule with no long-term contract, and you can cancel anytime.',
+      ].join('\n'),
+  },
+  {
+    label: 'Twice-Weekly Pool Cleaning',
+    name: 'Twice-weekly pool cleaning service',
+    serviceLine: 'Twice-weekly full-service pool care, chemicals included.',
+    kind: 'recurring',
+    cadence: 'twice',
+    build: (ctx) =>
+      [
+        ...fullVisit(ctx),
+        '',
+        'Includes all routine chemicals. Service continues twice a week, on two set days, with no long-term contract, and you can cancel anytime.',
       ].join('\n'),
   },
   {
@@ -169,6 +195,46 @@ export const SCOPE_TEMPLATES: ScopeTemplate[] = [
         '',
         'Includes routine chemicals. Recurring every-other-week schedule, no long-term contract.',
       ].join('\n'),
+  },
+  {
+    /*
+     * The website's vacation rental page, as a scope: the start-up inventory,
+     * "look first", check and reset, and guest damage documented. No cadence:
+     * it keeps the builder's pick (normally weekly or twice a week), so its
+     * prose names no frequency, "the frequency shown with your rate" being the
+     * one printed under the price. No emergency call-outs: the number,
+     * response time and pricing are not decided yet. Damage is photographed
+     * and reported, and any repair is quoted first: nothing here says we fix
+     * what guests break for free.
+     *
+     * Built from the pool where the builder knows it (the salt system only on
+     * a salt pool, as saltLine). It does not know whether there is a heater,
+     * a spa or automation, so those are named as "any" or "if fitted" rather
+     * than promised on every pool.
+     */
+    label: 'Vacation Rental (Airbnb) Pool Service',
+    name: 'Vacation rental pool service',
+    serviceLine: 'Guest-ready pool care for your rental, chemicals included.',
+    kind: 'recurring',
+    build: (ctx) => {
+      const pad = ['pump', 'filter', ...(isSaltwater(ctx.sanitization) ? ['salt system'] : []), 'pool cleaner', 'valves', 'timer'];
+      const padList = `${pad.slice(0, -1).join(', ')} and ${pad[pad.length - 1]}`;
+      return [
+        `• Start-up inventory before the first regular visit: we list the ${padList}, and any heater or automation, each with its specs and serial number, photograph the pool surface, tile, deck, lights, equipment pad and any spa, and record any existing damage, so there is no question later about what was already there. You receive the record.`,
+        '• Look first: we photograph how the last guests left the pool and equipment before we touch anything.',
+        '• Test and balance water chemistry, dosed for heavy guest use: chlorine, pH, total alkalinity, cyanuric acid and calcium hardness.',
+        '• Brush walls, steps and the waterline tile as needed.',
+        SKIM,
+        VACUUM,
+        filterLine(ctx, true),
+        ...saltLine(ctx),
+        '• Check and reset: pump, filter and any heater checked, and valves and settings put back where they belong.',
+        '• Guest damage documented: anything damaged, missing or moved is photographed before we touch it, noted in that day’s report and flagged to you the same day. Any repair is quoted before the work starts.',
+        '• Send a GPS-stamped photo service report after every visit: the readings, the chemicals added and photos of how we left the pool.',
+        '',
+        'Includes all routine chemicals. Visits on set days, at the frequency shown with your rate, with no long-term contract, and you can cancel anytime.',
+      ].join('\n');
+    },
   },
   {
     label: 'Green Pool Recovery',
@@ -314,7 +380,8 @@ export const serviceLineOf = (p: ScopedProposal): string => {
   if (tpl) return tpl.serviceLine;
   if (p.jobKind === 'recovery') return 'One-time deep clean.';
   if (p.jobKind === 'repair') return 'Equipment repair and installation.';
-  if (p.cadence === 'biweekly') return 'Every-other-week full-service pool care, chemicals included.';
-  if (p.cadence === 'weekly') return 'Weekly full-service pool care, chemicals included.';
+  // The frequency's own template line (Weekly, Twice-Weekly, Bi-Weekly).
+  const byCadence = p.cadence ? SCOPE_TEMPLATES.find((t) => t.cadence === p.cadence) : undefined;
+  if (byCadence) return byCadence.serviceLine;
   return 'Full-service pool care, chemicals included.';
 };

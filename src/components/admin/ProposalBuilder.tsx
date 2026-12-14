@@ -364,6 +364,10 @@ export const ProposalBuilder = ({
           ...p.proposal,
           jobKind: kind,
           priceConditions: untouched ? defaultPriceConditions(kind) : now,
+          // A one-time job has no frequency. Left in place, a "Weekly" picked
+          // before switching to Repair printed under the repair's price on
+          // the PDF, and came back unseen if the job went recurring again.
+          ...(kind === "recurring" ? {} : { cadence: "" }),
         },
       };
     });
@@ -412,8 +416,11 @@ export const ProposalBuilder = ({
     // and the second one should not silently reclassify the document.
     if (!current) setJobKind(tpl.kind);
     // And the cadence with it, for the same reason and under the same
-    // first-template rule. Only the two recurring templates carry one, so
-    // inserting a green-to-clean never puts a frequency on a one-off job.
+    // first-template rule. Only the weekly, twice-weekly and bi-weekly
+    // templates carry one, so inserting a green-to-clean never puts a
+    // frequency on a one-off job. The vacation rental (and commercial)
+    // templates keep whatever "How often" is picked; inserted onto a one-time
+    // job, there is none, and the chips ask for it before the form returns.
     if (!current && tpl.cadence) update("proposal", "cadence", tpl.cadence);
   };
 
@@ -1242,8 +1249,9 @@ export const ProposalBuilder = ({
                   would be a question with no correct answer. It prints under
                   the rate on the plan cards and the PDF, because "$165/mo"
                   with nothing to divide it by was the most price-relevant
-                  fact missing from the proposal. Inserting a Weekly or
-                  Bi-Weekly scope template sets this for you. */}
+                  fact missing from the proposal. Inserting the Weekly,
+                  Twice-Weekly or Bi-Weekly scope template sets this for you;
+                  the Vacation Rental one keeps what is picked here. */}
               {rawKind === "recurring" && (
                 <div
                   role="radiogroup"

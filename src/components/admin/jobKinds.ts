@@ -34,7 +34,7 @@ export const JOB_KINDS: Array<{ key: JobKind; label: string; hint: string }> = [
   {
     key: 'recurring',
     label: 'Recurring service',
-    hint: 'Weekly or bi-weekly. Shows the Suncoast Difference and what others bill extra for.',
+    hint: 'Weekly, twice a week or every other week. Shows the Suncoast Difference and what others bill extra for.',
   },
   {
     key: 'recovery',

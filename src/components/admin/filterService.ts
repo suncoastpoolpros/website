@@ -271,7 +271,9 @@ export const excludedFilterValueNote = (type: string): string => {
     type === 'DE'
       ? 'routine backwashing and the DE powder it uses stay included'
       : 'routine filter cleaning stays included';
-  const opening = `Your weekly service, chemicals and algaecide are all in this rate, and ${cleaning}.`;
+  // "Your service", not "Your weekly service": the note also goes on
+  // every-other-week and twice-weekly quotes, under their own frequency.
+  const opening = `Your service, chemicals and algaecide are all in this rate, and ${cleaning}.`;
   return `${opening} One thing is kept out to hold the price down: ${parts}. Nothing is replaced without your approval.`;
 };
 
@@ -288,6 +290,12 @@ export const ALL_FILTER_VALUE_NOTES: string[] = [
   ...FILTER_TYPES.map((type) => filterServiceValueNote({ type, included: true })),
   ...FILTER_TYPES.map((type) => excludedFilterValueNote(type)),
   excludedFilterValueNote(''),
+  // Until Dec 13 2026 the excluded note opened "Your weekly service", wrong on
+  // every-other-week and twice-weekly quotes. Drafts holding it are still
+  // untouched machine text, and must stay recognisable to be retired.
+  ...[...FILTER_TYPES, ''].map((type) =>
+    excludedFilterValueNote(type).replace(/^Your service,/, 'Your weekly service,'),
+  ),
 ].filter(Boolean);
 
 /**

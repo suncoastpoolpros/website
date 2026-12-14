@@ -19,6 +19,7 @@ import {
   isThrottled,
   offeredTiers,
   recordLookupFailure,
+  visitsOf,
 } from '../_quotes';
 import { sendViaResend } from '../admin/_shared';
 import { onboardInPoolLogic, workOrderInPoolLogic } from '../_poollogic';
@@ -136,6 +137,8 @@ export const onRequestPost = async (ctx: Ctx): Promise<Response> => {
     tiers?: Array<{ name?: string; price?: string; billingNote?: string; priceNote?: string }>;
     price?: string;
     jobKind?: string;
+    /** 'weekly' | 'biweekly' | 'twice' (src/components/admin/serviceCadence.ts). */
+    cadence?: string;
     addressTo?: string;
     scope?: string;
   } = {};
@@ -246,6 +249,13 @@ export const onRequestPost = async (ctx: Ctx): Promise<Response> => {
   const price = cardPrice();
   const recurringJob = proposal.jobKind !== 'recovery' && proposal.jobKind !== 'repair';
   /**
+   * How often to visit, for whoever books the route: PoolLogic gets the rate
+   * and billing cycle but has no field for it, and a twice-weekly customer
+   * needs two days on the route. Empty for one-time work and for quotes saved
+   * before the field existed (see visitsOf in _quotes.ts).
+   */
+  const visits = recurringJob ? visitsOf(proposal.cadence) : '';
+  /**
    * The office line's price. A yearly plan keeps cardPrice's "$151.25/mo,
    * $1,815 billed once": both numbers are needed to set the customer up. Any
    * other price is shown as the customer saw it ("$165/month") rather than as
@@ -344,9 +354,19 @@ export const onRequestPost = async (ctx: Ctx): Promise<Response> => {
         cycle: yearly ? 'Yearly' : 'Monthly',
         startDate: /^\d{4}-\d{2}-\d{2}$/.test(onboarding.preferredStart) ? onboarding.preferredStart : undefined,
         second: onboarding.secondContact,
-        // Only what the customer told us for the tech — gate code, pets. The
-        // plan and price already live in PoolLogic's own billing fields.
-        notes: onboarding.accessNotes,
+        // What the tech needs: how often to come (PoolLogic has no field for
+        // it), then what the customer told us, gate code, pets. The plan and
+        // price already live in PoolLogic's own billing fields. PoolLogic
+        // writes its own "Onboarded via website" only when notes are blank,
+        // which they no longer are, so with no access notes that line leads
+        // here to keep the marker where it always appeared.
+        notes: [
+          visits && !onboarding.accessNotes?.trim() ? 'Onboarded via website' : '',
+          visits ? `Visits: ${visits}` : '',
+          onboarding.accessNotes ?? '',
+        ]
+          .filter((x) => x.trim())
+          .join('\n'),
       });
   const poolLogicResult = await poolLogicPending;
 
@@ -377,6 +397,7 @@ export const onRequestPost = async (ctx: Ctx): Promise<Response> => {
       row.customer_address ? `Service address: ${row.customer_address}` : '',
       ``,
       `Plan accepted: ${acceptedPlan}${officePrice ? `: ${officePrice}` : ''}`,
+      visits ? `Visits: ${visits}` : '',
       `Accepted: ${when} (ET)`,
       ip ? `IP: ${ip}` : '',
       ``,

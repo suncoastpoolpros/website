@@ -675,6 +675,9 @@ export const ProposalDocument = ({
   );
   const tiered = proposal.pricingMode === "tiers" && proposal.tiers.length > 0;
   const kind = jobKindOf(proposal.jobKind);
+  // Under the rate, on recurring work only: a frequency left on a draft that
+  // was switched to a one-time job must not print under its price.
+  const cadenceText = kind === "recurring" ? cadenceLabel(proposal.cadence) : "";
   const hasCustomer = [
     customer.name,
     customer.address,
@@ -979,7 +982,7 @@ export const ProposalDocument = ({
                       buildsOn={i > 0 ? shownPlanName(tiers[i - 1]) : undefined}
                       baseIncludes={i > 0 ? tiers[i - 1].includes : []}
                       delta={i > 0 ? delta : ""}
-                      cadence={cadenceLabel(proposal.cadence)}
+                      cadence={cadenceText}
                     />
                   </View>
                 ))}
@@ -1032,10 +1035,8 @@ export const ProposalDocument = ({
               {/* Same divisor as the tier cards: a single-price recurring
                   quote is "$165/mo" too. Empty on one-time jobs and on
                   quotes from before the field existed, so nothing prints. */}
-              {cadenceLabel(proposal.cadence) ? (
-                <Text style={styles.tierCadence}>
-                  {cadenceLabel(proposal.cadence)}
-                </Text>
+              {cadenceText ? (
+                <Text style={styles.tierCadence}>{cadenceText}</Text>
               ) : null}
             </View>
           </View>

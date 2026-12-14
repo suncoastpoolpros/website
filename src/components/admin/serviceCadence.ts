@@ -26,7 +26,12 @@
  * plausible guess is the whole risk.
  */
 
-export type ServiceCadence = "weekly" | "biweekly";
+/**
+ * "twice" (Dec 2026): two set visits a week, mostly for vacation rentals. Its
+ * customer wording is "Twice-weekly service", never "bi-weekly", for the reason
+ * below.
+ */
+export type ServiceCadence = "weekly" | "biweekly" | "twice";
 
 /**
  * The customer-facing wording avoids "bi-weekly" on purpose. It is genuinely
@@ -47,6 +52,7 @@ export const CADENCES: Array<{
     label: "Every other week",
     customerLabel: "Every other week",
   },
+  { key: "twice", label: "Twice a week", customerLabel: "Twice-weekly service" },
 ];
 
 /**
@@ -55,7 +61,7 @@ export const CADENCES: Array<{
  * Returns null rather than a default — see the note at the top of the file.
  */
 export const cadenceOf = (v: unknown): ServiceCadence | null =>
-  v === "weekly" || v === "biweekly" ? v : null;
+  v === "weekly" || v === "biweekly" || v === "twice" ? v : null;
 
 /** What the customer reads under the rate. Empty when we do not know. */
 export const cadenceLabel = (v: unknown): string => {
