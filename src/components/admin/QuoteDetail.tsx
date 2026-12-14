@@ -29,6 +29,7 @@ import {
 } from 'lucide-react';
 import { approveUrl, quoteUrl } from '@/lib/quoteLinks';
 import { formatPrice } from '@/lib/adminApi';
+import { firstMonthOfferOf } from '@/lib/quotePage';
 import { STATUS_META, ago, onDate, onDateTime, openSummary, statusOf } from './quoteFormat';
 import { ADMIN_COLUMN } from './adminTheme';
 
@@ -308,6 +309,8 @@ export const QuoteDetail = ({ id, onBack }: { id: string; onBack: () => void }) 
   const scope = str(quote.proposal.scope);
   const emailNote = str(quote.proposal.emailNote);
   const singlePrice = str(quote.proposal.price);
+  // The door hanger offer this quote went out with, if any.
+  const offer = firstMonthOfferOf(quote.proposal);
   const acceptedPlan = str(quote.accepted?.plan);
 
   return (
@@ -513,6 +516,13 @@ export const QuoteDetail = ({ id, onBack }: { id: string; onBack: () => void }) 
                 </div>
               ) : (
                 <p className="text-lg font-bold text-[#1669AE]">{formatPrice(singlePrice)}</p>
+              )}
+
+              {offer && (
+                <p className="mt-3 text-sm text-[#3d4a5c]">
+                  <span className="font-semibold text-[#0a1628]">Door hanger offer:</span> {offer.percentOff}% off the
+                  first month{offer.code ? ` (${offer.code})` : ''}, on monthly billing.
+                </p>
               )}
 
               {addOns.length > 0 && (

@@ -203,6 +203,47 @@ export const monthlyEquivalent = (total: number): number => Math.round((total / 
 
 export { money as formatMoney };
 
+// ── First-month offer ────────────────────────────────────────────────────
+
+type OfferLike = { percentOff: number; code: string };
+
+/**
+ * The first-month offer on a stored proposal (the door hanger's "50% off your
+ * first month"), or null: recurring work only, a whole percentage from 1 to
+ * 100. MIRROR of firstMonthOfferOf in functions/api/_quotes.ts
+ * (scripts/check-mirrors.mjs compares the two).
+ */
+export const firstMonthOfferOf = (proposal: { firstMonthOffer?: unknown; jobKind?: unknown }): OfferLike | null => {
+  if (proposal.jobKind === 'recovery' || proposal.jobKind === 'repair') return null;
+  const o = proposal.firstMonthOffer as { percentOff?: unknown; code?: unknown } | null | undefined;
+  if (!o || typeof o !== 'object') return null;
+  const pct = Number(o.percentOff);
+  if (!Number.isInteger(pct) || pct < 1 || pct > 100) return null;
+  return { percentOff: pct, code: String(o.code ?? '').trim() };
+};
+
+/**
+ * What the first month costs on a plan billed monthly, to the cent; null when
+ * the offer doesn't apply: no offer, a yearly plan (billed once: the offer is
+ * for monthly billing, the owner's call), or a price that is not one monthly
+ * amount ("$2,400 or $185/mo"). MIRROR of firstMonthPrice in
+ * functions/api/_quotes.ts.
+ */
+export const firstMonthPrice = (offer: OfferLike | null, price: string | undefined, billedOnce: boolean): number | null => {
+  if (!offer || billedOnce) return null;
+  const p = parseDisplayPrice(price, true);
+  if (p.value === null || p.unit !== '/month') return null;
+  return Math.round(p.value * (100 - offer.percentOff)) / 100;
+};
+
+/** "First month $80, 50% off": the line under a monthly price wherever the customer reads it. */
+export const firstMonthLine = (offer: OfferLike, first: number): string =>
+  `First month ${money(first)}, ${offer.percentOff}% off`;
+
+/** Under a yearly plan on a quote that carries the offer, so its absence there is explained. */
+export const firstMonthYearlyNote = (offer: OfferLike): string =>
+  `${offer.percentOff}% off the first month applies to monthly billing`;
+
 // ── Add-ons ──────────────────────────────────────────────────────────────
 
 const PRICE_ONLY = /^\$?\s*\d[\d,]*(?:\.\d+)?(?:\s*(?:\/|per\s+)\s*[a-z]+)?$/i;

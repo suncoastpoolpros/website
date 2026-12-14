@@ -45,7 +45,16 @@ import {
 import { cadenceLabel } from "./serviceCadence";
 import { filterTypeLabel } from "./filterService";
 import { scopeHeading } from "./scopeTemplates";
-import { bulletText, plainDashes, shownPlanName } from "@/lib/quotePage";
+import {
+  billedOnceTotal,
+  bulletText,
+  firstMonthLine,
+  firstMonthOfferOf,
+  firstMonthPrice,
+  firstMonthYearlyNote,
+  plainDashes,
+  shownPlanName,
+} from "@/lib/quotePage";
 import {
   EXTRAS_COL_THEIRS,
   extrasIntroFor,
@@ -550,6 +559,7 @@ const TierCard = ({
   baseIncludes = [],
   delta,
   cadence,
+  offer,
 }: {
   tier: Tier;
   /** Name of the cheaper tier, when this one builds on it. */
@@ -560,8 +570,14 @@ const TierCard = ({
   delta?: string;
   /** "Weekly service" / "Every other week", under the rate. Empty = omit. */
   cadence?: string;
+  /** The quote's first-month offer (door hanger), or null. */
+  offer?: ReturnType<typeof firstMonthOfferOf>;
 }) => {
   const split = splitTierIncludes(tier, baseIncludes);
+  // The first month on a monthly plan; a yearly plan says the offer is for
+  // monthly billing (the owner's call), so it isn't read as forgotten.
+  const yearly = billedOnceTotal(tier) !== null;
+  const firstMonth = offer ? firstMonthPrice(offer, tier.price, yearly) : null;
   // Print shows only what this plan ADDS; the base card carries the rest and
   // sits immediately to its left, so the reference is never a forward one.
   const shown = split.extras.length ? split.extras : split.shared;
@@ -599,6 +615,11 @@ const TierCard = ({
         <Text style={styles.tierDeltaText}>
           {delta} more than {buildsOn}
         </Text>
+      ) : null}
+      {offer && firstMonth !== null ? (
+        <Text style={styles.tierDeltaText}>{firstMonthLine(offer, firstMonth)}</Text>
+      ) : offer && yearly ? (
+        <Text style={styles.tierBillingNote}>{firstMonthYearlyNote(offer)}</Text>
       ) : null}
       {/* No divider when there's nothing under it — the base card carries only a
           price, because the service it buys is listed once above the cards. */}
@@ -678,6 +699,9 @@ export const ProposalDocument = ({
   // Under the rate, on recurring work only: a frequency left on a draft that
   // was switched to a one-time job must not print under its price.
   const cadenceText = kind === "recurring" ? cadenceLabel(proposal.cadence) : "";
+  // The door hanger offer, on recurring work billed monthly.
+  const offer = firstMonthOfferOf(proposal);
+  const singleFirstMonth = firstMonthPrice(offer, proposal.price, false);
   const hasCustomer = [
     customer.name,
     customer.address,
@@ -983,6 +1007,7 @@ export const ProposalDocument = ({
                       baseIncludes={i > 0 ? tiers[i - 1].includes : []}
                       delta={i > 0 ? delta : ""}
                       cadence={cadenceText}
+                      offer={offer}
                     />
                   </View>
                 ))}
@@ -1029,9 +1054,22 @@ export const ProposalDocument = ({
               <Text style={styles.priceLabel}>
                 Total
               </Text>
-              <Text style={styles.priceValue}>
-                {formatPrice(proposal.price)}
-              </Text>
+              {/* With the offer, its first month sits under the price in the
+                  same middle slot; without it the row is as it always was. */}
+              {offer && singleFirstMonth !== null ? (
+                <View style={{ alignItems: "center" }}>
+                  <Text style={styles.priceValue}>
+                    {formatPrice(proposal.price)}
+                  </Text>
+                  <Text style={styles.tierDeltaText}>
+                    {firstMonthLine(offer, singleFirstMonth)}
+                  </Text>
+                </View>
+              ) : (
+                <Text style={styles.priceValue}>
+                  {formatPrice(proposal.price)}
+                </Text>
+              )}
               {/* Same divisor as the tier cards: a single-price recurring
                   quote is "$165/mo" too. Empty on one-time jobs and on
                   quotes from before the field existed, so nothing prints. */}

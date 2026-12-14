@@ -246,6 +246,39 @@ check(
     check(pageMod.planSentenceName(client) === quotesMod.planSentenceName(worker),
       `planSentenceName differs for "${client}"`);
   }
+
+  // 5f. The first-month offer (door hanger). The quote page, sign screen and
+  // PDF work out the first month with src/lib/quotePage.ts; the confirmation
+  // email, the owner's email and PoolLogic's notes with the copy in
+  // functions/api/_quotes.ts. A drift would print one first-month price to
+  // the customer and invoice another.
+  for (const proposal of [
+    { firstMonthOffer: { percentOff: 50, code: 'SPRING' } },
+    { firstMonthOffer: { percentOff: 50, code: 'SPRING' }, jobKind: 'recurring' },
+    { firstMonthOffer: { percentOff: 50, code: 'SPRING' }, jobKind: 'repair' },
+    { firstMonthOffer: { percentOff: 50, code: 'SPRING' }, jobKind: 'recovery' },
+    { firstMonthOffer: { percentOff: '25', code: ' X ' } },
+    { firstMonthOffer: { percentOff: 0, code: 'A' } },
+    { firstMonthOffer: { percentOff: 101, code: 'A' } },
+    { firstMonthOffer: { percentOff: 12.5, code: 'A' } },
+    { firstMonthOffer: null },
+    { firstMonthOffer: 'SPRING' },
+    {},
+  ]) {
+    const a = JSON.stringify(pageMod.firstMonthOfferOf(proposal));
+    const b = JSON.stringify(quotesMod.firstMonthOfferOf(proposal));
+    check(a === b, `firstMonthOfferOf differs for ${JSON.stringify(proposal)}: page ${a} vs server ${b}`);
+  }
+  for (const price of ['160', '$160', '$160/mo', '165 / month', '$165.50/mo', '$1,200 per month', '160/mth',
+    '$160/wk', '$1,815/yr', '$2,400 or $185/mo', 'Call for pricing', '', ' $175 ', '99.99']) {
+    for (const billedOnce of [false, true]) {
+      for (const offer of [{ percentOff: 50, code: 'S' }, { percentOff: 25, code: 'S' }, null]) {
+        const a = pageMod.firstMonthPrice(offer, price, billedOnce);
+        const b = quotesMod.firstMonthPrice(offer, price, billedOnce);
+        check(a === b, `firstMonthPrice differs for "${price}" (${billedOnce ? 'yearly' : 'monthly'}, ${offer?.percentOff ?? 'no'} offer): page ${a} vs server ${b}`);
+      }
+    }
+  }
 }
 
 // 6. Literal NAP constants, compared straight from source.

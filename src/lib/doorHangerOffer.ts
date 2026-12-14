@@ -18,8 +18,15 @@ export const DOOR_HANGER_OFFER = {
   terms: 'New weekly accounts only. Good until {endDate} or until our schedule is full.',
   /** The last day of the offer, YYYY-MM-DD. */
   endDate: '2027-03-31',
-  /** Sent as `offer_code` with every lead from the page. */
+  /** Sent as `offer_code` with every lead from the page, and stored on quotes that carry the offer. */
   offerCode: 'SPRING',
+  /**
+   * The proposal builder's "Door hanger offer" box: this percentage off the
+   * first month, on monthly billing only (a yearly plan doesn't get it; owner's
+   * call, Dec 14 2026). A quote stores the number it was sent with, so changing
+   * it here never changes a quote already sent.
+   */
+  firstMonthPercentOff: 50,
   /** How it works, step 03. */
   stepThree:
     'Tell us how soon you want to begin. Same day every week with a familiar, background-checked tech, and your first month is half price.',
@@ -59,5 +66,8 @@ const fill = (s: string): string => s.replaceAll('{endDate}', longDate(DOOR_HANG
 
 /** The offer as the page prints it: every line with `{endDate}` filled in. */
 export const offer = Object.fromEntries(
-  Object.entries(DOOR_HANGER_OFFER).map(([key, value]) => [key, fill(value)]),
+  Object.entries(DOOR_HANGER_OFFER).map(([key, value]) => [key, typeof value === 'string' ? fill(value) : value]),
 ) as typeof DOOR_HANGER_OFFER;
+
+/** "March 31, 2027": the offer's last day, for the builder's "this offer has ended" note. */
+export const offerEndLabel = longDate(DOOR_HANGER_OFFER.endDate);

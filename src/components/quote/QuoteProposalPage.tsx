@@ -19,6 +19,10 @@ import { currentTagline } from "@/components/admin/tierPresets";
 import {
   annualSaving,
   billedOnceTotal,
+  firstMonthLine,
+  firstMonthOfferOf,
+  firstMonthPrice,
+  firstMonthYearlyNote,
   formatMoney,
   monthlyEquivalent,
   parseDisplayPrice,
@@ -81,6 +85,8 @@ export type QuoteView = {
     addressTo?: string;
     scopeTitle?: string;
     serviceLine?: string;
+    /** The door hanger's first-month offer ({ percentOff, code }); read through firstMonthOfferOf. */
+    firstMonthOffer?: unknown;
   };
 };
 
@@ -286,6 +292,9 @@ export const QuoteProposalPage = ({
     .map((a) => ({ name: plainDashes(a.name), price: plainDashes(a.price) }))
     .filter((a) => a.name || a.price);
   const single = parseDisplayPrice(proposal.price, recurring);
+  // The door hanger offer: the first month on a monthly price (never a yearly plan).
+  const offer = firstMonthOfferOf(proposal);
+  const singleFirstMonth = firstMonthPrice(offer, proposal.price, false);
   // "$2,400 or $185/mo" is not one amount, so it is not "billed monthly" or
   // "one-time" either: it is shown as typed, under a neutral label.
   const singleLabel = single.value === null ? "Your price" : recurring ? "Billed monthly" : "One-time price";
@@ -436,6 +445,7 @@ export const QuoteProposalPage = ({
               const amount = perMonth !== null ? formatMoney(perMonth) : plainDashes(typed.amount);
               const unit = perMonth !== null ? "/month" : typed.unit;
               const saving = total !== null ? annualSaving(total, regularMonthly) : null;
+              const firstMonth = firstMonthPrice(offer, t.price, total !== null);
               const on = selected === t.name;
               const detail =
                 total !== null
@@ -483,9 +493,19 @@ export const QuoteProposalPage = ({
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block font-semibold">{plainDashes(planRowName(t.name, total !== null))}</span>
+                    {offer && firstMonth !== null && (
+                      <span className="block text-quote-small font-semibold text-[#1669AE]">
+                        {firstMonthLine(offer, firstMonth)}
+                      </span>
+                    )}
                     {detail && <span className={`block text-quote-small ${MUTED}`}>{detail}</span>}
                     {extras.length > 0 && (
                       <span className={`block text-quote-small ${MUTED}`}>{extras.join(" · ")}</span>
+                    )}
+                    {/* A yearly plan on an offer quote: the offer is for
+                        monthly billing, said here so it isn't read as missing. */}
+                    {offer && total !== null && (
+                      <span className={`block text-quote-small ${MUTED}`}>{firstMonthYearlyNote(offer)}.</span>
                     )}
                   </span>
                   <span className="shrink-0 text-right tabular-nums">
@@ -528,6 +548,11 @@ export const QuoteProposalPage = ({
                       </span>
                     )}
                   </p>
+                  {offer && singleFirstMonth !== null && (
+                    <p className="mt-1.5 text-quote-small font-semibold text-[#1669AE]">
+                      {firstMonthLine(offer, singleFirstMonth)}
+                    </p>
+                  )}
                 </div>
                 <p className={`mt-2.5 text-quote-small ${MUTED} sm:mt-0 sm:shrink-0`}>{commitment}</p>
               </>

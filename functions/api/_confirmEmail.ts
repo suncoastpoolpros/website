@@ -37,10 +37,16 @@ export type ConfirmationInput = {
   proposal: { tiers?: Tier[]; price?: string };
   /** YYYY-MM-DD as given on the sign screen, or ''. */
   preferredStart: string;
+  /**
+   * The door hanger offer's first month on a monthly plan, "$80 (50% off)";
+   * absent or '' when the quote had no offer or the plan is yearly.
+   */
+  firstMonth?: string;
   signedAt: Date;
 };
 
-const money = (n: number): string => {
+/** "$1,705", or to the cent ("$142.08"). Shared with accept.ts's office lines. */
+export const money = (n: number): string => {
   const cents = Math.round(n * 100) / 100;
   return Number.isInteger(cents)
     ? `$${cents.toLocaleString('en-US')}`
@@ -101,6 +107,7 @@ export const composeConfirmationEmail = (
   const summary: Array<[string, string]> = [
     [c.recurring ? 'Plan' : 'Service', shown],
     ...(price ? ([['Price', price]] as Array<[string, string]>) : []),
+    ...(c.firstMonth ? ([['First month', c.firstMonth]] as Array<[string, string]>) : []),
     ...(start ? ([['Start requested', start]] as Array<[string, string]>) : []),
     ['Signed', signed],
   ];

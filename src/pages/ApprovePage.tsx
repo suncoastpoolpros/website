@@ -30,7 +30,17 @@ import {
   QuoteHeader,
   QuoteSkeleton,
 } from "@/components/quote/QuoteHeader";
-import { billedOnceTotal, formatMoney, parseDisplayPrice, plainDashes, planSentenceName, shownPlanName } from "@/lib/quotePage";
+import {
+  billedOnceTotal,
+  firstMonthLine,
+  firstMonthOfferOf,
+  firstMonthPrice,
+  formatMoney,
+  parseDisplayPrice,
+  plainDashes,
+  planSentenceName,
+  shownPlanName,
+} from "@/lib/quotePage";
 
 /**
  * Where a quote link lands. Three URL shapes, one page (see @/lib/quoteLinks):
@@ -476,6 +486,17 @@ export const ApprovePage = () => {
     const p = parseDisplayPrice(raw, jobKindOf(quote?.proposal.jobKind) === "recurring");
     return { amount: plainDashes(p.amount), unit: p.unit === "one-time" ? "" : p.unit };
   })();
+  /*
+   * The door hanger offer, when the chosen plan is billed monthly: the first
+   * month under the price, so they sign knowing both numbers. A yearly plan
+   * never gets it (the quote page said so on that plan).
+   */
+  const offer = quote ? firstMonthOfferOf(quote.proposal) : null;
+  const signingFirstMonth = firstMonthPrice(
+    offer,
+    chosen?.price ?? quote?.proposal.price,
+    chosenTotal !== null,
+  );
 
   /**
    * Today in the browser's own timezone, as the date input's `min`.
@@ -882,6 +903,12 @@ export const ApprovePage = () => {
                   </>
                 )}
               </p>
+              {offer && signingFirstMonth !== null && signingPrice && (
+                <p className="mt-1 text-[14px] font-semibold text-[#1669AE]">
+                  {firstMonthLine(offer, signingFirstMonth)}, then {signingPrice.amount}
+                  {signingPrice.unit}
+                </p>
+              )}
             </div>
             <DownloadProposalButton onDownload={downloadPdf} pdfState={pdfState} />
           </div>

@@ -53,6 +53,14 @@ import {
   renderProposalPdf,
 } from "@/lib/proposalPdf";
 import { toTitleCase, formatUsPhone } from "@/lib/textFormat";
+import { DOOR_HANGER_OFFER, offerEndLabel } from "@/lib/doorHangerOffer";
+import {
+  billedOnceTotal,
+  firstMonthLine,
+  firstMonthOfferOf,
+  firstMonthPrice,
+  firstMonthYearlyNote,
+} from "@/lib/quotePage";
 import { Section, PreviewBlock, PreviewRow, CollapsibleSection} from "./adminUi";
 import { PhotoPicker } from "./PhotoPicker";
 import { EmailReview } from "./EmailReview";
@@ -131,6 +139,8 @@ const proposalAsSent = (data: ProposalData): ProposalData["proposal"] => ({
   ...data.proposal,
   addressTo: addressToOf(data).trim(),
   ...(data.proposal.pricingMode === "tiers" ? {} : { tiers: [] }),
+  // Only a recurring quote carries the first-month offer (see firstMonthOfferOf).
+  firstMonthOffer: firstMonthOfferOf(data.proposal),
 });
 
 export const ProposalBuilder = ({
@@ -367,7 +377,8 @@ export const ProposalBuilder = ({
           // A one-time job has no frequency. Left in place, a "Weekly" picked
           // before switching to Repair printed under the repair's price on
           // the PDF, and came back unseen if the job went recurring again.
-          ...(kind === "recurring" ? {} : { cadence: "" }),
+          // Nor a first-month offer: it is for new recurring accounts.
+          ...(kind === "recurring" ? {} : { cadence: "", firstMonthOffer: null }),
         },
       };
     });
@@ -523,6 +534,40 @@ export const ProposalBuilder = ({
    */
   const planShape: "single" | "two" =
     data.proposal.pricingMode === "tiers" ? "two" : "single";
+
+  /**
+   * The door hanger offer box. Ticking it copies the offer as it stands today
+   * (src/lib/doorHangerOffer.ts) onto this quote, so changing the offer later
+   * never changes a quote already sent. Recurring jobs only.
+   */
+  const firstMonthOffer = firstMonthOfferOf(data.proposal);
+  const setFirstMonthOffer = (on: boolean) =>
+    update(
+      "proposal",
+      "firstMonthOffer",
+      on
+        ? {
+            percentOff: DOOR_HANGER_OFFER.firstMonthPercentOff,
+            code: DOOR_HANGER_OFFER.offerCode,
+          }
+        : null,
+    );
+  /** What the first month comes to on this quote's monthly price, for the hint. */
+  const offerFirstMonth = (() => {
+    if (!firstMonthOffer) return null;
+    if (data.proposal.pricingMode !== "tiers")
+      return firstMonthPrice(firstMonthOffer, data.proposal.price, false);
+    const monthly = data.proposal.tiers.find(
+      (t) => t.name.trim() && billedOnceTotal(t) === null,
+    );
+    return monthly ? firstMonthPrice(firstMonthOffer, monthly.price, false) : null;
+  })();
+  /** Past the offer's last day (local date). The box still works: honouring it late is the operator's call. */
+  const offerEnded = (() => {
+    const d = new Date();
+    const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    return today > DOOR_HANGER_OFFER.endDate;
+  })();
 
   /*
    * Neither shape touches existing `tiers`: switching to one price and back
@@ -1707,6 +1752,47 @@ export const ProposalBuilder = ({
                   plans, including any edits you made here.
                 </p>
               )}
+              {/* The door hanger offer: new recurring accounts, monthly
+                  billing only. */}
+              {jobKind === "recurring" && (
+                <div className="space-y-2">
+                  <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-[#e3e8ef] bg-white p-4">
+                    <input
+                      type="checkbox"
+                      checked={firstMonthOffer !== null}
+                      onChange={(e) => setFirstMonthOffer(e.target.checked)}
+                      className="mt-0.5 h-4 w-4 accent-brand-blue"
+                    />
+                    <span className="text-sm text-[#0a1628]">
+                      Door hanger offer:{" "}
+                      {firstMonthOffer?.percentOff ?? DOOR_HANGER_OFFER.firstMonthPercentOff}% off the
+                      first month{" "}
+                      <span className="text-[#5b6676]">
+                        (code {firstMonthOffer?.code || DOOR_HANGER_OFFER.offerCode}, monthly billing only)
+                      </span>
+                    </span>
+                  </label>
+                  {firstMonthOffer && (
+                    <p className={hintClass}>
+                      {offerFirstMonth !== null
+                        ? `${firstMonthLine(firstMonthOffer, offerFirstMonth)}, then the regular rate. It shows on the quote page, the sign screen, the PDF and the confirmation email, and goes into PoolLogic's notes for the first invoice.`
+                        : "Enter one monthly rate (e.g. 160/mo) and the first month is worked out from it. Until then the quote shows no offer."}
+                      {data.proposal.pricingMode === "tiers"
+                        ? " The yearly plan doesn't get it: its card says the offer is for monthly billing."
+                        : ""}
+                    </p>
+                  )}
+                  {firstMonthOffer && offerEnded && (
+                    <p className="flex items-start gap-2 rounded-xl border border-[#b9d3ea] bg-[#f4f8fc] px-3 py-2 text-xs leading-relaxed text-[#3d4a5c]">
+                      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                      <span>
+                        This offer ended {offerEndLabel}. It still goes on the
+                        quote if you leave it ticked.
+                      </span>
+                    </p>
+                  )}
+                </div>
+              )}
               <label
                 className={`flex cursor-pointer items-start gap-3 rounded-xl border border-[#e3e8ef] bg-white p-4 ${
                   data.proposal.pricingMode === "tiers" ? "opacity-50" : ""
@@ -2395,6 +2481,9 @@ const ProposalPreview = ({
   const extras = includedExtras(filterOption, pool.sanitization);
   const tiers = tiered ? proposal.tiers : [];
   const delta = tierDelta(tiers[0], tiers[1]);
+  // The door hanger offer, as the PDF prints it.
+  const offer = firstMonthOfferOf(proposal);
+  const singleFirstMonth = firstMonthPrice(offer, proposal.price, false);
   return (
     <div className="overflow-hidden rounded-[12px] border border-stone-200 bg-white text-stone-800">
       <div className="flex items-center justify-between border-b-4 border-brand-blue bg-white px-6 py-5 text-[#0a1628]">
@@ -2587,6 +2676,20 @@ const ProposalPreview = ({
                       {delta} more than {tiers[i - 1].name.trim()}
                     </div>
                   ) : null}
+                  {(() => {
+                    if (!offer) return null;
+                    const yearly = billedOnceTotal(tier) !== null;
+                    const first = firstMonthPrice(offer, tier.price, yearly);
+                    return first !== null ? (
+                      <div className="text-[10px] font-bold text-brand-blue">
+                        {firstMonthLine(offer, first)}
+                      </div>
+                    ) : yearly ? (
+                      <div className="text-[10px] text-stone-500">
+                        {firstMonthYearlyNote(offer)}
+                      </div>
+                    ) : null;
+                  })()}
                   {(tier.includes.some((x) => x.trim()) || i > 0) && (
                     <div className="my-1.5 h-px bg-stone-200" />
                   )}
@@ -2661,8 +2764,15 @@ const ProposalPreview = ({
         ) : proposal.price.trim() ? (
           <div className="flex items-center justify-between rounded-[10px] border border-[#d6e6f3] bg-[#f1f6fb] px-4 py-3">
             <span className="text-stone-500">Total</span>
-            <span className="text-lg font-bold text-brand-blue-dark">
-              {formatPrice(proposal.price)}
+            <span className="text-right">
+              <span className="block text-lg font-bold text-brand-blue-dark">
+                {formatPrice(proposal.price)}
+              </span>
+              {offer && singleFirstMonth !== null && (
+                <span className="block text-[11px] font-bold text-brand-blue">
+                  {firstMonthLine(offer, singleFirstMonth)}
+                </span>
+              )}
             </span>
           </div>
         ) : null}

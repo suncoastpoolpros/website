@@ -162,6 +162,15 @@ export type ProposalData = {
      */
     tiers: Tier[];
     /**
+     * A percentage off the first month (the door hanger offer), copied from
+     * src/lib/doorHangerOffer.ts when the operator ticks the box, so a later
+     * change to the offer never changes a quote already sent. Recurring work
+     * on monthly billing only: a yearly plan and a one-time job never get it
+     * (firstMonthOfferOf / firstMonthPrice in src/lib/quotePage.ts). Absent or
+     * null means no offer.
+     */
+    firstMonthOffer?: FirstMonthOffer | null;
+    /**
      * PRESET_VERSION the stored `tiers` were generated from. 0 means they
      * predate versioning. Lets the builder spot a draft built before a preset
      * revision and offer a reset, without nagging about deliberate edits.
@@ -171,6 +180,9 @@ export type ProposalData = {
 };
 
 export type AddOn = { label: string; price: string };
+
+/** A percentage off the first month, and the offer code it came from ("SPRING"). */
+export type FirstMonthOffer = { percentOff: number; code: string };
 
 export type PricingMode = 'single' | 'tiers';
 

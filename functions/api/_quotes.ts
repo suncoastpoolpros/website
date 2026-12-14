@@ -406,6 +406,43 @@ export const planRowName = (name: string, annual: boolean): string => {
 export const planSentenceName = (shown: string): string => /^Pay (monthly|yearly)$/.exec(shown)?.[1] ?? shown;
 
 /**
+ * MIRROR of firstMonthOfferOf in src/lib/quotePage.ts (check-mirrors compares
+ * them): the door hanger's first-month offer on a stored proposal, or null.
+ * Recurring work only, a whole percentage from 1 to 100.
+ */
+export const firstMonthOfferOf = (proposal: {
+  firstMonthOffer?: unknown;
+  jobKind?: unknown;
+}): { percentOff: number; code: string } | null => {
+  if (proposal.jobKind === 'recovery' || proposal.jobKind === 'repair') return null;
+  const o = proposal.firstMonthOffer as { percentOff?: unknown; code?: unknown } | null | undefined;
+  if (!o || typeof o !== 'object') return null;
+  const pct = Number(o.percentOff);
+  if (!Number.isInteger(pct) || pct < 1 || pct > 100) return null;
+  return { percentOff: pct, code: String(o.code ?? '').trim() };
+};
+
+/**
+ * MIRROR of firstMonthPrice in src/lib/quotePage.ts: the first month's price
+ * on a plan billed monthly, to the cent, or null (no offer, a yearly plan, or
+ * a price that is not one monthly amount). Reads the price the way the page's
+ * parseDisplayPrice does: one amount, "/mo"-type unit or none.
+ */
+export const firstMonthPrice = (
+  offer: { percentOff: number } | null,
+  price: string | undefined,
+  billedOnce: boolean,
+): number | null => {
+  if (!offer || billedOnce) return null;
+  const m = /^\$?\s*(\d[\d,]*(?:\.\d+)?)\s*(?:(?:\/|per\s+|a\s+)\s*([a-z]+))?\.?$/i.exec(String(price ?? '').trim());
+  if (!m) return null;
+  const value = Number(m[1].replace(/,/g, ''));
+  if (!Number.isFinite(value)) return null;
+  if (m[2] && !/^(mo|mth|month|monthly)$/i.test(m[2])) return null;
+  return Math.round(value * (100 - offer.percentOff)) / 100;
+};
+
+/**
  * Overwrite an existing quote in place.
  *
  * Exists because a commercial bid is downloaded more than once — you spot a

@@ -14,6 +14,8 @@ import {
   acceptQuote,
   billedOnceOf,
   findSignedSibling,
+  firstMonthOfferOf,
+  firstMonthPrice,
   getQuote,
   isPricingStale,
   isThrottled,
@@ -23,7 +25,7 @@ import {
 } from '../_quotes';
 import { sendViaResend } from '../admin/_shared';
 import { onboardInPoolLogic, workOrderInPoolLogic } from '../_poollogic';
-import { composeConfirmationEmail, confirmationPrice } from '../_confirmEmail';
+import { composeConfirmationEmail, confirmationPrice, money } from '../_confirmEmail';
 import { EMAIL_BIZ as BIZ } from '../_emailLayout';
 
 type Ctx = {
@@ -141,6 +143,8 @@ export const onRequestPost = async (ctx: Ctx): Promise<Response> => {
     cadence?: string;
     addressTo?: string;
     scope?: string;
+    /** The door hanger offer, { percentOff, code }; read through firstMonthOfferOf. */
+    firstMonthOffer?: unknown;
   } = {};
   try {
     proposal = JSON.parse(row.proposal_json);
@@ -264,6 +268,27 @@ export const onRequestPost = async (ctx: Ctx): Promise<Response> => {
   const officePrice = /billed once/i.test(price)
     ? price
     : confirmationPrice({ tiers: plans, price: proposal.price }, acceptedPlan ?? plan, recurringJob) || price;
+  /*
+   * The door hanger's first-month offer, on a plan billed monthly (the quote
+   * page, sign screen and PDF showed the same figure: firstMonthPrice is
+   * mirrored, see check-mirrors). PoolLogic is given the regular rate, so the
+   * first invoice is the office's to adjust: the offer goes in PoolLogic's
+   * notes and the owner's email, and the customer's confirmation shows it. A
+   * yearly plan never gets it (the owner's call); the owner's email still says
+   * the quote carried it, so nobody wonders.
+   */
+  const offer = recurringJob ? firstMonthOfferOf(proposal) : null;
+  const chosenTier = plans.find((t) => String(t?.name ?? '').trim() === acceptedPlan);
+  const chosenYearly = billedOnceOf(chosenTier) !== null;
+  const firstMonth = firstMonthPrice(offer, chosenTier?.price ?? proposal.price, chosenYearly);
+  const offerName = offer ? `${offer.percentOff}% off the first month${offer.code ? ` (${offer.code})` : ''}` : '';
+  const offerLine = !offer
+    ? ''
+    : firstMonth !== null
+      ? `${offerName}: first invoice ${money(firstMonth)}, then ${officePrice}`
+      : `${offerName} was on this quote but does not apply: ${
+          chosenYearly ? 'they chose the yearly plan' : 'the price is not one monthly amount'
+        }`;
   const when = new Date().toLocaleString('en-US', {
     timeZone: 'America/New_York',
     dateStyle: 'full',
@@ -363,6 +388,7 @@ export const onRequestPost = async (ctx: Ctx): Promise<Response> => {
         notes: [
           visits && !onboarding.accessNotes?.trim() ? 'Onboarded via website' : '',
           visits ? `Visits: ${visits}` : '',
+          firstMonth !== null ? `Offer: ${offerLine}` : '',
           onboarding.accessNotes ?? '',
         ]
           .filter((x) => x.trim())
@@ -397,6 +423,7 @@ export const onRequestPost = async (ctx: Ctx): Promise<Response> => {
       row.customer_address ? `Service address: ${row.customer_address}` : '',
       ``,
       `Plan accepted: ${acceptedPlan}${officePrice ? `: ${officePrice}` : ''}`,
+      offerLine ? `Offer: ${offerLine}` : '',
       visits ? `Visits: ${visits}` : '',
       `Accepted: ${when} (ET)`,
       ip ? `IP: ${ip}` : '',
@@ -456,6 +483,7 @@ export const onRequestPost = async (ctx: Ctx): Promise<Response> => {
       // lend the confirmation a plan's price.
       proposal: { ...proposal, tiers: plans },
       preferredStart: onboarding.preferredStart,
+      firstMonth: offer && firstMonth !== null ? `${money(firstMonth)} (${offer.percentOff}% off)` : '',
       signedAt: new Date(),
     });
     await sendViaResend(apiKey, {
