@@ -322,7 +322,8 @@ const Headline = () => {
     return (
       // 2rem / 1.12 on phones, the hero's own size on tablets, 2.75rem / 1.1 on desktops.
       <h1 className="font-display font-semibold tracking-[-0.02em] text-white text-[2rem] leading-[1.12] sm:text-5xl sm:leading-[1.04] md:text-[3.4rem] lg:text-[2.75rem] lg:leading-[1.1]">
-        {keepWhole(first)}
+        {/* The space keeps the words apart in the text (copy, screen readers); the break sets the line. */}
+        {keepWhole(first)}{' '}
         <br />
         {keepWhole(second)}
       </h1>
