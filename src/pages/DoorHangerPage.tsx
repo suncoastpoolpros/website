@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
-import { AlertCircle, Check, CheckCircle2, ChevronDown, Minus, Plus, Send, Star } from 'lucide-react';
+import { AlertCircle, Check, CheckCircle2, Minus, Plus, Send, Star } from 'lucide-react';
 import { LandingHeader } from '@/components/landing/LandingHeader';
 import { Footer } from '@/components/Footer';
 import { Container } from '@/components/Container';
@@ -8,7 +8,7 @@ import { ReportPhoneImage } from '@/components/landing/ReportPhoneImage';
 import { reviewCard } from '@/components/landing/ReviewCard';
 import { GuaranteeCards } from '@/components/landing/GuaranteeCards';
 import { useQuoteFormSubmit } from '@/components/ServiceQuoteForm';
-import { REVIEWS } from '@/lib/reviews';
+import { GOOGLE_REVIEWS_URL, REVIEWS } from '@/lib/reviews';
 import { PHONE_DISPLAY, PHONE_HREF, SMS_HREF } from '@/lib/contact';
 import { FREE_MONTH_OFFER, SPRING_OFFER, filledOffer, type DoorHangerOffer } from '@/lib/doorHangerOffer';
 import { usePageMeta, NAV_FONTS } from '@/lib/usePageMeta';
@@ -18,7 +18,6 @@ import {
   cardRadius,
   cardTitle,
   eyebrowType,
-  finePrint,
   h2,
   h2Dark,
   headerGap,
@@ -33,12 +32,12 @@ import {
  * arrive by scanning the QR code on the hanger (assets/print/), almost always
  * on a phone, and the page has one job: the short quote form in the hero.
  *
- * Built from /st-pete-beach-fl/'s parts: its hero (photo, tint, scrim, type,
- * the white Call button and the trust row), its light sections, its process
- * cards, reviews, FAQ accordion and promises, and its dark band. Every
- * sentence about the offer comes from the page's object in
- * src/lib/doorHangerOffer.ts (end date filled in), read here through
- * OfferContext.
+ * Built from /st-pete-beach-fl/'s parts (its hero photo, light sections,
+ * process cards, reviews, FAQ accordion, promises and dark band), with the
+ * Dec 14 2026 redesign of the hero, form card and reviews on both pages.
+ * Every sentence about the offer, and the copy that differs between the two
+ * pages, comes from the page's object in src/lib/doorHangerOffer.ts (end date
+ * filled in), read here through OfferContext.
  *
  * Out of search: noindex (so the sitemap generator skips it too). The header's
  * and the sticky bar's quote buttons scroll to the hero form here instead of
@@ -126,23 +125,47 @@ const link =
 // serialize it identically; CLAUDE.md #4).
 const OFFSCREEN: React.CSSProperties = { position: 'absolute', left: '-9999px', width: 1, height: 1 };
 
-// The white form's fields (as ShortQuoteForm's), with the placeholder at the
-// muted text colour: here it is the field's only visible label. 16px text, so
+// ── Hero (Dec 14 2026 redesign, both pages) ────────────────────────
+// A rating pill over the headline, three checks under the paragraph, the
+// white Call button on desktop only (phones and tablets get the number at the
+// top of the form card), and a lighter photo treatment with a directional
+// overlay. Centred below 1024px. Each page's copy comes from its offer.
+
+/** The hand-drawn yellow underline under the end of the headline. */
+const HeadlineMark = ({ text }: { text: string }) => (
+  <span className="relative inline-block whitespace-nowrap">
+    {text}
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 120 12"
+      preserveAspectRatio="none"
+      className="pointer-events-none absolute bottom-[-0.14em] left-[-2%] h-[0.22em] w-full overflow-visible"
+    >
+      <path d="M3 8.5C30 3 70 2.5 117 6.5" fill="none" stroke="#f7b500" strokeWidth="4" strokeLinecap="round" />
+    </svg>
+  </span>
+);
+
+/** An 18px blue disc with a white tick. */
+const CheckDot = () => (
+  <svg aria-hidden="true" viewBox="0 0 18 18" className="h-[18px] w-[18px] shrink-0">
+    <circle cx="9" cy="9" r="9" fill="#2b7bff" />
+    <path d="M5.3 9.2l2.4 2.4 5-5.1" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
+/** A solid phone (the card's call line on phones). */
+const PhoneSolid = () => (
+  <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4 shrink-0">
+    <path d="M2 3.5A1.5 1.5 0 0 1 3.5 2h1.148a1.5 1.5 0 0 1 1.465 1.175l.513 2.31a1.5 1.5 0 0 1-1.046 1.767l-.29.093a.75.75 0 0 0-.454 1.03 11.53 11.53 0 0 0 5.72 5.72.75.75 0 0 0 1.03-.455l.093-.29a1.5 1.5 0 0 1 1.767-1.046l2.31.513A1.5 1.5 0 0 1 18 15.352V16.5a1.5 1.5 0 0 1-1.5 1.5H15C7.82 18 2 12.18 2 5V3.5Z" />
+  </svg>
+);
+
+// The card's fields: a tinted fill that turns white on focus, with a
+// blue edge and a soft ring. 48px on phones, 54px from 640px; 16px text, so
 // iOS doesn't zoom on focus.
-const fieldSkin =
-  'block w-full rounded-[10px] border border-[rgba(36,58,85,0.22)] bg-white px-4 text-[16px] text-ink transition';
-const field = `${fieldSkin} h-[54px] placeholder:text-ink-muted focus:border-brand focus:outline-none focus:ring-[3px] focus:ring-brand/20`;
-const START_PLACEHOLDER = 'How soon are you looking to start?';
-
-// ── Hero ───────────────────────────────────────────────────────────
-
-const START_OPTIONS = [
-  'As soon as possible',
-  'In 1 to 2 weeks',
-  'In 3 to 4 weeks',
-  'In a month or more',
-  'Just getting a quote',
-];
+const field =
+  'block h-12 w-full rounded-[10px] border border-[rgba(36,58,85,0.14)] bg-[#f6f8fb] px-4 text-[16px] text-ink transition placeholder:text-[#6b7a90] focus:border-[#2b6cf0] focus:bg-white focus:outline-none focus:ring-[3px] focus:ring-[rgba(43,108,240,0.18)] sm:h-[54px]';
 
 const HeroForm = () => {
   const OFFER = useOffer();
@@ -150,7 +173,6 @@ const HeroForm = () => {
   const { submitted, loading, error, turnstile, handleSubmit } = useQuoteFormSubmit(SOURCE, {
     lead_source: LEAD_SOURCE,
   });
-  const [start, setStart] = useState('');
   const thanks = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (submitted) thanks.current?.focus();
@@ -171,17 +193,35 @@ const HeroForm = () => {
 
   return (
     <>
-      <h2 id="door-quote-title" className={h2}>
-        Get your quote
+      {/* Phones: the number first, then the form under a labelled rule. */}
+      <div className="sm:hidden">
+        <p className="flex items-center justify-center gap-1.5 text-[16.5px] font-semibold text-ink">
+          <PhoneSolid />
+          <span>
+            Call or text{' '}
+            <a href={PHONE_HREF} className="whitespace-nowrap font-bold text-[#1757d6] no-underline">
+              {PHONE_DISPLAY}
+            </a>
+          </span>
+        </p>
+        {/* Muted ink rather than #8a97a8, which is 2.97:1 on white (small text needs 4.5:1). */}
+        <p className="mt-[9px] flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.09em] text-ink-muted">
+          <span aria-hidden="true" className="h-px flex-1 bg-[rgba(36,58,85,0.14)]" />
+          Or get a same-day quote
+          <span aria-hidden="true" className="h-px flex-1 bg-[rgba(36,58,85,0.14)]" />
+        </p>
+      </div>
+      <h2 id="door-quote-title" className={`${h2} hidden sm:block`}>
+        {OFFER.formHeading}
       </h2>
-      <p className={`mt-2 ${cardBody}`}>{OFFER.formSubtitle}</p>
+      <p className={`mt-2 ${cardBody} hidden sm:block`}>{OFFER.formSubtitle}</p>
 
-      <form onSubmit={handleSubmit} aria-labelledby="door-quote-title" className="relative mt-5">
+      <form onSubmit={handleSubmit} aria-labelledby="door-quote-title" className="relative mt-[11px] sm:mt-5">
         {/* Honeypot and the invisible Turnstile mount (useQuoteFormSubmit). */}
         <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" style={OFFSCREEN} />
         <div ref={turnstile.containerRef} aria-hidden="true" style={OFFSCREEN} />
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3">
           <div>
             <label htmlFor={NAME_ID} className="sr-only">
               Name
@@ -205,7 +245,7 @@ const HeroForm = () => {
           </div>
           <div className="sm:col-span-2">
             <label htmlFor="door-quote-address" className="sr-only">
-              Street address
+              Pool address
             </label>
             <input
               id="door-quote-address"
@@ -213,42 +253,8 @@ const HeroForm = () => {
               type="text"
               required
               autoComplete="street-address"
-              placeholder="Street address"
+              placeholder={OFFER.addressPlaceholder}
               className={field}
-            />
-          </div>
-          <div className="relative sm:col-span-2">
-            <label htmlFor="door-quote-start" className="sr-only">
-              {START_PLACEHOLDER} (optional)
-            </label>
-            {/* The native select, invisible, over a box that shows its choice:
-                a select cuts its text off, and on a phone the placeholder is
-                wider than the field. The box wraps it onto a second line. */}
-            <select
-              id="door-quote-start"
-              name="start_timing"
-              value={start}
-              onChange={(e) => setStart(e.target.value)}
-              className="peer absolute inset-0 z-10 h-full w-full cursor-pointer appearance-none text-[16px] opacity-0"
-            >
-              <option value="">{START_PLACEHOLDER}</option>
-              {START_OPTIONS.map((o) => (
-                <option key={o} value={o}>
-                  {o}
-                </option>
-              ))}
-            </select>
-            <div
-              aria-hidden="true"
-              className={`${fieldSkin} flex min-h-[54px] items-center py-3 pr-11 leading-[1.3] peer-focus:border-brand peer-focus:ring-[3px] peer-focus:ring-brand/20 ${
-                start ? '' : 'text-ink-muted'
-              }`}
-            >
-              {start || START_PLACEHOLDER}
-            </div>
-            <ChevronDown
-              aria-hidden="true"
-              className="pointer-events-none absolute right-4 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-muted"
             />
           </div>
         </div>
@@ -271,20 +277,20 @@ const HeroForm = () => {
         <button
           type="submit"
           disabled={loading}
-          className="btn-primary btn-primary-lg mt-5 w-full whitespace-normal text-center disabled:cursor-wait"
+          className="btn-primary btn-primary-lg mt-3 w-full whitespace-normal text-center disabled:cursor-wait sm:mt-5"
         >
           {loading ? (
             'Sending…'
           ) : (
             <>
-              Get My Quote
+              {OFFER.submitLabel}
               <Send aria-hidden="true" className="h-[18px] w-[18px] shrink-0" strokeWidth={2.25} />
             </>
           )}
         </button>
 
-        <p className={`mt-4 text-center ${finePrint}`}>{OFFER.terms}</p>
-        <p className="mt-2 text-center text-[11.5px] leading-[1.5] text-sc-navy/[0.72]">
+        {/* The consent stays at 72% ink: the spec's 60% is 3.56:1 on white. */}
+        <p className="mt-2.5 text-balance text-center text-[11px] leading-[1.45] text-sc-navy/[0.72] sm:mt-2 sm:text-[11.5px] sm:leading-[1.5]">
           By submitting, you agree to get texts about your request from Suncoast Pool Pros. Msg &amp; data rates may
           apply. Reply STOP to opt out.
         </p>
@@ -293,80 +299,118 @@ const HeroForm = () => {
   );
 };
 
-// The trust line's items after the rating, as on St. Pete Beach: each behind a
-// 1px divider, the list pulled 33px left inside an overflow-hidden box so the
-// divider of whichever item starts a wrapped line is clipped.
-const trustItem = 'ml-4 border-l border-white/30 pl-4';
+/**
+ * The h1 from the offer: the free page underlines its last word in yellow;
+ * the 50% page sets two fixed lines at compact sizes with "50% off" kept whole.
+ */
+const Headline = () => {
+  const OFFER = useOffer();
+  const keepWhole = (line: string) => {
+    const nw = OFFER.headlineNowrap;
+    const at = nw ? line.indexOf(nw) : -1;
+    if (!nw || at < 0) return line;
+    return (
+      <>
+        {line.slice(0, at)}
+        <span className="whitespace-nowrap">{nw}</span>
+        {line.slice(at + nw.length)}
+      </>
+    );
+  };
+  if (OFFER.headlineLines) {
+    const [first, second] = OFFER.headlineLines;
+    return (
+      // 2rem / 1.12 on phones, the hero's own size on tablets, 2.75rem / 1.1 on desktops.
+      <h1 className="font-display font-semibold tracking-[-0.02em] text-white text-[2rem] leading-[1.12] sm:text-5xl sm:leading-[1.04] md:text-[3.4rem] lg:text-[2.75rem] lg:leading-[1.1]">
+        {keepWhole(first)}
+        <br />
+        {keepWhole(second)}
+      </h1>
+    );
+  }
+  const mark = OFFER.headlineMark ?? '';
+  const markAt = mark ? OFFER.headline.lastIndexOf(mark) : -1;
+  return (
+    <h1 className="text-balance font-display font-semibold tracking-[-0.02em] text-white text-4xl sm:text-5xl md:text-[3.4rem] leading-[1.04] lg:text-[3rem] lg:leading-[1.08]">
+      {markAt >= 0 ? OFFER.headline.slice(0, markAt) : OFFER.headline}
+      {markAt >= 0 && <HeadlineMark text={mark} />}
+    </h1>
+  );
+};
 
 const HeroSection = () => {
   const OFFER = useOffer();
   return (
-  // Sized to its content (no full-height hero): the form must start on a
-  // phone's first screen.
-  <div className="relative overflow-hidden pt-8 pb-16 lg:pt-16 lg:pb-24">
-    {/* St. Pete Beach's hero photo and treatment (index.css). */}
-    <div className="absolute inset-0 z-0">
-      <div className="absolute inset-0 bg-[#02060c]" />
-      <div className="hero-bg-stpetebeach-desktop absolute inset-0 hidden md:block bg-cover bg-center" aria-hidden />
-      <div
-        className="hero-bg-stpetebeach-mobile absolute inset-x-0 top-0 h-[100lvh] md:hidden bg-cover bg-center"
-        aria-hidden
-      />
-      <div className="hero-stpetebeach-tint absolute inset-0 pointer-events-none" aria-hidden />
-      <div className="hero-stpetebeach-scrim absolute inset-0 pointer-events-none" aria-hidden />
-      <div className="hidden md:block absolute top-[20%] right-[8%] w-[42vw] h-[52vh] bg-brand-blue/12 rounded-full blur-[130px] animate-float" />
-      <div className="hidden md:block absolute bottom-[5%] left-[-12%] w-[42vw] h-[42vw] bg-[#0a2540]/35 rounded-full blur-[130px] animate-morph" />
-      <div className="absolute inset-x-0 bottom-0 h-72 bg-gradient-to-t from-[#07111c] from-25% via-[#07111c]/70 to-transparent pointer-events-none" />
-    </div>
-
-    <Container className="relative z-10 w-full">
-      {/* One column under 1024px, in reading order: headline and paragraph,
-          the form, then Call and the trust row. From 1024px the form takes the
-          right column across both rows, and the two left blocks meet in the
-          middle beside it: half and half up to 1280px, so Name and Phone keep
-          room side by side, then 7 / 5. */}
-      <div className="grid grid-cols-1 gap-y-7 lg:grid-cols-12 lg:gap-x-12">
-        <div className="spb-hero-in lg:col-span-6 lg:row-start-1 lg:self-end xl:col-span-7">
-          <h1 className="text-balance font-display font-semibold tracking-[-0.02em] text-white text-4xl sm:text-5xl md:text-[3.4rem] leading-[1.04] mb-5">
-            {OFFER.headline}
-          </h1>
-          <p className="[text-shadow:0_1px_14px_rgba(9,16,29,0.75)] text-[15px] sm:text-base text-white/95 max-w-[38rem] leading-[1.65]">
-            We already service pools in your neighborhood. Send us a few details and get a flat monthly quote back the
-            same day. Chemicals included, no contract.
-          </p>
-        </div>
-
+    // Sized to its content; padding 30 / 36 on phones, 44 / 56 on tablets, 64 / 56 on desktops.
+    <div className="relative overflow-hidden pt-[30px] pb-9 sm:pt-11 sm:pb-14 lg:pt-16 lg:pb-14">
+      {/* St. Pete Beach's photo, lighter: the tint and scrim turned down
+          (the tint's own opacity is in index.css, outside the layers, so this
+          one needs !important), a short bottom fade, and one directional
+          overlay last: left to right on desktops, top to bottom below. */}
+      <div className="absolute inset-0 z-0">
+        <div className="absolute inset-0 bg-[#02060c]" />
+        <div className="hero-bg-stpetebeach-desktop absolute inset-0 hidden md:block bg-cover bg-center" aria-hidden />
         <div
-          id={FORM_ID}
-          className="scroll-mt-24 rounded-[12px] bg-white p-6 shadow-[0_0_0_1px_rgba(16,24,40,0.05),0_24px_50px_-24px_rgba(0,0,0,0.5)] sm:p-7 lg:col-span-6 lg:col-start-7 lg:row-span-2 lg:row-start-1 lg:self-center xl:col-span-5 xl:col-start-8"
-        >
-          <HeroForm />
-        </div>
+          className="hero-bg-stpetebeach-mobile absolute inset-x-0 top-0 h-[100lvh] md:hidden bg-cover bg-center"
+          aria-hidden
+        />
+        <div className="hero-stpetebeach-tint absolute inset-0 pointer-events-none opacity-[0.45]!" aria-hidden />
+        <div className="hero-stpetebeach-scrim absolute inset-0 pointer-events-none opacity-60" aria-hidden />
+        <div className="hidden md:block absolute top-[20%] right-[8%] w-[42vw] h-[52vh] bg-brand-blue/12 rounded-full blur-[130px] animate-float" />
+        <div className="hidden md:block absolute bottom-[5%] left-[-12%] w-[42vw] h-[42vw] bg-[#0a2540]/35 rounded-full blur-[130px] animate-morph" />
+        <div className="absolute inset-x-0 bottom-0 h-[90px] opacity-55 bg-gradient-to-t from-[#07111c] from-25% via-[#07111c]/70 to-transparent pointer-events-none" />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 pointer-events-none bg-[linear-gradient(180deg,rgba(4,12,22,0.86)_0%,rgba(4,12,22,0.7)_40%,rgba(4,12,22,0.4)_70%,rgba(4,12,22,0.22)_100%)] lg:bg-[linear-gradient(90deg,rgba(4,12,22,0.82)_0%,rgba(4,12,22,0.66)_30%,rgba(4,12,22,0.28)_52%,rgba(4,12,22,0)_70%)]"
+        />
+      </div>
 
-        {/* #get-price: the phone bar appears once this has scrolled away. */}
-        <div id="get-price" className="spb-hero-in lg:col-span-6 lg:row-start-2 lg:self-start xl:col-span-7">
-          <a href={PHONE_HREF} className="btn-white max-sm:w-full">
-            Call or text {PHONE_DISPLAY}
-          </a>
-          <div className="mt-[26px] overflow-hidden">
-            <ul className="-ml-[33px] flex flex-wrap items-center gap-y-2 text-[14.5px] font-medium text-white/[0.88]">
-              <li className={`${trustItem} flex items-center gap-2`}>
-                <span className="flex gap-0.5 text-[#f7b500]">
-                  {[0, 1, 2, 3, 4].map((i) => (
-                    <Star key={i} className="w-4 h-4 fill-current" />
-                  ))}
-                </span>
-                <span className="font-semibold text-white/90">5.0</span>
-                <span className="text-white/[0.88]">on Google</span>
-              </li>
-              <li className={trustItem}>No contract</li>
-              <li className={trustItem}>{OFFER.trustGuarantee}</li>
+      <Container className="relative z-10 w-full">
+        <div className="grid grid-cols-1 gap-y-[22px] sm:gap-y-7 lg:grid-cols-[minmax(0,1fr)_420px] lg:items-center lg:gap-x-12">
+          {/* #get-price: the phone bar appears once this column has scrolled
+              away (and steps aside while the form is on screen). */}
+          <div id="get-price" className="spb-hero-in mx-auto w-full max-w-[660px] text-center lg:mx-0 lg:max-w-none lg:text-left">
+            <p className="mb-3.5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-[rgba(7,17,28,0.5)] py-[7px] pl-3 pr-3.5 text-[13.5px] font-semibold text-white backdrop-blur-[10px] sm:mb-4 sm:text-[14px]">
+              <span className="flex gap-0.5 text-[#f7b500]" aria-hidden="true">
+                {[0, 1, 2, 3, 4].map((i) => (
+                  <Star key={i} className="w-4 h-4 fill-current" />
+                ))}
+              </span>
+              <span>5.0</span>
+              <span>on Google</span>
+            </p>
+            <Headline />
+            <p className="mx-auto mt-4 [text-shadow:0_1px_14px_rgba(9,16,29,0.75)] text-[15px] sm:text-base text-white/95 leading-[1.65] max-sm:text-balance sm:max-w-[34rem] lg:mx-0 lg:max-w-[38rem]">
+              {OFFER.heroBody}
+            </p>
+            <ul className="mt-3.5 flex flex-wrap justify-center gap-x-4 gap-y-2 sm:mt-[18px] sm:gap-x-[22px] sm:gap-y-2.5 lg:flex-nowrap lg:justify-start lg:gap-x-4">
+              {OFFER.checks.map((c) => (
+                <li
+                  key={c}
+                  className="flex items-center gap-2 whitespace-nowrap text-[14.5px] font-semibold text-white [text-shadow:0_1px_12px_rgba(9,16,29,0.8)] sm:text-[15.5px] lg:text-[15px]"
+                >
+                  <CheckDot />
+                  {c}
+                </li>
+              ))}
             </ul>
+            {/* Desktops only: phones and tablets have the number in the card. */}
+            <div className="mt-7 hidden lg:block">
+              <a href={PHONE_HREF} className="btn-white">
+                Call or text {PHONE_DISPLAY}
+              </a>
+            </div>
+          </div>
+
+          <div
+            id={FORM_ID}
+            className="w-full scroll-mt-24 rounded-2xl bg-white px-[18px] py-4 shadow-[0_0_0_1px_rgba(16,24,40,0.05),0_18px_40px_-18px_rgba(0,0,0,0.55)] sm:mx-auto sm:max-w-[540px] sm:rounded-[12px] sm:p-7 sm:shadow-[0_0_0_1px_rgba(16,24,40,0.05),0_24px_50px_-24px_rgba(0,0,0,0.5)] lg:mx-0 lg:max-w-[420px] lg:justify-self-end"
+          >
+            <HeroForm />
           </div>
         </div>
-      </div>
-    </Container>
-  </div>
+      </Container>
+    </div>
   );
 };
 
@@ -389,7 +433,6 @@ const DifferenceSection = () => (
     <Container>
       <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-center">
         <div className="lg:col-span-7">
-          <span className={label}>Why Suncoast</span>
           <h2 id="iya-why-title" className={h2}>
             What makes Suncoast different.
           </h2>
@@ -474,24 +517,36 @@ const HowItWorksSection = () => {
 
 // ── Reviews (white) ────────────────────────────────────────────────
 
-// St. Pete Beach's two Google reviews, as written (ReviewCard), on grey cards.
-const PAGE_REVIEWS = ['Michelle M.', 'Jack K.'].flatMap((name) => REVIEWS.filter((r) => r.name === name));
-
-const ReviewsSection = () => (
-  <section aria-labelledby="iya-reviews-title" className={`${sectionPad} bg-white`}>
-    <Container>
-      <div className={`max-w-2xl ${headerBlock}`}>
-        <span className={label}>5.0 on Google</span>
-        <h2 id="iya-reviews-title" className={h2}>
-          Trusted by local pool owners.
-        </h2>
-      </div>
-      <ul className="grid grid-cols-1 gap-4 min-[600px]:grid-cols-2 [&>li]:border-card-line [&>li]:bg-surface-alt [&>li]:shadow-none">
-        {PAGE_REVIEWS.map(reviewCard)}
-      </ul>
-    </Container>
-  </section>
-);
+const ReviewsSection = () => {
+  // The offer's reviews, by name and in order (src/lib/reviews.ts).
+  const reviews = useOffer().reviews.flatMap((name) => REVIEWS.filter((r) => r.name === name));
+  return (
+    <section aria-labelledby="iya-reviews-title" className={`${sectionPad} bg-white`}>
+      <Container>
+        <div className={`max-w-2xl ${headerBlock}`}>
+          <span className={label}>5.0 on Google</span>
+          <h2 id="iya-reviews-title" className={h2}>
+            Trusted by local pool owners.
+          </h2>
+        </div>
+        {/* One column under 600px; two from 600px with the third card across
+            both; three from 1024px. */}
+        <ul className="grid grid-cols-1 gap-4 min-[600px]:grid-cols-2 lg:grid-cols-3 min-[600px]:max-lg:[&>li:nth-child(3)]:col-span-2 [&>li]:border-card-line [&>li]:bg-surface-alt [&>li]:shadow-none">
+          {reviews.map(reviewCard)}
+        </ul>
+        {/* No review count, anywhere. */}
+        <a
+          href={GOOGLE_REVIEWS_URL}
+          target="_blank"
+          rel="noopener"
+          className="mt-[22px] inline-block text-[15px] font-semibold text-[#1757d6] hover:underline"
+        >
+          Read more reviews on Google →
+        </a>
+      </Container>
+    </section>
+  );
+};
 
 // ── Promises (light grey) ──────────────────────────────────────────
 

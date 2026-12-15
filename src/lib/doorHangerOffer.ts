@@ -16,10 +16,27 @@ export type DoorHangerOffer = {
   path: string;
   /** The hero's h1, and the page title. */
   headline: string;
-  /** Under "Get your quote" on the form card. */
+  /**
+   * How the h1 is drawn (both optional):
+   * - headlineMark: the end of the headline, underlined in hand-drawn yellow
+   *   (the free page's "free.").
+   * - headlineLines: the headline as two fixed lines at every width, at the
+   *   compact sizes (the 50% page), with headlineNowrap kept on one line.
+   */
+  headlineMark?: string;
+  headlineLines?: [string, string];
+  headlineNowrap?: string;
+  /** The hero paragraph under the h1. */
+  heroBody: string;
+  /** The three checks under the paragraph. */
+  checks: string[];
+  /** The form card's heading and the line under it (both hidden on phones). */
+  formHeading: string;
   formSubtitle: string;
-  /** Under the form's button. */
-  terms: string;
+  addressPlaceholder: string;
+  submitLabel: string;
+  /** The Google reviews shown, by reviewer name in src/lib/reviews.ts, in order. */
+  reviews: string[];
   /** The last day of the offer, YYYY-MM-DD. */
   endDate: string;
   /** Sent as `offer_code` with every lead from the page, and stored on quotes that carry the offer. */
@@ -33,8 +50,6 @@ export type DoorHangerOffer = {
   firstMonthPercentOff: number;
   /** The builder's name for it, e.g. "50% off the first month". */
   builderLabel: string;
-  /** The trust row's last item, under the hero's Call button. */
-  trustGuarantee: string;
   /** How it works, step 03. */
   stepThree: string;
   /** The FAQ's "How much will it cost?" answer. */
@@ -47,17 +62,27 @@ export type DoorHangerOffer = {
   closingBody: string;
 };
 
+/** The hero paragraph both hangers share (Dec 14 2026). */
+const NEIGHBORHOOD_BODY =
+  'We already clean pools in your neighborhood. Adding nearby pools is the most efficient way for us to run our business, keeping our costs low so we can pass the savings to you.';
+
 /** The first hanger: /in-your-area/ (QR: assets/print/door-hanger-qr.*). */
 export const SPRING_OFFER: DoorHangerOffer = {
   path: '/in-your-area',
   headline: '50% off your first month of pool service.',
-  formSubtitle: 'Same-day quote. 50% off your first month.',
-  terms: 'New weekly accounts only. Good until {endDate} or until our schedule is full.',
+  headlineLines: ['50% off your first', 'month of pool service.'],
+  headlineNowrap: '50% off',
+  heroBody: NEIGHBORHOOD_BODY,
+  checks: ['Month-to-month', 'Chemicals included', '2-week refund'],
+  formHeading: 'Did you receive our offer?',
+  formSubtitle: 'Claim 50% off your first month. Same-day quote.',
+  addressPlaceholder: 'Pool address (for your quote)',
+  submitLabel: 'Claim my 50% off',
+  reviews: ['Jj G.', 'Michelle M.', 'Anna G.'],
   endDate: '2027-03-31',
   offerCode: 'SPRING',
   firstMonthPercentOff: 50,
   builderLabel: '50% off the first month',
-  trustGuarantee: 'Not happy in 2 weeks? Full refund.',
   stepThree:
     'Tell us how soon you want to begin. Same day every week with a familiar, background-checked tech, and your first month is half price.',
   costAnswer:
@@ -80,13 +105,18 @@ export const SPRING_OFFER: DoorHangerOffer = {
 export const FREE_MONTH_OFFER: DoorHangerOffer = {
   path: '/free-first-month',
   headline: 'Your first month of pool service is free.',
-  formSubtitle: 'Same-day quote. Your first month free.',
-  terms: 'New weekly accounts only. Good until {endDate} or until our schedule is full.',
+  headlineMark: 'free.',
+  heroBody: NEIGHBORHOOD_BODY,
+  checks: ['Month-to-month', 'Chemicals included', 'Photo reports'],
+  formHeading: 'Did you receive our offer?',
+  formSubtitle: 'Claim your free month. Same-day quote.',
+  addressPlaceholder: 'Pool address (for your quote)',
+  submitLabel: 'Claim my free month',
+  reviews: ['Jj G.', 'Michelle M.', 'Anna G.'],
   endDate: '2027-03-31',
   offerCode: 'FREEMONTH',
   firstMonthPercentOff: 100,
   builderLabel: 'First month free',
-  trustGuarantee: 'Cancel anytime',
   stepThree:
     'Tell us how soon you want to begin. Same day every week with a familiar, background-checked tech, and your first month is free.',
   costAnswer:

@@ -19,6 +19,17 @@ export const REVIEWS = [
     name: 'Praxitelis',
     quote: 'Excellent service. Of the 5 years I’ve had pool service, this is by far the best!',
   },
+  // The next two are trimmed: Google's own opening line of each review, word
+  // for word, as its Business Profile email quoted it (Feb 6 and Dec 11 2026).
+  // The ellipsis marks the cut. Swap in more of the review if you want it.
+  {
+    name: 'Jj G.',
+    quote: 'I switched over from one of the big pool companies in the Tampa area and honestly wish I had done it…',
+  },
+  {
+    name: 'Anna G.',
+    quote: 'Outstanding company! The owner goes way above and beyond to take care of clients…',
+  },
 ];
 
 export type Review = (typeof REVIEWS)[number];
