@@ -14,6 +14,7 @@ import {
   acceptQuote,
   billedOnceOf,
   findSignedSibling,
+  firstMonthOfferName,
   firstMonthOfferOf,
   firstMonthPrice,
   getQuote,
@@ -281,7 +282,7 @@ export const onRequestPost = async (ctx: Ctx): Promise<Response> => {
   const chosenTier = plans.find((t) => String(t?.name ?? '').trim() === acceptedPlan);
   const chosenYearly = billedOnceOf(chosenTier) !== null;
   const firstMonth = firstMonthPrice(offer, chosenTier?.price ?? proposal.price, chosenYearly);
-  const offerName = offer ? `${offer.percentOff}% off the first month${offer.code ? ` (${offer.code})` : ''}` : '';
+  const offerName = offer ? `${firstMonthOfferName(offer)}${offer.code ? ` (${offer.code})` : ''}` : '';
   const offerLine = !offer
     ? ''
     : firstMonth !== null
@@ -483,7 +484,12 @@ export const onRequestPost = async (ctx: Ctx): Promise<Response> => {
       // lend the confirmation a plan's price.
       proposal: { ...proposal, tiers: plans },
       preferredStart: onboarding.preferredStart,
-      firstMonth: offer && firstMonth !== null ? `${money(firstMonth)} (${offer.percentOff}% off)` : '',
+      firstMonth:
+        offer && firstMonth !== null
+          ? offer.percentOff >= 100
+            ? 'Free'
+            : `${money(firstMonth)} (${offer.percentOff}% off)`
+          : '',
       signedAt: new Date(),
     });
     await sendViaResend(apiKey, {

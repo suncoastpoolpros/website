@@ -236,13 +236,25 @@ export const firstMonthPrice = (offer: OfferLike | null, price: string | undefin
   return Math.round(p.value * (100 - offer.percentOff)) / 100;
 };
 
-/** "First month $80, 50% off": the line under a monthly price wherever the customer reads it. */
+/**
+ * What the offer is called: "50% off the first month", or "First month free"
+ * at 100%. MIRROR of firstMonthOfferName in functions/api/_quotes.ts.
+ */
+export const firstMonthOfferName = (offer: OfferLike): string =>
+  offer.percentOff >= 100 ? 'First month free' : `${offer.percentOff}% off the first month`;
+
+/**
+ * The line under a monthly price wherever the customer reads it: "First month
+ * $80, 50% off", or "First month free" (never "$0, 100% off").
+ */
 export const firstMonthLine = (offer: OfferLike, first: number): string =>
-  `First month ${money(first)}, ${offer.percentOff}% off`;
+  offer.percentOff >= 100 ? 'First month free' : `First month ${money(first)}, ${offer.percentOff}% off`;
 
 /** Under a yearly plan on a quote that carries the offer, so its absence there is explained. */
 export const firstMonthYearlyNote = (offer: OfferLike): string =>
-  `${offer.percentOff}% off the first month applies to monthly billing`;
+  offer.percentOff >= 100
+    ? 'The free first month applies to monthly billing'
+    : `${offer.percentOff}% off the first month applies to monthly billing`;
 
 // ── Add-ons ──────────────────────────────────────────────────────────────
 

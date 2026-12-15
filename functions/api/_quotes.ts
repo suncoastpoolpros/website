@@ -422,6 +422,10 @@ export const firstMonthOfferOf = (proposal: {
   return { percentOff: pct, code: String(o.code ?? '').trim() };
 };
 
+/** MIRROR of firstMonthOfferName in src/lib/quotePage.ts: "50% off the first month", or "First month free" at 100%. */
+export const firstMonthOfferName = (offer: { percentOff: number }): string =>
+  offer.percentOff >= 100 ? 'First month free' : `${offer.percentOff}% off the first month`;
+
 /**
  * MIRROR of firstMonthPrice in src/lib/quotePage.ts: the first month's price
  * on a plan billed monthly, to the cent, or null (no offer, a yearly plan, or

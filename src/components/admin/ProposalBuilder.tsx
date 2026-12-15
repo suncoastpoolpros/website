@@ -53,10 +53,11 @@ import {
   renderProposalPdf,
 } from "@/lib/proposalPdf";
 import { toTitleCase, formatUsPhone } from "@/lib/textFormat";
-import { DOOR_HANGER_OFFER, offerEndLabel } from "@/lib/doorHangerOffer";
+import { BUILDER_OFFERS, offerEndLabel, type DoorHangerOffer } from "@/lib/doorHangerOffer";
 import {
   billedOnceTotal,
   firstMonthLine,
+  firstMonthOfferName,
   firstMonthOfferOf,
   firstMonthPrice,
   firstMonthYearlyNote,
@@ -536,21 +537,21 @@ export const ProposalBuilder = ({
     data.proposal.pricingMode === "tiers" ? "two" : "single";
 
   /**
-   * The door hanger offer box. Ticking it copies the offer as it stands today
-   * (src/lib/doorHangerOffer.ts) onto this quote, so changing the offer later
+   * The door hanger offer chips: none, or one of the hangers' offers
+   * (BUILDER_OFFERS). Picking one copies it as it stands today
+   * (src/lib/doorHangerOffer.ts) onto this quote, so changing an offer later
    * never changes a quote already sent. Recurring jobs only.
    */
   const firstMonthOffer = firstMonthOfferOf(data.proposal);
-  const setFirstMonthOffer = (on: boolean) =>
+  /** The hanger offer this quote carries, matched by its code; undefined for none (or one no longer listed). */
+  const pickedOffer = firstMonthOffer
+    ? BUILDER_OFFERS.find((o) => o.offerCode === firstMonthOffer.code)
+    : undefined;
+  const setFirstMonthOffer = (o: DoorHangerOffer | null) =>
     update(
       "proposal",
       "firstMonthOffer",
-      on
-        ? {
-            percentOff: DOOR_HANGER_OFFER.firstMonthPercentOff,
-            code: DOOR_HANGER_OFFER.offerCode,
-          }
-        : null,
+      o ? { percentOff: o.firstMonthPercentOff, code: o.offerCode } : null,
     );
   /** What the first month comes to on this quote's monthly price, for the hint. */
   const offerFirstMonth = (() => {
@@ -564,9 +565,10 @@ export const ProposalBuilder = ({
   })();
   /** Past the offer's last day (local date). The box still works: honouring it late is the operator's call. */
   const offerEnded = (() => {
+    if (!pickedOffer) return false;
     const d = new Date();
     const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-    return today > DOOR_HANGER_OFFER.endDate;
+    return today > pickedOffer.endDate;
   })();
 
   /*
@@ -1759,23 +1761,37 @@ export const ProposalBuilder = ({
               {/* The door hanger offer: new recurring accounts, monthly
                   billing only. */}
               {jobKind === "recurring" && (
-                <div className="space-y-2">
-                  <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-[#e3e8ef] bg-white p-4">
-                    <input
-                      type="checkbox"
-                      checked={firstMonthOffer !== null}
-                      onChange={(e) => setFirstMonthOffer(e.target.checked)}
-                      className="mt-0.5 h-4 w-4 accent-brand-blue"
-                    />
-                    <span className="text-sm text-[#0a1628]">
-                      Door hanger offer:{" "}
-                      {firstMonthOffer?.percentOff ?? DOOR_HANGER_OFFER.firstMonthPercentOff}% off the
-                      first month{" "}
-                      <span className="text-[#5b6676]">
-                        (code {firstMonthOffer?.code || DOOR_HANGER_OFFER.offerCode}, monthly billing only)
-                      </span>
-                    </span>
-                  </label>
+                <div className="space-y-2 rounded-xl border border-[#e3e8ef] bg-white p-4">
+                  <p id="pr-offer-label" className="text-sm font-semibold text-[#0a1628]">
+                    Door hanger offer{" "}
+                    <span className="font-normal text-[#5b6676]">(monthly billing only)</span>
+                  </p>
+                  <div role="group" aria-labelledby="pr-offer-label" className="flex flex-wrap gap-2">
+                    {[null, ...BUILDER_OFFERS].map((o) => {
+                      const on = o ? pickedOffer === o : !firstMonthOffer;
+                      return (
+                        <button
+                          key={o?.offerCode ?? "none"}
+                          type="button"
+                          aria-pressed={on}
+                          onClick={() => setFirstMonthOffer(o)}
+                          className={`inline-flex min-h-11 items-center rounded-full border px-4 text-[15px] font-semibold transition-colors sm:min-h-10 ${
+                            on
+                              ? "border-[#1669AE] bg-[#edf5fc] text-[#0a1628]"
+                              : "border-[#e3e8ef] text-[#3d4a5c] hover:border-[#1669AE] hover:text-[#0a1628]"
+                          }`}
+                        >
+                          {o ? `${o.builderLabel} (${o.offerCode})` : "None"}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {firstMonthOffer && !pickedOffer && (
+                    <p className={hintClass}>
+                      This quote carries {firstMonthOfferName(firstMonthOffer)}
+                      {firstMonthOffer.code ? ` (${firstMonthOffer.code})` : ""}, an offer no longer listed here.
+                    </p>
+                  )}
                   {firstMonthOffer && (
                     <p className={hintClass}>
                       {offerFirstMonth !== null
@@ -1790,8 +1806,8 @@ export const ProposalBuilder = ({
                     <p className="flex items-start gap-2 rounded-xl border border-[#b9d3ea] bg-[#f4f8fc] px-3 py-2 text-xs leading-relaxed text-[#3d4a5c]">
                       <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                       <span>
-                        This offer ended {offerEndLabel}. It still goes on the
-                        quote if you leave it ticked.
+                        This offer ended {pickedOffer ? offerEndLabel(pickedOffer) : ""}. It
+                        still goes on the quote if you leave it picked.
                       </span>
                     </p>
                   )}

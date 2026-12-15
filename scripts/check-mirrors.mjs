@@ -269,10 +269,15 @@ check(
     const b = JSON.stringify(quotesMod.firstMonthOfferOf(proposal));
     check(a === b, `firstMonthOfferOf differs for ${JSON.stringify(proposal)}: page ${a} vs server ${b}`);
   }
+  for (const percentOff of [1, 25, 50, 99, 100]) {
+    const a = pageMod.firstMonthOfferName({ percentOff, code: 'S' });
+    const b = quotesMod.firstMonthOfferName({ percentOff });
+    check(a === b, `firstMonthOfferName differs at ${percentOff}%: page "${a}" vs server "${b}"`);
+  }
   for (const price of ['160', '$160', '$160/mo', '165 / month', '$165.50/mo', '$1,200 per month', '160/mth',
     '$160/wk', '$1,815/yr', '$2,400 or $185/mo', 'Call for pricing', '', ' $175 ', '99.99']) {
     for (const billedOnce of [false, true]) {
-      for (const offer of [{ percentOff: 50, code: 'S' }, { percentOff: 25, code: 'S' }, null]) {
+      for (const offer of [{ percentOff: 50, code: 'S' }, { percentOff: 25, code: 'S' }, { percentOff: 100, code: 'S' }, null]) {
         const a = pageMod.firstMonthPrice(offer, price, billedOnce);
         const b = quotesMod.firstMonthPrice(offer, price, billedOnce);
         check(a === b, `firstMonthPrice differs for "${price}" (${billedOnce ? 'yearly' : 'monthly'}, ${offer?.percentOff ?? 'no'} offer): page ${a} vs server ${b}`);

@@ -38,7 +38,7 @@ export type ConfirmationInput = {
   /** YYYY-MM-DD as given on the sign screen, or ''. */
   preferredStart: string;
   /**
-   * The door hanger offer's first month on a monthly plan, "$80 (50% off)";
+   * The door hanger offer's first month on a monthly plan, "$80 (50% off)" or "Free";
    * absent or '' when the quote had no offer or the plan is yearly.
    */
   firstMonth?: string;

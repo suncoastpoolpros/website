@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { AlertCircle, Check, CheckCircle2, ChevronDown, Minus, Plus, Send, Star } from 'lucide-react';
 import { LandingHeader } from '@/components/landing/LandingHeader';
 import { Footer } from '@/components/Footer';
@@ -10,7 +10,7 @@ import { GuaranteeCards } from '@/components/landing/GuaranteeCards';
 import { useQuoteFormSubmit } from '@/components/ServiceQuoteForm';
 import { REVIEWS } from '@/lib/reviews';
 import { PHONE_DISPLAY, PHONE_HREF, SMS_HREF } from '@/lib/contact';
-import { offer as OFFER } from '@/lib/doorHangerOffer';
+import { FREE_MONTH_OFFER, SPRING_OFFER, filledOffer, type DoorHangerOffer } from '@/lib/doorHangerOffer';
 import { usePageMeta, NAV_FONTS } from '@/lib/usePageMeta';
 import {
   cardBody,
@@ -28,15 +28,17 @@ import {
 } from '@/lib/designTokens';
 
 /*
- * /in-your-area/ — the door hanger landing page. People arrive by scanning the
- * QR code on the hanger (assets/print/), almost always on a phone, and the
- * page has one job: the short quote form in the hero.
+ * The door hanger landing pages: /in-your-area/ (50% off the first month) and
+ * /free-first-month/ (the first month free), one layout for both. People
+ * arrive by scanning the QR code on the hanger (assets/print/), almost always
+ * on a phone, and the page has one job: the short quote form in the hero.
  *
  * Built from /st-pete-beach-fl/'s parts: its hero (photo, tint, scrim, type,
  * the white Call button and the trust row), its light sections, its process
  * cards, reviews, FAQ accordion and promises, and its dark band. Every
- * sentence about the offer comes from src/lib/doorHangerOffer.ts (`offer`,
- * with the end date filled in).
+ * sentence about the offer comes from the page's object in
+ * src/lib/doorHangerOffer.ts (end date filled in), read here through
+ * OfferContext.
  *
  * Out of search: noindex (so the sitemap generator skips it too). The header's
  * and the sticky bar's quote buttons scroll to the hero form here instead of
@@ -51,19 +53,24 @@ const NAME_ID = 'door-quote-name';
 /** Tags the lead email's subject and the generate_lead event. */
 const SOURCE = 'door-hanger-quote-form';
 const LEAD_SOURCE = 'door-hanger';
-const LANDING_PAGE = '/in-your-area';
+
+/** The page's offer, end date filled in. Every section reads it from here. */
+const OfferContext = createContext<DoorHangerOffer>(filledOffer(SPRING_OFFER));
+const useOffer = () => useContext(OfferContext);
 
 const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign'] as const;
 type CampaignTags = Partial<Record<(typeof UTM_KEYS)[number], string>>;
-const UTM_STORE = 'scpp_door_hanger_utm';
+/** Kept per page, so a scan of one hanger never tags a lead from the other. */
+const utmStore = (path: string) => `scpp_door_hanger_utm:${path}`;
 
 /**
  * The QR code's utm_* values, read on the first load and kept for the visit
  * (sessionStorage), so a refresh or a later in-page visit still sends them.
  * A URL that carries its own utm_* replaces what was kept.
  */
-const useCampaignTags = (): CampaignTags => {
+const useCampaignTags = (path: string): CampaignTags => {
   const [tags, setTags] = useState<CampaignTags>({});
+  const UTM_STORE = utmStore(path);
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const fromUrl: CampaignTags = {};
@@ -88,7 +95,7 @@ const useCampaignTags = (): CampaignTags => {
     } catch {
       /* nothing kept */
     }
-  }, []);
+  }, [UTM_STORE]);
   return tags;
 };
 
@@ -138,7 +145,8 @@ const START_OPTIONS = [
 ];
 
 const HeroForm = () => {
-  const tags = useCampaignTags();
+  const OFFER = useOffer();
+  const tags = useCampaignTags(OFFER.path);
   const { submitted, loading, error, turnstile, handleSubmit } = useQuoteFormSubmit(SOURCE, {
     lead_source: LEAD_SOURCE,
   });
@@ -250,7 +258,7 @@ const HeroForm = () => {
         <input type="hidden" name="service" value="weekly" />
         <input type="hidden" name="lead_source" value={LEAD_SOURCE} />
         <input type="hidden" name="offer_code" value={OFFER.offerCode} />
-        <input type="hidden" name="landing_page" value={LANDING_PAGE} />
+        <input type="hidden" name="landing_page" value={OFFER.path} />
         {UTM_KEYS.map((key) => (tags[key] ? <input key={key} type="hidden" name={key} value={tags[key]} /> : null))}
 
         {error && (
@@ -290,7 +298,9 @@ const HeroForm = () => {
 // divider of whichever item starts a wrapped line is clipped.
 const trustItem = 'ml-4 border-l border-white/30 pl-4';
 
-const HeroSection = () => (
+const HeroSection = () => {
+  const OFFER = useOffer();
+  return (
   // Sized to its content (no full-height hero): the form must start on a
   // phone's first screen.
   <div className="relative overflow-hidden pt-8 pb-16 lg:pt-16 lg:pb-24">
@@ -350,14 +360,15 @@ const HeroSection = () => (
                 <span className="text-white/[0.88]">on Google</span>
               </li>
               <li className={trustItem}>No contract</li>
-              <li className={trustItem}>Not happy in 2 weeks? Full refund.</li>
+              <li className={trustItem}>{OFFER.trustGuarantee}</li>
             </ul>
           </div>
         </div>
       </div>
     </Container>
   </div>
-);
+  );
+};
 
 // ── What makes Suncoast different (white) ──────────────────────────
 
@@ -407,7 +418,7 @@ const DifferenceSection = () => (
 
 // ── How it works (light grey) ──────────────────────────────────────
 
-const STEPS: { title: string; body: React.ReactNode }[] = [
+const steps = (OFFER: DoorHangerOffer): { title: string; body: React.ReactNode }[] => [
   {
     title: 'Tell us about your pool',
     body: (
@@ -427,7 +438,9 @@ const STEPS: { title: string; body: React.ReactNode }[] = [
   { title: 'Start when you are ready', body: OFFER.stepThree },
 ];
 
-const HowItWorksSection = () => (
+const HowItWorksSection = () => {
+  const STEPS = steps(useOffer());
+  return (
   <section aria-labelledby="iya-how-title" className={`${sectionPad} bg-surface-alt`}>
     <Container>
       <div className={`text-center max-w-2xl mx-auto ${headerBlock}`}>
@@ -456,7 +469,8 @@ const HowItWorksSection = () => (
       </ol>
     </Container>
   </section>
-);
+  );
+};
 
 // ── Reviews (white) ────────────────────────────────────────────────
 
@@ -499,7 +513,7 @@ const PromisesSection = () => (
 
 // ── Offer FAQ (white) ──────────────────────────────────────────────
 
-const FAQS = [
+const faqs = (OFFER: DoorHangerOffer) => [
   { q: 'How much will it cost?', a: OFFER.costAnswer },
   { q: OFFER.catchQuestion, a: OFFER.catchAnswer },
   {
@@ -519,6 +533,7 @@ const FAQS = [
 
 // St. Pete Beach's accordion: grey cards, the first answer open.
 const FaqSection = () => {
+  const FAQS = faqs(useOffer());
   const [openIndex, setOpenIndex] = useState<number | null>(0);
   return (
     <section aria-labelledby="iya-faq-title" className={`${sectionPad} bg-white`}>
@@ -580,7 +595,9 @@ const FaqSection = () => {
 
 // St. Pete Beach's dark band: the page's navy and bg-mesh show through,
 // framed by two hairlines. No second form: the button goes back up to it.
-const ClosingSection = () => (
+const ClosingSection = () => {
+  const OFFER = useOffer();
+  return (
   <section aria-labelledby="iya-close-title" className={`${sectionPad} relative overflow-hidden`}>
     <div className="absolute top-[-30%] left-1/2 -translate-x-1/2 w-[80%] h-[100%] bg-brand-blue/[0.07] rounded-full blur-[150px] pointer-events-none" />
     <div className="absolute inset-0 bg-gradient-to-b from-white/[0.025] via-transparent to-transparent pointer-events-none" />
@@ -590,10 +607,7 @@ const ClosingSection = () => (
       <h2 id="iya-close-title" className={h2Dark}>
         {OFFER.closingHeading}
       </h2>
-      <p className={`${subDark} max-w-2xl mx-auto`}>
-        One flat monthly rate with chemicals included. No contract, and a full refund if you are not happy in two
-        weeks.
-      </p>
+      <p className={`${subDark} max-w-2xl mx-auto`}>{OFFER.closingBody}</p>
       <div className={`${headerGap} flex flex-col items-center gap-4`}>
         {/* A link to the form, so it is a plain jump before the page hydrates. */}
         <a
@@ -618,15 +632,17 @@ const ClosingSection = () => (
       </div>
     </div>
   </section>
-);
+  );
+};
 
 // ── Page ───────────────────────────────────────────────────────────
 
-export const InYourAreaPage = () => {
+const DoorHangerPage = ({ offer }: { offer: DoorHangerOffer }) => {
+  const OFFER = filledOffer(offer);
   usePageMeta({
     title: `${OFFER.headline.replace(/\.$/, '')} | Suncoast Pool Pros`,
     description: `${OFFER.formSubtitle} Weekly pool service from a local crew already in your neighborhood, with chemicals included and no contract.`,
-    canonicalPath: '/in-your-area/',
+    canonicalPath: `${OFFER.path}/`,
     // A printed campaign's page, not a search page: out of search and, with
     // it, out of the generated sitemap.
     noindex: true,
@@ -640,6 +656,7 @@ export const InYourAreaPage = () => {
   });
 
   return (
+    <OfferContext.Provider value={OFFER}>
     <div className="force-static-motion min-h-screen bg-[#07111c] relative overflow-x-clip selection:bg-[#1f7fdb] selection:text-white">
       <div className="absolute md:fixed inset-0 bg-mesh opacity-40 pointer-events-none" />
       <div className="relative z-10">
@@ -658,5 +675,12 @@ export const InYourAreaPage = () => {
       {/* Phones: Call + Get my free quote, back up to the hero form. */}
       <StickyQuoteBar formId={FORM_ID} hideFrom="md" tone="dark" onQuote={goToForm} />
     </div>
+    </OfferContext.Provider>
   );
 };
+
+/** /in-your-area/: 50% off the first month (QR: assets/print/door-hanger-qr.*). */
+export const InYourAreaPage = () => <DoorHangerPage offer={SPRING_OFFER} />;
+
+/** /free-first-month/: the first month free (QR: assets/print/free-first-month-qr.*). */
+export const FreeFirstMonthPage = () => <DoorHangerPage offer={FREE_MONTH_OFFER} />;
