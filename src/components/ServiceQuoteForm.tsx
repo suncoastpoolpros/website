@@ -148,23 +148,18 @@ export const useQuoteFormSubmit = (source: string, eventParams?: Record<string, 
     setLoading(true);
 
     const data = new FormData(e.currentTarget);
-    // Honeypot — invisible to humans, irresistible to bot field-fillers.
-    // Fake success so the bot learns nothing from an error.
-    if (String(data.get('website') ?? '').trim()) {
-      setSubmitted(true);
-      setLoading(false);
-      return;
-    }
-
     // Collect every field generically so a page can add a qualifying question
     // without this component (or functions/api/contact.ts, which renders
-    // unknown keys as extra email rows) needing to know about it.
+    // unknown keys as extra email rows) needing to know about it. The
+    // honeypot (`website`) goes too: the server delivers a filled one, marked,
+    // because an AI agent filling the form for a customer can fill it. It
+    // just isn't counted as a lead in analytics.
     const payload: Record<string, unknown> = {};
     data.forEach((value, key) => {
-      if (key === 'website') return;
       const s = String(value).trim();
       if (s) payload[key] = s;
     });
+    const trapped = !!payload.website;
 
     try {
       // Run Turnstile right before submit so the token is fresh. Resolves to
@@ -177,8 +172,10 @@ export const useQuoteFormSubmit = (source: string, eventParams?: Record<string, 
         turnstileToken,
       });
       setSubmitted(true);
-      trackEvent('generate_lead', { source, ...eventParams });
-      trackQuoteConversion();
+      if (!trapped) {
+        trackEvent('generate_lead', { source, ...eventParams });
+        trackQuoteConversion();
+      }
     } catch (err) {
       setError(
         `We couldn't submit your request. Please try again, or call us at ${PHONE_DISPLAY}.`

@@ -141,21 +141,16 @@ export const HeroQuoteForm = ({
     setLoading(true);
 
     const data = new FormData(e.currentTarget);
-    // Honeypot: humans never see it. Fake success so a bot learns nothing.
-    if (String(data.get('website') ?? '').trim()) {
-      setStep('done');
-      setLoading(false);
-      return;
-    }
-
     // contactPreference rides along as a form field; the email input only
-    // exists while Email is chosen, so `email` is sent only then.
+    // exists while Email is chosen, so `email` is sent only then. The
+    // honeypot (`website`) goes too: the server delivers a filled one,
+    // marked (an AI agent can fill it), and it isn't counted as a lead.
     const payload: Record<string, unknown> = { address };
     data.forEach((value, key) => {
-      if (key === 'website') return;
       const s = String(value).trim();
       if (s) payload[key] = s;
     });
+    const trapped = !!payload.website;
 
     try {
       const turnstileToken = await turnstile.execute().catch(() => '');
@@ -168,8 +163,10 @@ export const HeroQuoteForm = ({
       });
       setFirstName(String(payload.name ?? '').split(/\s+/)[0] ?? '');
       setStep('done');
-      trackEvent('generate_lead', { source });
-      trackQuoteConversion();
+      if (!trapped) {
+        trackEvent('generate_lead', { source });
+        trackQuoteConversion();
+      }
     } catch (err) {
       setError(`We couldn't send that. Please try again, or call us at ${PHONE_DISPLAY}.`);
       console.error('Landing quote form submit failed:', err);

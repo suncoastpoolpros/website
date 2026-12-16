@@ -15,7 +15,7 @@
  *   1. Reject anything that isn't POST.
  *   2. Verify the request came from our own origin (cheap CSRF guard).
  *   3. Parse the JSON body. Reject malformed payloads.
- *   4. Drop honeypot-tripped submissions silently (return success so bots don't learn).
+ *   4. Note a filled honeypot (delivered anyway, marked; see below).
  *   5. Verify the Turnstile token with Cloudflare's siteverify API.
  *   6. Compose an email and send via Resend's HTTPS API.
  *      Retries once on transient (5xx / network) failure.
@@ -46,6 +46,13 @@ interface PagesContext {
 // even the largest legitimate submission (commercial + every conditional
 // field filled with verbose notes) is well under 8 KB.
 const MAX_BODY_BYTES = 16 * 1024;
+
+// Messages an hour from one connection that didn't pass the anti-bot check
+// (or filled the honeypot) before we say "please call" instead of sending.
+// Generous on purpose: AI agents filling the form for a customer often share
+// a few cloud IPs, and a household shares one. Past it the visitor is TOLD
+// (429, which every form shows with the phone number), never fooled.
+const UNVERIFIED_LIMIT = { max: 10, windowMs: 60 * 60 * 1000 };
 
 // Field length caps. Protects the email composer from being asked to render
 // novels, and gives Resend a predictable upper bound on body size.
@@ -96,31 +103,38 @@ const handlePost = async (ctx: PagesContext): Promise<Response> => {
     return json({ ok: false, error: 'bad_request' }, 400);
   }
 
-  // 3. Honeypot — bots fill `website`, humans never see it. Silent success
-  //    so the bot doesn't learn that the field was the trap.
-  if (typeof payload.website === 'string' && payload.website.trim() !== '') {
-    return json({ ok: true }, 200);
-  }
+  // NOTHING here drops a message without telling the sender (owner, Dec 16
+  // 2026: rather receive a bot than miss a customer). Every check below
+  // decides how a message is MARKED and whether it makes a PoolLogic ticket,
+  // never whether it arrives; the one refusal, the hourly limit, is an honest
+  // error the form shows with the phone number.
+
+  // 3. Honeypot: bots fill `website`, people never see it. An AI agent
+  //    filling the form for a real customer can fill it too, so it's
+  //    delivered anyway, marked, with no PoolLogic ticket, and counted
+  //    against the hourly limit like an unverified message.
+  const trap = typeof payload.website === 'string' ? payload.website.trim() : '';
 
   // 4. Turnstile. VERIFIED decides what the lead may set off, not whether it
   //    arrives. A verified lead also gets a PoolLogic ticket (_leads.ts,
   //    which rate-limits it); texting leads is the CRM's job, not the
-  //    site's. An unverified one
-  //    — no secret configured, an ad blocker that stopped the widget, a bot —
-  //    is still emailed, marked, and capped per IP: losing a real lead to a
-  //    widget that didn't load is worse than one junk email.
+  //    site's. An unverified one (no token: the contact page, an ad blocker
+  //    that stopped the widget, an AI agent, a bot) is still emailed, marked,
+  //    and limited per IP.
   const ip = request.headers.get('CF-Connecting-IP') ?? '';
   let verified = false;
-  if (env.TURNSTILE_SECRET_KEY) {
+  if (env.TURNSTILE_SECRET_KEY && !trap) {
     const token = typeof payload.turnstileToken === 'string' ? payload.turnstileToken : '';
     verified = !!token && (await verifyTurnstile(token, env.TURNSTILE_SECRET_KEY, ip || undefined));
-    if (!verified) {
-      // Five an hour per IP is any real person; past that it's a script, and
-      // the script is told "ok" so it learns nothing.
-      if (!(await consume(env.DB, `unverified:ip:${ip}`, { max: 5, windowMs: 60 * 60 * 1000 }, true))) {
-        return json({ ok: true }, 200);
-      }
-      payload.unverified = 'Yes — the anti-bot check did not pass, so no PoolLogic ticket was made';
+  }
+  if (trap || (env.TURNSTILE_SECRET_KEY && !verified)) {
+    if (!(await consume(env.DB, `unverified:ip:${ip}`, UNVERIFIED_LIMIT, true))) {
+      return json({ ok: false, error: 'rate_limited' }, 429);
+    }
+    if (trap) {
+      payload.spamCheck = `The hidden anti-spam field was filled in ("${trap.slice(0, 80)}"), which usually means a bot. Delivered in case it is a real customer; no PoolLogic ticket was made.`;
+    } else {
+      payload.unverified = 'Yes, the anti-bot check did not pass, so no PoolLogic ticket was made';
     }
   }
 
@@ -308,7 +322,8 @@ const composeSubject = (p: SubmissionPayload): string => {
   const source = String(p.source ?? 'website');
   const service = String(p.service ?? '').trim();
   const name = String(p.name ?? '').trim();
-  const parts: string[] = [p.unverified ? `[unverified] ${submissionLabels(p).subject}` : submissionLabels(p).subject];
+  const flag = p.spamCheck ? '[possible spam] ' : p.unverified ? '[unverified] ' : '';
+  const parts: string[] = [`${flag}${submissionLabels(p).subject}`];
   if (service) parts.push(`(${humanizeService(service)})`);
   if (name) parts.push(`— ${name}`);
   parts.push(`[${source}]`);
@@ -409,6 +424,7 @@ const humanizeKey = (key: string): string => {
     utm_medium: 'UTM medium',
     utm_campaign: 'UTM campaign',
     landing_page: 'Landing page',
+    spamCheck: 'Spam check',
     // The contact page's topic menu and the fields its topics add.
     topic: 'Topic',
     poolType: 'Pool type',

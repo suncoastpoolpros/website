@@ -20,14 +20,9 @@ export const QuoteForm = () => {
     setLoading(true);
     const data = new FormData(e.currentTarget);
     const value = (key: string) => String(data.get(key) ?? '').trim();
-    // Honeypot — humans can't see/fill the `website` field. If it has a value,
-    // this is almost certainly a bot. Pretend success and bail silently so
-    // bots don't learn from errors.
-    if (value('website')) {
-      setSubmitted(true);
-      setLoading(false);
-      return;
-    }
+    // The honeypot (`website`) is sent along: the server delivers a filled
+    // one, marked (an AI agent can fill it), and it isn't counted as a lead.
+    const trapped = !!value('website');
     try {
       // Run Turnstile right before submit so the token is fresh. Returns ''
       // when the widget isn't configured (local dev) — server accepts that.
@@ -41,10 +36,13 @@ export const QuoteForm = () => {
         source: 'homepage-quote-form',
         submittedAt: new Date().toISOString(),
         turnstileToken,
+        website: value('website'),
       });
       setSubmitted(true);
-      trackEvent('generate_lead', { source: 'homepage-quote-form' });
-      trackQuoteConversion();
+      if (!trapped) {
+        trackEvent('generate_lead', { source: 'homepage-quote-form' });
+        trackQuoteConversion();
+      }
     } catch (err) {
       setError(
         `We couldn't submit your request. Please try again, or call us at ${PHONE_DISPLAY}.`

@@ -305,7 +305,10 @@ export const QuotePopup = ({
     return !first;
   };
 
-  const honeypot = (form: HTMLFormElement) => String(new FormData(form).get('website') ?? '').trim() !== '';
+  // The honeypot's value, sent with the lead: the server delivers a filled
+  // one, marked (an AI agent filling the form can fill it), and it isn't
+  // counted as a lead in analytics.
+  const honeypot = (form: HTMLFormElement) => String(new FormData(form).get('website') ?? '').trim();
 
   const submitForm = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -323,9 +326,9 @@ export const QuotePopup = ({
     ]);
     if (!valid) return;
     const result = { kind: 'form' as const, name: f.name, sendBy, reach };
-    if (honeypot(e.currentTarget)) return finish(result);
     await send(
       {
+        website: honeypot(e.currentTarget),
         method: 'form',
         sendBy,
         // A facility's lead files under the backend's "Commercial / HOA".
@@ -353,10 +356,12 @@ export const QuotePopup = ({
     ]);
     if (!valid) return;
     const result = { kind: 'callback' as const, name: c.name, sendBy };
-    if (honeypot(e.currentTarget)) return finish(result);
     // No "best time" any more: a callback means as soon as we can, and the
     // backend needs no such field.
-    await send({ method: 'callback', name: c.name.trim(), phone: c.phone.trim(), source: `${LEAD_SOURCE}-callback` }, result);
+    await send(
+      { website: honeypot(e.currentTarget), method: 'callback', name: c.name.trim(), phone: c.phone.trim(), source: `${LEAD_SOURCE}-callback` },
+      result,
+    );
   };
 
   const send = async (payload: Record<string, unknown>, result: NonNullable<typeof done>) => {
@@ -365,12 +370,14 @@ export const QuotePopup = ({
     const turnstileToken = await turnstile.execute().catch(() => '');
     try {
       await sendContact({ ...payload, turnstileToken, source: String(payload.source), submittedAt: new Date().toISOString() });
-      trackEvent('generate_lead', { source: payload.source, service: payload.service ?? 'callback' });
-      trackQuoteConversion();
-      trackEvent('quote_lead_submitted', {
-        method: result.kind,
-        ...(result.kind === 'form' ? { send_by: result.sendBy } : {}),
-      });
+      if (!payload.website) {
+        trackEvent('generate_lead', { source: payload.source, service: payload.service ?? 'callback' });
+        trackQuoteConversion();
+        trackEvent('quote_lead_submitted', {
+          method: result.kind,
+          ...(result.kind === 'form' ? { send_by: result.sendBy } : {}),
+        });
+      }
       finish(result);
     } catch (err) {
       setSubmitError(`Something went wrong. Please call or text ${PHONE_DISPLAY}.`);
