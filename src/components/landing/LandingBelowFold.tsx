@@ -1,15 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import {
-  ArrowRight,
-  Camera,
-  Check,
-  ChevronDown,
-  FlaskConical,
-  Gauge,
-  MapPin,
-  MessageSquare,
-  Phone,
-} from 'lucide-react';
+import { ArrowRight, Check, ChevronDown, MapPin, MessageSquare, Phone, ShieldCheck, Tag } from 'lucide-react';
 import { SmartLink as Link } from '@/components/SmartLink';
 import { useLandingQuoteSheet } from '@/components/landing/LandingQuoteSheet';
 import { ShieldTick } from '@/components/landing/ShieldTick';
@@ -30,6 +20,7 @@ import {
   cardBody,
   cardTitle,
   eyebrow,
+  eyebrowType,
   finePrint,
   h2Type,
   headerGap,
@@ -41,9 +32,9 @@ import {
 
 /*
  * The homepage below the hero, in the order a visitor's questions come:
- *   can I try it safely → what do you do → what do customers say → what do I
- *   get each week → what does it cost → how do I start → what if I'm unhappy
- *   → do you come to me → the rest → go.
+ *   can I try it safely → what do you do → why you → what do customers say →
+ *   what does it cost → how do I start → what if I'm unhappy → do you come to
+ *   me → does it suit pools here → the rest → go.
  *
  * EVERY CLAIM HERE IS SOURCED from the site: the FAQ (src/data/faqs.ts), the
  * Service Agreement (src/pages/ServiceAgreementPage.tsx: guarantee,
@@ -68,15 +59,33 @@ const inlineLink =
 const softLink =
   'underline decoration-current/30 decoration-1 underline-offset-[3px] transition hover:text-sc-navy hover:decoration-sc-navy';
 
+// A sentence with one phrase of it linked (an FAQ answer, a climate card). The
+// copy stays one plain string, so the FAQ schema can use it as is.
+type TextLink = { text: string; to: string };
+const TextWithLink = ({ text, link, className = softLink }: { text: string; link?: TextLink; className?: string }) => {
+  const at = link ? text.indexOf(link.text) : -1;
+  if (!link || at < 0) return <>{text}</>;
+  return (
+    <>
+      {text.slice(0, at)}
+      <Link to={link.to} className={className}>
+        {link.text}
+      </Link>
+      {text.slice(at + link.text.length)}
+    </>
+  );
+};
+
 // The site-wide section standard (src/lib/designTokens.ts): 72 / 88 / 112px
 // section padding, the h2 scale, the subhead 16px under it, and 32 / 48px
 // from a section's header to its content. Every h2 is followed by one
 // subheading line.
 //
 // Backgrounds, top to bottom: hero #f7f9fc, guarantee white, services
-// #f7f9fc, reviews white, the report dark, pricing white, how it works
-// #f7f9fc, guarantees white, areas #f7f9fc, FAQ white, then the closing
-// card.
+// #f7f9fc, why us dark, reviews white, pricing white (it continues the
+// reviews, so no top padding of its own), how it works #f7f9fc, guarantees
+// white, areas #f7f9fc, climate white, FAQ #f7f9fc, then the closing card on
+// the FAQ's #f7f9fc.
 const sectionY = sectionPad;
 const h2 = h2Type;
 const sub = `${subToken} max-w-[40rem]`;
@@ -238,7 +247,281 @@ const ServicesSection = () => (
   </section>
 );
 
-// ── 2. Reviews ──────────────────────────────────────────────────────────────
+// ── 2. Why Suncoast Pool Pros ───────────────────────────────────────────────
+
+// Four reasons, each sourced: the report (the sample report), the flat rate's
+// extras (Pricing's "Also included", from the Service Agreement), the Always
+// Blue Guarantee (the Guarantees section's wording) and the hours
+// (src/lib/contact.ts). One list, drawn twice: tabs from 768px, a plain list
+// on phones.
+//
+// No "licensed and insured" in the fourth row until there's a license number
+// and insurance to name (owner's spec, Dec 16 2026).
+const WHY_POINTS = [
+  {
+    icon: MapPin,
+    title: 'A report before we leave your driveway',
+    body: 'Every reading, every chemical we added and how much, and photos of your pool, time-stamped and GPS-verified at your address. Anything that needs attention is flagged right there.',
+  },
+  {
+    icon: Tag,
+    title: 'One flat rate, with the extras included',
+    body: 'Filter cleaning, salt cell acid washing, stabilizer top-offs and algaecide treatments are all part of your monthly price. Most companies bill those separately.',
+  },
+  {
+    icon: ShieldCheck,
+    title: 'Clear water all week, guaranteed',
+    body: 'Our Always Blue Guarantee covers the days between visits too. If your water drifts under our regular care, we come back and make it right at no charge.',
+  },
+  {
+    icon: Phone,
+    title: 'A local team you can reach',
+    body: 'Based in St. Petersburg. Call or text and you get a real person, Monday to Saturday, 8 AM to 6 PM.',
+  },
+];
+
+const AUTOPLAY_MS = 3600;
+const MANUAL_PAUSE_MS = 9000;
+
+// Holds the phone's email on the top of the report picture, just past Gmail's
+// subject and sender rows, whichever row is open: only the first row is about
+// the report. Measured at run time in the email's own CSS pixels (the phone is
+// scaled): the picture's offset in the scrolled content, clamped to the most
+// it can scroll. The picture's box is reserved by its width and height, so it
+// can be placed before the lazy picture loads; a resize or rotation that moves
+// it places it again.
+const usePinReportTop = (bodyRef: React.RefObject<HTMLDivElement | null>) => {
+  useEffect(() => {
+    const body = bodyRef.current;
+    const img = body?.querySelector<HTMLImageElement>('[data-report-image]');
+    if (!body || !img) return;
+    const place = () => {
+      const box = body.getBoundingClientRect();
+      const scale = box.height / body.offsetHeight || 1;
+      const top = (img.getBoundingClientRect().top - box.top) / scale + body.scrollTop;
+      const max = body.scrollHeight - body.clientHeight;
+      const to = Math.round(Math.max(0, Math.min(max, top)));
+      if (body.scrollTop !== to) body.scrollTop = to;
+    };
+    place();
+    img.addEventListener('load', place);
+    const ro = new ResizeObserver(place);
+    ro.observe(img);
+    window.addEventListener('resize', place);
+    window.addEventListener('orientationchange', place);
+    return () => {
+      img.removeEventListener('load', place);
+      ro.disconnect();
+      window.removeEventListener('resize', place);
+      window.removeEventListener('orientationchange', place);
+    };
+  }, [bodyRef]);
+};
+
+// The tab list keeps the height it has with its longest description open, so
+// the section's height never changes as the tabs advance: on tablets the
+// phone and the rest of the page sit below the list, and would jump by a line
+// every few seconds. Set on the element after hydration, never in the
+// prerendered HTML; measured again when the list's width changes. `content-
+// start` on the list keeps its rows together at the top of any spare height.
+const useSteadyTabHeight = (listRef: React.RefObject<HTMLDivElement | null>, phone: boolean) => {
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    let width = -1;
+    const measure = () => {
+      if (list.offsetWidth === width) return;
+      width = list.offsetWidth;
+      list.style.minHeight = '';
+      // Each description's clip box (0 tall when closed) and its content.
+      const clips = [...list.querySelectorAll<HTMLElement>('.rp-desc > span')];
+      const h = (el: Element | null) => el?.getBoundingClientRect().height ?? 0;
+      const open = clips.reduce((n, c) => n + h(c), 0);
+      const tallest = Math.max(0, ...clips.map((c) => h(c.firstElementChild)));
+      list.style.minHeight = `${h(list) - open + tallest}px`;
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(list);
+    return () => ro.disconnect();
+  }, [listRef, phone]);
+};
+
+const useMediaQuery = (query: string) => {
+  // false until mounted, to match the prerendered HTML.
+  const [matches, setMatches] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia(query);
+    const update = () => setMatches(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, [query]);
+  return matches;
+};
+
+// The phone shows a picture of the real report email (REPORT_IMAGE), held on
+// the top of the report (usePinReportTop). The picture's alt text is the only
+// thing in the phone a screen reader announces.
+//
+// From 768px up, the four points are tabs, the first open: click, Enter or
+// Space picks one and opens its description. While at least 35% of the section
+// is on screen they advance on their own every 3.6s, looping; hovering the
+// list or focusing a tab holds them, and a pick holds them for 9s. The section
+// scrolls past like any other: nothing pins.
+//
+// Below 768px it's a plain list, every description showing, and nothing moves.
+//
+// No autoplay with reduced motion, at any width.
+// The prerendered HTML is the tab version (no window at build time), so the
+// max-width:767px rules on .rp-* in index.css make it LOOK like the list until
+// hydration swaps the markup.
+const REPORT_IMAGE = {
+  src: '/pool-service-report-st-petersburg.webp',
+  alt: 'Sample pool service report for a St. Petersburg, FL pool, showing water chemistry readings, chemicals added, tasks completed and photos',
+  width: 800,
+  height: 4562,
+};
+
+const WhySection = () => {
+  const [step, setStep] = useState(0);
+  const [inView, setInView] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  // Bumped on every manual pick, so the hold restarts.
+  const [pick, setPick] = useState(0);
+  const reduced = useMediaQuery('(prefers-reduced-motion: reduce)');
+  const phone = useMediaQuery('(max-width: 767px)');
+  const sectionRef = useRef<HTMLElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+
+  usePinReportTop(bodyRef);
+  useSteadyTabHeight(listRef, phone);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section || !('IntersectionObserver' in window)) return;
+    const io = new IntersectionObserver(([e]) => setInView(e.intersectionRatio >= 0.35), { threshold: [0, 0.35, 1] });
+    io.observe(section);
+    return () => io.disconnect();
+  }, []);
+
+  const running = !reduced && !phone && inView && !hovered && !focused;
+  const holding = pick > 0;
+  useEffect(() => {
+    if (!running) return;
+    const t = window.setTimeout(() => {
+      setPick(0);
+      setStep((s) => (s + 1) % WHY_POINTS.length);
+    }, holding ? MANUAL_PAUSE_MS : AUTOPLAY_MS);
+    return () => clearTimeout(t);
+  }, [running, step, pick, holding]);
+
+  const choose = (i: number) => {
+    setStep(i);
+    setPick((n) => n + 1);
+  };
+
+  return (
+    <section ref={sectionRef} aria-labelledby="why-title" className={`report-bg overflow-hidden ${sectionY}`}>
+      <Container className="grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)] lg:gap-20">
+        <div>
+          {/* A label, not a heading: the guarantee section's eyebrow, in the
+              light blue the dark sections use for labels. */}
+          <p className={`${eyebrowType} text-sc-ice`}>Why Suncoast Pool Pros</p>
+          <h2 id="why-title" className={`${h2} mt-4 text-white`}>
+            Why St. Pete pool owners switch to us
+          </h2>
+          <p className={subDark}>
+            We want to earn your business, and then keep earning it. From your first quote to every visit after, we do
+            everything in our power to be the best pool service you've ever had. And you never have to take our word
+            for it: the proof is in your inbox before we leave your driveway.
+          </p>
+          {phone ? (
+            <ul className={`${headerGap} grid`}>
+              {WHY_POINTS.map(({ icon: Icon, title, body }) => (
+                <li key={title} className="flex gap-4 py-3">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[11px] bg-white/[0.06] text-[#53a5d3]">
+                    <Icon aria-hidden="true" className="h-5 w-5" strokeWidth={2} />
+                  </span>
+                  <span className="min-w-0 pt-2">
+                    <span className="block text-[16.5px] font-semibold tracking-[-0.02em] text-white">{title}</span>
+                    <span className="block pt-1 text-[14.5px] leading-[1.6] text-white/[0.62]">{body}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <>
+              {/* Tablets (768–1023px): one bar per point, the active one
+                  filling over its interval (paused while autoplay is held). */}
+              <div
+                aria-hidden="true"
+                className={`rp-bars${running ? '' : ' is-paused'}${reduced ? ' is-static' : ''}`}
+              >
+                {WHY_POINTS.map(({ title }, i) => (
+                  <span
+                    key={`${title}-${i === step ? `${step}-${pick}` : 'x'}`}
+                    data-done={i < step ? '' : undefined}
+                    data-active={i === step ? '' : undefined}
+                    data-long={i === step && holding ? '' : undefined}
+                  />
+                ))}
+              </div>
+              <div
+                ref={listRef}
+                role="tablist"
+                aria-label="Why Suncoast Pool Pros"
+                className={`${headerGap} grid content-start`}
+                onPointerEnter={() => setHovered(true)}
+                onPointerLeave={() => setHovered(false)}
+                onFocus={() => setFocused(true)}
+                onBlur={(e) => {
+                  if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false);
+                }}
+              >
+                {WHY_POINTS.map(({ icon: Icon, title, body }, i) => (
+                  <button
+                    key={title}
+                    type="button"
+                    role="tab"
+                    aria-selected={i === step}
+                    onClick={() => choose(i)}
+                    className="rp-item flex gap-4 rounded-[12px] py-3 text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+                  >
+                    <span className="r-tile grid h-10 w-10 shrink-0 place-items-center rounded-[11px] bg-white/[0.06] text-[#53a5d3]">
+                      <Icon className="h-5 w-5" strokeWidth={2} />
+                    </span>
+                    <span className="min-w-0 pt-2">
+                      <span className="block text-[16.5px] font-semibold tracking-[-0.02em] text-white">{title}</span>
+                      <span className="rp-desc">
+                        <span className="block">
+                          <span className="block pt-1 text-[14.5px] leading-[1.6] text-white/[0.62]">{body}</span>
+                        </span>
+                      </span>
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+        </div>
+        {/* Phones: the phone in a 300px box, centred. Behind it, the blue
+            glow (.report-glow), centred on the phone and clipped by the
+            section. */}
+        <div className="relative mx-auto w-full max-w-[440px] max-md:flex max-md:items-center max-md:justify-center">
+          <div aria-hidden="true" className="report-glow" />
+          <div className="relative max-md:w-[300px] max-md:shrink-0">
+            <PhoneReport scrollRef={bodyRef} reportImage={REPORT_IMAGE} />
+          </div>
+        </div>
+      </Container>
+    </section>
+  );
+};
+
+// ── 3. Reviews ──────────────────────────────────────────────────────────────
 
 // The shortest review as a featured quote across the width, the other two
 // below it as two equal cards (ReviewCard, shared with the city pages).
@@ -257,7 +540,7 @@ const Reviews = () => (
       <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h2 id="reviews-title" className={`${h2} text-sc-navy`}>
-            What St. Petersburg pool owners say about us.
+            What St. Petersburg pool owners say about Suncoast Pool Pros.
           </h2>
           <p className={sub}>Rated 5.0 on Google.</p>
         </div>
@@ -294,294 +577,6 @@ const Reviews = () => (
     </Container>
   </section>
 );
-
-// ── 3. The report ───────────────────────────────────────────────────────────
-
-// In the order they appear in the email, top to bottom.
-const REPORT_POINTS = [
-  {
-    icon: MapPin,
-    title: 'GPS-verified',
-    body: 'Time-stamped at your address, so you can see we were there.',
-  },
-  {
-    icon: Gauge,
-    title: 'Every reading',
-    body: 'Chlorine, pH, alkalinity, salt and filter pressure, plus a balance score.',
-  },
-  {
-    icon: FlaskConical,
-    title: 'Every chemical, logged',
-    body: 'What we added and how much. Standard chemicals are covered by your flat rate.',
-  },
-  {
-    icon: Camera,
-    title: 'Photos of your pool',
-    body: "See how we left your pool, even on days you're not home.",
-  },
-];
-
-const AUTOPLAY_MS = 3600;
-const MANUAL_PAUSE_MS = 9000;
-
-// Where each point sits in the report picture, as a fraction of its rendered
-// height, in REPORT_POINTS order: the top (header and GPS Verify), Water
-// Chemistry, Chemicals Added, Photos. Each lands its heading just inside the
-// top of the phone's screen. Measured from pool-service-report-st-petersburg
-// .webp: if the picture changes, re-measure them.
-const REPORT_STOPS = [0, 0.175, 0.415, 0.69];
-const REPORT_GLIDE_MS = 500;
-
-const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-
-// Glides an element's scrollTop to `to`, eased. Returns a cancel function.
-const glideScroll = (el: HTMLElement, to: number, ms: number) => {
-  const from = el.scrollTop;
-  const t0 = performance.now();
-  let raf = 0;
-  const tick = (now: number) => {
-    const t = Math.min(1, (now - t0) / ms);
-    el.scrollTop = from + (to - from) * easeInOutCubic(t);
-    if (t < 1) raf = requestAnimationFrame(tick);
-  };
-  raf = requestAnimationFrame(tick);
-  return () => cancelAnimationFrame(raf);
-};
-
-// Scrolls the phone's report area (inside its own screen) to the active
-// point's stop: the picture's offset in the scrolled content plus the stop's
-// fraction of its rendered height, clamped to the most it can scroll. All
-// measured at run time, in the report area's own CSS pixels (the phone is
-// scaled). Nothing moves until the lazy picture has loaded; the first
-// placement is a jump, later ones glide (a jump with reduced motion). A resize
-// or rotation that moves the stop re-places it with a jump.
-const usePhoneScroll = (bodyRef: React.RefObject<HTMLDivElement | null>, step: number, reduced: boolean) => {
-  const placed = useRef(false);
-  useEffect(() => {
-    const body = bodyRef.current;
-    const img = body?.querySelector<HTMLImageElement>('[data-report-image]');
-    if (!body || !img) return;
-    let cancelGlide = () => {};
-    let last = -1;
-    const stopFor = () => {
-      const box = body.getBoundingClientRect();
-      const scale = box.height / body.offsetHeight || 1;
-      const imgTop = (img.getBoundingClientRect().top - box.top) / scale + body.scrollTop;
-      const max = body.scrollHeight - body.clientHeight;
-      return Math.round(Math.max(0, Math.min(max, imgTop + REPORT_STOPS[step] * img.offsetHeight)));
-    };
-    const place = (glide: boolean) => {
-      cancelGlide();
-      last = stopFor();
-      if (glide && !reduced) cancelGlide = glideScroll(body, last, REPORT_GLIDE_MS);
-      else body.scrollTop = last;
-      placed.current = true;
-    };
-    const loaded = () => img.complete && img.naturalWidth > 0;
-    const onLoad = () => place(false);
-    if (loaded()) place(placed.current);
-    else img.addEventListener('load', onLoad, { once: true });
-
-    const onResize = () => {
-      if (loaded() && placed.current && stopFor() !== last) place(false);
-    };
-    const ro = new ResizeObserver(onResize);
-    ro.observe(img);
-    window.addEventListener('resize', onResize);
-    window.addEventListener('orientationchange', onResize);
-    return () => {
-      cancelGlide();
-      img.removeEventListener('load', onLoad);
-      ro.disconnect();
-      window.removeEventListener('resize', onResize);
-      window.removeEventListener('orientationchange', onResize);
-    };
-  }, [bodyRef, step, reduced]);
-};
-
-const useMediaQuery = (query: string) => {
-  // false until mounted, to match the prerendered HTML.
-  const [matches, setMatches] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia(query);
-    const update = () => setMatches(mq.matches);
-    update();
-    mq.addEventListener('change', update);
-    return () => mq.removeEventListener('change', update);
-  }, [query]);
-  return matches;
-};
-
-// The phone shows a picture of the real report email (REPORT_IMAGE) and
-// scrolls it, inside its own screen, to the active point (usePhoneScroll). The
-// picture's alt text is the only thing in the phone a screen reader announces.
-//
-// From 768px up, the four points are tabs: click, Enter or Space picks one,
-// opens its description and scrolls the phone to it. While at least 35% of the
-// section is on screen they advance on their own every 3.6s, looping; hovering
-// the list or focusing a tab holds them, and a pick holds them for 9s.
-// The section scrolls past like any other: nothing pins.
-//
-// Below 768px it's a plain list, every description showing, and the phone
-// advances through the four stops on its own every 3.6s while at least half
-// of it is on screen, pausing when it isn't.
-//
-// No autoplay with reduced motion, at any width.
-// The prerendered HTML is the tab version (no window at build time), so the
-// max-width:767px rules on .rp-* in index.css make it LOOK like the list until
-// hydration swaps the markup.
-const REPORT_IMAGE = {
-  src: '/pool-service-report-st-petersburg.webp',
-  alt: 'Sample pool service report for a St. Petersburg, FL pool, showing water chemistry readings, chemicals added, tasks completed and photos',
-  width: 800,
-  height: 4562,
-};
-
-const Report = () => {
-  const [step, setStep] = useState(0);
-  const [inView, setInView] = useState(false);
-  const [hovered, setHovered] = useState(false);
-  const [focused, setFocused] = useState(false);
-  // Bumped on every manual pick, so the hold restarts.
-  const [pick, setPick] = useState(0);
-  const reduced = useMediaQuery('(prefers-reduced-motion: reduce)');
-  const phone = useMediaQuery('(max-width: 767px)');
-  const sectionRef = useRef<HTMLElement>(null);
-  const phoneBoxRef = useRef<HTMLDivElement>(null);
-  const bodyRef = useRef<HTMLDivElement>(null);
-  const [phoneInView, setPhoneInView] = useState(false);
-
-  usePhoneScroll(bodyRef, step, reduced);
-
-  useEffect(() => {
-    const section = sectionRef.current;
-    if (!section || !('IntersectionObserver' in window)) return;
-    const io = new IntersectionObserver(([e]) => setInView(e.intersectionRatio >= 0.35), { threshold: [0, 0.35, 1] });
-    io.observe(section);
-    return () => io.disconnect();
-  }, []);
-
-  // Phones: the phone itself must be at least half on screen.
-  useEffect(() => {
-    const box = phoneBoxRef.current;
-    if (!box || !('IntersectionObserver' in window)) return;
-    const io = new IntersectionObserver(([e]) => setPhoneInView(e.intersectionRatio >= 0.5), { threshold: [0, 0.5, 1] });
-    io.observe(box);
-    return () => io.disconnect();
-  }, []);
-
-  const running = !reduced && (phone ? phoneInView : inView && !hovered && !focused);
-  const holding = pick > 0;
-  useEffect(() => {
-    if (!running) return;
-    const t = window.setTimeout(() => {
-      setPick(0);
-      setStep((s) => (s + 1) % REPORT_POINTS.length);
-    }, holding ? MANUAL_PAUSE_MS : AUTOPLAY_MS);
-    return () => clearTimeout(t);
-  }, [running, step, pick, holding]);
-
-  const choose = (i: number) => {
-    setStep(i);
-    setPick((n) => n + 1);
-  };
-
-  return (
-    <section ref={sectionRef} aria-labelledby="report-title" className={`report-bg overflow-hidden ${sectionY}`}>
-      <Container className="grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)] lg:gap-20">
-        <div>
-          <h2 id="report-title" className={`${h2} text-white`}>
-            Pool water testing and a service report, every weekly visit.
-          </h2>
-          <p className={subDark}>
-            Most St. Petersburg pool services don't send a report. Ours arrives before we leave your driveway, with
-            your water test results, every chemical we added, and photos of your pool. Anything that needs attention,
-            like low water or an equipment issue, is flagged right there.
-          </p>
-          {phone ? (
-            <ul className={`${headerGap} grid`}>
-              {REPORT_POINTS.map(({ icon: Icon, title, body }) => (
-                <li key={title} className="flex gap-4 py-3">
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[11px] bg-white/[0.06] text-[#53a5d3]">
-                    <Icon aria-hidden="true" className="h-5 w-5" strokeWidth={2} />
-                  </span>
-                  <span className="min-w-0 pt-2">
-                    <span className="block text-[16.5px] font-semibold tracking-[-0.02em] text-white">{title}</span>
-                    <span className="block pt-1 text-[14.5px] leading-[1.6] text-white/[0.62]">{body}</span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <>
-              {/* Tablets (768–1023px): one bar per point, the active one
-                  filling over its interval (paused while autoplay is held). */}
-              <div
-                aria-hidden="true"
-                className={`rp-bars${running ? '' : ' is-paused'}${reduced ? ' is-static' : ''}`}
-              >
-                {REPORT_POINTS.map(({ title }, i) => (
-                  <span
-                    key={`${title}-${i === step ? `${step}-${pick}` : 'x'}`}
-                    data-done={i < step ? '' : undefined}
-                    data-active={i === step ? '' : undefined}
-                    data-long={i === step && holding ? '' : undefined}
-                  />
-                ))}
-              </div>
-              <div
-                role="tablist"
-                aria-label="What's in your report"
-                className={`${headerGap} grid`}
-                onPointerEnter={() => setHovered(true)}
-                onPointerLeave={() => setHovered(false)}
-                onFocus={() => setFocused(true)}
-                onBlur={(e) => {
-                  if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false);
-                }}
-              >
-                {REPORT_POINTS.map(({ icon: Icon, title, body }, i) => (
-                  <button
-                    key={title}
-                    type="button"
-                    role="tab"
-                    aria-selected={i === step}
-                    onClick={() => choose(i)}
-                    className="rp-item flex gap-4 rounded-[12px] py-3 text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
-                  >
-                    <span className="r-tile grid h-10 w-10 shrink-0 place-items-center rounded-[11px] bg-white/[0.06] text-[#53a5d3]">
-                      <Icon className="h-5 w-5" strokeWidth={2} />
-                    </span>
-                    <span className="min-w-0 pt-2">
-                      <span className="block text-[16.5px] font-semibold tracking-[-0.02em] text-white">{title}</span>
-                      <span className="rp-desc">
-                        <span className="block">
-                          <span className="block pt-1 text-[14.5px] leading-[1.6] text-white/[0.62]">{body}</span>
-                        </span>
-                      </span>
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </>
-          )}
-        </div>
-        {/* Phones: the phone in a 300px box, centred. Behind it, the blue
-            glow (.report-glow), centred on the phone and clipped by the
-            section. */}
-        <div
-          ref={phoneBoxRef}
-          className="relative mx-auto w-full max-w-[440px] max-md:flex max-md:items-center max-md:justify-center"
-        >
-          <div aria-hidden="true" className="report-glow" />
-          <div className="relative max-md:w-[300px] max-md:shrink-0">
-            <PhoneReport scrollRef={bodyRef} reportImage={REPORT_IMAGE} />
-          </div>
-        </div>
-      </Container>
-    </section>
-  );
-};
 
 // ── 4. Pricing ──────────────────────────────────────────────────────────────
 
@@ -622,8 +617,10 @@ const CheckList = ({ items }: { items: string[] }) => (
   </ul>
 );
 
+// On the reviews' white, so no top padding of its own: its heading sits one
+// section gap (the reviews' bottom padding) below them, not two.
 const Pricing = () => (
-  <section id="pool-service-cost" aria-labelledby="cost-title" className={`scroll-mt-16 bg-white ${sectionY}`}>
+  <section id="pool-service-cost" aria-labelledby="cost-title" className={`scroll-mt-16 bg-white ${sectionPadBottom}`}>
     <Container>
       <div className="text-center">
         <h2 id="cost-title" className={`${h2} text-sc-navy`}>
@@ -860,13 +857,71 @@ const Areas = () => {
   );
 };
 
-// ── 8. FAQ ──────────────────────────────────────────────────────────────────
+// ── 8. St. Petersburg's climate ────────────────────────────────────────────
+
+// What the weather here does to a pool, and what weekly service does about it.
+// Each card's last sentence is sourced: test and rebalance every visit (the
+// FAQ's "What's included"), most storm pools in two visits (the storm cleanup
+// page), the generator checked every visit (the saltwater page), both baskets
+// and filter cleaning (Pricing's lists).
+//
+// The columns are set, not auto-fit (which leaves the fourth card alone on a
+// row at tablet widths): one on phones, two from 640px, four from 1024px.
+const CLIMATE: { title: string; body: string; link?: TextLink }[] = [
+  {
+    title: 'Summer rain and heat',
+    body: 'Afternoon storms dilute chlorine and shift pH, and warm water lets algae take hold in days. We test and rebalance on every visit, so a week of rain does not turn into a green pool.',
+  },
+  {
+    title: 'Hurricane season',
+    body: 'June through November can mean debris, flooding and power outages. Our storm cleanup clears and rebalances most pools in two visits.',
+    link: { text: 'storm cleanup', to: '/services/storm-cleanup/' },
+  },
+  {
+    title: 'Salt air and saltwater pools',
+    body: 'Near the Gulf and the bay, salt air is hard on equipment, and salt cells scale up quickly in warm water. Our saltwater pool service checks the generator on every visit.',
+    link: { text: 'saltwater pool service', to: '/services/saltwater-pool-service/' },
+  },
+  {
+    title: 'Spring pollen and oak leaves',
+    body: 'Oak pollen and leaf drop clog baskets and filters fast. We empty both baskets every week, and filter cleaning is included in your flat rate.',
+  },
+];
+
+// On white, the cards #f7f9fc with the guarantee cards' padding.
+const Climate = () => (
+  <section aria-labelledby="climate-title" className={`bg-white ${sectionY}`}>
+    <Container>
+      <h2 id="climate-title" className={`${h2} text-sc-navy`}>
+        Pool maintenance built for <span className="whitespace-nowrap">St. Petersburg's</span> climate.
+      </h2>
+      <p className={sub}>
+        Pools here run twelve months a year, so there is no off-season for pool maintenance. Florida heat, daily
+        summer storms and salt air each change your water in a different way. Here is what we watch for, and how
+        weekly service handles it.
+      </p>
+
+      <ul className={`${headerGap} grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4`}>
+        {CLIMATE.map(({ title, body, link }) => (
+          <li key={title} className="rounded-[12px] border border-card-line bg-surface-alt px-[26px] pb-6 pt-7">
+            <h3 className={cardTitle}>{title}</h3>
+            <p className={`mt-2 ${cardBody}`}>
+              <TextWithLink text={body} link={link} className={inlineLink} />
+            </p>
+          </li>
+        ))}
+      </ul>
+    </Container>
+  </section>
+);
+
+// ── 9. FAQ ──────────────────────────────────────────────────────────────────
 
 // Short, page-specific answers (the long versions live on /faq/). Exported:
 // the page's FAQPage schema is built from these, so the schema always matches
 // what's on screen. `link` turns one phrase of the answer into a link to the
 // page that covers it; the schema keeps the plain text.
-type FaqItem = { q: string; a: string; link?: { text: string; to: string } };
+type FaqItem = { q: string; a: string; link?: TextLink };
 export const LANDING_FAQS: FaqItem[] = [
   {
     q: 'How much does pool service cost in St. Petersburg?',
@@ -900,22 +955,9 @@ export const LANDING_FAQS: FaqItem[] = [
   },
 ];
 
-const AnswerWithLink = ({ answer, link }: { answer: string; link: { text: string; to: string } }) => {
-  const at = answer.indexOf(link.text);
-  if (at < 0) return <>{answer}</>;
-  return (
-    <>
-      {answer.slice(0, at)}
-      <Link to={link.to} className={softLink}>
-        {link.text}
-      </Link>
-      {answer.slice(at + link.text.length)}
-    </>
-  );
-};
-
+// On #f7f9fc, the white card holding the questions.
 const Faq = () => (
-  <section aria-labelledby="faq-title" className={`bg-white ${sectionY}`}>
+  <section aria-labelledby="faq-title" className={`bg-surface-alt ${sectionY}`}>
     <Container className="grid gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
       <div>
         <h2 id="faq-title" className={`${h2} text-sc-navy`}>
@@ -942,7 +984,7 @@ const Faq = () => (
               <ChevronDown className="h-5 w-5 shrink-0 text-sc-navy/45 transition-transform group-open:rotate-180" />
             </summary>
             <p className="-mt-1 pb-5 pr-10 text-[15.5px] leading-[1.6] text-sc-navy/[0.78]">
-              {link ? <AnswerWithLink answer={a} link={link} /> : a}
+              <TextWithLink text={a} link={link} />
             </p>
           </details>
         ))}
@@ -951,7 +993,7 @@ const Faq = () => (
   </section>
 );
 
-// ── 9. Closing CTA ─────────────────────────────────────────────────
+// ── 10. Closing CTA ─────────────────────────────────────────────────
 
 // On the dark sections' near-black (.cta-dark), its light centred at the top.
 // Each point is sourced: the Service Agreement (no contract), How it works
@@ -959,9 +1001,9 @@ const Faq = () => (
 const CTA_POINTS = ['No contract', 'Same-day reply, Mon to Sat', 'Rated 5.0 on Google'];
 
 const FinalCta = () => (
-  // On the FAQ's white, so no top padding of its own: the card sits one
+  // On the FAQ's #f7f9fc, so no top padding of its own: the card sits one
   // section gap (the FAQ's bottom padding) below the FAQ, not two.
-  <section aria-labelledby="cta-title" className={`bg-white ${sectionPadBottom}`}>
+  <section aria-labelledby="cta-title" className={`bg-surface-alt ${sectionPadBottom}`}>
     <Container>
       <div className="cta-dark rounded-[12px] px-5 py-14 text-center sm:px-12 sm:py-[72px]">
         <h2 id="cta-title" className={`${h2} mx-auto max-w-2xl text-white`}>
@@ -1006,12 +1048,13 @@ export const LandingBelowFold = () => (
   <>
     <TrialGuarantee />
     <ServicesSection />
+    <WhySection />
     <Reviews />
-    <Report />
     <Pricing />
     <HowItWorks />
     <Guarantees />
     <Areas />
+    <Climate />
     <Faq />
     <FinalCta />
   </>

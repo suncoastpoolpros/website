@@ -24,13 +24,12 @@ import { useQuoteSheet } from '@/components/QuoteSheet';
  * which only the unrouted old homepage (LandingPage.tsx) still renders.
  */
 
-// Same list and order as Navbar's MOBILE_NAV. "Home" and the Service Areas
-// accordion render separately above these.
+// "Home" and the Service Areas accordion render separately above these. No
+// Tools here or in the desktop nav (Dec 16 2026): the footer links to it.
 const MOBILE_NAV = [
   { label: 'Services', to: '/services/' },
   { label: 'How It Works', to: '/how-it-works/' },
   { label: 'FAQ', to: '/faq/' },
-  { label: 'Tools', to: '/tools/' },
   { label: 'Pool Care', to: '/pool-care/' },
   { label: 'Contact', to: '/contact/' },
 ];
@@ -234,8 +233,8 @@ export const LandingHeader = ({
               <Link to="/faq/" className={linkClass}>
                 FAQ
               </Link>
-              <Link to="/tools/" className={linkClass}>
-                Tools
+              <Link to="/contact/" className={linkClass}>
+                Contact
               </Link>
             </nav>
 

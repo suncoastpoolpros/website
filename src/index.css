@@ -2003,7 +2003,7 @@ input[type="date"]::-webkit-date-and-time-value {
   }
 }
 
-/* ── Homepage service report (Report in LandingBelowFold.tsx) ────────────
+/* ── Homepage "Why Suncoast" section (WhySection in LandingBelowFold.tsx) ──
    Near-black, with a faint blue light behind the phone. The four points are
    tabs: the inactive ones dim slightly and show only their titles, the
    active one shows its description. Phones and tablets get four progress bars above the list,
