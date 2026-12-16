@@ -32,7 +32,7 @@ import { PHONE_DISPLAY, PHONE_HREF, SMS_HREF, EMAIL, EMAIL_HREF, HOURS_PLAIN } f
 
 const PAGE_TITLE = 'Contact Suncoast Pool Pros | Pool Service in St. Petersburg, FL';
 const PAGE_DESC =
-  'Call or text (727) 295-3621 or send a message. Suncoast Pool Pros replies the same day, Monday through Saturday. Most pools $145 to $155 a month.';
+  'Call or text (727) 295-3621 or send a message. Suncoast Pool Pros replies the same day, Mon to Sat. After-hours emergency line for customers.';
 
 const focusRing = lightFocus;
 
