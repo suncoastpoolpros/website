@@ -1,5 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Check, ChevronDown, MapPin, MessageSquare, Phone, ShieldCheck, Tag } from 'lucide-react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { ArrowRight, Check, ChevronDown, Cpu, MapPin, MessageSquare, Phone, ShieldCheck, Tag } from 'lucide-react';
 import { SmartLink as Link } from '@/components/SmartLink';
 import { useLandingQuoteSheet } from '@/components/landing/LandingQuoteSheet';
 import { ShieldTick } from '@/components/landing/ShieldTick';
@@ -249,19 +249,27 @@ const ServicesSection = () => (
 
 // ── 2. Why Suncoast Pool Pros ───────────────────────────────────────────────
 
-// Four reasons, each sourced: the report (the sample report), the flat rate's
-// extras (Pricing's "Also included", from the Service Agreement), the Always
-// Blue Guarantee (the Guarantees section's wording) and the hours
-// (src/lib/contact.ts). One list, drawn twice: tabs from 768px, a plain list
-// on phones.
+// Five reasons, in the owner's words (Dec 16 2026), each sourced: the report
+// (the sample report), the software behind it (the owner's description of the
+// visit log: readings required to close a visit, out-of-range readings flagged
+// to the office, a falling stabilizer flagged as a possible leak), the flat
+// rate's extras (Pricing's "Also included", from the Service Agreement), the
+// Always Blue Guarantee (the Guarantees section's wording) and the hours
+// (src/lib/contact.ts). ONE list, drawn twice: tabs from 768px, tap-to-expand
+// rows on phones, so the copy can't drift between them.
 //
-// No "licensed and insured" in the fourth row until there's a license number
+// No "licensed and insured" in the last row until there's a license number
 // and insurance to name (owner's spec, Dec 16 2026).
 const WHY_POINTS = [
   {
     icon: MapPin,
     title: 'A report before we leave your driveway',
     body: 'Every reading, every chemical we added and how much, and photos of your pool, time-stamped and GPS-verified at your address. Anything that needs attention is flagged right there.',
+  },
+  {
+    icon: Cpu,
+    title: 'A technology-driven pool company',
+    body: "Every reading is logged before a visit can be closed. If one comes back out of range, it's flagged to the office for review. And if your stabilizer keeps dropping from visit to visit, the software flags a potential pool leak, so it gets caught early.",
   },
   {
     icon: Tag,
@@ -280,70 +288,87 @@ const WHY_POINTS = [
   },
 ];
 
-const AUTOPLAY_MS = 3600;
-const MANUAL_PAUSE_MS = 9000;
+/** Each row's turn while the rows advance on their own (tablet and desktop). */
+const ROW_MS = 6000;
+/**
+ * The phone's pass through the report while the first row is open, on that
+ * row's clock: a beat on the report's top, an eased glide to its end, a beat
+ * there before the next row opens.
+ */
+const REPORT_PASS_FROM_MS = 800;
+const REPORT_PASS_TO_MS = 5300;
+/** The glide back to the report's top when another row opens. */
+const REPORT_RETURN_MS = 600;
 
-// Holds the phone's email on the top of the report picture, just past Gmail's
-// subject and sender rows, whichever row is open: only the first row is about
-// the report. Measured at run time in the email's own CSS pixels (the phone is
-// scaled): the picture's offset in the scrolled content, clamped to the most
-// it can scroll. The picture's box is reserved by its width and height, so it
-// can be placed before the lazy picture loads; a resize or rotation that moves
-// it places it again.
-const usePinReportTop = (bodyRef: React.RefObject<HTMLDivElement | null>) => {
-  useEffect(() => {
-    const body = bodyRef.current;
-    const img = body?.querySelector<HTMLImageElement>('[data-report-image]');
-    if (!body || !img) return;
-    const place = () => {
-      const box = body.getBoundingClientRect();
-      const scale = box.height / body.offsetHeight || 1;
-      const top = (img.getBoundingClientRect().top - box.top) / scale + body.scrollTop;
-      const max = body.scrollHeight - body.clientHeight;
-      const to = Math.round(Math.max(0, Math.min(max, top)));
-      if (body.scrollTop !== to) body.scrollTop = to;
-    };
-    place();
-    img.addEventListener('load', place);
-    const ro = new ResizeObserver(place);
-    ro.observe(img);
-    window.addEventListener('resize', place);
-    window.addEventListener('orientationchange', place);
-    return () => {
-      img.removeEventListener('load', place);
-      ro.disconnect();
-      window.removeEventListener('resize', place);
-      window.removeEventListener('orientationchange', place);
-    };
-  }, [bodyRef]);
+const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+// Glides an element's scrollTop to `to`, eased. Returns a cancel function.
+const glideScroll = (el: HTMLElement, to: number, ms: number) => {
+  const from = el.scrollTop;
+  const t0 = performance.now();
+  let raf = 0;
+  const tick = (now: number) => {
+    const t = Math.min(1, Math.max(0, (now - t0) / ms));
+    el.scrollTop = from + (to - from) * easeInOutCubic(t);
+    if (t < 1) raf = requestAnimationFrame(tick);
+  };
+  raf = requestAnimationFrame(tick);
+  return () => cancelAnimationFrame(raf);
+};
+
+type ReportRange = { top: number; end: number };
+
+// The phone's email box, in its own CSS pixels (the phone is scaled): `top`
+// puts the report picture just past Gmail's subject and sender rows, `end` is
+// as far as the box scrolls (the picture is its last thing). The picture's box
+// is reserved by its width and height, so this works before it loads.
+const measureReport = (body: HTMLElement): ReportRange => {
+  const end = Math.max(0, body.scrollHeight - body.clientHeight);
+  const img = body.querySelector<HTMLImageElement>('[data-report-image]');
+  if (!img) return { top: 0, end };
+  const box = body.getBoundingClientRect();
+  const scale = box.height / body.offsetHeight || 1;
+  const top = (img.getBoundingClientRect().top - box.top) / scale + body.scrollTop;
+  return { top: Math.round(Math.max(0, Math.min(end, top))), end };
+};
+
+// Where the report is `ms` into the first row's turn.
+const reportAt = ({ top, end }: ReportRange, ms: number) => {
+  const t = Math.min(1, Math.max(0, (ms - REPORT_PASS_FROM_MS) / (REPORT_PASS_TO_MS - REPORT_PASS_FROM_MS)));
+  return Math.round(top + (end - top) * easeInOutCubic(t));
 };
 
 // The tab list keeps the height it has with its longest description open, so
-// the section's height never changes as the tabs advance: on tablets the
-// phone and the rest of the page sit below the list, and would jump by a line
-// every few seconds. Set on the element after hydration, never in the
-// prerendered HTML; measured again when the list's width changes. `content-
-// start` on the list keeps its rows together at the top of any spare height.
+// nothing below it ever moves as the rows change: on tablets the phone and the
+// rest of the page sit below the list. Set on the element after hydration,
+// never in the prerendered HTML; measured again when the list's width changes
+// and once the fonts are in. `content-start` on the list keeps its rows
+// together at the top of any spare height.
 const useSteadyTabHeight = (listRef: React.RefObject<HTMLDivElement | null>, phone: boolean) => {
   useEffect(() => {
     const list = listRef.current;
     if (!list) return;
     let width = -1;
-    const measure = () => {
-      if (list.offsetWidth === width) return;
+    let alive = true;
+    const measure = (force = false) => {
+      if (!force && list.offsetWidth === width) return;
       width = list.offsetWidth;
       list.style.minHeight = '';
       // Each description's clip box (0 tall when closed) and its content.
-      const clips = [...list.querySelectorAll<HTMLElement>('.rp-desc > span')];
+      const clips = [...list.querySelectorAll<HTMLElement>('.rp-desc > *')];
       const h = (el: Element | null) => el?.getBoundingClientRect().height ?? 0;
       const open = clips.reduce((n, c) => n + h(c), 0);
       const tallest = Math.max(0, ...clips.map((c) => h(c.firstElementChild)));
       list.style.minHeight = `${h(list) - open + tallest}px`;
     };
     measure();
-    const ro = new ResizeObserver(measure);
+    const ro = new ResizeObserver(() => measure());
     ro.observe(list);
-    return () => ro.disconnect();
+    document.fonts?.ready.then(() => alive && measure(true));
+    return () => {
+      alive = false;
+      ro.disconnect();
+    };
   }, [listRef, phone]);
 };
 
@@ -360,22 +385,33 @@ const useMediaQuery = (query: string) => {
   return matches;
 };
 
-// The phone shows a picture of the real report email (REPORT_IMAGE), held on
-// the top of the report (usePinReportTop). The picture's alt text is the only
-// thing in the phone a screen reader announces.
+// The phone shows a picture of the real report email (REPORT_IMAGE). The
+// picture's alt text is the only thing in the phone a screen reader announces.
 //
-// From 768px up, the four points are tabs, the first open: click, Enter or
-// Space picks one and opens its description. While at least 35% of the section
-// is on screen they advance on their own every 3.6s, looping; hovering the
-// list or focusing a tab holds them, and a pick holds them for 9s. The section
-// scrolls past like any other: nothing pins.
+// From 768px up the five rows are tabs, one open at a time, the first to start.
+// While at least ~35% of the section is on screen (or 35% of the screen, for a
+// section taller than it) they advance every 6s in order and loop, with five
+// bars above the list: the rows done full, the open one filling over its 6s.
+// Each time the section comes back on screen they start again from the first
+// row. Hovering the list (a mouse) or keyboard focus in it pauses the clock,
+// bar included, and leaving resumes it where it stopped; hover never opens a
+// row. A click, Enter or Space opens that row and stops the advance for the
+// rest of the page view: its bar full, the others empty. While the first row
+// is open the phone glides through the report on that row's clock; any other
+// row holds it on the report's top. ONE clock (requestAnimationFrame) moves
+// the bar, the report and the advance, so they can't drift apart, and it
+// stops with the tab hidden.
 //
-// Below 768px it's a plain list, every description showing, and nothing moves.
+// Below 768px the rows tap to expand, one open at a time, the first to start:
+// no clock, no bars, and the phone holds on the report's top.
 //
-// No autoplay with reduced motion, at any width.
-// The prerendered HTML is the tab version (no window at build time), so the
-// max-width:767px rules on .rp-* in index.css make it LOOK like the list until
-// hydration swaps the markup.
+// Reduced motion: no advance, the first row open, rows still open on a click,
+// bars still and the phone on the report's top.
+//
+// The prerendered HTML is the tab version (no window at build time). On
+// phones the max-width:767px rules on .rp-* in index.css hide its bars and
+// show its chevrons, so it looks like the tap-to-expand rows until hydration
+// swaps the markup.
 const REPORT_IMAGE = {
   src: '/pool-service-report-st-petersburg.webp',
   alt: 'Sample pool service report for a St. Petersburg, FL pool, showing water chemistry readings, chemicals added, tasks completed and photos',
@@ -383,45 +419,152 @@ const REPORT_IMAGE = {
   height: 4562,
 };
 
+const rowTitle = 'block text-[16.5px] font-semibold tracking-[-0.02em] text-white';
+const rowBody = 'block pt-1 text-[14.5px] leading-[1.6] text-white/[0.62]';
+const rowFocus = 'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white';
+
+const RowIcon = ({ icon: Icon }: { icon: (typeof WHY_POINTS)[number]['icon'] }) => (
+  <span className="r-tile grid h-10 w-10 shrink-0 place-items-center rounded-[11px] bg-white/[0.06] text-[#53a5d3]">
+    <Icon aria-hidden="true" className="h-5 w-5" strokeWidth={2} />
+  </span>
+);
+
+// Phones only (the tabs show it under 768px before hydration).
+const RowChevron = ({ className = '' }: { className?: string }) => (
+  <ChevronDown aria-hidden="true" className={`rp-chev absolute right-0 top-6 h-4 w-4 text-white/[0.62] ${className}`} />
+);
+
 const WhySection = () => {
+  // The open tab (768px up), and the open row on phones (-1: none).
   const [step, setStep] = useState(0);
+  const [phoneOpen, setPhoneOpen] = useState(0);
+  // A row was clicked: no more advancing this page view.
+  const [picked, setPicked] = useState(false);
+  // Bumped each time the advance starts again from the first row.
+  const [restart, setRestart] = useState(0);
   const [inView, setInView] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
-  // Bumped on every manual pick, so the hold restarts.
-  const [pick, setPick] = useState(0);
   const reduced = useMediaQuery('(prefers-reduced-motion: reduce)');
   const phone = useMediaQuery('(max-width: 767px)');
   const sectionRef = useRef<HTMLElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const barsRef = useRef<HTMLDivElement>(null);
+  // How far into the open row's turn the clock is, in ms.
+  const elapsed = useRef(0);
+  const range = useRef<ReportRange | null>(null);
+  // The report follows the first row's clock (else it holds on its top).
+  const follows = step === 0 && !reduced && !phone;
+  const followsRef = useRef(follows);
+  followsRef.current = follows;
 
-  usePinReportTop(bodyRef);
   useSteadyTabHeight(listRef, phone);
 
+  // On screen: at least 35% of the section, or of the screen when the section
+  // is taller than that allows.
   useEffect(() => {
     const section = sectionRef.current;
     if (!section || !('IntersectionObserver' in window)) return;
-    const io = new IntersectionObserver(([e]) => setInView(e.intersectionRatio >= 0.35), { threshold: [0, 0.35, 1] });
+    const io = new IntersectionObserver(
+      ([e]) => {
+        const screen = e.rootBounds?.height ?? window.innerHeight;
+        const need = 0.35 * Math.min(e.boundingClientRect.height, screen);
+        setInView(e.isIntersecting && e.intersectionRect.height >= need);
+      },
+      { threshold: Array.from({ length: 21 }, (_, i) => i / 20) },
+    );
     io.observe(section);
     return () => io.disconnect();
   }, []);
 
-  const running = !reduced && !phone && inView && !hovered && !focused;
-  const holding = pick > 0;
+  // Back on screen: start again from the first row, unless one was clicked.
+  const wasInView = useRef(false);
   useEffect(() => {
-    if (!running) return;
-    const t = window.setTimeout(() => {
-      setPick(0);
-      setStep((s) => (s + 1) % WHY_POINTS.length);
-    }, holding ? MANUAL_PAUSE_MS : AUTOPLAY_MS);
-    return () => clearTimeout(t);
-  }, [running, step, pick, holding]);
+    if (inView && !wasInView.current && !picked) {
+      setStep(0);
+      setRestart((n) => n + 1);
+    }
+    wasInView.current = inView;
+  }, [inView, picked]);
+
+  // A new turn starts at 0, its bar empty, before the frame is painted.
+  useLayoutEffect(() => {
+    elapsed.current = 0;
+    barsRef.current?.style.setProperty('--why-p', '0');
+  }, [step, restart]);
+
+  // Keeps the report where it belongs as the picture loads and the page
+  // resizes: on the first row's clock, or on its top.
+  useEffect(() => {
+    const body = bodyRef.current;
+    if (!body) return;
+    const img = body.querySelector<HTMLImageElement>('[data-report-image]');
+    const place = () => {
+      const r = (range.current = measureReport(body));
+      const to = followsRef.current ? reportAt(r, elapsed.current) : r.top;
+      if (body.scrollTop !== to) body.scrollTop = to;
+    };
+    place();
+    img?.addEventListener('load', place);
+    const ro = new ResizeObserver(place);
+    ro.observe(img ?? body);
+    window.addEventListener('resize', place);
+    window.addEventListener('orientationchange', place);
+    return () => {
+      img?.removeEventListener('load', place);
+      ro.disconnect();
+      window.removeEventListener('resize', place);
+      window.removeEventListener('orientationchange', place);
+    };
+  }, []);
+
+  // Any row but the first (or phones, or reduced motion): back to the top.
+  useEffect(() => {
+    const body = bodyRef.current;
+    if (!body || follows) return;
+    const r = (range.current ??= measureReport(body));
+    if (Math.abs(body.scrollTop - r.top) < 1) return;
+    if (reduced || phone) {
+      body.scrollTop = r.top;
+      return;
+    }
+    return glideScroll(body, r.top, REPORT_RETURN_MS);
+  }, [follows, reduced, phone]);
+
+  // The clock. Advancing, it runs while on screen and not hovered or
+  // focused. Once a row is clicked it runs only to finish the report's pass
+  // on the first row, hover or not.
+  const ticking = !reduced && !phone && inView && (picked ? step === 0 : !hovered && !focused);
+  useEffect(() => {
+    if (!ticking) return;
+    const body = bodyRef.current;
+    let raf = 0;
+    let last = performance.now();
+    const frame = (now: number) => {
+      // A stalled frame (a busy main thread) moves the clock at most 100ms.
+      elapsed.current = Math.min(ROW_MS, elapsed.current + Math.max(0, Math.min(100, now - last)));
+      last = now;
+      if (!picked) barsRef.current?.style.setProperty('--why-p', String(elapsed.current / ROW_MS));
+      if (step === 0 && body) {
+        const to = reportAt((range.current ??= measureReport(body)), elapsed.current);
+        if (body.scrollTop !== to) body.scrollTop = to;
+      }
+      if (elapsed.current < ROW_MS) raf = requestAnimationFrame(frame);
+      else if (!picked) setStep((s) => (s + 1) % WHY_POINTS.length);
+    };
+    raf = requestAnimationFrame(frame);
+    return () => cancelAnimationFrame(raf);
+  }, [ticking, picked, step, restart]);
 
   const choose = (i: number) => {
+    setPicked(true);
     setStep(i);
-    setPick((n) => n + 1);
   };
+
+  // Bars hold still once a row is clicked, and with reduced motion: the open
+  // row's full, the others empty.
+  const stillBars = picked || reduced;
 
   return (
     <section ref={sectionRef} aria-labelledby="why-title" className={`report-bg overflow-hidden ${sectionY}`}>
@@ -434,38 +577,48 @@ const WhySection = () => {
             Why St. Pete pool owners switch to us
           </h2>
           <p className={subDark}>
-            We want to earn your business, and then keep earning it. From your first quote to every visit after, we do
-            everything in our power to be the best pool service you've ever had. And you never have to take our word
-            for it: the proof is in your inbox before we leave your driveway.
+            We're a technology-driven pool company. Why does that matter? Because good pool service runs on
+            communication. You never have to wonder whether we came, what we did or what went into your water. It's all
+            in your inbox before we leave your driveway.
           </p>
           {phone ? (
             <ul className={`${headerGap} grid`}>
-              {WHY_POINTS.map(({ icon: Icon, title, body }) => (
-                <li key={title} className="flex gap-4 py-3">
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[11px] bg-white/[0.06] text-[#53a5d3]">
-                    <Icon aria-hidden="true" className="h-5 w-5" strokeWidth={2} />
-                  </span>
-                  <span className="min-w-0 pt-2">
-                    <span className="block text-[16.5px] font-semibold tracking-[-0.02em] text-white">{title}</span>
-                    <span className="block pt-1 text-[14.5px] leading-[1.6] text-white/[0.62]">{body}</span>
-                  </span>
-                </li>
-              ))}
+              {WHY_POINTS.map(({ icon, title, body }, i) => {
+                const open = phoneOpen === i;
+                return (
+                  <li key={title} className="rp-item" data-open={open ? '' : undefined}>
+                    <button
+                      type="button"
+                      aria-expanded={open}
+                      aria-controls={`why-row-${i}`}
+                      onClick={() => setPhoneOpen((o) => (o === i ? -1 : i))}
+                      className={`relative flex w-full gap-4 rounded-[12px] pr-8 pt-3 text-left ${rowFocus}`}
+                    >
+                      <RowIcon icon={icon} />
+                      <span className={`min-w-0 pt-2 ${rowTitle}`}>{title}</span>
+                      <RowChevron />
+                    </button>
+                    <span id={`why-row-${i}`} className="rp-desc pb-3 pl-14 pr-8" aria-hidden={!open}>
+                      <span className="block">
+                        <span className={rowBody}>{body}</span>
+                      </span>
+                    </span>
+                  </li>
+                );
+              })}
             </ul>
           ) : (
             <>
-              {/* Tablets (768–1023px): one bar per point, the active one
-                  filling over its interval (paused while autoplay is held). */}
               <div
+                ref={barsRef}
                 aria-hidden="true"
-                className={`rp-bars${running ? '' : ' is-paused'}${reduced ? ' is-static' : ''}`}
+                className={`rp-bars ${headerGap}${stillBars ? ' is-still' : ''}`}
               >
                 {WHY_POINTS.map(({ title }, i) => (
                   <span
-                    key={`${title}-${i === step ? `${step}-${pick}` : 'x'}`}
-                    data-done={i < step ? '' : undefined}
+                    key={title}
+                    data-done={!stillBars && i < step ? '' : undefined}
                     data-active={i === step ? '' : undefined}
-                    data-long={i === step && holding ? '' : undefined}
                   />
                 ))}
               </div>
@@ -473,34 +626,36 @@ const WhySection = () => {
                 ref={listRef}
                 role="tablist"
                 aria-label="Why Suncoast Pool Pros"
-                className={`${headerGap} grid content-start`}
-                onPointerEnter={() => setHovered(true)}
+                className="rp-list mt-8 grid content-start"
+                onPointerEnter={(e) => {
+                  if (e.pointerType === 'mouse') setHovered(true);
+                }}
                 onPointerLeave={() => setHovered(false)}
                 onFocus={() => setFocused(true)}
                 onBlur={(e) => {
                   if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false);
                 }}
               >
-                {WHY_POINTS.map(({ icon: Icon, title, body }, i) => (
+                {WHY_POINTS.map(({ icon, title, body }, i) => (
                   <button
                     key={title}
                     type="button"
                     role="tab"
                     aria-selected={i === step}
+                    data-open={i === step ? '' : undefined}
                     onClick={() => choose(i)}
-                    className="rp-item flex gap-4 rounded-[12px] py-3 text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+                    className={`rp-item relative flex gap-4 rounded-[12px] py-3 text-left max-md:pr-8 ${rowFocus}`}
                   >
-                    <span className="r-tile grid h-10 w-10 shrink-0 place-items-center rounded-[11px] bg-white/[0.06] text-[#53a5d3]">
-                      <Icon className="h-5 w-5" strokeWidth={2} />
-                    </span>
+                    <RowIcon icon={icon} />
                     <span className="min-w-0 pt-2">
-                      <span className="block text-[16.5px] font-semibold tracking-[-0.02em] text-white">{title}</span>
+                      <span className={rowTitle}>{title}</span>
                       <span className="rp-desc">
                         <span className="block">
-                          <span className="block pt-1 text-[14.5px] leading-[1.6] text-white/[0.62]">{body}</span>
+                          <span className={rowBody}>{body}</span>
                         </span>
                       </span>
                     </span>
+                    <RowChevron className="md:hidden" />
                   </button>
                 ))}
               </div>

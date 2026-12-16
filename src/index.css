@@ -2004,11 +2004,10 @@ input[type="date"]::-webkit-date-and-time-value {
 }
 
 /* ── Homepage "Why Suncoast" section (WhySection in LandingBelowFold.tsx) ──
-   Near-black, with a faint blue light behind the phone. The four points are
-   tabs: the inactive ones dim slightly and show only their titles, the
-   active one shows its description. Phones and tablets get four progress bars above the list,
-   the active one filling over its autoplay interval (3.6s, or 9s after a
-   pick); paused bars hold still, and reduced motion shows them filled. */
+   Near-black, with a faint blue light behind the phone. Five rows, one open
+   at a time: the closed ones dim slightly and show only their titles, the
+   open one shows its description (.rp-*, below). From 768px five progress
+   bars sit above them, the open row's filling over its 6s turn. */
 .report-bg {
   background-color: #0a0d13;
   background-image:
@@ -2094,6 +2093,9 @@ input[type="date"]::-webkit-date-and-time-value {
   font-size: 46px;
   font-size: min(46px, 100cqi / 6.05);
 }
+/* The Why section's rows (WhySection in LandingBelowFold.tsx): tabs from
+   768px, tap-to-expand rows on phones; [data-open] marks the open one. The
+   description's height eases open through a 0fr/1fr grid row. */
 .rp-item {
   opacity: 0.82;
   transition: opacity 0.35s ease;
@@ -2101,7 +2103,7 @@ input[type="date"]::-webkit-date-and-time-value {
 .rp-item:hover {
   opacity: 0.92;
 }
-.rp-item[aria-selected='true'] {
+.rp-item[data-open] {
   opacity: 1;
 }
 .rp-desc {
@@ -2109,17 +2111,26 @@ input[type="date"]::-webkit-date-and-time-value {
   grid-template-rows: 0fr;
   transition: grid-template-rows 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.rp-desc > span {
+.rp-desc > * {
   overflow: hidden;
 }
-.rp-item[aria-selected='true'] .rp-desc {
+.rp-item[data-open] .rp-desc {
   grid-template-rows: 1fr;
 }
+.rp-chev {
+  transition: transform 0.3s ease;
+}
+.rp-item[data-open] .rp-chev {
+  transform: rotate(180deg);
+}
+/* The five bars. The open row's fill is --why-p (0 to 1), written every
+   frame by the section's clock, so the bar and the advance can't drift and
+   a paused clock is a paused bar. .is-still (a row was clicked, or reduced
+   motion): the open row's bar full, the others empty. */
 .rp-bars {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 6px;
-  margin-top: 32px;
 }
 .rp-bars > span {
   position: relative;
@@ -2140,44 +2151,22 @@ input[type="date"]::-webkit-date-and-time-value {
   transform: scaleX(1);
 }
 .rp-bars > span[data-active]::after {
-  animation: rp-fill 3.6s linear forwards;
+  transform: scaleX(var(--why-p, 0));
 }
-.rp-bars > span[data-active][data-long]::after {
-  animation-duration: 9s;
-}
-.rp-bars.is-paused > span[data-active]::after {
-  animation-play-state: paused;
-}
-.rp-bars.is-static > span[data-active]::after {
-  animation: none;
+.rp-bars.is-still > span[data-active]::after {
   transform: scaleX(1);
 }
-@keyframes rp-fill {
-  to { transform: scaleX(1); }
-}
-@media (min-width: 1024px) {
-  .rp-bars {
-    display: none;
-  }
-}
-/* Phones: the Report section is a plain list with every description showing
-   (LandingBelowFold renders it once it knows the width). These make the
-   prerendered tab markup look the same before hydration. */
+/* Phones: no bars. Before hydration the prerendered tabs stand in for the
+   tap-to-expand rows (their chevrons show under 768px). */
 @media (max-width: 767px) {
   .rp-bars {
     display: none;
   }
-  .rp-item,
-  .rp-item:hover {
-    opacity: 1;
-  }
-  .rp-desc {
-    grid-template-rows: 1fr;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .rp-item,
-  .rp-desc {
+  .rp-desc,
+  .rp-chev {
     transition: none;
   }
 }
