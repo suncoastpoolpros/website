@@ -292,10 +292,15 @@ const sendViaResend = async (payload: SubmissionPayload, env: Env): Promise<void
 // A signup-page submission is a confirmed customer onboarding (their quote is
 // already approved), NOT a new lead asking for a price — so its email shouldn't
 // read "quote request". Label by source; every other source stays a quote request.
+// The contact page says what each message is about (its topic menu, sent as
+// the topic's label), so its subject leads with that rather than calling a
+// current customer's message a quote request.
 const submissionLabels = (p: SubmissionPayload): { subject: string; heading: string } => {
   if (String(p.source ?? '') === 'signup-page') {
     return { subject: 'New customer signup', heading: 'New Customer Signup' };
   }
+  const topic = typeof p.topic === 'string' ? p.topic.trim().slice(0, 60) : '';
+  if (topic) return { subject: `Contact form: ${topic}`, heading: `Contact form: ${topic}` };
   return { subject: 'New quote request', heading: 'New Quote Request' };
 };
 
@@ -404,6 +409,10 @@ const humanizeKey = (key: string): string => {
     utm_medium: 'UTM medium',
     utm_campaign: 'UTM campaign',
     landing_page: 'Landing page',
+    // The contact page's topic menu and the fields its topics add.
+    topic: 'Topic',
+    poolType: 'Pool type',
+    repairItem: 'Needs attention',
   };
   if (overrides[key]) return overrides[key];
   return key
