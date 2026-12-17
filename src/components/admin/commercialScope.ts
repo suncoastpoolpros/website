@@ -325,6 +325,18 @@ export const logModelsFor = (tier: ClassTier = 'REGULATED'): LogModel[] => [
  * page that survives being compared line by line against a cheaper competitor
  * who left it out.
  */
+/**
+ * The exclusions as printed. A pool of 32 units or fewer holds no permit, so
+ * it is never told permits are excluded (owner, Dec 17 2026: "not show
+ * anything that is not needed"), whether the list is the default or one
+ * edited on the bid.
+ */
+const PERMIT_EXCLUSION = 'Permit applications, plan approvals and impact fees.';
+export const exclusionsFor = (stored: string[], tier: ClassTier = 'REGULATED'): string[] => {
+  const list = stored.length ? stored : COMMERCIAL_EXCLUSIONS;
+  return tier === 'EXEMPT_32_OR_FEWER' ? list.filter((x) => x.trim() !== PERMIT_EXCLUSION) : list;
+};
+
 export const COMMERCIAL_EXCLUSIONS: string[] = [
   'Repairs and replacement parts above the pre-authorised threshold, which are quoted for approval before any work begins.',
   'Equipment replacement: pumps, motors, heaters, filters, controllers and salt cells.',

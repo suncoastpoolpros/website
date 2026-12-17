@@ -70,7 +70,6 @@ export const CLASSIFICATIONS: Classification[] = [
       'Exempt from supervision under Ch. 514 except as to water quality.',
     obligations: [
       'Water quality remains regulated even though the pool is otherwise exempt. The exemption is narrower than it sounds.',
-      'No routine Department of Health inspection regime applies.',
       'The association still carries the duty of care to its residents, which is where a documented service record earns its keep.',
     ],
     filing: EXEMPTION_FILING,

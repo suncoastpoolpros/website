@@ -19,7 +19,7 @@ import { StartDatePicker } from '@/components/quote/StartDatePicker';
 import { classificationFor, CLASSIFICATION_DISCLAIMER, tierFor } from '@/components/admin/commercialClassification';
 import {
   COMMERCIAL_CONTINUITY,
-  COMMERCIAL_EXCLUSIONS,
+  exclusionsFor,
   logModelsFor,
   reportingFor,
   scopeFor,
@@ -537,7 +537,7 @@ const BidBody = ({
   // The wording branches on this: exempt (32 or fewer), exempt (over 32), or
   // regulated. See ClassTier in commercialClassification.ts.
   const tier = tierFor(property.classification);
-  const exclusions = terms.exclusions.length ? terms.exclusions : COMMERCIAL_EXCLUSIONS;
+  const exclusions = exclusionsFor(terms.exclusions, tier);
   const totals = bidTotals(bodies);
   const anyPriced = bodies.some(isPriced);
   const recommended = terms.logModel === 'daily' ? 'daily' : 'audited';

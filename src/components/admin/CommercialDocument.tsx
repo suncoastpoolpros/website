@@ -54,7 +54,7 @@ import {
 } from './commercialBid';
 import {
   COMMERCIAL_CONTINUITY,
-  COMMERCIAL_EXCLUSIONS,
+  exclusionsFor,
   logModelsFor,
   reportingFor,
   scopeFor,
@@ -337,7 +337,7 @@ export const CommercialDocument = ({
   const classification = classificationFor(property.classification);
   // The wording branches on this (see ClassTier in commercialClassification.ts).
   const tier = tierFor(property.classification);
-  const exclusions = bid.exclusions.length ? bid.exclusions : COMMERCIAL_EXCLUSIONS;
+  const exclusions = exclusionsFor(bid.exclusions, tier);
 
   const totals = bidTotals(bodies);
   const priced = bodies.filter(isPriced);

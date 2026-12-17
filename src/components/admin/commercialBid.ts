@@ -101,7 +101,8 @@ export const bodyMetaParts = (b: WaterBody, tier: ClassTier = 'REGULATED'): stri
     b.permittedGpm.trim()
       ? `${b.permittedGpm.trim()} GPM ${tier === 'EXEMPT_32_OR_FEWER' ? 'design flow' : 'permitted'}`
       : '',
-    b.permitNumber.trim() ? `Permit ${b.permitNumber.trim()}` : '',
+    // An exempt pool of 32 units or fewer holds no permit: never print one.
+    b.permitNumber.trim() && tier !== 'EXEMPT_32_OR_FEWER' ? `Permit ${b.permitNumber.trim()}` : '',
   ].filter((x) => x);
 
 /**

@@ -52,7 +52,7 @@ import {
   tierFor,
 } from './commercialClassification';
 import {
-  COMMERCIAL_EXCLUSIONS,
+  exclusionsFor,
   FEED_OPTIONS,
   feedOf,
   logModelsFor,
@@ -226,7 +226,8 @@ export const CommercialBuilder = ({
   // Seeded from the preset on first use rather than stored in emptyCommercial,
   // so a draft saved before the preset changed still shows the list it was
   // written against instead of silently gaining new lines.
-  const exclusions = data.bid.exclusions.length ? data.bid.exclusions : COMMERCIAL_EXCLUSIONS;
+  // The default list, or the one edited on this bid, less what this tier never shows.
+  const exclusions = exclusionsFor(data.bid.exclusions, tier);
   const setExclusions = (next: string[]) => update('bid', 'exclusions', next);
 
   // ---- totals ----
@@ -719,16 +720,19 @@ export const CommercialBuilder = ({
                         onChange={(e) => patchBody(b.id, { gallons: e.target.value })}
                       />
                     </FieldShell>
-                    <FieldShell id={`b-${b.id}-permit`} label="DOH permit no.">
-                      <input
-                        id={`b-${b.id}-permit`}
-                        className={fieldClass}
-                        placeholder=" "
-                        autoComplete="off"
-                        value={b.permitNumber}
-                        onChange={(e) => patchBody(b.id, { permitNumber: e.target.value })}
-                      />
-                    </FieldShell>
+                    {/* No permit to record for an exempt pool of 32 units or fewer. */}
+                    {tier !== 'EXEMPT_32_OR_FEWER' && (
+                      <FieldShell id={`b-${b.id}-permit`} label="DOH permit no.">
+                        <input
+                          id={`b-${b.id}-permit`}
+                          className={fieldClass}
+                          placeholder=" "
+                          autoComplete="off"
+                          value={b.permitNumber}
+                          onChange={(e) => patchBody(b.id, { permitNumber: e.target.value })}
+                        />
+                      </FieldShell>
+                    )}
                     <FieldShell id={`b-${b.id}-ftype`} label="Filter type">
                       <select
                         id={`b-${b.id}-ftype`}
