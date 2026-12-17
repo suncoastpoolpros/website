@@ -22,8 +22,8 @@
  *
  * The PDF behind that link is rebuilt from this row, so the row carries what
  * the PDF needs beyond the bid itself: the business profile as it was (the
- * insurance limits, licence and certification live in the admin's browser,
- * not on the server) and the date printed on it.
+ * licence and certification numbers live in the admin's browser, not on the
+ * server) and the date printed on it.
  */
 import { bidUrl, getQuote, proposalNumberOrNull, saveQuote, updateQuote } from '../_quotes';
 import {
@@ -44,14 +44,18 @@ type Payload = {
   bodies?: unknown;
   bid?: unknown;
   proposalNumber?: number | null;
-  /** The business profile printed on the PDF (insurance, licence, certification). */
+  /** The business profile printed on the PDF (licence, certification). */
   business?: Record<string, unknown>;
   /** The date printed under the masthead, e.g. "December 13, 2026". */
   dateLabel?: string;
 };
 
-/** The profile's five fields, as short strings, and nothing else. */
-const BUSINESS_FIELDS = ['glPerOccurrence', 'glAggregate', 'workersComp', 'licenseNumber', 'certificationNumber'];
+/**
+ * The profile's two fields, as short strings, and nothing else. Insurance
+ * limits are no longer stored (the owner took insurance off the bid, Dec 16
+ * 2026), even when an older admin tab still sends them.
+ */
+const BUSINESS_FIELDS = ['licenseNumber', 'certificationNumber'];
 const cleanBusiness = (raw: unknown): Record<string, string> => {
   const src = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
   return Object.fromEntries(BUSINESS_FIELDS.map((k) => [k, String(src[k] ?? '').trim().slice(0, 80)]));
@@ -116,7 +120,7 @@ export const onRequestPost = async (ctx: AdminContext): Promise<Response> => {
       /**
        * A save without the snapshot (an admin tab still running the bundle
        * from before links existed) must not wipe it from a bid whose link is
-       * already out: the board's page would lose its insurance lines.
+       * already out: the board's page would lose its licence lines.
        */
       let priorProposal: Record<string, unknown> = {};
       try {

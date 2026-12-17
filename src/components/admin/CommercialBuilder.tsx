@@ -117,7 +117,7 @@ export const CommercialBuilder = ({
   onResidential: () => void;
 }) => {
   const { data, setData, update, clearDraft } = useCommercialDraft();
-  // Its own store, so "Clear" wipes the bid and never the insurance limits.
+  // Its own store, so "Clear" wipes the bid and never our licence numbers.
   const { data: profile, update: updateProfile } = useBusinessProfile();
   const [confirmClear, setConfirmClear] = useState(false);
   const [building, setBuilding] = useState(false);
@@ -978,49 +978,16 @@ export const CommercialBuilder = ({
           </Section>
 
           {/* ---------------- Our own details ---------------- */}
-          <Section title="Your insurance & licensing">
+          <Section title="Your licensing & certification">
             <div className="-mt-2 flex items-start gap-3 rounded-xl border border-[#e3e8ef] bg-white px-4 py-3">
               <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#1669AE]" />
               <p className="text-sm leading-relaxed text-[#5b6676]">
-                Filled in once and kept — <strong className="text-[#3d4a5c]">Clear</strong> never
-                touches this. A management company checks these first, and a bid without them is
-                often set aside before the scope is read. Anything left blank is simply left off the
-                document, so nothing untrue can ship.
+                Filled in once and kept: <strong className="text-[#3d4a5c]">Clear</strong> never
+                touches this. Anything left blank is left off the document, and the section
+                disappears when both are blank.
               </p>
             </div>
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-              <FieldShell id="bp-gl1" label="General liability — per occurrence">
-                <input
-                  id="bp-gl1"
-                  className={fieldClass}
-                  placeholder=" "
-                  autoComplete="off"
-                  value={profile.business.glPerOccurrence}
-                  onChange={(e) => updateProfile('business', 'glPerOccurrence', e.target.value)}
-                />
-              </FieldShell>
-              <FieldShell id="bp-gl2" label="General liability — aggregate">
-                <input
-                  id="bp-gl2"
-                  className={fieldClass}
-                  placeholder=" "
-                  autoComplete="off"
-                  value={profile.business.glAggregate}
-                  onChange={(e) => updateProfile('business', 'glAggregate', e.target.value)}
-                />
-              </FieldShell>
-              <FieldShell id="bp-wc" label="Workers' compensation">
-                <select
-                  id="bp-wc"
-                  className={selectClass}
-                  value={profile.business.workersComp}
-                  onChange={(e) => updateProfile('business', 'workersComp', e.target.value)}
-                >
-                  <option value="">Not stated</option>
-                  <option value="carried">Carried on all field staff</option>
-                  <option value="exempt">Exempt — leave it off the document</option>
-                </select>
-              </FieldShell>
               <FieldShell id="bp-lic" label="Florida licence number">
                 <input
                   id="bp-lic"

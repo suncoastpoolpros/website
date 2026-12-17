@@ -55,8 +55,8 @@ export const onRequestGet = async (ctx: Ctx): Promise<Response> => {
     return json({ ok: false, error: 'not_found' }, 404);
   }
   /**
-   * A bid saved before links existed has no business snapshot (the insurance,
-   * licence and certification lines live in the admin's browser) and no
+   * A bid saved before links existed has no business snapshot (the licence
+   * and certification lines live in the admin's browser) and no
    * printed date, so a page and PDF rebuilt from it would differ from the
    * copy the property was sent. Sent Quotes offers no link for these; one
    * reached anyway gets the same not-found, not a different document.
@@ -95,7 +95,7 @@ export const onRequestGet = async (ctx: Ctx): Promise<Response> => {
         property,
         bodies: Array.isArray(proposal.bodies) ? proposal.bodies : [],
         bid,
-        // Insurance limits, licence and certification as they were printed.
+        // Licence and certification as they were printed.
         business: proposal.business ?? {},
         // Signed online: when, and which frequency (the record's plan name).
         // The signer's own details stay private to the office.

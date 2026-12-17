@@ -9,25 +9,16 @@
  *
  * TWO KINDS OF VALUE LIVE IN THIS FILE.
  *
- * The FIXED LANGUAGE below is the same on every bid — response windows, the
- * insurance offer, what makes this bid different.
+ * The FIXED LANGUAGE below is the same on every bid — response windows, what
+ * makes this bid different. (No insurance offer: the owner took insurance off
+ * the bid, Dec 16 2026.)
  *
  * The PER-BID FIGURES — repair threshold, escalator, term — are fields on the
  * builder, because they are genuinely negotiated. The helpers at the bottom
- * turn them into the sentences that get printed. Our own insurance limits and
- * licence numbers are NOT here: they live in the business profile (adminApi),
- * which outlives any one draft.
+ * turn them into the sentences that get printed. Our own licence and
+ * certification numbers are NOT here: they live in the business profile
+ * (adminApi), which outlives any one draft.
  */
-
-/**
- * Insurance is often the first thing a management company checks, and a bid
- * without it can be set aside before the scope is read. Offered as a
- * deliverable rather than a boast: naming the association as an additional
- * insured is the thing they actually want, because it puts our carrier in front
- * of theirs on a claim arising from our work.
- */
-export const INSURANCE_OFFER =
-  'A certificate of insurance naming the association as an additional insured is provided on award, before the first visit.';
 
 /** Response commitments. Kept modest and therefore keepable. */
 export const RESPONSE_TERMS = [

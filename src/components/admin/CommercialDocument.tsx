@@ -43,7 +43,7 @@ import {
   bodyMetaParts,
   contactLine as contactLineOf,
   dailyServiceNote,
-  insuranceLines as insuranceLinesOf,
+  credentialLines as credentialLinesOf,
   isPriced,
   moneyOrBlank,
   num,
@@ -57,7 +57,6 @@ import {
 } from './commercialScope';
 import {
   COMMERCIAL_DIFFERENCE,
-  INSURANCE_OFFER,
   RESPONSE_TERMS,
   afterHoursTerm,
   bidValidityTerm,
@@ -229,7 +228,7 @@ const styles = StyleSheet.create({
 
 // ---------------------------------------------------------------------------
 
-// The arithmetic and the body and insurance lines are shared with the
+// The arithmetic and the body and credential lines are shared with the
 // view-only bid page (commercialBid.ts), so the two can never disagree.
 
 /** A price, or a dash for a frequency not offered. */
@@ -344,7 +343,7 @@ export const CommercialDocument = ({
   const auditedHeadline = totals.thrice || totals.fivex || totals.twice;
 
   const contactLine = contactLineOf(property);
-  const insuranceLines = insuranceLinesOf(business);
+  const credentialLines = credentialLinesOf(business);
 
   return (
     <Document
@@ -617,12 +616,13 @@ export const CommercialDocument = ({
           </View>
         </View>
 
-        {/* ---------- 13. Insurance ---------- */}
-        <View style={styles.section}>
-          <SectionHead label="Insurance, Licensing And Certification" />
-          {insuranceLines.length ? <Bullets items={insuranceLines} /> : null}
-          <Text style={styles.para}>{INSURANCE_OFFER}</Text>
-        </View>
+        {/* ---------- 13. Licensing and certification (only when filled in) ---------- */}
+        {credentialLines.length ? (
+          <View style={styles.section}>
+            <SectionHead label="Licensing And Certification" />
+            <Bullets items={credentialLines} />
+          </View>
+        ) : null}
 
         {/* ---------- 14. Terms and acceptance ---------- */}
         <View style={styles.section}>

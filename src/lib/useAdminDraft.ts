@@ -108,7 +108,7 @@ export const useCommercialDraft = () =>
   useAdminDraft<CommercialData>('scpp_commercial_draft', emptyCommercial);
 
 /**
- * Our own insurance, licence and certification details — the same on every bid.
+ * Our own licence and certification details — the same on every bid.
  *
  * A SEPARATE STORE from the commercial draft, deliberately: these outlive any
  * one proposal, and pressing "Clear" on a bid must not wipe them. Same hook, so

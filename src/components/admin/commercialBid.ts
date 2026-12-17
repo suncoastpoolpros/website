@@ -90,17 +90,13 @@ export const contactLine = (p: CommercialProperty): string =>
   [p.contactName.trim(), p.contactTitle.trim()].filter((x) => x).join(', ');
 
 /**
- * The insurance, licence and certification lines. Every one is left out while
- * blank, so a limit we do not carry can never reach a board.
+ * The licence and certification lines. Each is left out while blank, so a
+ * number we do not hold can never reach a board. Nothing about insurance: the
+ * owner took it off the bid (Dec 16 2026, "we don't need to have that in
+ * here").
  */
-export const insuranceLines = (business: BusinessProfile): string[] =>
+export const credentialLines = (business: BusinessProfile): string[] =>
   [
-    business.glPerOccurrence.trim()
-      ? `General liability: $${business.glPerOccurrence.trim()} per occurrence${
-          business.glAggregate.trim() ? `, $${business.glAggregate.trim()} aggregate` : ''
-        }`
-      : '',
-    business.workersComp === 'carried' ? "Workers' compensation carried on all field staff" : '',
     business.licenseNumber.trim() ? `Florida licence ${business.licenseNumber.trim()}` : '',
     business.certificationNumber.trim()
       ? `Public Pool Service Technician certification ${business.certificationNumber.trim()} — posted in your equipment room as 64E-9.018 requires`
@@ -127,9 +123,9 @@ export const SUMMARY_NOTE = 'All chemicals, filter service and the reporting des
 /** Under the pricing table, when daily service is priced. */
 export const dailyServiceNote = (amount: string): string =>
   `Daily service — seven visits weekly, with the every-24-hours testing entirely ours — is ${amount} per month for the same bodies of water.`;
-/** How a bid is accepted: a signed copy of the PDF, never a tap on a page. */
+/** How a bid is accepted on paper (its link also takes it online, see BidPage). */
 export const ACCEPTANCE_TEXT =
-  'To proceed, indicate the service frequency selected and return one signed copy. We will confirm the start date and provide the certificate of insurance before the first visit.';
+  'To proceed, indicate the service frequency selected and return one signed copy. We will then confirm the start date.';
 
 // ── Reading a stored bid back (the bid page) ────────────────────────────────
 
@@ -200,9 +196,6 @@ export const readStoredBid = (raw: {
       },
     },
     business: {
-      glPerOccurrence: str(biz.glPerOccurrence),
-      glAggregate: str(biz.glAggregate),
-      workersComp: str(biz.workersComp),
       licenseNumber: str(biz.licenseNumber),
       certificationNumber: str(biz.certificationNumber),
     },

@@ -26,7 +26,6 @@ import {
 } from '@/components/admin/commercialScope';
 import {
   COMMERCIAL_DIFFERENCE,
-  INSURANCE_OFFER,
   RESPONSE_TERMS,
   TERM_DEFAULTS,
   afterHoursTerm,
@@ -51,7 +50,7 @@ import {
   bodyMetaParts,
   contactLine,
   dailyServiceNote,
-  insuranceLines,
+  credentialLines,
   isPriced,
   moneyOrBlank,
   num,
@@ -538,7 +537,7 @@ const BidBody = ({
   // As the PDF: the audited log has no price of its own (it is whichever
   // frequency the board picks), so it shows the middle option and says so.
   const auditedHeadline = totals.thrice || totals.fivex || totals.twice;
-  const insurance = insuranceLines(bid.business);
+  const credentials = credentialLines(bid.business);
   const name = property.name.trim();
   const preparedFor = [
     contactLine(property),
@@ -821,14 +820,11 @@ const BidBody = ({
         </div>
       </Section>
 
-      <Section id="bid-insurance" title="Insurance, licensing and certification">
-        {insurance.length > 0 && (
-          <div className="mb-4">
-            <Bullets items={insurance} />
-          </div>
-        )}
-        <p>{t(INSURANCE_OFFER)}</p>
-      </Section>
+      {credentials.length > 0 && (
+        <Section id="bid-credentials" title="Licensing and certification">
+          <Bullets items={credentials} />
+        </Section>
+      )}
 
       <Section id="bid-terms" title="Terms">
         <div className="space-y-3">
