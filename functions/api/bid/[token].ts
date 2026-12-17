@@ -15,7 +15,7 @@
  * and until when it can be: the bid's own "valid for N days".
  */
 import { getQuote, isThrottled, recordLookupFailure, recordQuoteOpen } from '../_quotes';
-import { bidValidThrough, isBidExpired } from '../_bids';
+import { bidValidThrough, bidVersion, isBidExpired } from '../_bids';
 import { hasAdminSession } from '../admin/_shared';
 
 type Ctx = {
@@ -104,6 +104,8 @@ export const onRequestGet = async (ctx: Ctx): Promise<Response> => {
         // The last day it can be signed, and whether that has passed.
         validThrough,
         expired: isBidExpired(validThrough),
+        // Sent back on accept, which refuses it if the bid was re-saved since.
+        version: await bidVersion(row.proposal_json),
       },
     },
     200,

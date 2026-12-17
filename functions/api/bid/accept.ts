@@ -18,7 +18,15 @@
  * the property's email on file, when that is someone else).
  */
 import { acceptQuote, findSignedSibling, getQuote, isThrottled, recordLookupFailure } from '../_quotes';
-import { bidOptionOf, bidOptionTotal, bidValidThrough, isBidExpired, paymentTermsDays } from '../_bids';
+import {
+  BID_OPTIONS,
+  bidOptionOf,
+  bidOptionTotal,
+  bidValidThrough,
+  bidVersion,
+  isBidExpired,
+  paymentTermsDays,
+} from '../_bids';
 import { sendViaResend } from '../admin/_shared';
 import { onboardInPoolLogic } from '../_poollogic';
 import { composeConfirmationEmail, money, startLabel } from '../_confirmEmail';
@@ -48,6 +56,8 @@ type Body = {
   signature?: string;
   /** "I am authorized to sign for <property> and agree to this proposal and the Privacy Policy." */
   agree?: boolean;
+  /** The bidVersion the page was showing (from the bid's GET). */
+  version?: string;
 };
 
 /** What a signed bid is agreed against: the bid as stored, which can no longer change. */
@@ -66,6 +76,17 @@ const esc = (s: string): string =>
 
 const clean = (v: unknown, max = 200): string => String(v ?? '').trim().slice(0, max);
 const obj = (v: unknown): Record<string, unknown> => (v && typeof v === 'object' ? (v as Record<string, unknown>) : {});
+
+/**
+ * Already signed: the original decision, with ITS monthly total (from the
+ * signed row's own bodies of water), never the total of the frequency this
+ * request picked. No bodies (a signed sibling row): no total.
+ */
+const alreadyAccepted = (plan: string | null, at: string | null, bodies?: unknown): Response => {
+  const signedFor = BID_OPTIONS.find((o) => o.name === plan);
+  const total = signedFor && bodies !== undefined ? bidOptionTotal(bodies, signedFor) : 0;
+  return json({ ok: true, alreadyAccepted: true, plan, at, ...(total > 0 ? { total } : {}) }, 200);
+};
 
 /** Who covers the days between visits, by frequency (the bid's two log models). */
 const betweenVisits = (daily: boolean, forOffice: boolean): string =>
@@ -118,13 +139,20 @@ export const onRequestPost = async (ctx: Ctx): Promise<Response> => {
     return json({ ok: false, error: 'not_found' }, 404);
   }
   // Already signed: report the original decision, record nothing new.
-  if (row.accepted_at) return json({ ok: true, alreadyAccepted: true, plan: row.accepted_plan, at: row.accepted_at }, 200);
+  if (row.accepted_at) return alreadyAccepted(row.accepted_plan, row.accepted_at, proposal.bodies);
   const sibling = await findSignedSibling(env.DB, row);
-  if (sibling) return json({ ok: true, alreadyAccepted: true, plan: sibling.accepted_plan, at: sibling.accepted_at }, 200);
+  if (sibling) return alreadyAccepted(sibling.accepted_plan, sibling.accepted_at);
 
   // Past the bid's "valid for N days": reading it is fine, signing it is not.
   const validThrough = bidValidThrough(proposal, row.created_at);
   if (isBidExpired(validThrough)) return json({ ok: false, error: 'expired' }, 410);
+
+  // Re-saved since their page loaded (the bid edited and "Update the link"
+  // pressed while their tab was open): they would be signing prices or terms
+  // they never saw. The page asks them to reload and look again.
+  if (clean(body.version, 40) !== (await bidVersion(row.proposal_json))) {
+    return json({ ok: false, error: 'changed' }, 409);
+  }
 
   // Only a frequency this bid prices: a crafted request can't sign for one it doesn't.
   const total = bidOptionTotal(proposal.bodies, option);
@@ -183,8 +211,12 @@ export const onRequestPost = async (ctx: Ctx): Promise<Response> => {
     BID_TERMS_VERSION,
   );
   if (recorded === 'failed') return json({ ok: false, error: 'accept_failed' }, 500);
-  // A simultaneous request won the race and is sending everything.
-  if (recorded === 'already') return json({ ok: true, alreadyAccepted: true, plan: option.name }, 200);
+  // A simultaneous request won the race and is sending everything. Report
+  // what IT recorded (a second signer may have picked another frequency).
+  if (recorded === 'already') {
+    const now = await getQuote(env.DB, token);
+    return alreadyAccepted(now?.accepted_plan ?? null, now?.accepted_at ?? null, proposal.bodies);
+  }
 
   const when = new Date().toLocaleString('en-US', { timeZone: 'America/New_York', dateStyle: 'full', timeStyle: 'short' });
   const contactOnFile = [clean(property.contactName, 120), clean(property.contactTitle, 80)].filter(Boolean).join(', ');

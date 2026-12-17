@@ -91,6 +91,21 @@ export const bidValidThrough = (
 /** Past its last day, in Florida: the page and the accept endpoint send them to a phone call instead. */
 export const isBidExpired = (validThrough: string, now = new Date()): boolean => floridaToday(now) > validThrough;
 
+/**
+ * A fingerprint of the bid as stored (its proposal_json: everything the page
+ * and the PDF are drawn from). The bid's GET hands it to the page, the page
+ * sends back the one it showed, and accept refuses a signature for a bid
+ * re-saved since ("Update the link" while their tab was open): nobody signs
+ * prices or terms they never saw.
+ */
+export const bidVersion = async (proposalJson: string): Promise<string> => {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(proposalJson));
+  return [...new Uint8Array(digest)]
+    .slice(0, 8)
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+};
+
 /** "Net 30" → 30, when it is one of the terms PoolLogic accepts; else null. */
 export const paymentTermsDays = (terms: unknown): number | null => {
   const n = Number(/(\d+)/.exec(String(terms ?? ''))?.[1] ?? NaN);

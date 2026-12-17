@@ -308,11 +308,10 @@ export const CommercialBuilder = ({
   /**
    * Build the PDF and hand it to the browser.
    *
-   * DOWNLOAD RATHER THAN SEND, for now and on purpose. A commercial bid is not
-   * accepted by tapping a link: it goes into a board packet, is compared against
-   * two others over weeks, and comes back countersigned by whoever holds the
-   * authority. The document ends in a signature block for exactly that reason,
-   * so the honest v1 is a file you attach yourself.
+   * DOWNLOAD RATHER THAN SEND. A bid often goes into a board packet and comes
+   * back countersigned, so the document ends in a signature block and is a file
+   * you attach yourself. Since Dec 17 2026 the bid's link can also be signed
+   * online (functions/api/bid/accept.ts); this is the paper route beside it.
    *
    * It still reserves a proposal number, so a commercial bid is numbered in the
    * same sequence as everything else and the number on the page matches the one

@@ -93,6 +93,8 @@ type Loaded = {
   /** YYYY-MM-DD: the last day it can be accepted. */
   validThrough: string;
   expired: boolean;
+  /** The server's fingerprint of the bid shown, sent back on accept (see _bids.ts bidVersion). */
+  version: string;
 };
 type State =
   | { kind: 'loading' }
@@ -219,7 +221,7 @@ export const BidPage = () => {
   const [choice, setChoice] = useState<BidOptionKey | null>(null);
   const [form, setForm] = useState<SignForm>(EMPTY_FORM);
   const [busy, setBusy] = useState(false);
-  const [formError, setFormError] = useState('');
+  const [formError, setFormError] = useState<ReactNode>('');
   const [done, setDone] = useState<Done | null>(null);
   // A ref, not state: two taps inside one render must not both post.
   const submitLock = useRef(false);
@@ -262,6 +264,7 @@ export const BidPage = () => {
             acceptedPlan?: string | null;
             validThrough?: string;
             expired?: boolean;
+            version?: string;
           };
         };
         if (!live) return;
@@ -283,6 +286,7 @@ export const BidPage = () => {
             acceptedPlan: typeof raw.acceptedPlan === 'string' ? raw.acceptedPlan : null,
             validThrough: typeof raw.validThrough === 'string' ? raw.validThrough : '',
             expired: raw.expired === true,
+            version: typeof raw.version === 'string' ? raw.version : '',
           },
         });
       } catch {
@@ -383,6 +387,7 @@ export const BidPage = () => {
           accessNotes: form.accessNotes.trim(),
           agree: form.agree,
           signature: form.signature.trim(),
+          version: bid?.version ?? '',
         }),
       });
       const data = (await res.json().catch(() => ({}))) as {
@@ -393,17 +398,30 @@ export const BidPage = () => {
         alreadyAccepted?: boolean;
       };
       if (res.ok && data.ok) {
+        // Already signed (maybe by someone else, for another frequency): only
+        // what the server reports, never this screen's pick or its price.
+        const already = !!data.alreadyAccepted;
         setDone({
-          plan: data.plan ?? chosen.name,
-          total: typeof data.total === 'number' ? data.total : chosenTotal,
+          plan: data.plan ?? (already ? '' : chosen.name),
+          total: typeof data.total === 'number' ? data.total : already ? 0 : chosenTotal,
           email: form.email.trim(),
-          already: !!data.alreadyAccepted,
+          already,
         });
         window.scrollTo({ top: 0 });
         return;
       }
       submitLock.current = false;
-      if (res.status === 410) {
+      if (res.status === 409 && data.error === 'changed') {
+        setFormError(
+          <span>
+            This proposal was updated after you opened it, so its prices or terms may have changed.{' '}
+            <button type="button" onClick={() => window.location.reload()} className="font-semibold underline">
+              Reload it
+            </button>{' '}
+            to see the current version, then sign.
+          </span>,
+        );
+      } else if (res.status === 410) {
         setFormError(
           `This proposal’s pricing has expired, so it can’t be accepted online. Call us at ${PHONE_DISPLAY} and we’ll confirm it or send a fresh one.`,
         );
@@ -416,7 +434,7 @@ export const BidPage = () => {
     } finally {
       setBusy(false);
     }
-  }, [canSubmit, chosen, chosenTotal, busy, token, form]);
+  }, [canSubmit, chosen, chosenTotal, busy, token, form, bid?.version]);
 
   return (
     <div className={QUOTE_PAGE}>
@@ -1006,7 +1024,7 @@ const SignStep = ({
   missing: string[];
   canSubmit: boolean;
   busy: boolean;
-  error: string;
+  error: ReactNode;
   onBack: () => void;
   onSubmit: () => void;
   pdfState: 'idle' | 'working' | 'error';
@@ -1246,10 +1264,12 @@ const BidDone = ({ bid, done }: { bid: Loaded; done: Done }) => {
         <h1 className="text-[26px] font-[550] leading-tight tracking-[-0.02em] sm:text-[28px]">
           {done.already ? 'Already accepted' : 'You’re all set'}
         </h1>
-        <p className="mt-2 text-lg font-semibold">
-          {propertyName} is signed up for <span className="text-[#0f4d80]">{serviceWords(done.plan)}</span>
-          {done.total > 0 ? `, ${moneyOrBlank(done.total)}/month` : ''}.
-        </p>
+        {done.plan && (
+          <p className="mt-2 text-lg font-semibold">
+            {propertyName} is signed up for <span className="text-[#0f4d80]">{serviceWords(done.plan)}</span>
+            {done.total > 0 ? `, ${moneyOrBlank(done.total)}/month` : ''}.
+          </p>
+        )}
         {done.already ? (
           <p className="mx-auto mt-3 max-w-md leading-relaxed text-[#374151]">
             This proposal was already accepted, so nothing new was recorded. Questions? Call or text {PHONE_DISPLAY}.
