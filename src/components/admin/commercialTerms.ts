@@ -20,12 +20,22 @@
  * (adminApi), which outlives any one draft.
  */
 
+import type { ClassTier } from './commercialClassification';
+
 /** Response commitments. Kept modest and therefore keepable. */
-export const RESPONSE_TERMS = [
+export const responseTermsFor = (tier: ClassTier = 'REGULATED'): string[] => [
   'A named point of contact for the board or manager, reachable directly rather than through a call centre.',
   'Same-business-day response to any message about the pool.',
-  'Attendance within 24 hours for anything that has closed the pool or is about to.',
-  'Written notice to the manager the same day if we find a condition that requires closure, with what it will take to reopen.',
+  // No closure talk to a pool of 32 units or fewer: nobody posts one there.
+  ...(tier === 'EXEMPT_32_OR_FEWER'
+    ? [
+        'Attendance within 24 hours for anything that has made the pool unsafe to use, or is about to.',
+        'Written notice to the manager the same day if we find a condition that makes the pool unsafe to use, with what it will take to put right.',
+      ]
+    : [
+        'Attendance within 24 hours for anything that has closed the pool or is about to.',
+        'Written notice to the manager the same day if we find a condition that requires closure, with what it will take to reopen.',
+      ]),
 ];
 
 /**
@@ -34,11 +44,14 @@ export const RESPONSE_TERMS = [
  * board, and the job it does is done better by the scope and exclusions
  * sections. What is left is the four things a route operator cannot match.
  */
-export const COMMERCIAL_DIFFERENCE = [
+export const differenceFor = (tier: ClassTier = 'REGULATED'): string[] => [
   'Readings are recorded on site and trended, so the monthly log is generated from data rather than filled in from memory.',
-  'Every visit is time and GPS stamped with photographs of the pad — a service record that answers "nobody came on the 14th" in one line.',
-  'Our service technician certification stays posted in your equipment room, as the code requires of whoever services the pool.',
-  'A capped route, so the feeders stay fed and the filters stay open — which is where these pools actually fail.',
+  'Every visit is time and GPS stamped, with photographs of the pad: a service record that answers "nobody came on the 14th" in one line.',
+  // The code requirement is a regulated pool's; an exempt one hears it as practice.
+  tier === 'REGULATED'
+    ? 'Our service technician certification stays posted in your equipment room or otherwise available for inspection, as the code requires of whoever services the pool.'
+    : 'Our service technician certification stays posted in your equipment room as standard practice.',
+  'A capped route, so the feeders stay fed and the filters stay open, which is where these pools actually fail.',
 ];
 
 // ---------------------------------------------------------------------------
@@ -71,10 +84,15 @@ const money = (v: string): string => {
  * stands at a dead feeder with no authority to fix the thing that will close
  * the pool tomorrow.
  */
-export const repairThresholdTerm = (threshold: string): string => {
+export const repairThresholdTerm = (threshold: string, includedInRate = false): string => {
   const t = money(threshold);
   if (!t) return '';
-  return `Repairs costing ${t} or less are carried out on the visit and reported, so a small part never waits on a board meeting. Anything above ${t} is quoted for your approval before work begins.`;
+  // Say how a small repair is paid for (owner's spec, Dec 17 2026): billed on
+  // that month's invoice, unless the bid includes them in the rate.
+  const paid = includedInRate
+    ? 'carried out on the visit and reported, at no charge beyond the monthly rate'
+    : 'carried out on the visit, reported, and added to that month’s invoice';
+  return `Repairs costing ${t} or less are ${paid}, so a small part never waits on a board meeting. Anything above ${t} is quoted for your approval before work begins.`;
 };
 
 /** After-hours and emergency attendance. */
@@ -98,7 +116,17 @@ export const chemicalTerm = (bandPct: string): string => {
   return `${base} Should wholesale chemical costs move more than ${b}% during the term, we may propose an adjustment in writing, with 30 days’ notice and your right to decline and terminate.`;
 };
 
-/** Term, renewal and notice, as one sentence. */
+/**
+ * Term, renewal and notice, as one sentence.
+ *
+ * TODO(owner): these two sentences conflict. "An initial term of N months"
+ * and "Either party may end the agreement on N days' written notice, for any
+ * reason" cannot both hold. Asked the owner Dec 17 2026 to choose: (a) a
+ * 12-month term ended early only for cause, then month to month on 30 days'
+ * notice; (b) month to month from day one on 30 days' notice; or (c) keep
+ * both and say plainly that the term can be ended on 30 days' notice. Left
+ * as written until they answer.
+ */
 export const termAndRenewalTerm = (months: string, noticeDays: string, escalatorPct: string): string => {
   const m = months.replace(/[^0-9]/g, '') || TERM_DEFAULTS.termMonths;
   const n = noticeDays.replace(/[^0-9]/g, '') || TERM_DEFAULTS.noticeDays;

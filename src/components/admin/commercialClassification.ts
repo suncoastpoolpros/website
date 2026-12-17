@@ -33,7 +33,33 @@ export type Classification = {
   status: string;
   /** What that actually requires, in the order it matters to a board. */
   obligations: string[];
+  /** For the exempt classes: that the exemption rests on a filing (printed under the status). */
+  filing?: string;
 };
+
+/**
+ * The three regulatory tiers the bid's wording branches on (owner's spec, Dec
+ * 17 2026). The builder's four classifications map onto them:
+ *
+ *   EXEMPT_32_OR_FEWER  condo-small: exempt except water quality, no routine
+ *                       DOH inspection. Never mention inspectors, permits or
+ *                       closure to these boards.
+ *   EXEMPT_OVER_32      condo-large: exempt, but inspected annually for water
+ *                       quality and lifesaving equipment. Inspection and
+ *                       closure wording only where it concerns those two.
+ *   REGULATED           public-lodging and short-term: a fully regulated
+ *                       public pool with an operating permit.
+ *
+ * A bid with no classification picked keeps the REGULATED wording it always had.
+ */
+export type ClassTier = 'EXEMPT_32_OR_FEWER' | 'EXEMPT_OVER_32' | 'REGULATED';
+
+export const tierFor = (key: string): ClassTier =>
+  key === 'condo-small' ? 'EXEMPT_32_OR_FEWER' : key === 'condo-large' ? 'EXEMPT_OVER_32' : 'REGULATED';
+
+/** Exemption rests on a filing. The owner's wording, Dec 17 2026. */
+const EXEMPTION_FILING =
+  'Exemption status is claimed by application (form DH 4065 or DH 1704) and renewed every five years. We will confirm yours is on file.';
 
 export const CLASSIFICATIONS: Classification[] = [
   {
@@ -43,10 +69,11 @@ export const CLASSIFICATIONS: Classification[] = [
     status:
       'Exempt from supervision under Ch. 514 except as to water quality.',
     obligations: [
-      'Water quality remains regulated even though the pool is otherwise exempt — the exemption is narrower than it sounds.',
+      'Water quality remains regulated even though the pool is otherwise exempt. The exemption is narrower than it sounds.',
       'No routine Department of Health inspection regime applies.',
       'The association still carries the duty of care to its residents, which is where a documented service record earns its keep.',
     ],
+    filing: EXEMPTION_FILING,
   },
   {
     key: 'condo-large',
@@ -56,9 +83,10 @@ export const CLASSIFICATIONS: Classification[] = [
       'Exempt from supervision except for permitting, with annual inspection.',
     obligations: [
       'The association must hold a current operating permit, with construction plans previously approved.',
-      'The Department of Health inspects annually — or sooner at the request of any single unit owner, which is worth knowing before a dispute starts.',
+      'The Department of Health inspects annually, or sooner at the request of any single unit owner. That is worth knowing before a dispute starts.',
       'Inspection covers water quality and lifesaving equipment.',
     ],
+    filing: EXEMPTION_FILING,
   },
   {
     key: 'public-lodging',
@@ -77,7 +105,7 @@ export const CLASSIFICATIONS: Classification[] = [
     label: 'Condominium permitting short-term rentals',
     test: 'Units rent for periods under 60 days, whatever the unit count',
     status:
-      'A public pool — the under-60-day carve-out does not apply.',
+      'A public pool: the under-60-day carve-out does not apply.',
     obligations: [
       'Regulated exactly as a public pool: routine inspection, daily testing and logging, posted certification.',
       'This catches associations out. A board that has quietly begun allowing short lets has changed its own obligations, usually without being told.',

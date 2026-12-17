@@ -29,17 +29,17 @@
  */
 import { Document, Page, Text, View, StyleSheet } from '@react-pdf/renderer';
 import type { BusinessProfile, CommercialData, WaterBody } from '@/lib/adminApi';
-import { classificationFor, CLASSIFICATION_DISCLAIMER } from './commercialClassification';
+import { classificationFor, CLASSIFICATION_DISCLAIMER, tierFor, type ClassTier } from './commercialClassification';
 import {
   ACCEPTANCE_TEXT,
-  BETWEEN_VISITS_HEAD,
+  addressLines,
   auditedHeadline,
+  betweenVisitsHead,
   betweenVisitsBody,
   offeredLogModels,
   BODIES_INTRO,
   CLASSIFICATION_INTRO,
   EXCLUDED_INTRO,
-  RECEIVE_INTRO,
   SUMMARY_NOTE,
   bidTotals,
   bodyEquipmentParts,
@@ -50,22 +50,23 @@ import {
   isPriced,
   moneyOrBlank,
   num,
+  receiveIntro,
 } from './commercialBid';
 import {
   COMMERCIAL_CONTINUITY,
   COMMERCIAL_EXCLUSIONS,
-  COMMERCIAL_REPORTING,
-  LOG_MODELS,
+  logModelsFor,
+  reportingFor,
   scopeFor,
 } from './commercialScope';
 import {
-  COMMERCIAL_DIFFERENCE,
-  RESPONSE_TERMS,
   afterHoursTerm,
   bidValidityTerm,
   chemicalTerm,
+  differenceFor,
   paymentTerm,
   repairThresholdTerm,
+  responseTermsFor,
   termAndRenewalTerm,
 } from './commercialTerms';
 
@@ -238,18 +239,18 @@ const styles = StyleSheet.create({
 const money = (n: number): string => moneyOrBlank(n) || '—';
 
 /** "48,000 gal · DE · permit 12-3456" — only the parts that were filled in. */
-const bodyMetaLine = (b: WaterBody): string => bodyMetaParts(b).join('  ·  ');
+const bodyMetaLine = (b: WaterBody, tier: ClassTier): string => bodyMetaParts(b, tier).join('  ·  ');
 
 /**
  * One priced row. A FACTORY rather than a component: @react-pdf/renderer
  * reshapes the JSX attribute types, so `key` on a custom component is a type
  * error — setting it on the react-pdf <View> it returns is not.
  */
-const priceRow = (b: WaterBody) => (
+const priceRow = (b: WaterBody, tier: ClassTier) => (
   <View style={styles.tRow} wrap={false} key={b.id}>
     <View style={styles.bodyCol}>
       <Text style={styles.bodyName}>{b.label.trim() || 'Body of water'}</Text>
-      {bodyMetaLine(b) ? <Text style={styles.bodyMeta}>{bodyMetaLine(b)}</Text> : null}
+      {bodyMetaLine(b, tier) ? <Text style={styles.bodyMeta}>{bodyMetaLine(b, tier)}</Text> : null}
     </View>
     <View style={styles.priceCol}>
       <Text style={styles.priceText}>{money(num(b.price2x))}</Text>
@@ -334,6 +335,8 @@ export const CommercialDocument = ({
 }) => {
   const { property, bodies, bid } = data;
   const classification = classificationFor(property.classification);
+  // The wording branches on this (see ClassTier in commercialClassification.ts).
+  const tier = tierFor(property.classification);
   const exclusions = bid.exclusions.length ? bid.exclusions : COMMERCIAL_EXCLUSIONS;
 
   const totals = bidTotals(bodies);
@@ -347,7 +350,7 @@ export const CommercialDocument = ({
   const audited = auditedHeadline(totals);
 
   const contactLine = contactLineOf(property);
-  const credentialLines = credentialLinesOf(business);
+  const credentialLines = credentialLinesOf(business, tier);
 
   return (
     <Document
@@ -416,7 +419,12 @@ export const CommercialDocument = ({
             {property.managementCompany.trim() ? (
               <Text style={styles.valueLine}>c/o {property.managementCompany.trim()}</Text>
             ) : null}
-            {property.address.trim() ? <Text style={styles.valueLine}>{property.address.trim()}</Text> : null}
+            {/* Street, then "City, ST ZIP" (an older one-line address is split). */}
+            {addressLines(property).map((l) => (
+              <Text style={styles.valueLine} key={l}>
+                {l}
+              </Text>
+            ))}
             {property.email.trim() ? <Text style={styles.valueLine}>{property.email.trim()}</Text> : null}
             {property.phone.trim() ? <Text style={styles.valueLine}>{property.phone.trim()}</Text> : null}
           </View>
@@ -436,9 +444,10 @@ export const CommercialDocument = ({
               <SectionHead label="Your Pool Under Florida Law" intro={CLASSIFICATION_INTRO} />
               <Text style={styles.classStatus}>{classification.status}</Text>
             </View>
+            {classification.filing ? <Text style={styles.classTest}>{classification.filing}</Text> : null}
             <Text style={styles.classTest}>
               {classification.label}
-              {property.unitCount.trim() ? ` — ${property.unitCount.trim()} units` : ''}.{' '}
+              {property.unitCount.trim() ? `, ${property.unitCount.trim()} units` : ''}.{' '}
               {classification.test}.
             </Text>
             <Bullets items={classification.obligations} />
@@ -454,7 +463,7 @@ export const CommercialDocument = ({
               <View style={styles.tRow} key={b.id}>
                 <View style={styles.bodyCol}>
                   <Text style={styles.bodyName}>{b.label.trim() || 'Body of water'}</Text>
-                  {bodyMetaLine(b) ? <Text style={styles.bodyMeta}>{bodyMetaLine(b)}</Text> : null}
+                  {bodyMetaLine(b, tier) ? <Text style={styles.bodyMeta}>{bodyMetaLine(b, tier)}</Text> : null}
                   {bodyEquipmentParts(b).length ? (
                     <Text style={styles.bodyMeta}>{bodyEquipmentParts(b).join('  ·  ')}</Text>
                   ) : null}
@@ -467,7 +476,7 @@ export const CommercialDocument = ({
             <View style={styles.tRow} key={b.id} wrap={false}>
               <View style={styles.bodyCol}>
                 <Text style={styles.bodyName}>{b.label.trim() || 'Body of water'}</Text>
-                {bodyMetaLine(b) ? <Text style={styles.bodyMeta}>{bodyMetaLine(b)}</Text> : null}
+                {bodyMetaLine(b, tier) ? <Text style={styles.bodyMeta}>{bodyMetaLine(b, tier)}</Text> : null}
                 {bodyEquipmentParts(b).length ? (
                   <Text style={styles.bodyMeta}>{bodyEquipmentParts(b).join('  ·  ')}</Text>
                 ) : null}
@@ -478,7 +487,7 @@ export const CommercialDocument = ({
         </View>
 
         {/* ---------- 6. Scope ---------- */}
-        {scopeFor(bodies).map((g) =>
+        {scopeFor(bodies, tier).map((g) =>
           bulletSection({ label: g.title, intro: g.rationale, items: g.items }),
         )}
 
@@ -498,12 +507,12 @@ export const CommercialDocument = ({
         <View style={styles.section} wrap={false}>
           <SectionHead label="Who Covers The Days Between Visits" />
           <View style={styles.amberBox}>
-            <Text style={styles.amberHead}>{BETWEEN_VISITS_HEAD}</Text>
-            <Text style={styles.amberText}>{betweenVisitsBody(logModels)}</Text>
+            <Text style={styles.amberHead}>{betweenVisitsHead(tier)}</Text>
+            <Text style={styles.amberText}>{betweenVisitsBody(logModels, tier)}</Text>
           </View>
 
           <View style={styles.logRow}>
-            {LOG_MODELS.filter((m) => logModels.includes(m.key)).map((m) => {
+            {logModelsFor(tier).filter((m) => logModels.includes(m.key)).map((m) => {
               // "Recommended" only when there is a choice to recommend between.
               const isRec = logModels.length > 1 && m.key === recommended;
               const price = m.key === 'daily' ? totals.daily : audited.amount;
@@ -542,24 +551,24 @@ export const CommercialDocument = ({
         {/* ---------- 8. Reporting ---------- */}
         {bulletSection({
           label: 'What You Receive',
-          intro: RECEIVE_INTRO,
-          items: COMMERCIAL_REPORTING,
+          intro: receiveIntro(tier),
+          items: reportingFor(tier),
         })}
 
         {/* ---------- 9. Why this bid differs ---------- */}
         <View style={styles.section}>
           {bulletSection({
             label: 'Why This Proposal Is Different',
-            items: COMMERCIAL_DIFFERENCE,
+            items: differenceFor(tier),
           })}
           <Text style={styles.para}>{COMMERCIAL_CONTINUITY}</Text>
         </View>
 
         {/* ---------- 10. Response ---------- */}
         <View style={styles.section}>
-          {bulletSection({ label: 'Response And Escalation', items: RESPONSE_TERMS })}
-          {repairThresholdTerm(bid.repairThreshold) ? (
-            <Text style={styles.para}>{repairThresholdTerm(bid.repairThreshold)}</Text>
+          {bulletSection({ label: 'Response And Escalation', items: responseTermsFor(tier) })}
+          {repairThresholdTerm(bid.repairThreshold, bid.smallRepairsIncluded === true) ? (
+            <Text style={styles.para}>{repairThresholdTerm(bid.repairThreshold, bid.smallRepairsIncluded === true)}</Text>
           ) : null}
         </View>
 
@@ -588,9 +597,9 @@ export const CommercialDocument = ({
                 <Text style={styles.tHeadCell}>5× / week</Text>
               </View>
             </View>
-            {bodies.slice(0, 1).map(priceRow)}
+            {bodies.slice(0, 1).map((b) => priceRow(b, tier))}
           </View>
-          {bodies.slice(1).map(priceRow)}
+          {bodies.slice(1).map((b) => priceRow(b, tier))}
           <View style={styles.tTotalRow}>
             <View style={styles.bodyCol}>
               <Text style={styles.totalLabel}>Total per month</Text>

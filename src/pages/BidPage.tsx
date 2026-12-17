@@ -16,18 +16,18 @@ import {
   QuoteSkeleton,
 } from '@/components/quote/QuoteHeader';
 import { StartDatePicker } from '@/components/quote/StartDatePicker';
-import { classificationFor, CLASSIFICATION_DISCLAIMER } from '@/components/admin/commercialClassification';
+import { classificationFor, CLASSIFICATION_DISCLAIMER, tierFor } from '@/components/admin/commercialClassification';
 import {
   COMMERCIAL_CONTINUITY,
   COMMERCIAL_EXCLUSIONS,
-  COMMERCIAL_REPORTING,
-  LOG_MODELS,
+  logModelsFor,
+  reportingFor,
   scopeFor,
 } from '@/components/admin/commercialScope';
 import {
-  COMMERCIAL_DIFFERENCE,
-  RESPONSE_TERMS,
   TERM_DEFAULTS,
+  differenceFor,
+  responseTermsFor,
   afterHoursTerm,
   bidValidityTerm,
   chemicalTerm,
@@ -37,15 +37,15 @@ import {
 } from '@/components/admin/commercialTerms';
 import {
   ACCEPTANCE_TEXT,
-  BETWEEN_VISITS_HEAD,
+  addressLines,
   auditedHeadline,
+  betweenVisitsHead,
   betweenVisitsBody,
   offeredLogModels,
   BID_OPTIONS,
   BODIES_INTRO,
   CLASSIFICATION_INTRO,
   EXCLUDED_INTRO,
-  RECEIVE_INTRO,
   SUMMARY_NOTE,
   betweenVisitsLine,
   bidTotals,
@@ -58,6 +58,7 @@ import {
   moneyOrBlank,
   num,
   readStoredBid,
+  receiveIntro,
   type BidOptionKey,
 } from '@/components/admin/commercialBid';
 
@@ -533,6 +534,9 @@ const BidBody = ({
     document.getElementById('bid-accept')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
   const classification = classificationFor(property.classification);
+  // The wording branches on this: exempt (32 or fewer), exempt (over 32), or
+  // regulated. See ClassTier in commercialClassification.ts.
+  const tier = tierFor(property.classification);
   const exclusions = terms.exclusions.length ? terms.exclusions : COMMERCIAL_EXCLUSIONS;
   const totals = bidTotals(bodies);
   const anyPriced = bodies.some(isPriced);
@@ -541,12 +545,17 @@ const BidBody = ({
   // and the audited card's price names the frequency it shows. As the PDF.
   const logModels = offeredLogModels(totals);
   const audited = auditedHeadline(totals);
-  const credentials = credentialLines(bid.business);
+  const credentials = credentialLines(bid.business, tier);
+  // Only the frequencies this bid prices: an unpriced one is left out of the
+  // summary and the pricing table, not shown as a "Not offered" column.
+  const pricedFreqs = FREQUENCIES.filter((f) => totals[f.total] > 0);
+  const tableFreqs = pricedFreqs.length ? pricedFreqs : FREQUENCIES;
   const name = property.name.trim();
   const preparedFor = [
     contactLine(property),
     property.managementCompany.trim() ? `c/o ${property.managementCompany.trim()}` : '',
-    property.address.trim(),
+    // Street, then "City, ST ZIP" (older one-line addresses are split).
+    ...addressLines(property),
     property.email.trim(),
     property.phone.trim(),
   ].filter(Boolean);
@@ -628,19 +637,17 @@ const BidBody = ({
           <h2 id="bid-summary" className="text-quote-body font-semibold text-quote-ink">
             Monthly service, all bodies of water
           </h2>
-          <dl className="mt-4 grid gap-4 sm:grid-cols-3">
-            {FREQUENCIES.map((f) => (
+          <dl
+            className={`mt-4 grid gap-4 ${
+              pricedFreqs.length >= 3 ? 'sm:grid-cols-3' : pricedFreqs.length === 2 ? 'sm:grid-cols-2' : ''
+            }`}
+          >
+            {pricedFreqs.map((f) => (
               <div key={f.field} className="rounded-[10px] bg-white px-4 py-3.5 shadow-[0_0_0_1px_rgba(16,24,40,0.06)]">
                 <dt className={`text-quote-small ${MUTED}`}>{f.label}</dt>
                 <dd className="mt-1 text-[24px] font-semibold leading-tight tracking-[-0.02em] text-quote-ink">
-                  {moneyOrBlank(totals[f.total]) ? (
-                    <>
-                      {moneyOrBlank(totals[f.total])}{' '}
-                      <span className={`text-quote-small font-normal ${MUTED}`}>per month</span>
-                    </>
-                  ) : (
-                    <span className={`text-quote-body font-normal ${MUTED}`}>Not offered</span>
-                  )}
+                  {moneyOrBlank(totals[f.total])}{' '}
+                  <span className={`text-quote-small font-normal ${MUTED}`}>per month</span>
                 </dd>
               </div>
             ))}
@@ -659,6 +666,7 @@ const BidBody = ({
       {classification && (
         <Section id="bid-law" title="Your pool under Florida law" intro={CLASSIFICATION_INTRO}>
           <p className="font-semibold">{t(classification.status)}</p>
+          {classification.filing && <p className="mt-2">{t(classification.filing)}</p>}
           <p className={`mt-2 ${MUTED}`}>
             {t(classification.label)}
             {property.unitCount.trim() ? `, ${property.unitCount.trim()} units` : ''}. {t(classification.test)}.
@@ -675,7 +683,9 @@ const BidBody = ({
           {bodies.map((b) => (
             <li key={b.id} className="py-4">
               <p className="font-semibold">{b.label.trim() || 'Body of water'}</p>
-              {bodyMetaParts(b).length > 0 && <p className={`text-quote-small ${MUTED}`}>{bodyMetaParts(b).join(' · ')}</p>}
+              {bodyMetaParts(b, tier).length > 0 && (
+                <p className={`text-quote-small ${MUTED}`}>{bodyMetaParts(b, tier).join(' · ')}</p>
+              )}
               {bodyEquipmentParts(b).length > 0 && (
                 <p className={`text-quote-small ${MUTED}`}>{bodyEquipmentParts(b).join(' · ')}</p>
               )}
@@ -685,7 +695,7 @@ const BidBody = ({
         </ul>
       </Section>
 
-      {scopeFor(bodies).map((g, i) => (
+      {scopeFor(bodies, tier).map((g, i) => (
         <Section key={g.title} id={`bid-scope-${i}`} title={g.title} intro={g.rationale}>
           <Bullets items={g.items} />
         </Section>
@@ -699,11 +709,11 @@ const BidBody = ({
 
       <Section id="bid-between" title="Who covers the days between visits">
         <div className="rounded-[12px] border border-[#efdcae] bg-[#fdf6e7] p-5 text-[#5c3d04]">
-          <p className="font-semibold">{t(BETWEEN_VISITS_HEAD)}</p>
-          <p className="mt-2">{t(betweenVisitsBody(logModels))}</p>
+          <p className="font-semibold">{t(betweenVisitsHead(tier))}</p>
+          <p className="mt-2">{t(betweenVisitsBody(logModels, tier))}</p>
         </div>
         <div className={`mt-5 grid gap-4 ${logModels.length > 1 ? 'sm:grid-cols-2' : ''}`}>
-          {LOG_MODELS.filter((m) => logModels.includes(m.key)).map((m) => {
+          {logModelsFor(tier).filter((m) => logModels.includes(m.key)).map((m) => {
             // "Recommended" only when there is a choice to recommend between.
             const isRec = logModels.length > 1 && m.key === recommended;
             const price = m.key === 'daily' ? totals.daily : audited.amount;
@@ -741,18 +751,20 @@ const BidBody = ({
         </div>
       </Section>
 
-      <Section id="bid-receive" title="What you receive" intro={RECEIVE_INTRO}>
-        <Bullets items={COMMERCIAL_REPORTING} />
+      <Section id="bid-receive" title="What you receive" intro={receiveIntro(tier)}>
+        <Bullets items={reportingFor(tier)} />
       </Section>
 
       <Section id="bid-different" title="Why this proposal is different">
-        <Bullets items={COMMERCIAL_DIFFERENCE} />
+        <Bullets items={differenceFor(tier)} />
         <p className="mt-4">{t(COMMERCIAL_CONTINUITY)}</p>
       </Section>
 
       <Section id="bid-response" title="Response and escalation">
-        <Bullets items={RESPONSE_TERMS} />
-        {repairThresholdTerm(terms.repairThreshold) && <p className="mt-4">{t(repairThresholdTerm(terms.repairThreshold))}</p>}
+        <Bullets items={responseTermsFor(tier)} />
+        {repairThresholdTerm(terms.repairThreshold, terms.smallRepairsIncluded === true) && (
+          <p className="mt-4">{t(repairThresholdTerm(terms.repairThreshold, terms.smallRepairsIncluded === true))}</p>
+        )}
       </Section>
 
       <Section id="bid-excluded" title="Not included" intro={EXCLUDED_INTRO}>
@@ -764,16 +776,16 @@ const BidBody = ({
           <table className="w-full table-fixed text-left">
             <colgroup>
               <col />
-              <col className="w-[22%] sm:w-[17%]" />
-              <col className="w-[22%] sm:w-[17%]" />
-              <col className="w-[22%] sm:w-[17%]" />
+              {tableFreqs.map((f) => (
+                <col key={f.field} className="w-[22%] sm:w-[17%]" />
+              ))}
             </colgroup>
             <thead className={`bg-[#f6f8fb] text-quote-caption font-semibold ${MUTED}`}>
               <tr>
                 <th scope="col" className="px-3 py-2.5 sm:px-4">
                   Body of water
                 </th>
-                {FREQUENCIES.map((f) => (
+                {tableFreqs.map((f) => (
                   <th key={f.field} scope="col" className="whitespace-nowrap px-1.5 py-2.5 text-right sm:px-4">
                     <span aria-hidden="true">{f.short}</span>
                     <span className="sr-only">{f.label}, per month</span>
@@ -789,11 +801,11 @@ const BidBody = ({
                     {/* From 640px only: in a phone's narrow column the details
                         wrapped a word at a time and split the permit number.
                         They are listed in full under Bodies of water covered. */}
-                    {bodyMetaParts(b).length > 0 && (
-                      <span className={`hidden text-quote-caption sm:block ${MUTED}`}>{bodyMetaParts(b).join(' · ')}</span>
+                    {bodyMetaParts(b, tier).length > 0 && (
+                      <span className={`hidden text-quote-caption sm:block ${MUTED}`}>{bodyMetaParts(b, tier).join(' · ')}</span>
                     )}
                   </th>
-                  {FREQUENCIES.map((f) => (
+                  {tableFreqs.map((f) => (
                     <td key={f.field} className="px-1.5 py-3 text-right sm:px-4">
                       <Price n={num(b[f.field])} />
                     </td>
@@ -806,7 +818,7 @@ const BidBody = ({
                 <th scope="row" className="px-3 py-3 text-left font-semibold sm:px-4">
                   Total per month
                 </th>
-                {FREQUENCIES.map((f) => (
+                {tableFreqs.map((f) => (
                   <td key={f.field} className="px-1.5 py-3 text-right sm:px-4">
                     <Price n={totals[f.total]} strong />
                   </td>

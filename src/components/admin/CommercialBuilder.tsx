@@ -41,7 +41,7 @@ import { commercialDateLabel, commercialFilename, renderCommercialPdf } from '@/
 import { reserveProposalNumber, saveCommercialBid } from '@/lib/adminApi';
 import { newWaterBody, type CustomerInfo, type WaterBody } from '@/lib/adminApi';
 import { copyText } from '@/lib/clipboard';
-import { bidTotals, moneyOrBlank } from './commercialBid';
+import { addressPartsOf, bidTotals, composeAddress, moneyOrBlank, type AddressParts } from './commercialBid';
 import { toTitleCase, formatUsPhone } from '@/lib/textFormat';
 import { Section } from './adminUi';
 import {
@@ -49,12 +49,13 @@ import {
   CLASSIFICATION_DISCLAIMER,
   classificationFor,
   requiresDailyLog,
+  tierFor,
 } from './commercialClassification';
 import {
   COMMERCIAL_EXCLUSIONS,
   FEED_OPTIONS,
-  LOG_MODELS,
   feedOf,
+  logModelsFor,
   scopeFor,
   toggleFeed,
 } from './commercialScope';
@@ -181,6 +182,27 @@ export const CommercialBuilder = ({
 
   const classification = classificationFor(data.property.classification);
   const dailyLogDue = requiresDailyLog(data.property.classification);
+  const tier = tierFor(data.property.classification);
+
+  /**
+   * The address in four boxes (Dec 17 2026): one box let AutoFill put the ZIP
+   * in Units and split the address across lines. Each edit also rewrites the
+   * one-line `address` the server, PoolLogic and the residential hand-off
+   * read. A draft from before the boxes shows its one line split into them.
+   */
+  const addr: AddressParts = (() => {
+    const parts = addressPartsOf(data.property);
+    return { ...parts, state: parts.state || (data.property.state ?? '').trim().toUpperCase() };
+  })();
+  const setAddressPart = (key: keyof AddressParts, value: string) =>
+    setData((prev) => {
+      const fromPrev = addressPartsOf(prev.property);
+      const parts = { ...fromPrev, state: fromPrev.state || (prev.property.state ?? ''), [key]: value };
+      return { ...prev, property: { ...prev.property, ...parts, address: composeAddress(parts) } };
+    });
+  const unitsLookLikeZip =
+    /^\d{5}$/.test(data.property.unitCount.trim()) ||
+    (!!addr.zip && data.property.unitCount.trim() === addr.zip);
 
   // ---- water bodies ----
   const patchBody = (id: string, patch: Partial<WaterBody>) =>
@@ -441,18 +463,58 @@ export const CommercialBuilder = ({
                 onChange={(e) => update('property', 'name', e.target.value)}
               />
             </FieldShell>
-            <FieldShell id="cp-addr" label="Property address">
+            <FieldShell id="cp-street" label="Street address">
               <input
-                id="cp-addr"
+                id="cp-street"
                 className={fieldClass}
                 placeholder=" "
-                autoComplete="off"
+                autoComplete="section-property address-line1"
                 autoCapitalize="words"
-                value={data.property.address}
-                onChange={(e) => update('property', 'address', e.target.value)}
-                onBlur={(e) => update('property', 'address', toTitleCase(e.target.value))}
+                value={addr.street}
+                onChange={(e) => setAddressPart('street', e.target.value)}
+                onBlur={(e) => setAddressPart('street', toTitleCase(e.target.value))}
               />
             </FieldShell>
+            <div className="grid grid-cols-[1fr_1fr] gap-5 sm:grid-cols-[1fr_88px_120px]">
+              <div className="col-span-2 sm:col-span-1">
+                <FieldShell id="cp-city" label="City">
+                  <input
+                    id="cp-city"
+                    className={fieldClass}
+                    placeholder=" "
+                    autoComplete="section-property address-level2"
+                    autoCapitalize="words"
+                    value={addr.city}
+                    onChange={(e) => setAddressPart('city', e.target.value)}
+                    onBlur={(e) => setAddressPart('city', toTitleCase(e.target.value))}
+                  />
+                </FieldShell>
+              </div>
+              <FieldShell id="cp-state" label="State">
+                <input
+                  id="cp-state"
+                  className={fieldClass}
+                  placeholder=" "
+                  autoComplete="section-property address-level1"
+                  autoCapitalize="characters"
+                  maxLength={2}
+                  value={addr.state}
+                  onChange={(e) => setAddressPart('state', e.target.value.toUpperCase())}
+                />
+              </FieldShell>
+              <FieldShell id="cp-zip" label="ZIP">
+                <input
+                  id="cp-zip"
+                  className={fieldClass}
+                  placeholder=" "
+                  inputMode="numeric"
+                  autoComplete="section-property postal-code"
+                  maxLength={10}
+                  value={addr.zip}
+                  onChange={(e) => setAddressPart('zip', e.target.value)}
+                />
+              </FieldShell>
+            </div>
             <FieldShell id="cp-mgmt" label="Management company (optional)">
               <input
                 id="cp-mgmt"
@@ -539,9 +601,10 @@ export const CommercialBuilder = ({
                   ))}
                 </select>
               </FieldShell>
-              <FieldShell id="cp-units" label="Units">
+              <FieldShell id="cp-units" label="Number of units">
                 <input
                   id="cp-units"
+                  name="unit-count"
                   className={fieldClass}
                   placeholder=" "
                   inputMode="numeric"
@@ -551,6 +614,11 @@ export const CommercialBuilder = ({
                 />
               </FieldShell>
             </div>
+            {unitsLookLikeZip && (
+              <p className="text-sm leading-relaxed text-[#8a5a00]">
+                Units looks like a ZIP code. Enter the number of living units; the ZIP goes in the address.
+              </p>
+            )}
 
             {classification && (
               <div className="rounded-xl border border-[#e3e8ef] bg-white p-4">
@@ -559,6 +627,9 @@ export const CommercialBuilder = ({
                 </p>
                 <p className="mt-1 text-sm text-[#3d4a5c]">{classification.test}</p>
                 <p className="mt-3 text-sm font-semibold text-[#0a1628]">{classification.status}</p>
+                {classification.filing && (
+                  <p className="mt-1.5 text-sm leading-relaxed text-[#3d4a5c]">{classification.filing}</p>
+                )}
                 <ul className="mt-2 space-y-1.5">
                   {classification.obligations.map((o) => (
                     <li key={o} className="flex gap-2 text-sm leading-relaxed text-[#5b6676]">
@@ -673,7 +744,32 @@ export const CommercialBuilder = ({
                         ))}
                       </select>
                     </FieldShell>
-                    <FieldShell id={`b-${b.id}-gpm`} label="Permitted flow (GPM)">
+                    <FieldShell id={`b-${b.id}-san`} label="Sanitizer">
+                      <select
+                        id={`b-${b.id}-san`}
+                        className={selectClass}
+                        value={b.sanitizer === 'bromine' ? 'bromine' : 'chlorine'}
+                        onChange={(e) => patchBody(b.id, { sanitizer: e.target.value })}
+                      >
+                        <option value="chlorine">Chlorine (incl. salt)</option>
+                        <option value="bromine">Bromine</option>
+                      </select>
+                    </FieldShell>
+                    <FieldShell id={`b-${b.id}-indoor`} label="Indoor or outdoor">
+                      <select
+                        id={`b-${b.id}-indoor`}
+                        className={selectClass}
+                        value={b.indoor === true ? 'indoor' : 'outdoor'}
+                        onChange={(e) => patchBody(b.id, { indoor: e.target.value === 'indoor' })}
+                      >
+                        <option value="outdoor">Outdoor</option>
+                        <option value="indoor">Indoor</option>
+                      </select>
+                    </FieldShell>
+                    <FieldShell
+                      id={`b-${b.id}-gpm`}
+                      label={tier === 'EXEMPT_32_OR_FEWER' ? 'Design flow rate (GPM)' : 'Permitted flow (GPM)'}
+                    >
                       <input
                         id={`b-${b.id}-gpm`}
                         className={fieldClass}
@@ -826,7 +922,7 @@ export const CommercialBuilder = ({
               stays visible with its price, so the choice sits with the board and is on the record.
             </p>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              {LOG_MODELS.map((m) => {
+              {logModelsFor(tier).map((m) => {
                 const picked = data.bid.logModel === m.key;
                 return (
                   <button
@@ -869,7 +965,7 @@ export const CommercialBuilder = ({
               under each body of water. Add anything specific to this property below.
             </p>
             <div className="space-y-3">
-              {scopeFor(data.bodies).map((g) => (
+              {scopeFor(data.bodies, tier).map((g) => (
                 <details key={g.title} className="rounded-xl border border-[#e3e8ef] bg-white p-4">
                   <summary className="cursor-pointer text-sm font-semibold text-[#0a1628]">
                     {g.title}{' '}
@@ -948,6 +1044,20 @@ export const CommercialBuilder = ({
                 fallback={TERM_DEFAULTS.repairThreshold}
                 onChange={(v) => update('bid', 'repairThreshold', v)}
               />
+              <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-[#e3e8ef] bg-white px-4 py-3 sm:col-span-2">
+                <input
+                  type="checkbox"
+                  className="mt-1 h-4 w-4 shrink-0 accent-[#1669AE]"
+                  checked={data.bid.smallRepairsIncluded === true}
+                  onChange={(e) => setData((prev) => ({ ...prev, bid: { ...prev.bid, smallRepairsIncluded: e.target.checked } }))}
+                />
+                <span className="text-sm leading-relaxed text-[#3d4a5c]">
+                  <span className="font-semibold text-[#0a1628]">Small repairs included in the monthly rate</span>
+                  <span className="block text-[#5b6676]">
+                    Off: repairs under the threshold are added to that month&apos;s invoice, and the bid says so.
+                  </span>
+                </span>
+              </label>
               <TermField
                 id="ct-afterhours"
                 label="After-hours multiplier (×)"

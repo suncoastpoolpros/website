@@ -460,6 +460,10 @@ export type WaterBody = {
    * and bids from before Dec 17 2026: read it with feedOf().
    */
   feed?: string[];
+  /** 'chlorine' (default) or 'bromine'. Bromine's range is 1.5 to 6 mg/L (commercialScope chemistryLine). */
+  sanitizer?: string;
+  /** An indoor pool: free chlorine is held to a 5 mg/L maximum. */
+  indoor?: boolean;
   /** Permitted flow in GPM. Flow outside ~10% of this is a closure condition. */
   permittedGpm: string;
   notes: string;
@@ -474,7 +478,18 @@ export type WaterBody = {
 export type CommercialProperty = {
   /** The entity being quoted and, later, contracting — not a person. */
   name: string;
+  /**
+   * One line ("1234 Main St, St. Petersburg, FL 33713"), composed from the
+   * parts below by the builder: what the server, the residential hand-off and
+   * PoolLogic read. Bids saved before the parts existed have only this, and
+   * addressPartsOf (commercialBid.ts) splits it.
+   */
   address: string;
+  /** Separate since Dec 17 2026, so AutoFill can't put the ZIP in another box. */
+  street?: string;
+  city?: string;
+  state?: string;
+  zip?: string;
   /** Managing agent, where there is one. Often who actually reads this. */
   managementCompany: string;
   /** The human. Kept separate from the entity so the email can greet them. */
@@ -499,6 +514,8 @@ export type CommercialData = {
     /** Seeded from COMMERCIAL_EXCLUSIONS, then edited per property. */
     exclusions: string[];
     repairThreshold: string;
+    /** Repairs under the threshold included in the monthly rate. Off: they are added to that month's invoice. */
+    smallRepairsIncluded?: boolean;
     afterHoursMultiplier: string;
     termMonths: string;
     noticeDays: string;
@@ -523,6 +540,8 @@ export const newWaterBody = (label = ''): WaterBody => ({
   filter: '',
   feeders: '',
   feed: [],
+  sanitizer: 'chlorine',
+  indoor: false,
   permittedGpm: '',
   notes: '',
   price2x: '',
@@ -535,6 +554,10 @@ export const emptyCommercial = (): CommercialData => ({
   property: {
     name: '',
     address: '',
+    street: '',
+    city: '',
+    state: 'FL',
+    zip: '',
     managementCompany: '',
     contactName: '',
     contactTitle: '',

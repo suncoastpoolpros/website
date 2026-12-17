@@ -8,7 +8,8 @@
  * for the PDF (src/lib/commercialPdf.tsx).
  */
 import type { BusinessProfile, CommercialData, CommercialProperty, WaterBody } from '@/lib/adminApi';
-import { feedOf, feedSummary } from './commercialScope';
+import { feedOf, feedSummary, isIndoor, sanitizerOf } from './commercialScope';
+import type { ClassTier } from './commercialClassification';
 
 export const KIND_LABEL: Record<string, string> = {
   pool: 'Swimming pool',
@@ -76,19 +77,119 @@ export const betweenVisitsLine = (key: BidOptionKey, short = false): string =>
 export const isPriced = (b: WaterBody): boolean =>
   num(b.price2x) + num(b.price3x) + num(b.price5x) + num(b.price7x) > 0;
 
-/** "Swimming pool · 48,000 gal · DE filter" — only the parts that were filled in. */
-export const bodyMetaParts = (b: WaterBody): string[] =>
+/** "22000" or "22,000" → "22,000"; anything that isn't a plain number stays as typed. */
+export const gallonsLabel = (raw: string): string => {
+  const t = raw.trim();
+  if (!/^[\d,.\s]+$/.test(t)) return t;
+  const n = Number(t.replace(/[^0-9.]/g, ''));
+  return Number.isFinite(n) && n > 0 ? n.toLocaleString('en-US', { maximumFractionDigits: 0 }) : t;
+};
+
+/**
+ * "Swimming pool · 22,000 gal · Indoor · Bromine · DE filter · 200 GPM
+ * permitted": only the parts that were filled in. "Permitted" flow only where
+ * the pool holds a permit (B and C); an exempt pool of 32 units or fewer has a
+ * design flow rate.
+ */
+export const bodyMetaParts = (b: WaterBody, tier: ClassTier = 'REGULATED'): string[] =>
   [
     KIND_LABEL[b.kind] ?? '',
-    b.gallons.trim() ? `${b.gallons.trim()} gal` : '',
+    b.gallons.trim() ? `${gallonsLabel(b.gallons)} gal` : '',
+    isIndoor(b) ? 'Indoor' : '',
+    sanitizerOf(b) === 'bromine' ? 'Bromine' : '',
     b.filterType.trim() ? `${b.filterType.trim()} filter` : '',
-    b.permittedGpm.trim() ? `${b.permittedGpm.trim()} GPM permitted` : '',
+    b.permittedGpm.trim()
+      ? `${b.permittedGpm.trim()} GPM ${tier === 'EXEMPT_32_OR_FEWER' ? 'design flow' : 'permitted'}`
+      : '',
     b.permitNumber.trim() ? `Permit ${b.permitNumber.trim()}` : '',
   ].filter((x) => x);
 
-/** The pad, for a body's second line: filter model, what feeds it (ticked), feeder model. */
+/**
+ * The pad, for a body's second line, each part labelled so a model number
+ * never stands alone ("CS150" meant nothing on its own): the filter model,
+ * what feeds the water (ticked), the feeder model.
+ */
 export const bodyEquipmentParts = (b: WaterBody): string[] =>
-  [b.filter.trim(), feedSummary(b), b.feeders.trim()].filter((x) => x);
+  [
+    b.filter.trim() ? `Filter model: ${b.filter.trim()}` : '',
+    feedSummary(b),
+    b.feeders.trim() ? `Feeder model: ${b.feeders.trim()}` : '',
+  ].filter((x) => x);
+
+// ── The property's address ──────────────────────────────────────────────────
+
+export type AddressParts = { street: string; city: string; state: string; zip: string };
+
+/**
+ * A one-line address ("1234 Main St, St. Petersburg, FL 33713") split into its
+ * parts, for bids and drafts saved before the builder had separate fields. A
+ * ZIP standing on its own anywhere (AutoFill has put one first) is taken as
+ * the ZIP. Whatever can't be placed stays in the street.
+ */
+export const parseAddress = (raw: string): AddressParts => {
+  const parts = raw.split(',').map((x) => x.trim()).filter(Boolean);
+  let zip = '';
+  let state = '';
+  let city = '';
+  const zi = parts.findIndex((x) => /^\d{5}(-\d{4})?$/.test(x));
+  if (zi >= 0) zip = parts.splice(zi, 1)[0];
+  if (parts.length >= 2) {
+    const last = parts[parts.length - 1];
+    const m = /^(.*?)\s*\b([A-Za-z]{2}|Florida)\s+(\d{5}(?:-\d{4})?)$/i.exec(last);
+    if (m) {
+      parts.pop();
+      [city, state, zip] = [m[1].trim(), m[2], m[3]];
+      if (!city && parts.length >= 2) city = parts.pop() ?? '';
+    } else if (/^(FL|Florida)$/i.test(last)) {
+      parts.pop();
+      state = 'FL';
+      if (parts.length >= 2) city = parts.pop() ?? '';
+    } else {
+      city = parts.pop() ?? '';
+    }
+  } else if (parts.length === 1 && !zip) {
+    const m = /^(.*\S)\s+([A-Za-z]{2})\s+(\d{5}(?:-\d{4})?)$/.exec(parts[0]);
+    if (m) {
+      parts[0] = m[1];
+      [state, zip] = [m[2], m[3]];
+    }
+  }
+  const st = /^florida$/i.test(state) ? 'FL' : state.toUpperCase();
+  return { street: parts.join(', '), city, state: st, zip };
+};
+
+/**
+ * The parts as entered (untrimmed: the builder's boxes are bound to these, and
+ * trimming on every keystroke ate the space after "1234"), or parsed out of
+ * the one-line address of an older bid. Printing trims.
+ */
+export const addressPartsOf = (p: {
+  address?: string;
+  street?: string;
+  city?: string;
+  state?: string;
+  zip?: string;
+}): AddressParts => {
+  const [street, city, zip] = [p.street ?? '', p.city ?? '', p.zip ?? ''];
+  if (street.trim() || city.trim() || zip.trim()) return { street, city, state: (p.state ?? '').toUpperCase(), zip };
+  return parseAddress(p.address ?? '');
+};
+
+/** "St. Petersburg, FL 33713", hiding whatever is empty ('' when there is no city or ZIP). */
+const cityLine = (parts: AddressParts): string => {
+  const [city, state, zip] = [parts.city.trim(), parts.state.trim(), parts.zip.trim()];
+  if (!city && !zip) return '';
+  return [city, [state, zip].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+};
+
+/** The address as printed: the street, then "City, ST ZIP". Empty parts are hidden. */
+export const addressLines = (p: Parameters<typeof addressPartsOf>[0]): string[] => {
+  const parts = addressPartsOf(p);
+  return [parts.street.trim(), cityLine(parts)].filter(Boolean);
+};
+
+/** One line for the server and PoolLogic: "1234 Main St, St. Petersburg, FL 33713". */
+export const composeAddress = (parts: AddressParts): string => [parts.street.trim(), cityLine(parts)].filter(Boolean).join(', ');
 
 /** "Jane Doe, Community Manager". */
 export const contactLine = (p: CommercialProperty): string =>
@@ -100,11 +201,13 @@ export const contactLine = (p: CommercialProperty): string =>
  * owner took it off the bid (Dec 16 2026, "we don't need to have that in
  * here").
  */
-export const credentialLines = (business: BusinessProfile): string[] =>
+export const credentialLines = (business: BusinessProfile, tier: ClassTier = 'REGULATED'): string[] =>
   [
     business.licenseNumber.trim() ? `Florida licence ${business.licenseNumber.trim()}` : '',
     business.certificationNumber.trim()
-      ? `Public Pool Service Technician certification ${business.certificationNumber.trim()} — posted in your equipment room as 64E-9.018 requires`
+      ? tier === 'REGULATED'
+        ? `Public Pool Service Technician certification ${business.certificationNumber.trim()}, posted in your equipment room or otherwise available for inspection, as 64E-9.018 requires`
+        : `Public Pool Service Technician certification ${business.certificationNumber.trim()}, kept posted in your equipment room as standard practice`
       : '',
   ].filter((x) => x);
 
@@ -116,10 +219,21 @@ export const credentialLines = (business: BusinessProfile): string[] =>
 export const CLASSIFICATION_INTRO = 'Stated up front because it decides what this proposal can and cannot promise.';
 export const BODIES_INTRO =
   'Each is surveyed, scoped and priced separately, so scope can be adjusted without renegotiating the whole agreement.';
-export const BETWEEN_VISITS_HEAD =
-  'Florida requires pH and disinfectant to be tested and logged at least once every 24 hours a regulated public pool is open.';
-export const BETWEEN_VISITS_BODY =
+/**
+ * The "Who covers the days between visits" callout's heading, by tier. Only a
+ * regulated pool is told daily testing is a legal duty. An exempt pool (A, and
+ * B by the owner's call, Dec 17 2026) hears it as best practice that protects
+ * the association.
+ */
+export const betweenVisitsHead = (tier: ClassTier = 'REGULATED'): string =>
+  tier === 'REGULATED'
+    ? 'Florida requires pH and disinfectant to be tested and logged at least once every 24 hours a regulated public pool is open.'
+    : 'Daily testing is not required of an exempt pool, but we recommend it.';
+const BETWEEN_VISITS_BODY =
   'That duty rests with the owner or operator, and no schedule of two, three or five visits a week satisfies it on its own. Rather than leave that unsaid, both workable arrangements are set out below with their prices. Whichever you choose, it is written into the agreement.';
+/** Why a daily reading still matters to an exempt pool: the association's protection, not a legal duty. */
+const EXEMPT_WHY =
+  'A pH and disinfectant reading every day is the clearest evidence an association can have that its pool was looked after, and it protects the board if a resident ever raises a concern.';
 
 type LogKey = 'audited' | 'daily';
 
@@ -151,21 +265,32 @@ export const auditedHeadline = (totals: ReturnType<typeof bidTotals>): { amount:
         ? { amount: totals.twice, label: 'at two visits weekly' }
         : { amount: 0, label: '' };
 
-/** The sentence under BETWEEN_VISITS_HEAD, for the arrangements this bid offers. */
-export const betweenVisitsBody = (models: LogKey[]): string =>
-  models.length > 1
+/** The sentences under betweenVisitsHead, for the tier and the arrangements this bid offers. */
+export const betweenVisitsBody = (models: LogKey[], tier: ClassTier = 'REGULATED'): string => {
+  if (tier !== 'REGULATED') {
+    return models.length > 1
+      ? `${EXEMPT_WHY} Both ways of covering the days between our visits are set out below with their prices. Whichever you choose, it is written into the agreement.`
+      : models[0] === 'daily'
+        ? `${EXEMPT_WHY} With daily service the testing is entirely ours, as set out below, and it is written into the agreement.`
+        : `${EXEMPT_WHY} How the days between our visits are covered is set out below, and it is written into the agreement.`;
+  }
+  return models.length > 1
     ? BETWEEN_VISITS_BODY
     : models[0] === 'daily'
       ? 'That duty rests with the owner or operator. With daily service the testing is entirely ours, as set out below, and it is written into the agreement.'
       : 'That duty rests with the owner or operator, and no schedule of two, three or five visits a week satisfies it on its own. Rather than leave that unsaid, how it is covered is set out below, and it is written into the agreement.';
-export const RECEIVE_INTRO =
-  "A board's record of the pool should survive being read by somebody else — an inspector, an insurer, an owner with a complaint.";
+};
+/** The "What you receive" intro. No inspector is named to a pool no inspector visits. */
+export const receiveIntro = (tier: ClassTier = 'REGULATED'): string =>
+  tier === 'EXEMPT_32_OR_FEWER'
+    ? 'A board’s record of the pool should survive being read by somebody else: an insurer, a new manager or an owner with a complaint.'
+    : 'A board’s record of the pool should survive being read by somebody else: an inspector, an insurer or an owner with a complaint.';
 export const EXCLUDED_INTRO = 'Stated plainly so this proposal can be compared line by line against any other.';
 /** The note under the three monthly prices (each medium adds where the breakdown is). */
 export const SUMMARY_NOTE = 'All chemicals, filter service and the reporting described in this proposal are included at every frequency.';
 /** Under the pricing table, when daily service is priced. */
 export const dailyServiceNote = (amount: string): string =>
-  `Daily service — seven visits weekly, with the every-24-hours testing entirely ours — is ${amount} per month for the same bodies of water.`;
+  `Daily service (seven visits weekly, with the daily testing entirely ours) is ${amount} per month for the same bodies of water.`;
 /** How a bid is accepted on paper (its link also takes it online, see BidPage). */
 export const ACCEPTANCE_TEXT =
   'To proceed, indicate the service frequency selected and return one signed copy. We will then confirm the start date.';
@@ -201,6 +326,8 @@ export const readStoredBid = (raw: {
       filter: str(w.filter),
       feeders: str(w.feeders),
       feed: feedOf(w),
+      sanitizer: sanitizerOf(w),
+      indoor: isIndoor(w),
       permittedGpm: str(w.permittedGpm),
       notes: str(w.notes),
       price2x: str(w.price2x),
@@ -214,6 +341,10 @@ export const readStoredBid = (raw: {
       property: {
         name: str(p.name),
         address: str(p.address),
+        street: str(p.street),
+        city: str(p.city),
+        state: str(p.state),
+        zip: str(p.zip),
         managementCompany: str(p.managementCompany),
         contactName: str(p.contactName),
         contactTitle: str(p.contactTitle),
@@ -228,6 +359,7 @@ export const readStoredBid = (raw: {
         scopeNotes: str(b.scopeNotes),
         exclusions: Array.isArray(b.exclusions) ? b.exclusions.map(str) : [],
         repairThreshold: str(b.repairThreshold),
+        smallRepairsIncluded: b.smallRepairsIncluded === true,
         afterHoursMultiplier: str(b.afterHoursMultiplier),
         termMonths: str(b.termMonths),
         noticeDays: str(b.noticeDays),
