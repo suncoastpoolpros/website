@@ -57,9 +57,40 @@ export type ClassTier = 'EXEMPT_32_OR_FEWER' | 'EXEMPT_OVER_32' | 'REGULATED';
 export const tierFor = (key: string): ClassTier =>
   key === 'condo-small' ? 'EXEMPT_32_OR_FEWER' : key === 'condo-large' ? 'EXEMPT_OVER_32' : 'REGULATED';
 
-/** Exemption rests on a filing. The owner's wording, Dec 17 2026. */
-const EXEMPTION_FILING =
-  'Exemption status is claimed by application (form DH 4065 or DH 1704) and renewed every five years. We will confirm yours is on file.';
+/**
+ * Exemption rests on a filing (owner's review, Dec 17 2026): one form per
+ * class. DH 4065 is the application for 32 units or fewer, DH 1704 for more
+ * than 32.
+ */
+const exemptionFiling = (form: string): string =>
+  `Exemption status is claimed by application (form ${form}) and renewed every five years. We will confirm yours is on file.`;
+
+/** A US ZIP code typed where something else belongs (AutoFill did this on a live bid). */
+export const looksLikeZip = (s: string): boolean => /^\d{5}(-\d{4})?$/.test(s.trim());
+
+/** The unit count as a number, or null when blank or not a plain number ("1,200" reads as 1200). */
+export const unitCountOf = (raw: string): number | null => {
+  const t = raw.trim().replace(/,/g, '');
+  return /^\d+$/.test(t) ? Number(t) : null;
+};
+
+/**
+ * Why the unit count can't stand beside the classification, or '' when it
+ * can. A ZIP saved in Units read "32 units or fewer, 33713 units" on a live
+ * bid (Dec 17 2026). The builder won't send a bid with a problem here, and the
+ * page and PDF never print a count that fails this.
+ */
+export const unitsProblem = (key: string, raw: string): string => {
+  const t = raw.trim();
+  if (!t) return '';
+  const n = unitCountOf(t);
+  if (looksLikeZip(t)) return `Number of units is ${t}, which looks like a ZIP code. The ZIP goes in the address.`;
+  if (n === null) return 'Number of units should be a whole number.';
+  if (key === 'condo-small' && n > 32) return `The classification is 32 units or fewer, but Number of units is ${n.toLocaleString('en-US')}.`;
+  if (key === 'condo-large' && n <= 32) return `The classification is more than 32 units, but Number of units is ${n}.`;
+  if (key === 'public-lodging' && n < 5) return `This classification is five or more living units, but Number of units is ${n}.`;
+  return '';
+};
 
 export const CLASSIFICATIONS: Classification[] = [
   {
@@ -72,7 +103,7 @@ export const CLASSIFICATIONS: Classification[] = [
       'Water quality remains regulated even though the pool is otherwise exempt. The exemption is narrower than it sounds.',
       'The association still carries the duty of care to its residents, which is where a documented service record earns its keep.',
     ],
-    filing: EXEMPTION_FILING,
+    filing: exemptionFiling('DH 4065'),
   },
   {
     key: 'condo-large',
@@ -85,7 +116,7 @@ export const CLASSIFICATIONS: Classification[] = [
       'The Department of Health inspects annually, or sooner at the request of any single unit owner. That is worth knowing before a dispute starts.',
       'Inspection covers water quality and lifesaving equipment.',
     ],
-    filing: EXEMPTION_FILING,
+    filing: exemptionFiling('DH 1704'),
   },
   {
     key: 'public-lodging',

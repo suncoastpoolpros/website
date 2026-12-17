@@ -29,11 +29,10 @@
  */
 import { Document, Page, Text, View, StyleSheet } from '@react-pdf/renderer';
 import type { BusinessProfile, CommercialData, WaterBody } from '@/lib/adminApi';
-import { classificationFor, CLASSIFICATION_DISCLAIMER, tierFor, type ClassTier } from './commercialClassification';
+import { classificationFor, CLASSIFICATION_DISCLAIMER, tierFor, unitsProblem, type ClassTier } from './commercialClassification';
 import {
   ACCEPTANCE_TEXT,
   addressLines,
-  auditedHeadline,
   betweenVisitsHead,
   betweenVisitsBody,
   offeredLogModels,
@@ -347,7 +346,8 @@ export const CommercialDocument = ({
   // The audited-log card has no single price of its own (it is whichever
   // frequency the board picks), so it shows one and names it.
   const logModels = offeredLogModels(totals);
-  const audited = auditedHeadline(totals);
+  // A unit count that contradicts the class (a ZIP saved in Units) is never printed.
+  const units = unitsProblem(property.classification, property.unitCount) ? '' : property.unitCount.trim();
 
   const contactLine = contactLineOf(property);
   const credentialLines = credentialLinesOf(business, tier);
@@ -444,12 +444,12 @@ export const CommercialDocument = ({
               <SectionHead label="Your Pool Under Florida Law" intro={CLASSIFICATION_INTRO} />
               <Text style={styles.classStatus}>{classification.status}</Text>
             </View>
-            {classification.filing ? <Text style={styles.classTest}>{classification.filing}</Text> : null}
             <Text style={styles.classTest}>
               {classification.label}
-              {property.unitCount.trim() ? `, ${property.unitCount.trim()} units` : ''}.{' '}
+              {units ? `, ${units} units` : ''}.{' '}
               {classification.test}.
             </Text>
+            {classification.filing ? <Text style={styles.classTest}>{classification.filing}</Text> : null}
             <Bullets items={classification.obligations} />
             <Text style={styles.disclaimer}>{CLASSIFICATION_DISCLAIMER}</Text>
           </View>
@@ -515,7 +515,8 @@ export const CommercialDocument = ({
             {logModelsFor(tier).filter((m) => logModels.includes(m.key)).map((m) => {
               // "Recommended" only when there is a choice to recommend between.
               const isRec = logModels.length > 1 && m.key === recommended;
-              const price = m.key === 'daily' ? totals.daily : audited.amount;
+              // Only daily has one price; the audited card carries none.
+              const price = m.key === 'daily' ? totals.daily : 0;
               return (
                 <View style={logModels.length > 1 ? styles.logCol : [styles.logCol, { width: '100%' }]} key={m.key}>
                   <View style={isRec ? [styles.logCard, styles.logCardRec] : styles.logCard}>
@@ -529,7 +530,7 @@ export const CommercialDocument = ({
                       <Text style={styles.logPrice}>
                         {money(price)}
                         <Text style={styles.logSummary}>
-                          {m.key === 'daily' ? ' / month' : ` / month ${audited.label}`}
+                          {' / month'}
                         </Text>
                       </Text>
                     ) : null}

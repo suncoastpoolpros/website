@@ -9,7 +9,7 @@
  */
 import type { BusinessProfile, CommercialData, CommercialProperty, WaterBody } from '@/lib/adminApi';
 import { feedOf, feedSummary, isIndoor, sanitizerOf } from './commercialScope';
-import type { ClassTier } from './commercialClassification';
+import { looksLikeZip, type ClassTier } from './commercialClassification';
 
 export const KIND_LABEL: Record<string, string> = {
   pool: 'Swimming pool',
@@ -194,7 +194,8 @@ export const composeAddress = (parts: AddressParts): string => [parts.street.tri
 
 /** "Jane Doe, Community Manager". */
 export const contactLine = (p: CommercialProperty): string =>
-  [p.contactName.trim(), p.contactTitle.trim()].filter((x) => x).join(', ');
+  // A ZIP saved as the title (AutoFill did it on a live bid) is never printed.
+  [p.contactName.trim(), looksLikeZip(p.contactTitle) ? '' : p.contactTitle.trim()].filter((x) => x).join(', ');
 
 /**
  * The licence and certification lines. Each is left out while blank, so a
@@ -229,7 +230,9 @@ export const BODIES_INTRO =
 export const betweenVisitsHead = (tier: ClassTier = 'REGULATED'): string =>
   tier === 'REGULATED'
     ? 'Florida requires pH and disinfectant to be tested and logged at least once every 24 hours a regulated public pool is open.'
-    : 'Daily testing is not required of an exempt pool, but we recommend it.';
+    : // Not "not required": nothing found imposing the daily log on an exempt
+      // pool is weaker than confirming it isn't (owner's review, Dec 17 2026).
+      'The state’s daily log rule is written for regulated public pools. We recommend it for yours anyway.';
 const BETWEEN_VISITS_BODY =
   'That duty rests with the owner or operator, and no schedule of two, three or five visits a week satisfies it on its own. Rather than leave that unsaid, both workable arrangements are set out below with their prices. Whichever you choose, it is written into the agreement.';
 /** Why a daily reading still matters to an exempt pool: the association's protection, not a legal duty. */
@@ -251,20 +254,6 @@ export const offeredLogModels = (totals: ReturnType<typeof bidTotals>): LogKey[]
   if (!audited && !daily) return ['audited', 'daily'];
   return [...(audited ? (['audited'] as const) : []), ...(daily ? (['daily'] as const) : [])];
 };
-
-/**
- * The price printed on the audited-log card: it has none of its own (it is
- * whichever frequency the board picks), so it shows three visits weekly, else
- * five, else two, and says which.
- */
-export const auditedHeadline = (totals: ReturnType<typeof bidTotals>): { amount: number; label: string } =>
-  totals.thrice > 0
-    ? { amount: totals.thrice, label: 'at three visits weekly' }
-    : totals.fivex > 0
-      ? { amount: totals.fivex, label: 'at five visits weekly' }
-      : totals.twice > 0
-        ? { amount: totals.twice, label: 'at two visits weekly' }
-        : { amount: 0, label: '' };
 
 /** The sentences under betweenVisitsHead, for the tier and the arrangements this bid offers. */
 export const betweenVisitsBody = (models: LogKey[], tier: ClassTier = 'REGULATED'): string => {

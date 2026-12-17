@@ -16,7 +16,12 @@ import {
   QuoteSkeleton,
 } from '@/components/quote/QuoteHeader';
 import { StartDatePicker } from '@/components/quote/StartDatePicker';
-import { classificationFor, CLASSIFICATION_DISCLAIMER, tierFor } from '@/components/admin/commercialClassification';
+import {
+  classificationFor,
+  CLASSIFICATION_DISCLAIMER,
+  tierFor,
+  unitsProblem,
+} from '@/components/admin/commercialClassification';
 import {
   COMMERCIAL_CONTINUITY,
   exclusionsFor,
@@ -38,7 +43,6 @@ import {
 import {
   ACCEPTANCE_TEXT,
   addressLines,
-  auditedHeadline,
   betweenVisitsHead,
   betweenVisitsBody,
   offeredLogModels,
@@ -544,7 +548,8 @@ const BidBody = ({
   // Only the arrangements this bid prices (no daily card without a 7× price),
   // and the audited card's price names the frequency it shows. As the PDF.
   const logModels = offeredLogModels(totals);
-  const audited = auditedHeadline(totals);
+  // A unit count that contradicts the class (a ZIP saved in Units) is never printed.
+  const units = unitsProblem(property.classification, property.unitCount) ? '' : property.unitCount.trim();
   const credentials = credentialLines(bid.business, tier);
   // Only the frequencies this bid prices: an unpriced one is left out of the
   // summary and the pricing table, not shown as a "Not offered" column.
@@ -666,11 +671,11 @@ const BidBody = ({
       {classification && (
         <Section id="bid-law" title="Your pool under Florida law" intro={CLASSIFICATION_INTRO}>
           <p className="font-semibold">{t(classification.status)}</p>
-          {classification.filing && <p className="mt-2">{t(classification.filing)}</p>}
           <p className={`mt-2 ${MUTED}`}>
             {t(classification.label)}
-            {property.unitCount.trim() ? `, ${property.unitCount.trim()} units` : ''}. {t(classification.test)}.
+            {units ? `, ${units} units` : ''}. {t(classification.test)}.
           </p>
+          {classification.filing && <p className="mt-2">{t(classification.filing)}</p>}
           <div className="mt-4">
             <Bullets items={classification.obligations} />
           </div>
@@ -716,7 +721,9 @@ const BidBody = ({
           {logModelsFor(tier).filter((m) => logModels.includes(m.key)).map((m) => {
             // "Recommended" only when there is a choice to recommend between.
             const isRec = logModels.length > 1 && m.key === recommended;
-            const price = m.key === 'daily' ? totals.daily : audited.amount;
+            // Only daily has one price; the audited log is whichever frequency
+            // they pick, so its card carries none (prices are in the summary).
+            const price = m.key === 'daily' ? totals.daily : 0;
             return (
               <div
                 key={m.key}
@@ -732,7 +739,7 @@ const BidBody = ({
                   <p className="mt-1 font-semibold tabular-nums">
                     {moneyOrBlank(price)}
                     <span className={`font-normal ${MUTED}`}>
-                      {m.key === 'daily' ? ' per month' : ` per month ${audited.label}`}
+                      {' per month'}
                     </span>
                   </p>
                 )}

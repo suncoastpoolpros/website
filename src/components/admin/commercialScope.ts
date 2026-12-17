@@ -220,6 +220,7 @@ export const scopeFor = (
   const regulated = tier === 'REGULATED';
   const anyChlorine = (bodies.length ? bodies : [{}]).some((b) => sanitizerOf(b) === 'chlorine');
   const salt = bodies.some((b) => feedOf(b).includes('salt'));
+  const de = bodies.some((b) => /^(regenerative )?de$/i.test(String(b.filterType ?? '').trim()));
   return [
     {
       title: 'Equipment pad, every visit',
@@ -248,7 +249,10 @@ export const scopeFor = (
           ? ['Cyanuric acid tested weekly wherever stabilised chlorine is in use, and managed down before it makes the chlorine reading meaningless.']
           : []),
         `${salt ? 'Total alkalinity, calcium hardness and salt' : 'Total alkalinity and calcium hardness'} tested and trended, so a developing problem shows up in the record before it shows up in the water.`,
-        'Chemicals supplied and included in the monthly rate.',
+        // Said either way (owner's review): DE powder may not read as a chemical.
+        de
+          ? 'Chemicals supplied and included in the monthly rate, including the DE powder that recharges the filter.'
+          : 'Chemicals supplied and included in the monthly rate.',
       ],
     },
     {
@@ -266,16 +270,14 @@ export const scopeFor = (
       rationale: regulated
         ? 'Checked on sight by an inspector, cheap to fix, and entirely a matter of whether anyone looked.'
         : small
-          ? 'Cheap to fix, important to residents’ safety, and entirely a matter of whether anyone looked.'
+          ? 'Kept to recommended practice: cheap to fix, important to residents’ safety, and entirely a matter of whether anyone looked.'
           : 'The lifesaving equipment is checked on sight at your annual inspection. All of it is cheap to fix, and entirely a matter of whether anyone looked.',
       items: [
-        small
-          ? 'Life ring with rope and shepherd’s hook present, serviceable and mounted, as recommended practice.'
-          : 'Life ring with rope and shepherd’s hook present, serviceable and mounted.',
+        'Life ring with rope and shepherd’s hook present, serviceable and mounted.',
         'Main drain and suction outlet covers checked for damage and secure fit.',
         regulated
           ? 'Code-required rule signage and depth markings present and legible, and photographed monthly for the record.'
-          : 'Rule signage and depth markings present and legible as recommended practice, and photographed monthly for the record.',
+          : 'Rule signage and depth markings present and legible, and photographed monthly for the record.',
         'Gates, latches and self-closing hardware checked and reported.',
         regulated
           ? 'Our service technician certification kept posted in the equipment room or otherwise available for inspection, as 64E-9.018 requires.'
@@ -372,7 +374,11 @@ export const logModelsFor = (tier: ClassTier = 'REGULATED'): LogModel[] => [
 const PERMIT_EXCLUSION = 'Permit applications, plan approvals and impact fees.';
 export const exclusionsFor = (stored: string[], tier: ClassTier = 'REGULATED'): string[] => {
   const list = stored.length ? stored : COMMERCIAL_EXCLUSIONS;
-  return tier === 'EXEMPT_32_OR_FEWER' ? list.filter((x) => x.trim() !== PERMIT_EXCLUSION) : list;
+  if (tier !== 'EXEMPT_32_OR_FEWER') return list;
+  // No "compliance" for a pool no regulator supervises: safe working order.
+  return list
+    .filter((x) => x.trim() !== PERMIT_EXCLUSION)
+    .map((x) => x.replace('a pre-existing condition into compliance', 'a pre-existing condition into safe working order'));
 };
 
 export const COMMERCIAL_EXCLUSIONS: string[] = [

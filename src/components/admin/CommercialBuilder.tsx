@@ -48,8 +48,10 @@ import {
   CLASSIFICATIONS,
   CLASSIFICATION_DISCLAIMER,
   classificationFor,
+  looksLikeZip,
   requiresDailyLog,
   tierFor,
+  unitsProblem,
 } from './commercialClassification';
 import {
   exclusionsFor,
@@ -200,9 +202,19 @@ export const CommercialBuilder = ({
       const parts = { ...fromPrev, state: fromPrev.state || (prev.property.state ?? ''), [key]: value };
       return { ...prev, property: { ...prev.property, ...parts, address: composeAddress(parts) } };
     });
-  const unitsLookLikeZip =
-    /^\d{5}$/.test(data.property.unitCount.trim()) ||
-    (!!addr.zip && data.property.unitCount.trim() === addr.zip);
+  // A ZIP in the wrong box, or a unit count that contradicts the class: shown
+  // under the field, and the bid won't build or link until it is fixed.
+  const unitsIssue = unitsProblem(data.property.classification, data.property.unitCount);
+  const titleIssue = looksLikeZip(data.property.contactTitle)
+    ? 'Their title looks like a ZIP code. The ZIP goes in the address.'
+    : '';
+  const fieldIssue = unitsIssue || titleIssue;
+  // A "fix it above" refusal follows the fields: it names whatever is still
+  // wrong, and goes once nothing is.
+  useEffect(() => {
+    const tail = 'Fix it above before the bid goes out.';
+    setBuildError((e) => (e.endsWith(tail) ? (fieldIssue ? `${fieldIssue} ${tail}` : '') : e));
+  }, [fieldIssue]);
 
   // ---- water bodies ----
   const patchBody = (id: string, patch: Partial<WaterBody>) =>
@@ -300,6 +312,10 @@ export const CommercialBuilder = ({
       setBuildError('Add the property name first: it is what the link and the bid are filed under.');
       return;
     }
+    if (fieldIssue) {
+      setBuildError(`${fieldIssue} Fix it above before the bid goes out.`);
+      return;
+    }
     busyRef.current = true;
     setLinking(true);
     setBuildError('');
@@ -345,6 +361,10 @@ export const CommercialBuilder = ({
    */
   const downloadPdf = async () => {
     if (busyRef.current) return;
+    if (fieldIssue) {
+      setBuildError(`${fieldIssue} Fix it above before the bid goes out.`);
+      return;
+    }
     busyRef.current = true;
     setBuilding(true);
     setBuildError('');
@@ -552,6 +572,7 @@ export const CommercialBuilder = ({
                   value={data.property.contactTitle}
                   onChange={(e) => update('property', 'contactTitle', e.target.value)}
                 />
+                {titleIssue && <p className="mt-1.5 text-sm leading-relaxed text-[#b42318]">{titleIssue}</p>}
               </FieldShell>
               <FieldShell id="cp-email" label="Email">
                 <input
@@ -615,11 +636,7 @@ export const CommercialBuilder = ({
                 />
               </FieldShell>
             </div>
-            {unitsLookLikeZip && (
-              <p className="text-sm leading-relaxed text-[#8a5a00]">
-                Units looks like a ZIP code. Enter the number of living units; the ZIP goes in the address.
-              </p>
-            )}
+            {unitsIssue && <p className="text-sm leading-relaxed text-[#b42318]">{unitsIssue}</p>}
 
             {classification && (
               <div className="rounded-xl border border-[#e3e8ef] bg-white p-4">
