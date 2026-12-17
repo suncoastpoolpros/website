@@ -40,6 +40,7 @@ import {
   RECEIVE_INTRO,
   SUMMARY_NOTE,
   bidTotals,
+  bodyEquipmentParts,
   bodyMetaParts,
   contactLine as contactLineOf,
   dailyServiceNote,
@@ -52,8 +53,8 @@ import {
   COMMERCIAL_CONTINUITY,
   COMMERCIAL_EXCLUSIONS,
   COMMERCIAL_REPORTING,
-  COMMERCIAL_SCOPE,
   LOG_MODELS,
+  scopeFor,
 } from './commercialScope';
 import {
   COMMERCIAL_DIFFERENCE,
@@ -451,10 +452,8 @@ export const CommercialDocument = ({
                 <View style={styles.bodyCol}>
                   <Text style={styles.bodyName}>{b.label.trim() || 'Body of water'}</Text>
                   {bodyMetaLine(b) ? <Text style={styles.bodyMeta}>{bodyMetaLine(b)}</Text> : null}
-                  {b.filter.trim() || b.feeders.trim() ? (
-                    <Text style={styles.bodyMeta}>
-                      {[b.filter.trim(), b.feeders.trim()].filter((x) => x).join('  ·  ')}
-                    </Text>
+                  {bodyEquipmentParts(b).length ? (
+                    <Text style={styles.bodyMeta}>{bodyEquipmentParts(b).join('  ·  ')}</Text>
                   ) : null}
                   {b.notes.trim() ? <Text style={styles.bodyMeta}>{b.notes.trim()}</Text> : null}
                 </View>
@@ -466,10 +465,8 @@ export const CommercialDocument = ({
               <View style={styles.bodyCol}>
                 <Text style={styles.bodyName}>{b.label.trim() || 'Body of water'}</Text>
                 {bodyMetaLine(b) ? <Text style={styles.bodyMeta}>{bodyMetaLine(b)}</Text> : null}
-                {b.filter.trim() || b.feeders.trim() ? (
-                  <Text style={styles.bodyMeta}>
-                    {[b.filter.trim(), b.feeders.trim()].filter((x) => x).join('  ·  ')}
-                  </Text>
+                {bodyEquipmentParts(b).length ? (
+                  <Text style={styles.bodyMeta}>{bodyEquipmentParts(b).join('  ·  ')}</Text>
                 ) : null}
                 {b.notes.trim() ? <Text style={styles.bodyMeta}>{b.notes.trim()}</Text> : null}
               </View>
@@ -478,7 +475,7 @@ export const CommercialDocument = ({
         </View>
 
         {/* ---------- 6. Scope ---------- */}
-        {COMMERCIAL_SCOPE.map((g) =>
+        {scopeFor(bodies).map((g) =>
           bulletSection({ label: g.title, intro: g.rationale, items: g.items }),
         )}
 

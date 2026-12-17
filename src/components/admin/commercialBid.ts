@@ -8,6 +8,7 @@
  * for the PDF (src/lib/commercialPdf.tsx).
  */
 import type { BusinessProfile, CommercialData, CommercialProperty, WaterBody } from '@/lib/adminApi';
+import { feedOf, feedSummary } from './commercialScope';
 
 export const KIND_LABEL: Record<string, string> = {
   pool: 'Swimming pool',
@@ -85,6 +86,10 @@ export const bodyMetaParts = (b: WaterBody): string[] =>
     b.permitNumber.trim() ? `Permit ${b.permitNumber.trim()}` : '',
   ].filter((x) => x);
 
+/** The pad, for a body's second line: filter model, what feeds it (ticked), feeder model. */
+export const bodyEquipmentParts = (b: WaterBody): string[] =>
+  [b.filter.trim(), feedSummary(b), b.feeders.trim()].filter((x) => x);
+
 /** "Jane Doe, Community Manager". */
 export const contactLine = (p: CommercialProperty): string =>
   [p.contactName.trim(), p.contactTitle.trim()].filter((x) => x).join(', ');
@@ -157,6 +162,7 @@ export const readStoredBid = (raw: {
       filterType: str(w.filterType),
       filter: str(w.filter),
       feeders: str(w.feeders),
+      feed: feedOf(w),
       permittedGpm: str(w.permittedGpm),
       notes: str(w.notes),
       price2x: str(w.price2x),

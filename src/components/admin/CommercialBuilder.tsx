@@ -52,8 +52,11 @@ import {
 } from './commercialClassification';
 import {
   COMMERCIAL_EXCLUSIONS,
-  COMMERCIAL_SCOPE,
+  FEED_OPTIONS,
   LOG_MODELS,
+  feedOf,
+  scopeFor,
+  toggleFeed,
 } from './commercialScope';
 import { TERM_DEFAULTS } from './commercialTerms';
 
@@ -690,7 +693,7 @@ export const CommercialBuilder = ({
                         onChange={(e) => patchBody(b.id, { filter: e.target.value })}
                       />
                     </FieldShell>
-                    <FieldShell id={`b-${b.id}-feeders`} label="Feeders on the pad">
+                    <FieldShell id={`b-${b.id}-feeders`} label="Feeder make & model">
                       <input
                         id={`b-${b.id}-feeders`}
                         className={fieldClass}
@@ -701,6 +704,41 @@ export const CommercialBuilder = ({
                       />
                     </FieldShell>
                   </div>
+
+                  {/* What feeds this body. The bid's chemical-feed scope lines
+                      are written from these ticks, so it only names equipment
+                      the pad actually has (see commercialScope.ts). */}
+                  <fieldset className="mt-4">
+                    <legend className="mb-2 text-xs font-semibold uppercase tracking-wider text-[#5b6676]">
+                      Chemical feed on the pad
+                    </legend>
+                    <div className="flex flex-wrap gap-2">
+                      {FEED_OPTIONS.map((o) => {
+                        const on = feedOf(b).includes(o.key);
+                        return (
+                          <button
+                            key={o.key}
+                            type="button"
+                            aria-pressed={on}
+                            onClick={() => patchBody(b.id, { feed: toggleFeed(feedOf(b), o.key) })}
+                            className={`inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm transition-colors ${
+                              on
+                                ? 'border-brand-blue bg-[#edf5fc] font-semibold text-[#0a1628]'
+                                : 'border-[#e3e8ef] bg-white text-[#3d4a5c] hover:border-[#cfd7e0]'
+                            }`}
+                          >
+                            {on && <Check aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-brand-blue" strokeWidth={3} />}
+                            {o.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    {feedOf(b).length === 0 && (
+                      <p className="mt-2 text-xs leading-relaxed text-[#5b6676]">
+                        Nothing ticked: the bid prints a general line about chemical feed equipment.
+                      </p>
+                    )}
+                  </fieldset>
 
                   <div className="mt-4">
                     <FieldShell id={`b-${b.id}-notes`} label="Notes from the survey" multiline>
@@ -818,11 +856,12 @@ export const CommercialBuilder = ({
           {/* ---------------- Scope ---------------- */}
           <Section title="Scope of work">
             <p className="-mt-2 text-sm leading-relaxed text-[#5b6676]">
-              Standard on every commercial bid and printed in full — the pad section first, because
-              that is where these pools actually fail. Add anything specific to this property below.
+              Standard on every commercial bid and printed in full, the pad section first, because
+              that is where these pools actually fail. The chemical-feed lines follow what you ticked
+              under each body of water. Add anything specific to this property below.
             </p>
             <div className="space-y-3">
-              {COMMERCIAL_SCOPE.map((g) => (
+              {scopeFor(data.bodies).map((g) => (
                 <details key={g.title} className="rounded-xl border border-[#e3e8ef] bg-white p-4">
                   <summary className="cursor-pointer text-sm font-semibold text-[#0a1628]">
                     {g.title}{' '}

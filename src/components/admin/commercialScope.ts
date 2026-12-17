@@ -28,8 +28,102 @@ export type ScopeGroup = {
 };
 
 /**
+ * What can be on a body of water's equipment pad, ticked per body in the
+ * builder (WaterBody.feed). The pad's first scope lines are written from these
+ * (feedScopeItems), so a bid only names equipment the property actually has:
+ * not every pool runs an acid feeder or a tablet feeder (owner, Dec 17 2026).
+ * 'hand' means no feeder at all, so ticking it clears the rest and vice versa.
+ */
+export const FEED_OPTIONS = [
+  { key: 'chlorine', label: 'Liquid chlorine feeder' },
+  { key: 'acid', label: 'Acid feeder' },
+  { key: 'tablet', label: 'Tablet (erosion) feeder' },
+  { key: 'salt', label: 'Salt system' },
+  { key: 'controller', label: 'Chemical controller' },
+  { key: 'hand', label: 'No feeder, dosed by hand' },
+] as const;
+export type FeedKey = (typeof FEED_OPTIONS)[number]['key'];
+const FEED_KEYS: readonly string[] = FEED_OPTIONS.map((o) => o.key);
+
+/** A body's ticks, read defensively (drafts and bids from before ticks have none). */
+export const feedOf = (b: { feed?: unknown }): FeedKey[] =>
+  Array.isArray(b.feed) ? (b.feed.filter((k) => FEED_KEYS.includes(k)) as FeedKey[]) : [];
+
+/** One tick on or off, keeping "by hand" and the equipment mutually exclusive. */
+export const toggleFeed = (feed: FeedKey[], key: FeedKey): FeedKey[] => {
+  if (feed.includes(key)) return feed.filter((k) => k !== key);
+  if (key === 'hand') return ['hand'];
+  return FEED_OPTIONS.map((o) => o.key).filter((k) => k !== 'hand' && (k === key || feed.includes(k)));
+};
+
+const liquidPhrase = (has: (k: FeedKey) => boolean): string =>
+  has('chlorine') && has('acid')
+    ? 'Liquid chlorine and acid feeders'
+    : has('chlorine')
+      ? 'Liquid chlorine feeder'
+      : has('acid')
+        ? 'Acid feeder'
+        : '';
+
+/** "Liquid chlorine and acid feeders, salt system" for a body's line on the bid. */
+export const feedSummary = (b: { feed?: unknown }): string => {
+  const feed = feedOf(b);
+  if (feed.includes('hand')) return 'No feeder, dosed by hand';
+  const has = (k: FeedKey) => feed.includes(k);
+  const parts = [
+    liquidPhrase(has),
+    has('tablet') ? 'Tablet feeder' : '',
+    has('salt') ? 'Salt system' : '',
+    has('controller') ? 'Chemical controller' : '',
+  ].filter(Boolean);
+  return parts.map((p, i) => (i ? p.charAt(0).toLowerCase() + p.slice(1) : p)).join(', ');
+};
+
+const CLOSURE = 'An empty container or a stopped feeder is grounds for immediate closure, and it is the most common finding of all.';
+
+/**
+ * The pad's chemical-feed lines for this property: only the equipment ticked
+ * on its bodies of water. Nothing ticked anywhere (an older draft, or a body
+ * not yet surveyed) prints one line that fits any pad.
+ */
+export const feedScopeItems = (bodies: ReadonlyArray<{ feed?: unknown }>): string[] => {
+  const answered = bodies.map(feedOf).filter((f) => f.length > 0);
+  if (!answered.length) return [`Chemical feed equipment checked for operation and kept supplied. ${CLOSURE}`];
+  const all = new Set(answered.flat());
+  const has = (k: FeedKey) => all.has(k);
+  const liquid = liquidPhrase(has);
+  const items: string[] = [];
+  if (liquid && has('tablet')) {
+    items.push(`${liquid}, and the tablet feeder, checked for operation, with containers refilled and tablets topped up. ${CLOSURE}`);
+  } else if (liquid) {
+    const plural = has('chlorine') && has('acid');
+    items.push(`${liquid} checked for operation, and ${plural ? 'their containers' : 'its container'} refilled. ${CLOSURE}`);
+  } else if (has('tablet')) {
+    items.push(`Tablet feeder checked for operation and refilled with tablets. ${CLOSURE.replace('An empty container or a stopped feeder', 'An empty or stopped feeder')}`);
+  }
+  if (has('salt')) items.push('Salt system checked for operation, with the salt level tested and kept in range.');
+  if (has('controller')) {
+    items.push('Chemical controller readings checked against our own test, so the pad doses to real numbers rather than a drifting probe.');
+  }
+  if (has('hand')) {
+    items.push(
+      answered.every((f) => f.includes('hand'))
+        ? 'Chlorine and pH adjusted by hand at every visit, to the readings taken on site.'
+        : 'Chlorine and pH adjusted by hand at every visit on any body of water without a feeder.',
+    );
+  }
+  return items;
+};
+
+/** The scope as printed for this property: the fixed groups, with the pad's feed lines first. */
+export const scopeFor = (bodies: ReadonlyArray<{ feed?: unknown }>): ScopeGroup[] =>
+  COMMERCIAL_SCOPE.map((g, i) => (i === 0 ? { ...g, items: [...feedScopeItems(bodies), ...g.items] } : g));
+
+/**
  * Printed in this order. The pad comes first because that is where the risk is,
- * and leading with it is the whole argument of the document.
+ * and leading with it is the whole argument of the document. The pad's
+ * chemical-feed lines are not here: scopeFor() puts them first, written from
+ * what each body of water has (see FEED_OPTIONS). Always print scopeFor(bodies).
  */
 export const COMMERCIAL_SCOPE: ScopeGroup[] = [
   {
@@ -37,7 +131,6 @@ export const COMMERCIAL_SCOPE: ScopeGroup[] = [
     rationale:
       'Where commercial pools actually fail their inspections, and the part a thinly-stretched route cannot keep up with.',
     items: [
-      'Chlorine and acid feeders checked for operation, and their containers refilled — an empty container or a stopped feeder is grounds for immediate closure, and it is the most common finding of all.',
       'Filter pressure read and recorded against the baseline for this pool, so a rising trend is caught as a trend rather than as a failure.',
       'Circulation flow verified against the permitted rate for this pool, and reported when it drifts outside it.',
       'Pump, motor, valves, unions and visible plumbing inspected for leaks, noise and wear.',

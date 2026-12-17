@@ -21,8 +21,8 @@ import {
   COMMERCIAL_CONTINUITY,
   COMMERCIAL_EXCLUSIONS,
   COMMERCIAL_REPORTING,
-  COMMERCIAL_SCOPE,
   LOG_MODELS,
+  scopeFor,
 } from '@/components/admin/commercialScope';
 import {
   COMMERCIAL_DIFFERENCE,
@@ -47,6 +47,7 @@ import {
   SUMMARY_NOTE,
   betweenVisitsLine,
   bidTotals,
+  bodyEquipmentParts,
   bodyMetaParts,
   contactLine,
   dailyServiceNote,
@@ -672,8 +673,8 @@ const BidBody = ({
             <li key={b.id} className="py-4">
               <p className="font-semibold">{b.label.trim() || 'Body of water'}</p>
               {bodyMetaParts(b).length > 0 && <p className={`text-quote-small ${MUTED}`}>{bodyMetaParts(b).join(' · ')}</p>}
-              {(b.filter.trim() || b.feeders.trim()) && (
-                <p className={`text-quote-small ${MUTED}`}>{[b.filter.trim(), b.feeders.trim()].filter(Boolean).join(' · ')}</p>
+              {bodyEquipmentParts(b).length > 0 && (
+                <p className={`text-quote-small ${MUTED}`}>{bodyEquipmentParts(b).join(' · ')}</p>
               )}
               {b.notes.trim() && <p className={`text-quote-small ${MUTED}`}>{t(b.notes.trim())}</p>}
             </li>
@@ -681,7 +682,7 @@ const BidBody = ({
         </ul>
       </Section>
 
-      {COMMERCIAL_SCOPE.map((g, i) => (
+      {scopeFor(bodies).map((g, i) => (
         <Section key={g.title} id={`bid-scope-${i}`} title={g.title} intro={g.rationale}>
           <Bullets items={g.items} />
         </Section>

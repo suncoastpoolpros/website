@@ -452,8 +452,14 @@ export type WaterBody = {
   filterType: string;
   /** Free text make and model. */
   filter: string;
-  /** "Two peristaltic feeders, chlorine and acid" — the pad, in one line. */
+  /** Feeder make and model, free text ("Two Stenner pumps"). What is on the pad is `feed`. */
   feeders: string;
+  /**
+   * What is on the pad, ticked (FEED_OPTIONS keys in commercialScope.ts). The
+   * bid's chemical-feed scope lines are written from these. Absent on drafts
+   * and bids from before Dec 17 2026: read it with feedOf().
+   */
+  feed?: string[];
   /** Permitted flow in GPM. Flow outside ~10% of this is a closure condition. */
   permittedGpm: string;
   notes: string;
@@ -516,6 +522,7 @@ export const newWaterBody = (label = ''): WaterBody => ({
   filterType: '',
   filter: '',
   feeders: '',
+  feed: [],
   permittedGpm: '',
   notes: '',
   price2x: '',
