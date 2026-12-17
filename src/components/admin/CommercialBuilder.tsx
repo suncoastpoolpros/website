@@ -580,7 +580,8 @@ export const CommercialBuilder = ({
                   <strong className="font-semibold">This pool carries the daily testing duty.</strong>{' '}
                   pH and disinfectant must be tested and logged every 24 hours it is open, and the
                   duty sits with the owner. Two, three or five visits a week does not satisfy it —
-                  so the bid must say who covers the other days. Both models print below.
+                  so the bid must say who covers the other days. Price the 7× column to offer daily
+                  service as well.
                 </div>
               </div>
             )}
@@ -820,7 +821,8 @@ export const CommercialBuilder = ({
           {/* ---------------- Daily log model ---------------- */}
           <Section title="Who covers the days we're not there">
             <p className="-mt-2 text-sm leading-relaxed text-[#5b6676]">
-              Both models print on the proposal. Pick the one you&apos;re recommending — the other
+              The audited log prints when you price 2×, 3× or 5×; daily service prints only when you
+              price the 7× column. When both print, pick the one you&apos;re recommending: the other
               stays visible with its price, so the choice sits with the board and is on the record.
             </p>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -851,6 +853,12 @@ export const CommercialBuilder = ({
                 );
               })}
             </div>
+            {anyPriced && data.bid.logModel === 'daily' && !(totals.daily > 0) && (
+              <p className="text-sm leading-relaxed text-[#8a5a00]">
+                Daily service isn&apos;t priced, so the bid won&apos;t offer it. Add a 7× price above, or
+                recommend the audited log.
+              </p>
+            )}
           </Section>
 
           {/* ---------------- Scope ---------------- */}

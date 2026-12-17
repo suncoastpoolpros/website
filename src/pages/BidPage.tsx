@@ -37,8 +37,10 @@ import {
 } from '@/components/admin/commercialTerms';
 import {
   ACCEPTANCE_TEXT,
-  BETWEEN_VISITS_BODY,
   BETWEEN_VISITS_HEAD,
+  auditedHeadline,
+  betweenVisitsBody,
+  offeredLogModels,
   BID_OPTIONS,
   BODIES_INTRO,
   CLASSIFICATION_INTRO,
@@ -535,9 +537,10 @@ const BidBody = ({
   const totals = bidTotals(bodies);
   const anyPriced = bodies.some(isPriced);
   const recommended = terms.logModel === 'daily' ? 'daily' : 'audited';
-  // As the PDF: the audited log has no price of its own (it is whichever
-  // frequency the board picks), so it shows the middle option and says so.
-  const auditedHeadline = totals.thrice || totals.fivex || totals.twice;
+  // Only the arrangements this bid prices (no daily card without a 7× price),
+  // and the audited card's price names the frequency it shows. As the PDF.
+  const logModels = offeredLogModels(totals);
+  const audited = auditedHeadline(totals);
   const credentials = credentialLines(bid.business);
   const name = property.name.trim();
   const preparedFor = [
@@ -697,12 +700,13 @@ const BidBody = ({
       <Section id="bid-between" title="Who covers the days between visits">
         <div className="rounded-[12px] border border-[#efdcae] bg-[#fdf6e7] p-5 text-[#5c3d04]">
           <p className="font-semibold">{t(BETWEEN_VISITS_HEAD)}</p>
-          <p className="mt-2">{t(BETWEEN_VISITS_BODY)}</p>
+          <p className="mt-2">{t(betweenVisitsBody(logModels))}</p>
         </div>
-        <div className="mt-5 grid gap-4 sm:grid-cols-2">
-          {LOG_MODELS.map((m) => {
-            const isRec = m.key === recommended;
-            const price = m.key === 'daily' ? totals.daily : auditedHeadline;
+        <div className={`mt-5 grid gap-4 ${logModels.length > 1 ? 'sm:grid-cols-2' : ''}`}>
+          {LOG_MODELS.filter((m) => logModels.includes(m.key)).map((m) => {
+            // "Recommended" only when there is a choice to recommend between.
+            const isRec = logModels.length > 1 && m.key === recommended;
+            const price = m.key === 'daily' ? totals.daily : audited.amount;
             return (
               <div
                 key={m.key}
@@ -718,7 +722,7 @@ const BidBody = ({
                   <p className="mt-1 font-semibold tabular-nums">
                     {moneyOrBlank(price)}
                     <span className={`font-normal ${MUTED}`}>
-                      {m.key === 'daily' ? ' per month' : ' per month at three visits weekly'}
+                      {m.key === 'daily' ? ' per month' : ` per month ${audited.label}`}
                     </span>
                   </p>
                 )}

@@ -32,8 +32,10 @@ import type { BusinessProfile, CommercialData, WaterBody } from '@/lib/adminApi'
 import { classificationFor, CLASSIFICATION_DISCLAIMER } from './commercialClassification';
 import {
   ACCEPTANCE_TEXT,
-  BETWEEN_VISITS_BODY,
   BETWEEN_VISITS_HEAD,
+  auditedHeadline,
+  betweenVisitsBody,
+  offeredLogModels,
   BODIES_INTRO,
   CLASSIFICATION_INTRO,
   EXCLUDED_INTRO,
@@ -338,10 +340,11 @@ export const CommercialDocument = ({
   const priced = bodies.filter(isPriced);
 
   const recommended = bid.logModel === 'daily' ? 'daily' : 'audited';
-  // The audited-log column has no single price of its own — it is whichever
-  // frequency the board picks — so it shows the mid option and says so. Only
-  // the daily model has one number, because there is only one way to buy it.
-  const auditedHeadline = totals.thrice || totals.fivex || totals.twice;
+  // Only the arrangements this bid prices (no daily card without a 7× price).
+  // The audited-log card has no single price of its own (it is whichever
+  // frequency the board picks), so it shows one and names it.
+  const logModels = offeredLogModels(totals);
+  const audited = auditedHeadline(totals);
 
   const contactLine = contactLineOf(property);
   const credentialLines = credentialLinesOf(business);
@@ -496,15 +499,16 @@ export const CommercialDocument = ({
           <SectionHead label="Who Covers The Days Between Visits" />
           <View style={styles.amberBox}>
             <Text style={styles.amberHead}>{BETWEEN_VISITS_HEAD}</Text>
-            <Text style={styles.amberText}>{BETWEEN_VISITS_BODY}</Text>
+            <Text style={styles.amberText}>{betweenVisitsBody(logModels)}</Text>
           </View>
 
           <View style={styles.logRow}>
-            {LOG_MODELS.map((m) => {
-              const isRec = m.key === recommended;
-              const price = m.key === 'daily' ? totals.daily : auditedHeadline;
+            {LOG_MODELS.filter((m) => logModels.includes(m.key)).map((m) => {
+              // "Recommended" only when there is a choice to recommend between.
+              const isRec = logModels.length > 1 && m.key === recommended;
+              const price = m.key === 'daily' ? totals.daily : audited.amount;
               return (
-                <View style={styles.logCol} key={m.key}>
+                <View style={logModels.length > 1 ? styles.logCol : [styles.logCol, { width: '100%' }]} key={m.key}>
                   <View style={isRec ? [styles.logCard, styles.logCardRec] : styles.logCard}>
                     {isRec ? (
                       <View style={styles.ribbon}>
@@ -516,7 +520,7 @@ export const CommercialDocument = ({
                       <Text style={styles.logPrice}>
                         {money(price)}
                         <Text style={styles.logSummary}>
-                          {m.key === 'daily' ? ' / month' : ' / month at three visits weekly'}
+                          {m.key === 'daily' ? ' / month' : ` / month ${audited.label}`}
                         </Text>
                       </Text>
                     ) : null}

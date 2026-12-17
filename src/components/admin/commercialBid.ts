@@ -120,6 +120,44 @@ export const BETWEEN_VISITS_HEAD =
   'Florida requires pH and disinfectant to be tested and logged at least once every 24 hours a regulated public pool is open.';
 export const BETWEEN_VISITS_BODY =
   'That duty rests with the owner or operator, and no schedule of two, three or five visits a week satisfies it on its own. Rather than leave that unsaid, both workable arrangements are set out below with their prices. Whichever you choose, it is written into the agreement.';
+
+type LogKey = 'audited' | 'daily';
+
+/**
+ * The ways of covering the days between visits that this bid actually
+ * offers: the audited log when any of 2x, 3x or 5x is priced, daily service
+ * only when its 7× column is. A bid must never describe daily service it did
+ * not price (owner, Dec 17 2026: "why does it say 7 days a week when I never
+ * offered that"). An unpriced draft shows both, as before.
+ */
+export const offeredLogModels = (totals: ReturnType<typeof bidTotals>): LogKey[] => {
+  const audited = totals.twice > 0 || totals.thrice > 0 || totals.fivex > 0;
+  const daily = totals.daily > 0;
+  if (!audited && !daily) return ['audited', 'daily'];
+  return [...(audited ? (['audited'] as const) : []), ...(daily ? (['daily'] as const) : [])];
+};
+
+/**
+ * The price printed on the audited-log card: it has none of its own (it is
+ * whichever frequency the board picks), so it shows three visits weekly, else
+ * five, else two, and says which.
+ */
+export const auditedHeadline = (totals: ReturnType<typeof bidTotals>): { amount: number; label: string } =>
+  totals.thrice > 0
+    ? { amount: totals.thrice, label: 'at three visits weekly' }
+    : totals.fivex > 0
+      ? { amount: totals.fivex, label: 'at five visits weekly' }
+      : totals.twice > 0
+        ? { amount: totals.twice, label: 'at two visits weekly' }
+        : { amount: 0, label: '' };
+
+/** The sentence under BETWEEN_VISITS_HEAD, for the arrangements this bid offers. */
+export const betweenVisitsBody = (models: LogKey[]): string =>
+  models.length > 1
+    ? BETWEEN_VISITS_BODY
+    : models[0] === 'daily'
+      ? 'That duty rests with the owner or operator. With daily service the testing is entirely ours, as set out below, and it is written into the agreement.'
+      : 'That duty rests with the owner or operator, and no schedule of two, three or five visits a week satisfies it on its own. Rather than leave that unsaid, how it is covered is set out below, and it is written into the agreement.';
 export const RECEIVE_INTRO =
   "A board's record of the pool should survive being read by somebody else — an inspector, an insurer, an owner with a complaint.";
 export const EXCLUDED_INTRO = 'Stated plainly so this proposal can be compared line by line against any other.';
