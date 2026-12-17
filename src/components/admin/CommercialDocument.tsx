@@ -487,7 +487,7 @@ export const CommercialDocument = ({
         </View>
 
         {/* ---------- 6. Scope ---------- */}
-        {scopeFor(bodies, tier).map((g) =>
+        {scopeFor(bodies, tier, bid).map((g) =>
           bulletSection({ label: g.title, intro: g.rationale, items: g.items }),
         )}
 

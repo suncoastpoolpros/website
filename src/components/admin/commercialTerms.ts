@@ -65,6 +65,8 @@ export const TERM_DEFAULTS = {
   noticeDays: '30',
   escalatorPct: '4',
   chemicalBandPct: '15',
+  /** Full filter deep cleans (DE teardown, cartridge deep clean) in the rate. MIRRORED in functions/api/bid/accept.ts. */
+  deepCleansPerYear: '2',
   paymentTerms: 'Net 30',
   bidValidDays: '30',
 };

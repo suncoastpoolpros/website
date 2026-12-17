@@ -969,7 +969,7 @@ export const CommercialBuilder = ({
               under each body of water. Add anything specific to this property below.
             </p>
             <div className="space-y-3">
-              {scopeFor(data.bodies, tier).map((g) => (
+              {scopeFor(data.bodies, tier, data.bid).map((g) => (
                 <details key={g.title} className="rounded-xl border border-[#e3e8ef] bg-white p-4">
                   <summary className="cursor-pointer text-sm font-semibold text-[#0a1628]">
                     {g.title}{' '}
@@ -1092,6 +1092,22 @@ export const CommercialBuilder = ({
                 value={data.bid.chemicalBandPct}
                 fallback={TERM_DEFAULTS.chemicalBandPct}
                 onChange={(v) => update('bid', 'chemicalBandPct', v)}
+              />
+              <TermField
+                id="ct-deepcleans"
+                label="Deep cleans a year, per filter"
+                hint="Backwashing and rinses are always included; this caps full teardowns."
+                value={data.bid.deepCleansPerYear ?? ''}
+                fallback={TERM_DEFAULTS.deepCleansPerYear}
+                onChange={(v) => update('bid', 'deepCleansPerYear', v)}
+              />
+              <TermField
+                id="ct-extraclean"
+                label="Each extra deep clean ($)"
+                hint="Blank: the bid says extras are quoted before the work is done."
+                value={data.bid.extraDeepCleanPrice ?? ''}
+                fallback="Quoted"
+                onChange={(v) => update('bid', 'extraDeepCleanPrice', v)}
               />
               <TermField
                 id="ct-payment"

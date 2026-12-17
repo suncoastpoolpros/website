@@ -366,6 +366,8 @@ export const readStoredBid = (raw: {
         noticeDays: str(b.noticeDays),
         escalatorPct: str(b.escalatorPct),
         chemicalBandPct: str(b.chemicalBandPct),
+        deepCleansPerYear: str(b.deepCleansPerYear),
+        extraDeepCleanPrice: str(b.extraDeepCleanPrice),
         paymentTerms: str(b.paymentTerms),
         bidValidDays: str(b.bidValidDays),
         // Never served to the public page (see functions/api/bid/[token].ts).

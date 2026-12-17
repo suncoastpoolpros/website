@@ -695,7 +695,7 @@ const BidBody = ({
         </ul>
       </Section>
 
-      {scopeFor(bodies, tier).map((g, i) => (
+      {scopeFor(bodies, tier, terms).map((g, i) => (
         <Section key={g.title} id={`bid-scope-${i}`} title={g.title} intro={g.rationale}>
           <Bullets items={g.items} />
         </Section>

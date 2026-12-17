@@ -521,6 +521,10 @@ export type CommercialData = {
     noticeDays: string;
     escalatorPct: string;
     chemicalBandPct: string;
+    /** Full filter deep cleans included a year (blank: TERM_DEFAULTS, 2). */
+    deepCleansPerYear?: string;
+    /** Price of each deep clean beyond those (blank: quoted before the work is done). */
+    extraDeepCleanPrice?: string;
     paymentTerms: string;
     bidValidDays: string;
     /** Email only, never on the PDF — same rule as the residential proposal. */
@@ -579,6 +583,8 @@ export const emptyCommercial = (): CommercialData => ({
     noticeDays: '',
     escalatorPct: '',
     chemicalBandPct: '',
+    deepCleansPerYear: '',
+    extraDeepCleanPrice: '',
     paymentTerms: '',
     bidValidDays: '',
     emailNote: '',

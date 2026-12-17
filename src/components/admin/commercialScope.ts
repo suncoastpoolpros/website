@@ -21,6 +21,7 @@
  */
 
 import type { ClassTier } from './commercialClassification';
+import { TERM_DEFAULTS } from './commercialTerms';
 
 export type ScopeGroup = {
   title: string;
@@ -81,7 +82,40 @@ export const feedSummary = (b: { feed?: unknown }): string => {
   return parts.map((p, i) => (i ? p.charAt(0).toLowerCase() + p.slice(1) : p)).join(', ');
 };
 
-type ScopeBody = { feed?: unknown; sanitizer?: unknown; indoor?: unknown };
+type ScopeBody = { feed?: unknown; sanitizer?: unknown; indoor?: unknown; filterType?: unknown };
+
+/** The bid's filter terms (builder: Contract terms). Blank uses TERM_DEFAULTS / "quoted". */
+export type FilterTerms = { deepCleansPerYear?: string; extraDeepCleanPrice?: string };
+
+/**
+ * The filter, as the pad scope promises it (Dec 17 2026). Routine backwashing
+ * and rinsing is in the rate, but full deep cleans are capped per year: the
+ * old line ("on the schedule its type and pressure require") promised
+ * unlimited teardowns. The deep cleans are named for the filter types on this
+ * property; extras are the bid's price, or quoted first.
+ */
+export const filterScopeItems = (bodies: ReadonlyArray<ScopeBody>, terms: FilterTerms = {}): string[] => {
+  const types = new Set(bodies.map((b) => String(b.filterType ?? '').trim().toLowerCase()));
+  const kinds = [
+    types.has('de') || types.has('regenerative de') ? 'a DE teardown' : '',
+    types.has('cartridge') ? 'a cartridge deep clean' : '',
+    types.has('sand') ? 'a sand filter chemical clean' : '',
+  ].filter(Boolean);
+  const examples = kinds.length
+    ? ` (${kinds.length > 1 ? `${kinds.slice(0, -1).join(', ')} or ${kinds[kinds.length - 1]}` : kinds[0]})`
+    : '';
+  const n = (terms.deepCleansPerYear ?? '').replace(/[^0-9]/g, '') || TERM_DEFAULTS.deepCleansPerYear;
+  const amount = Number((terms.extraDeepCleanPrice ?? '').replace(/[^0-9.]/g, ''));
+  const extra = amount > 0 ? `$${amount.toLocaleString('en-US')} each` : 'quoted before the work is done';
+  return [
+    'Filter backwashed or rinsed on the visit whenever its pressure calls for it.',
+    n === '0'
+      ? `Full filter deep cleans${examples} are ${extra}.`
+      : n === '1'
+        ? `One full deep clean of each filter a year included${examples}. Any more are ${extra}.`
+        : `Up to ${n} full deep cleans of each filter a year included${examples}. Any more are ${extra}.`,
+  ];
+};
 
 /** A body's sanitizer: 'bromine', else 'chlorine' (the default, and what a salt system makes). */
 export const sanitizerOf = (b: { sanitizer?: unknown }): 'chlorine' | 'bromine' =>
@@ -177,7 +211,11 @@ export const chemistryLine = (bodies: ReadonlyArray<ScopeBody>): string => {
  * the code follows the property's regulatory tier (owner's spec, Dec 17 2026;
  * see ClassTier in commercialClassification.ts).
  */
-export const scopeFor = (bodies: ReadonlyArray<ScopeBody>, tier: ClassTier = 'REGULATED'): ScopeGroup[] => {
+export const scopeFor = (
+  bodies: ReadonlyArray<ScopeBody>,
+  tier: ClassTier = 'REGULATED',
+  filterTerms: FilterTerms = {},
+): ScopeGroup[] => {
   const small = tier === 'EXEMPT_32_OR_FEWER';
   const regulated = tier === 'REGULATED';
   const anyChlorine = (bodies.length ? bodies : [{}]).some((b) => sanitizerOf(b) === 'chlorine');
@@ -198,7 +236,7 @@ export const scopeFor = (bodies: ReadonlyArray<ScopeBody>, tier: ClassTier = 'RE
           : 'Circulation flow verified against the permitted rate for this pool, and reported when it drifts outside it.',
         'Pump, motor, valves, unions and visible plumbing checked for leaks, noise and wear.',
         'Skimmer and pump baskets emptied; strainer lids and gaskets checked.',
-        'Filter cleaned, backwashed or torn down on the schedule its type and pressure require, not on a fixed calendar.',
+        ...filterScopeItems(bodies, filterTerms),
       ],
     },
     {
@@ -340,8 +378,9 @@ export const exclusionsFor = (stored: string[], tier: ClassTier = 'REGULATED'): 
 export const COMMERCIAL_EXCLUSIONS: string[] = [
   'Repairs and replacement parts above the pre-authorised threshold, which are quoted for approval before any work begins.',
   'Equipment replacement: pumps, motors, heaters, filters, controllers and salt cells.',
+  'Replacement filter cartridges, DE grids and filter sand.',
   'Draining, acid washing, resurfacing, tile and coping work.',
-  'Green-to-clean recovery, storm debris and vandalism clean-up.',
+  'Green-to-clean recovery, storm debris and vandalism clean-up, each quoted before any work begins.',
   'Deck furniture, umbrellas, restrooms, showers and landscaping.',
   'Lifeguards, attendants and event staffing.',
   'Permit applications, plan approvals and impact fees.',

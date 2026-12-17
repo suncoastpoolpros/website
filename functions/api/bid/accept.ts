@@ -164,6 +164,11 @@ export const onRequestPost = async (ctx: Ctx): Promise<Response> => {
   const daily = option.key === 'daily';
   const paymentTerms = clean(terms.paymentTerms, 40) || 'Net 30';
   const termDays = paymentTermsDays(paymentTerms) ?? 30;
+  // Filter deep cleans in the rate, and what extras cost. The '2' MIRRORS
+  // TERM_DEFAULTS.deepCleansPerYear (src/components/admin/commercialTerms.ts).
+  const deepCleans = clean(terms.deepCleansPerYear, 6).replace(/[^0-9]/g, '') || '2';
+  const extraClean = Number(clean(terms.extraDeepCleanPrice, 12).replace(/[^0-9.]/g, ''));
+  const filterLine = `Filter deep cleans: ${deepCleans} a year per filter included, extras ${extraClean > 0 ? `${money(extraClean)} each` : 'quoted first'}`;
   const preferredStart = clean(body.preferredStart, 40);
   const accessNotes = clean(body.accessNotes, 1000);
   const priceLabel = `${money(total)}/month`;
@@ -184,6 +189,8 @@ export const onRequestPost = async (ctx: Ctx): Promise<Response> => {
       term: 'month to month',
       noticeDays: clean(terms.noticeDays, 10) || '30',
       escalatorPct: clean(terms.escalatorPct, 10),
+      deepCleansPerYear: deepCleans,
+      extraDeepCleanPrice: extraClean > 0 ? String(extraClean) : 'quoted',
       paymentTerms,
       bidDate: clean(proposal.dateLabel, 40),
       validThrough,
@@ -254,6 +261,7 @@ export const onRequestPost = async (ctx: Ctx): Promise<Response> => {
         notes: [
           `Commercial bid${row.number ? ` #${row.number}` : ''}, signed online`,
           `Visits: ${visitsLine}`,
+          filterLine,
           `Days between visits: ${daily ? 'all testing ours' : 'their staff test and log, we set up the log, train staff and audit it'}`,
           bodiesLine ? `Bodies of water: ${bodiesLine}` : '',
           `Signed by: ${[signature, title, signerEmail, signerPhone].filter(Boolean).join(', ')}`,
@@ -282,6 +290,7 @@ export const onRequestPost = async (ctx: Ctx): Promise<Response> => {
       ``,
       `Accepted: ${option.name}, ${priceLabel}`,
       `Days between visits: ${betweenVisits(daily, true)}`,
+      filterLine,
       `When: ${when} (ET)`,
       ip ? `IP: ${ip}` : '',
       ``,
