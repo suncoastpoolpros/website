@@ -614,7 +614,7 @@ export async function saveCommercialBid(
     dateLabel: string;
   },
   signal?: AbortSignal,
-): Promise<{ token: string; url: string } | null> {
+): Promise<{ token: string; url: string } | { alreadyAccepted: string } | null> {
   try {
     const res = await fetch('/api/admin/save-commercial', {
       method: 'POST',
@@ -630,7 +630,15 @@ export async function saveCommercialBid(
         dateLabel: args.dateLabel,
       }),
     });
-    const data = (await res.json().catch(() => ({}))) as { ok?: boolean; token?: string; url?: string };
+    const data = (await res.json().catch(() => ({}))) as {
+      ok?: boolean;
+      token?: string;
+      url?: string;
+      error?: string;
+      acceptedAt?: string;
+    };
+    // Signed online: the stored bid is what was signed and is never rewritten.
+    if (res.status === 409 && data.error === 'already_accepted') return { alreadyAccepted: data.acceptedAt ?? '' };
     return res.ok && data.ok && data.token ? { token: data.token, url: data.url ?? '' } : null;
   } catch {
     return null;

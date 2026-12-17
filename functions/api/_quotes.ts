@@ -973,6 +973,12 @@ export async function acceptQuote(
    * to, on the same rule as customerEmail below.
    */
   signature = '',
+  /**
+   * What they agreed to. A residential quote is signed against the Service
+   * Agreement (TERMS_VERSION); a commercial bid against the bid itself, whose
+   * terms are written into it (see functions/api/bid/accept.ts).
+   */
+  termsVersion: string = TERMS_VERSION,
 ): Promise<'accepted' | 'already' | 'failed'> {
   if (!isQuoteStorageAvailable(db)) return 'failed';
   try {
@@ -996,7 +1002,7 @@ export async function acceptQuote(
         ip.slice(0, 60),
         ua.slice(0, 300),
         onboarding ? JSON.stringify(onboarding).slice(0, 8000) : null,
-        TERMS_VERSION,
+        termsVersion.slice(0, 60),
         // NULLIF/COALESCE rather than a conditional query: the column only takes
         // this value when it's currently blank, enforced by SQLite rather than
         // by remembering to check first.

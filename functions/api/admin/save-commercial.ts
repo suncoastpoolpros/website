@@ -11,12 +11,14 @@
  * before saying what is outstanding. The document kind lives inside
  * proposal_json (see docKindOf), so this needed no migration.
  *
- * A VIEW-ONLY LINK, NEVER AN ACCEPT LINK (Dec 2026). A commercial bid is not
- * accepted by tapping a link: it goes into a board packet and comes back
- * countersigned. So the approve page still refuses these rows, and the link
- * returned here (/bid-1015-…, see functions/api/bid/[token].ts) only shows the
- * bid and offers the full PDF to print and sign. A manager forwards it to the
- * board instead of an attachment.
+ * THE LINK (/bid-1015-…, see functions/api/bid/[token].ts) shows the bid, and
+ * since Dec 17 2026 it can be signed there (functions/api/bid/accept.ts), or
+ * printed and signed on paper. A manager forwards it to the board instead of
+ * an attachment. The residential approve page still refuses these rows.
+ *
+ * A SIGNED BID IS NEVER REWRITTEN. What the property signed is the stored bid,
+ * so a re-save of a signed one is refused (409 already_accepted); the builder
+ * says so, and Clear starts a new bid.
  *
  * The PDF behind that link is rebuilt from this row, so the row carries what
  * the PDF needs beyond the bid itself: the business profile as it was (the
@@ -121,6 +123,11 @@ export const onRequestPost = async (ctx: AdminContext): Promise<Response> => {
         priorProposal = JSON.parse(prior.proposal_json) as Record<string, unknown>;
       } catch {
         /* nothing to keep */
+      }
+      // Signed: the stored bid is the agreement. Not edited, and not copied
+      // into a second row under the same number either.
+      if (prior.accepted_at && priorProposal.docKind === 'commercial') {
+        return json({ ok: false, error: 'already_accepted', acceptedAt: prior.accepted_at }, 409);
       }
       if (payload.business === undefined && priorProposal.business) record.proposal.business = priorProposal.business as Record<string, string>;
       if (payload.dateLabel === undefined && typeof priorProposal.dateLabel === 'string') record.proposal.dateLabel = priorProposal.dateLabel;

@@ -11,6 +11,7 @@
  * duplicated in a component.
  */
 import { docKindOf, listQuotes, offeredTiers } from '../_quotes';
+import { BID_OPTIONS, bidOptionTotal } from '../_bids';
 import { type AdminContext, json, isAllowedOrigin, requireSession } from './_shared';
 
 type Tier = { name?: string; price?: string; recommended?: boolean };
@@ -58,6 +59,10 @@ export const onRequestGet = async (ctx: AdminContext): Promise<Response> => {
       // snapshot the link's page and PDF need (see functions/api/bid/[token].ts).
       const business = (proposal as { business?: unknown }).business;
       const bidLinkReady = docKind === 'commercial' && !!business && typeof business === 'object';
+      // A bid signed online: the monthly total of the frequency it was signed
+      // for (the bid prices several, and has no single price of its own).
+      const signedFor = docKind === 'commercial' ? BID_OPTIONS.find((o) => o.name === accepted) : undefined;
+      const signedTotal = signedFor ? bidOptionTotal((proposal as { bodies?: unknown }).bodies, signedFor) : 0;
 
       return {
         id: row.id,
@@ -84,7 +89,7 @@ export const onRequestGet = async (ctx: AdminContext): Promise<Response> => {
         lastOpenedAt: row.last_opened_at ?? null,
         openCount: Number(row.open_count ?? 0),
         adminOpenCount: Number(row.admin_open_count ?? 0),
-        price,
+        price: signedTotal > 0 ? `$${signedTotal.toLocaleString('en-US')}/mo` : price,
         planNames: tiers.map((t) => (t.name ?? '').trim()).filter(Boolean),
       };
     });

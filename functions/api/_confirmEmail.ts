@@ -43,6 +43,14 @@ export type ConfirmationInput = {
    */
   firstMonth?: string;
   signedAt: Date;
+  /**
+   * A commercial bid's own wording (functions/api/bid/accept.ts), each in
+   * place of the residential default: the sentence under the heading, the
+   * summary rows (Signed is still added last) and the steps. A bid is
+   * invoiced monthly in arrears on its own terms, so the residential "first
+   * invoice on your first service date" would be wrong there.
+   */
+  override?: { body: string; summary: Array<[string, string]>; steps: string[] };
 };
 
 /** "$1,705", or to the cent ("$142.08"). Shared with accept.ts's office lines. */
@@ -79,7 +87,7 @@ export const confirmationPrice = (proposal: ConfirmationInput['proposal'], plan:
 };
 
 /** "2026-12-15" → "Tuesday, December 15"; anything else → ''. */
-const startLabel = (iso: string): string => {
+export const startLabel = (iso: string): string => {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso.trim());
   if (!m) return '';
   const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
@@ -99,20 +107,24 @@ export const composeConfirmationEmail = (
   // Annually"), as the sign screen and the PDF print it.
   const tier = (c.proposal.tiers ?? []).find((t) => String(t?.name ?? '').trim() === plan);
   const shown = tier ? planRowName(plan, billedOnceOf(tier) !== null) : plan;
-  const body = `Thanks for choosing Suncoast Pool Pros. Your ${planSentenceName(shown)} ${c.recurring ? 'plan' : 'job'} is confirmed.`;
+  const body =
+    c.override?.body ??
+    `Thanks for choosing Suncoast Pool Pros. Your ${planSentenceName(shown)} ${c.recurring ? 'plan' : 'job'} is confirmed.`;
   const price = confirmationPrice(c.proposal, plan, c.recurring);
   const start = startLabel(c.preferredStart);
   const signed = c.signedAt.toLocaleDateString('en-US', { timeZone: 'America/New_York', dateStyle: 'long' });
 
-  const summary: Array<[string, string]> = [
-    [c.recurring ? 'Plan' : 'Service', shown],
-    ...(price ? ([['Price', price]] as Array<[string, string]>) : []),
-    ...(c.firstMonth ? ([['First month', c.firstMonth]] as Array<[string, string]>) : []),
-    ...(start ? ([['Start requested', start]] as Array<[string, string]>) : []),
-    ['Signed', signed],
-  ];
+  const summary: Array<[string, string]> = c.override
+    ? [...c.override.summary, ['Signed', signed]]
+    : [
+        [c.recurring ? 'Plan' : 'Service', shown],
+        ...(price ? ([['Price', price]] as Array<[string, string]>) : []),
+        ...(c.firstMonth ? ([['First month', c.firstMonth]] as Array<[string, string]>) : []),
+        ...(start ? ([['Start requested', start]] as Array<[string, string]>) : []),
+        ['Signed', signed],
+      ];
   // The same two things the confirmation screen says, as steps.
-  const steps = [
+  const steps = c.override?.steps ?? [
     'We’ll reach out to confirm your first service date, and with any questions we have.' +
       (start ? ` You asked to start around ${start}.` : ''),
     'Your first invoice arrives on your first scheduled service date.',

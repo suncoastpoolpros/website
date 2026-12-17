@@ -26,6 +26,14 @@ export type PoolLogicCustomer = {
   startDate?: string;
   second?: { name: string; phone: string; relationship: string };
   notes: string;
+  /**
+   * A business (a commercial bid's property): the name goes over whole as
+   * `name`, never split into a first and last name ("Bayview" + "Condominium
+   * Association").
+   */
+  business?: boolean;
+  /** Days to pay. Residential customers are Net 15; a commercial bid states its own. */
+  paymentTermsDays?: number;
 };
 
 /**
@@ -56,14 +64,15 @@ export const onboardInPoolLogic = async (apiKey: string, c: PoolLogicCustomer): 
   // can't be split, so it goes as `name`, which the webhook also accepts.
   const [first, ...rest] = c.name.trim().split(/\s+/);
   const body = {
-    ...(rest.length ? { first_name: first, last_name: rest.join(' ') } : { name: first }),
+    ...(c.business ? { name: c.name.trim() } : rest.length ? { first_name: first, last_name: rest.join(' ') } : { name: first }),
     email: c.email,
     ...(c.phone ? { phone: c.phone } : {}),
     ...splitAddress(c.address),
     monthly_rate: c.monthlyRate,
     billing_cycle: c.cycle,
-    // Net 15 on every website customer — the office's terms, not PoolLogic's Net 30 default.
-    payment_terms_days: 15,
+    // Net 15 on every residential website customer — the office's terms, not
+    // PoolLogic's Net 30 default. A commercial bid passes the terms it states.
+    payment_terms_days: c.paymentTermsDays ?? 15,
     ...(c.startDate ? { billing_start_date: c.startDate } : {}),
     ...(pool ? { pool_type: pool } : {}),
     ...(c.second?.name ? { secondary_contact_name: c.second.name } : {}),

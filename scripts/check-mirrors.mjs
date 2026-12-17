@@ -27,6 +27,8 @@
  *     and VISIT_LABELS in functions/api/_quotes.ts (the office email and the
  *     PoolLogic notes on signing)
  *   - the business NAP, in src/lib/contact.ts and the two send-* workers
+ *   - the frequencies a commercial bid can be signed for, BID_OPTIONS in
+ *     src/components/admin/commercialBid.ts and functions/api/_bids.ts
  *
  * Run: `npm run check:mirrors` (also runs as part of `npm run build`).
 
@@ -132,6 +134,22 @@ for (const [token, number] of [
   check(!linksMod.parseQuoteLink(new URL(worker).pathname, ''), `a bid link parses as a quote link: "${worker}"`);
   check(!linksMod.parseBidLink(new URL(linksMod.quoteUrl(ORIGIN, token, number)).pathname), 'a quote link parses as a bid link');
 }
+
+// 5-bid. The frequencies a commercial bid can be signed for. The bid page
+// offers them from commercialBid.ts and the accept endpoint validates and
+// names them from _bids.ts: a key or price field that differs signs the
+// property for a frequency (or a price) the page never showed.
+const bidClientMod = await bundle('src/components/admin/commercialBid.ts', 'bid-client.mjs');
+const bidWorkerMod = await bundle('functions/api/_bids.ts', 'bid-worker.mjs');
+const bidShape = (list) => JSON.stringify((list ?? []).map(({ key, field, name, perWeek }) => ({ key, field, name, perWeek })));
+check(
+  (bidClientMod.BID_OPTIONS?.length ?? 0) > 0 && (bidWorkerMod.BID_OPTIONS?.length ?? 0) > 0,
+  'BID_OPTIONS missing from commercialBid.ts or _bids.ts',
+);
+check(
+  bidShape(bidClientMod.BID_OPTIONS) === bidShape(bidWorkerMod.BID_OPTIONS),
+  `BID_OPTIONS differ: page ${bidShape(bidClientMod.BID_OPTIONS)} vs worker ${bidShape(bidWorkerMod.BID_OPTIONS)}`,
+);
 
 // 5a. Visit frequencies. The builder's CADENCES and the worker's VISIT_LABELS
 // must name the same frequencies the same way: a cadence missing from the

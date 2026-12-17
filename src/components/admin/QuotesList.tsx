@@ -550,7 +550,7 @@ const QuoteCard = ({
         <div className="relative z-10 mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-[13px]">
           <button
             onClick={onCopyBid}
-            title="The view-only link: the bid, and the full PDF to print and sign"
+            title="The bid's link: read and sign it online, or download the PDF to sign on paper"
             className={`-my-2 inline-flex min-h-11 items-center gap-1.5 rounded-sm font-semibold text-[#0a1628] hover:underline ${ADMIN_FOCUS}`}
           >
             {copied === `${q.id}:bid` ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <Link2 className="h-3.5 w-3.5" aria-hidden="true" />}

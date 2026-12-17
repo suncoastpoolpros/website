@@ -246,12 +246,20 @@ export const CommercialBuilder = ({
       business: profile.business,
       dateLabel,
     });
-    if (result) {
-      writeRef({ token: result.token, ...(bidRef.current.url && result.url ? { url: result.url } : {}) });
-      setSaved(true);
-      // Re-saving keeps the same link, now showing the corrected bid.
-      if (bidRef.current.url) setBidLink(bidRef.current.url);
+    if (!result) return null;
+    if ('alreadyAccepted' in result) {
+      const on = result.alreadyAccepted
+        ? ` on ${new Date(result.alreadyAccepted).toLocaleDateString('en-US', { dateStyle: 'long' })}`
+        : '';
+      setBuildError(
+        `This bid was signed online${on}, so it stays exactly as signed: changes here are not saved and its link still shows the signed bid. Press Clear to start a new bid.`,
+      );
+      return null;
     }
+    writeRef({ token: result.token, ...(bidRef.current.url && result.url ? { url: result.url } : {}) });
+    setSaved(true);
+    // Re-saving keeps the same link, now showing the corrected bid.
+    if (bidRef.current.url) setBidLink(bidRef.current.url);
     return result;
   };
 
@@ -273,7 +281,8 @@ export const CommercialBuilder = ({
       const { proposalNumber, dateLabel } = await reserve();
       const result = await save(proposalNumber, dateLabel);
       if (!result?.url) {
-        setBuildError('Could not create the link. Check your connection and try again.');
+        // save() has already explained a signed bid.
+        setBuildError((e) => (e.startsWith('This bid was signed') ? e : 'Could not create the link. Check your connection and try again.'));
         return;
       }
       writeRef({ url: result.url });
@@ -1062,9 +1071,10 @@ export const CommercialBuilder = ({
                 </>
               )}
             </button>
-            {/* The view-only link: for a manager to forward to the board
-                instead of an attachment. It shows the bid and offers the full
-                PDF to print and sign; nothing on it accepts. */}
+            {/* The bid's link: for a manager to forward to the board instead
+                of an attachment. It shows the bid, can be accepted and signed
+                on the page (since Dec 17 2026), and offers the full PDF to
+                print and sign on paper. */}
             <button
               type="button"
               onClick={createLink}
@@ -1081,7 +1091,7 @@ export const CommercialBuilder = ({
             {bidLink && (
               <div className="mt-3 rounded-[12px] border border-[#d4e6f4] bg-[#f1f7fc] p-3">
                 <label htmlFor="cp-bid-link" className="text-xs font-semibold text-[#3d4a5c]">
-                  View-only link{linkCopied ? ' (copied)' : ''}
+                  Link to the bid{linkCopied ? ' (copied)' : ''}
                 </label>
                 <div className="mt-1.5 flex gap-2">
                   <input
@@ -1110,16 +1120,16 @@ export const CommercialBuilder = ({
                   </a>
                 </div>
                 <p className="mt-2 text-xs leading-relaxed text-[#5b6676]">
-                  The manager can forward this to the board. It shows the bid and lets anyone download the full PDF
-                  to print and sign; nothing on it accepts. Saving again (a download or Update the link) changes what
-                  it shows, and the link stays the same.
+                  The manager can forward this to the board. They pick a frequency and sign right on the page, or
+                  download the full PDF to print and sign. Saving again (a download or Update the link) changes what
+                  it shows, and the link stays the same, until it is signed: a signed bid never changes.
                 </p>
               </div>
             )}
             <p className="mt-2 text-center text-xs leading-relaxed text-[#5b6676]">
               {saved
                 ? 'Saved to Sent Quotes. Downloading again updates that record rather than adding another.'
-                : 'A commercial bid isn’t accepted by tapping a link: it goes into a board packet and comes back countersigned. Attach the PDF yourself, or share a view-only link the board can read and print from.'}
+                : 'Share a link the property can read and sign online (it picks a frequency and signs, like a residential quote), or attach the PDF for them to sign on paper.'}
             </p>
           </div>
         </div>

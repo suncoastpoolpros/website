@@ -38,6 +38,39 @@ export const bidTotals = (bodies: WaterBody[]) => ({
   daily: sum(bodies, 'price7x'),
 });
 
+/**
+ * The frequencies a bid can be signed for online, in the order the bid page
+ * lists them: the key it sends to /api/bid/accept, the price field on each
+ * body of water, its total in bidTotals, and the name recorded as the
+ * accepted plan.
+ *
+ * MIRRORED in functions/api/_bids.ts (BID_OPTIONS), which validates the
+ * choice and names it in the emails and PoolLogic; scripts/check-mirrors.mjs
+ * fails the build if the two differ.
+ */
+export const BID_OPTIONS = [
+  { key: 'twice', field: 'price2x', total: 'twice', name: 'Twice weekly', perWeek: 2 },
+  { key: 'thrice', field: 'price3x', total: 'thrice', name: 'Three times weekly', perWeek: 3 },
+  { key: 'fivex', field: 'price5x', total: 'fivex', name: 'Five times weekly', perWeek: 5 },
+  { key: 'daily', field: 'price7x', total: 'daily', name: 'Daily service', perWeek: 7 },
+] as const;
+
+export type BidOptionKey = (typeof BID_OPTIONS)[number]['key'];
+
+/**
+ * Who covers the days between visits at a frequency (the bid's two log
+ * models), as the page says it: in full where they sign, `short` under each
+ * option they choose from.
+ */
+export const betweenVisitsLine = (key: BidOptionKey, short = false): string =>
+  key === 'daily'
+    ? short
+      ? 'We test and log every day. Nothing for your staff to log.'
+      : 'We test and log every day, seven days a week. Nothing for your staff to log.'
+    : short
+      ? 'Your staff log the days between visits. We set it up and audit it.'
+      : 'Your on-site staff test and log on the days we are not scheduled. We set up the log book, walk your staff through it and audit the entries.';
+
 /** Whether a body has a price at any frequency. */
 export const isPriced = (b: WaterBody): boolean =>
   num(b.price2x) + num(b.price3x) + num(b.price5x) + num(b.price7x) > 0;

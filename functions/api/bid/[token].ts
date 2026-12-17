@@ -10,10 +10,12 @@
  * signature on it; its token gets the same 404 here as an unknown one, and
  * /api/quote/:token refuses bids in turn, so neither page can show the other.
  *
- * Nothing here accepts anything: a commercial bid is accepted by returning a
- * signed copy of the PDF, which the page offers to download.
+ * Accepting happens at POST /api/bid/accept (since Dec 17 2026), or on paper
+ * with the PDF the page still offers. This says whether it has been accepted,
+ * and until when it can be: the bid's own "valid for N days".
  */
 import { getQuote, isThrottled, recordLookupFailure, recordQuoteOpen } from '../_quotes';
+import { bidValidThrough, isBidExpired } from '../_bids';
 import { hasAdminSession } from '../admin/_shared';
 
 type Ctx = {
@@ -73,6 +75,7 @@ export const onRequestGet = async (ctx: Ctx): Promise<Response> => {
       .then((isOwner) => recordQuoteOpen(db, row.id, isOwner)),
   );
 
+  const validThrough = bidValidThrough(proposal, row.created_at);
   const bid = { ...((proposal.bid as Record<string, unknown>) ?? {}) };
   const property = bid.property ?? {};
   delete bid.property;
@@ -94,6 +97,13 @@ export const onRequestGet = async (ctx: Ctx): Promise<Response> => {
         bid,
         // Insurance limits, licence and certification as they were printed.
         business: proposal.business ?? {},
+        // Signed online: when, and which frequency (the record's plan name).
+        // The signer's own details stay private to the office.
+        acceptedAt: row.accepted_at ?? null,
+        acceptedPlan: row.accepted_at ? (row.accepted_plan ?? null) : null,
+        // The last day it can be signed, and whether that has passed.
+        validThrough,
+        expired: isBidExpired(validThrough),
       },
     },
     200,
