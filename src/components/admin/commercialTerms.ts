@@ -62,7 +62,6 @@ export const differenceFor = (tier: ClassTier = 'REGULATED'): string[] => [
 export const TERM_DEFAULTS = {
   repairThreshold: '250',
   afterHoursMultiplier: '1.5',
-  termMonths: '12',
   noticeDays: '30',
   escalatorPct: '4',
   chemicalBandPct: '15',
@@ -117,24 +116,16 @@ export const chemicalTerm = (bandPct: string): string => {
 };
 
 /**
- * Term, renewal and notice, as one sentence.
- *
- * TODO(owner): these two sentences conflict. "An initial term of N months"
- * and "Either party may end the agreement on N days' written notice, for any
- * reason" cannot both hold. Asked the owner Dec 17 2026 to choose: (a) a
- * 12-month term ended early only for cause, then month to month on 30 days'
- * notice; (b) month to month from day one on 30 days' notice; or (c) keep
- * both and say plainly that the term can be ended on 30 days' notice. Left
- * as written until they answer.
+ * The term and notice, as one sentence: MONTH TO MONTH FROM DAY ONE (owner,
+ * Dec 17 2026: "This is not a long term contract"). It replaced "An initial
+ * term of 12 months", which contradicted the 30-day notice beside it. No fixed
+ * term, so no renewal: the increase cap, when the bid sets one, is yearly.
  */
-export const termAndRenewalTerm = (months: string, noticeDays: string, escalatorPct: string): string => {
-  const m = months.replace(/[^0-9]/g, '') || TERM_DEFAULTS.termMonths;
+export const termAndNoticeTerm = (noticeDays: string, escalatorPct: string): string => {
   const n = noticeDays.replace(/[^0-9]/g, '') || TERM_DEFAULTS.noticeDays;
   const e = escalatorPct.replace(/[^0-9.]/g, '');
-  const esc = e
-    ? ` At renewal the rate may increase by up to ${e}%, and you will be notified in writing at least ${n} days beforehand.`
-    : '';
-  return `An initial term of ${m} months, continuing month to month afterwards. Either party may end the agreement on ${n} days’ written notice, for any reason.${esc}`;
+  const esc = e ? ` The rate may increase by up to ${e}% once a year, with at least ${n} days’ written notice.` : '';
+  return `Month to month from the first visit, with no fixed term. Either party may end the agreement on ${n} days’ written notice, for any reason.${esc}`;
 };
 
 /** How the bid itself is bounded in time. */

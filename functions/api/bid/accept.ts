@@ -180,7 +180,8 @@ export const onRequestPost = async (ctx: Ctx): Promise<Response> => {
     accessNotes,
     // The terms as they read when signed, beside the stored bid they come from.
     agreedTerms: {
-      termMonths: clean(terms.termMonths, 10) || '12',
+      // Month to month from day one (owner, Dec 17 2026); no fixed term.
+      term: 'month to month',
       noticeDays: clean(terms.noticeDays, 10) || '30',
       escalatorPct: clean(terms.escalatorPct, 10),
       paymentTerms,
@@ -287,7 +288,7 @@ export const onRequestPost = async (ctx: Ctx): Promise<Response> => {
       `SIGNED: "${signature}" (typed), ${title}`,
       `Signer: ${[signerEmail, signerPhone].filter(Boolean).join(' · ')}`,
       `Consents: authorized to sign for the property; the proposal as written (scope, exclusions and terms); privacy policy`,
-      `Terms: ${onboarding.agreedTerms.termMonths}-month term, ${onboarding.agreedTerms.noticeDays} days' notice${escalator ? `, up to ${escalator}% at renewal` : ''}; invoiced monthly in arrears, ${paymentTerms}`,
+      `Terms: month to month, ${onboarding.agreedTerms.noticeDays} days' notice${escalator ? `, increases capped at ${escalator}% a year` : ''}; invoiced monthly in arrears, ${paymentTerms}`,
       ``,
       preferredStart ? `Preferred start: ${startLabel(preferredStart) || preferredStart}` : '',
       accessNotes ? `Access notes: ${accessNotes}` : '',

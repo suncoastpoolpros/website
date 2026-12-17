@@ -67,7 +67,7 @@ import {
   paymentTerm,
   repairThresholdTerm,
   responseTermsFor,
-  termAndRenewalTerm,
+  termAndNoticeTerm,
 } from './commercialTerms';
 
 const NAVY = '#0a1628';
@@ -638,7 +638,7 @@ export const CommercialDocument = ({
         <View style={styles.section}>
           <SectionHead label="Terms" />
           <Text style={styles.para}>
-            {termAndRenewalTerm(bid.termMonths, bid.noticeDays, bid.escalatorPct)}
+            {termAndNoticeTerm(bid.noticeDays, bid.escalatorPct)}
           </Text>
           <Text style={styles.para}>{bidValidityTerm(bid.bidValidDays)}</Text>
         </View>

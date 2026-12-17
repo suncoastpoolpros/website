@@ -33,7 +33,7 @@ import {
   chemicalTerm,
   paymentTerm,
   repairThresholdTerm,
-  termAndRenewalTerm,
+  termAndNoticeTerm,
 } from '@/components/admin/commercialTerms';
 import {
   ACCEPTANCE_TEXT,
@@ -845,7 +845,7 @@ const BidBody = ({
 
       <Section id="bid-terms" title="Terms">
         <div className="space-y-3">
-          <p>{t(termAndRenewalTerm(terms.termMonths, terms.noticeDays, terms.escalatorPct))}</p>
+          <p>{t(termAndNoticeTerm(terms.noticeDays, terms.escalatorPct))}</p>
           <p>{t(bidValidityTerm(terms.bidValidDays))}</p>
         </div>
       </Section>
@@ -1173,7 +1173,7 @@ const SignStep = ({
             <span className="font-semibold">Days between visits.</span> {t(betweenVisitsLine(optionKey))}
           </p>
           <p className="mt-2 text-sm leading-relaxed text-[#374151]">
-            {t(termAndRenewalTerm(terms.termMonths, terms.noticeDays, terms.escalatorPct))}
+            {t(termAndNoticeTerm(terms.noticeDays, terms.escalatorPct))}
           </p>
           <p className="mt-2 text-sm leading-relaxed text-[#374151]">{t(paymentTerm(terms.paymentTerms))}</p>
           <p className="mt-2 text-sm leading-relaxed text-[#374151]">{t(bidValidityTerm(terms.bidValidDays))}</p>

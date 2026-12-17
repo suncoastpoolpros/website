@@ -1071,13 +1071,6 @@ export const CommercialBuilder = ({
                 onChange={(v) => update('bid', 'afterHoursMultiplier', v)}
               />
               <TermField
-                id="ct-term"
-                label="Initial term (months)"
-                value={data.bid.termMonths}
-                fallback={TERM_DEFAULTS.termMonths}
-                onChange={(v) => update('bid', 'termMonths', v)}
-              />
-              <TermField
                 id="ct-notice"
                 label="Notice to cancel (days)"
                 value={data.bid.noticeDays}
