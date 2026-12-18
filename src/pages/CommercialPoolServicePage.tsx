@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { ArrowRight, Check, ChevronRight, Minus, Plus } from 'lucide-react';
+import { ArrowRight, Check, ChevronRight, ClipboardCheck, Droplet, Minus, Plus, ShieldCheck } from 'lucide-react';
 import { SmartLink as Link } from '@/components/SmartLink';
 import { Footer } from '@/components/Footer';
 import { LandingHeader } from '@/components/landing/LandingHeader';
@@ -46,12 +46,8 @@ const smallCaps = 'text-[12px] font-semibold uppercase tracking-[0.08em] text-in
 const headBlock = 'max-w-[700px]';
 
 // Plain green stroke check, no circle.
-const Tick = ({ className = '' }: { className?: string }) => (
-  <Check
-    aria-hidden="true"
-    className={`h-[18px] w-[18px] shrink-0 text-[oklch(0.62_0.16_162)] ${className}`}
-    strokeWidth={2.5}
-  />
+const Tick = ({ className = '', color = 'text-[oklch(0.62_0.16_162)]' }: { className?: string; color?: string }) => (
+  <Check aria-hidden="true" className={`h-[18px] w-[18px] shrink-0 ${color} ${className}`} strokeWidth={2.5} />
 );
 
 // The page's button pair: "Request a proposal" (to the form) and the white
@@ -69,12 +65,24 @@ const Buttons = ({ className = '', heroId }: { className?: string; heroId?: stri
   </div>
 );
 
-const SectionHead = ({ id, title, lead, center = false }: { id: string; title: string; lead?: string; center?: boolean }) => (
+const SectionHead = ({
+  id,
+  title,
+  lead,
+  center = false,
+  dark = false,
+}: {
+  id: string;
+  title: string;
+  lead?: string;
+  center?: boolean;
+  dark?: boolean;
+}) => (
   <div className={center ? 'mx-auto max-w-[860px] text-center' : headBlock}>
-    <h2 id={id} className={h2}>
+    <h2 id={id} className={dark ? h2Dark : h2}>
       {title}
     </h2>
-    {lead && <p className={sub}>{lead}</p>}
+    {lead && <p className={dark ? subDark : sub}>{lead}</p>}
   </div>
 );
 
@@ -368,7 +376,7 @@ const Certified = () => (
   </section>
 );
 
-// ── 5. Logs and inspections (light gray) ──────────────────────────────────
+// ── 5. Logs and inspections (dark, .cps-logs-dark) ─────────────────────────
 
 const LOG_POINTS = [
   'Chlorine or bromine, pH and the other readings we take',
@@ -385,16 +393,23 @@ const LOG = [
   { date: 'Fri, Dec 11', time: '7:45 AM', cl: '3.0 ppm', ph: '7.5', added: '' },
 ];
 const INSPECTOR = [
-  { title: 'The water', line: 'Clarity, sanitizer level and pH.', bold: 'We test and correct all three at every visit.' },
+  {
+    title: 'The water',
+    line: 'Clarity, sanitizer level and pH.',
+    bold: 'We test and correct all three at every visit.',
+    Icon: Droplet,
+  },
   {
     title: 'The records',
     line: 'The reading log and proof that your service company is certified.',
     bold: 'We supply both.',
+    Icon: ClipboardCheck,
   },
   {
     title: 'The site',
     line: 'Signs, safety equipment and the deck.',
     bold: 'If we see something that would fail, it goes in your report that day.',
+    Icon: ShieldCheck,
   },
 ];
 
@@ -405,7 +420,10 @@ const td = 'px-3 py-3 sm:px-4';
 // scrolls sideways only as a safety net. data-nosnippet: an example, not a
 // record.
 const LogCard = () => (
-  <div data-nosnippet className={`overflow-hidden rounded-[16px] border bg-white ${cardShadow} ${hair}`}>
+  <div
+    data-nosnippet
+    className="relative z-[1] overflow-hidden rounded-[16px] border border-[rgba(255,255,255,0.10)] bg-white shadow-[0_0_0_1px_rgba(255,255,255,0.06),0_40px_80px_-28px_rgba(0,0,0,0.75),0_0_110px_-18px_rgba(31,127,219,0.55)]"
+  >
     <div className={`flex items-center justify-between gap-4 border-b px-4 py-4 sm:px-5 ${hair}`}>
       <p className="text-[15px] font-semibold text-ink">Main pool · visit log</p>
       <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-muted">Example</p>
@@ -456,47 +474,79 @@ const LogCard = () => (
   </div>
 );
 
+// The inspector cards (Dec 17 2026 spec). One grid, three layouts:
+//   phones   icon | title + line, the promise full width under a hairline;
+//   640px+   icon | title + line | the promise, behind a vertical hairline;
+//   1024px+  a column: icon and number, title, line, the promise pinned to
+//            the foot so the three hairlines line up (min 62px, the
+//            spec's two lines; 82px below 1280px, where one promise wraps
+//            to three lines and moved its hairline 20px).
+// The icon and number sit in a wrapper that is display:contents below 1024px,
+// so the icon is a grid cell there and the number is hidden.
+const inspectorCard =
+  'grid grid-cols-[42px_minmax(0,1fr)] gap-x-4 rounded-[16px] border border-[rgba(255,255,255,0.09)] bg-[linear-gradient(180deg,rgba(255,255,255,0.065),rgba(255,255,255,0.02))] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.07),0_20px_40px_-28px_rgba(0,0,0,0.8)] sm:grid-cols-[42px_minmax(0,1fr)_minmax(0,1fr)] sm:items-center sm:px-6 sm:py-[22px] lg:flex lg:flex-col lg:items-stretch lg:p-6 lg:transition-[transform,border-color] lg:duration-200 lg:ease-[ease] lg:hover:-translate-y-[3px] lg:hover:border-[rgba(154,208,240,0.35)] lg:motion-reduce:hover:translate-y-0';
+const inspectorPromise =
+  'col-span-2 row-start-3 mt-4 flex gap-2.5 border-t border-[rgba(255,255,255,0.09)] pt-3.5 text-[15px] leading-[1.45] sm:col-span-1 sm:col-start-3 sm:row-span-2 sm:row-start-1 sm:ml-2 sm:mt-0 sm:self-center sm:border-l sm:border-t-0 sm:border-[rgba(255,255,255,0.10)] sm:pl-5 sm:pt-0 lg:ml-0 lg:min-h-[82px] lg:self-auto xl:min-h-[62px] lg:border-l-0 lg:border-t lg:border-[rgba(255,255,255,0.09)] lg:pl-0 lg:pt-4';
+
 // Desktop: the log card left, the text right. Below 1024px the text first.
-// Then what an inspector checks, three ways.
+// Then what an inspector checks, as three cards. Dark since Dec 17 2026 (the
+// homepage's .report-bg feel); the log card stays white, with its glow and
+// grid behind it from .cps-log-glow wherever the card sits.
 const Logs = () => (
-  <section aria-labelledby="cps-logs-title" className={`bg-surface-alt ${sectionPad}`}>
+  <section aria-labelledby="cps-logs-title" className={`cps-logs-dark relative overflow-hidden ${sectionPad}`}>
     <Container>
       <div className="grid items-center gap-10 lg:grid-cols-[6fr_5fr] lg:gap-16">
         <div className="lg:order-2">
           <SectionHead
+            dark
             id="cps-logs-title"
             title="Chemical logs and visit reports, ready for a health department inspection."
             lead="Inspectors look at the water, then they ask for the records. Every visit we make goes into a report your team receives the same day."
           />
           <ul className="mt-6 grid gap-2.5">
             {LOG_POINTS.map((p) => (
-              <li key={p} className="flex items-start gap-2.5 text-[15px] leading-[1.5] text-ink-muted">
-                <Tick className="mt-0.5" />
+              <li key={p} className="flex items-start gap-2.5 text-[15px] leading-[1.5] text-white/[0.72]">
+                <Tick className="mt-0.5" color="text-sc-glacier" />
                 {p}
               </li>
             ))}
           </ul>
-          <p className="mt-6 border-l-2 border-brand pl-4 text-[15px] leading-[1.55] text-ink-muted">
-            <strong className="font-semibold text-ink">On days we're not on site:</strong> Florida puts the daily
-            chlorine and pH reading on the pool's owner. We set up the log sheet and show your staff how to take it.
+          <p className="mt-6 rounded-r-[10px] border-l-2 border-brand bg-[linear-gradient(90deg,rgba(31,127,219,0.12),rgba(31,127,219,0))] px-4 py-3.5 text-[15px] leading-[1.55] text-white/[0.72]">
+            <strong className="font-semibold text-white">On days we're not on site:</strong> Florida puts the daily
+            chlorine and pH reading on the pool's owner. On our visit days, our reading goes in the log. On the
+            others, the reading is your staff's.
           </p>
         </div>
-        <div className="lg:order-1">
+        <div className="cps-log-glow relative lg:order-1">
           <LogCard />
         </div>
       </div>
 
-      <ul className="mt-14 grid lg:grid-cols-3 lg:gap-x-8">
+      <div className="mt-12 flex items-center gap-4 text-[12px] font-semibold uppercase tracking-[0.1em] text-sc-glacier lg:mt-16">
+        <span>What an inspector checks</span>
+        <i aria-hidden="true" className="h-px flex-1 bg-[linear-gradient(90deg,rgba(255,255,255,0.18),rgba(255,255,255,0))]" />
+      </div>
+      <ul className="mt-5 grid gap-3 lg:grid-cols-3 lg:gap-4">
         {INSPECTOR.map((x, i) => (
-          <li
-            key={x.title}
-            className={`py-6 lg:border-t-2 lg:border-ink lg:pb-0 lg:pt-5 ${i > 0 ? `border-t ${hair}` : 'pt-0'}`}
-          >
-            <p className={smallCaps}>An inspector checks</p>
-            <h3 className={`mt-1.5 ${cardTitle}`}>{x.title}</h3>
-            <p className="mt-2 text-[15px] leading-[1.55] text-ink-muted">
-              {x.line} <strong className="font-semibold text-ink">{x.bold}</strong>
+          <li key={x.title} className={inspectorCard}>
+            <div aria-hidden="true" className="contents lg:mb-[18px] lg:flex lg:items-center lg:justify-between">
+              <span className="col-start-1 row-span-2 row-start-1 flex h-[42px] w-[42px] items-center justify-center self-start rounded-[12px] border border-[rgba(154,208,240,0.22)] bg-[rgba(31,127,219,0.18)] text-sc-glacier sm:self-center">
+                <x.Icon className="h-5 w-5" strokeWidth={2} />
+              </span>
+              <span className="hidden text-[13px] font-semibold tabular-nums tracking-[0.08em] text-white/[0.32] lg:block">
+                {String(i + 1).padStart(2, '0')}
+              </span>
+            </div>
+            <h3 className="col-start-2 row-start-1 text-[18px] font-semibold leading-[1.3] text-white lg:text-[19px]">
+              {x.title}
+            </h3>
+            <p className="col-start-2 row-start-2 mt-1 text-[15px] leading-[1.5] text-white/[0.72] lg:mt-1.5 lg:flex-1 lg:pb-[18px]">
+              {x.line}
             </p>
+            <div className={inspectorPromise}>
+              <Check aria-hidden="true" className="mt-0.5 h-[18px] w-[18px] shrink-0 text-sc-glacier" strokeWidth={2.5} />
+              <strong className="font-semibold text-white">{x.bold}</strong>
+            </div>
           </li>
         ))}
       </ul>
@@ -621,7 +671,7 @@ const FAQS = [
   },
   {
     q: "Who takes the daily reading on days you're not on site?",
-    a: "Florida puts the daily chlorine and pH reading on the pool's owner. On our visit days, our reading goes in the log. On the others your staff takes it, and we set up the log sheet and show them how.",
+    a: "Florida puts the daily chlorine and pH reading on the pool's owner. On our visit days, our reading goes in the log. On the others, the reading is your staff's.",
   },
   {
     q: 'Do you work with bromine and chemical controllers?',

@@ -681,6 +681,40 @@ input[type="date"]::-webkit-date-and-time-value {
     radial-gradient(900px 520px at 80% 10%, rgba(31, 127, 219, 0.16), rgba(31, 127, 219, 0) 62%),
     linear-gradient(180deg, #0a0d13 0%, #0f1520 100%);
 }
+/* Its logs section (Dec 17 2026): the same dark, the light low on the right.
+   The section clips (overflow hidden), so the card's glow never adds sideways
+   scroll. */
+.cps-logs-dark {
+  background-color: #0a0d13;
+  background-image:
+    radial-gradient(600px 400px at 92% 100%, rgba(31, 127, 219, 0.1), rgba(31, 127, 219, 0) 60%),
+    linear-gradient(#0a0d13, #0f1520);
+}
+.cps-logs-dark > * {
+  position: relative;
+}
+/* Behind the white visit log card, on its column, so it follows the card at
+   every width: a blue glow, and a faint 48px grid fading out from the centre.
+   The card is z-index 1 above both. */
+.cps-log-glow::before,
+.cps-log-glow::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+.cps-log-glow::before {
+  inset: -22% -14%;
+  background: radial-gradient(closest-side, rgba(31, 127, 219, 0.3), rgba(31, 127, 219, 0));
+}
+.cps-log-glow::after {
+  inset: -30% -18%;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
+  -webkit-mask-image: radial-gradient(closest-side, #000, transparent);
+  mask-image: radial-gradient(closest-side, #000, transparent);
+}
 
 /* ── /services/vacation-rental-pool-service/ ─────────────────────────────
    The hero phone: the 300 x 654 phone box scaled as one (--vr-s). Below
