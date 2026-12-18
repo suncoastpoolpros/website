@@ -88,13 +88,24 @@ const alreadyAccepted = (plan: string | null, at: string | null, bodies?: unknow
   return json({ ok: true, alreadyAccepted: true, plan, at, ...(total > 0 ? { total } : {}) }, 200);
 };
 
-/** Who covers the days between visits, by frequency (the bid's two log models). */
-const betweenVisits = (daily: boolean, forOffice: boolean): string =>
+/**
+ * Who covers the days between visits, by frequency and class. An exempt pool
+ * (condo-small or condo-large: MIRRORS tierFor in
+ * src/components/admin/commercialClassification.ts) is never handed the days
+ * between as a duty, as on the bid (betweenVisitsLine).
+ */
+const isExemptClass = (classification: string): boolean =>
+  classification === 'condo-small' || classification === 'hoa-small' || classification === 'condo-large';
+const betweenVisits = (daily: boolean, forOffice: boolean, exempt: boolean): string =>
   daily
     ? 'We test and log every day, seven days a week. Nothing for your staff to log.'
-    : forOffice
-      ? 'Their on-site staff test and log on the days we are not scheduled. We set up the log book, train their staff and audit the entries.'
-      : 'Your on-site staff test and log on the days we are not scheduled. We set up the log book, walk your staff through it and audit the entries.';
+    : exempt
+      ? forOffice
+        ? 'We test and log on every visit. Logging the days between is up to them (we recommended it).'
+        : 'We test and log on every visit. Logging the days between is up to you. We recommend it.'
+      : forOffice
+        ? 'We test and log on every visit. Their on-site staff test and log on the days we are not scheduled.'
+        : 'We test and log on every visit. Your on-site staff test and log on the days we are not scheduled.';
 
 export const onRequestPost = async (ctx: Ctx): Promise<Response> => {
   const { request, env } = ctx;
@@ -162,6 +173,7 @@ export const onRequestPost = async (ctx: Ctx): Promise<Response> => {
   const property = obj(terms.property);
   const propertyName = row.customer_name.trim() || clean(property.name, 160);
   const daily = option.key === 'daily';
+  const exempt = isExemptClass(clean(property.classification, 40));
   const paymentTerms = clean(terms.paymentTerms, 40) || 'Net 30';
   const termDays = paymentTermsDays(paymentTerms) ?? 30;
   // Filter deep cleans in the rate, and what extras cost. The '2' MIRRORS
@@ -228,13 +240,21 @@ export const onRequestPost = async (ctx: Ctx): Promise<Response> => {
 
   const when = new Date().toLocaleString('en-US', { timeZone: 'America/New_York', dateStyle: 'full', timeStyle: 'short' });
   const contactOnFile = [clean(property.contactName, 120), clean(property.contactTitle, 80)].filter(Boolean).join(', ');
-  const bodiesLine = (Array.isArray(proposal.bodies) ? proposal.bodies : [])
-    .map((b) => {
-      const w = obj(b);
-      const label = clean(w.label, 80) || 'Body of water';
+  // Only the bodies the signed frequency prices. One priced elsewhere but blank
+  // here is NOT covered, and is said so (MIRRORS notCoveredLine in
+  // src/components/admin/commercialBid.ts).
+  const allBodies = (Array.isArray(proposal.bodies) ? proposal.bodies : []).map(obj);
+  const bodyLabel = (w: Record<string, unknown>) => clean(w.label, 80) || 'Body of water';
+  const bodiesLine = allBodies
+    .filter((w) => bidOptionTotal([w], option) > 0)
+    .map((w) => {
       const gal = clean(w.gallons, 20);
-      return gal ? `${label} (${gal} gal)` : label;
+      return gal ? `${bodyLabel(w)} (${gal} gal)` : bodyLabel(w);
     })
+    .join(', ');
+  const notIncluded = allBodies
+    .filter((w) => !(bidOptionTotal([w], option) > 0) && BID_OPTIONS.some((o) => bidOptionTotal([w], o) > 0))
+    .map(bodyLabel)
     .join(', ');
   const visitsLine = daily ? 'Daily, seven days a week' : option.name;
 
@@ -262,8 +282,9 @@ export const onRequestPost = async (ctx: Ctx): Promise<Response> => {
           `Commercial bid${row.number ? ` #${row.number}` : ''}, signed online`,
           `Visits: ${visitsLine}`,
           filterLine,
-          `Days between visits: ${daily ? 'all testing ours' : 'their staff test and log, we set up the log, train staff and audit it'}`,
+          `Days between visits: ${daily ? 'all testing ours' : exempt ? 'we log our visits, the days between are up to them' : 'we log our visits, their staff log the days between'}`,
           bodiesLine ? `Bodies of water: ${bodiesLine}` : '',
+          notIncluded ? `NOT included at this frequency: ${notIncluded}` : '',
           `Signed by: ${[signature, title, signerEmail, signerPhone].filter(Boolean).join(', ')}`,
           contactOnFile ? `Property contact: ${contactOnFile}` : '',
           accessNotes ? `Access notes: ${accessNotes}` : '',
@@ -289,7 +310,8 @@ export const onRequestPost = async (ctx: Ctx): Promise<Response> => {
         : '',
       ``,
       `Accepted: ${option.name}, ${priceLabel}`,
-      `Days between visits: ${betweenVisits(daily, true)}`,
+      notIncluded ? `Not included at this frequency: ${notIncluded}` : '',
+      `Days between visits: ${betweenVisits(daily, true, exempt)}`,
       filterLine,
       `When: ${when} (ET)`,
       ip ? `IP: ${ip}` : '',
@@ -339,16 +361,14 @@ export const onRequestPost = async (ctx: Ctx): Promise<Response> => {
           ['Property', propertyName],
           ['Service', option.name],
           ['Price', priceLabel],
-          ['Days between visits', daily ? 'All testing ours' : 'Your staff log, we audit'],
+          ...(notIncluded ? ([['Not included', notIncluded]] as Array<[string, string]>) : []),
+          ['Days between visits', daily ? 'All testing ours' : exempt ? 'Up to you' : 'Logged by your staff'],
           ...(start ? ([['Start requested', start]] as Array<[string, string]>) : []),
           ['Signed by', `${signature}, ${title}`],
         ],
         steps: [
           'We’ll call to confirm your start date and set up the visit schedule.' +
             (start ? ` You asked to start around ${start}.` : ''),
-          ...(daily
-            ? []
-            : ['Before the first visit we set up your pool’s log book and walk your on-site staff through testing and recording.']),
           `You’re invoiced monthly in arrears, ${paymentTerms}.`,
         ],
       },

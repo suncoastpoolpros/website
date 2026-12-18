@@ -41,7 +41,15 @@ import { commercialDateLabel, commercialFilename, renderCommercialPdf } from '@/
 import { reserveProposalNumber, saveCommercialBid } from '@/lib/adminApi';
 import { newWaterBody, type CustomerInfo, type WaterBody } from '@/lib/adminApi';
 import { copyText } from '@/lib/clipboard';
-import { addressPartsOf, bidTotals, composeAddress, moneyOrBlank, type AddressParts } from './commercialBid';
+import {
+  addressPartsOf,
+  BID_OPTIONS,
+  bidTotals,
+  composeAddress,
+  moneyOrBlank,
+  notCoveredLine,
+  type AddressParts,
+} from './commercialBid';
 import { toTitleCase, formatUsPhone } from '@/lib/textFormat';
 import { Section } from './adminUi';
 import {
@@ -110,6 +118,23 @@ const readBidRef = (): BidRef => {
     return EMPTY_BID_REF;
   }
 };
+
+/**
+ * Under the classification pick: the rental test that moves a property into
+ * or out of the class picked (514.0115, legal check Dec 17 2026). An exempt
+ * class tells the board the days between are "up to you", so picking one for a
+ * regulated pool is the costly mistake.
+ */
+const classHint = (key: string): string =>
+  key === 'condo-small'
+    ? 'Check the rentals first. If any unit is licensed as a vacation rental (regular Airbnb or VRBO stays under 30 days are the sign), pick “Condominium permitting short-term rentals” instead: the pool is regulated.'
+    : key === 'condo-large'
+      ? 'Check the condo documents first. If they allow rentals under 60 days, pick “Condominium permitting short-term rentals” instead: the pool is regulated.'
+      : key === 'hoa-small'
+        ? 'Check the rentals first. If any home is licensed as a vacation rental (regular Airbnb or VRBO stays under 30 days are the sign), pick “Apartments, hotel, … townhouses” instead: the pool is regulated.'
+        : key === 'public-lodging'
+          ? 'A homeowners’ or townhouse association of 32 units or fewer with no vacation rental homes is exempt: pick “Homeowners’ or property association, 32 units or parcels or fewer” instead.'
+          : '';
 
 export const CommercialBuilder = ({
   handoff = null,
@@ -637,6 +662,11 @@ export const CommercialBuilder = ({
               </FieldShell>
             </div>
             {unitsIssue && <p className="text-sm leading-relaxed text-[#b42318]">{unitsIssue}</p>}
+            {/* An exempt class tells the board the days between are "up to you";
+                on a short-let condo that is a regulated pool, so check first. */}
+            {classHint(data.property.classification) && (
+              <p className="text-sm leading-relaxed text-[#8a5a00]">{classHint(data.property.classification)}</p>
+            )}
 
             {classification && (
               <div className="rounded-xl border border-[#e3e8ef] bg-white p-4">
@@ -856,6 +886,22 @@ export const CommercialBuilder = ({
                         Nothing ticked: the bid prints a general line about chemical feed equipment.
                       </p>
                     )}
+                    {/* 64E-9.008(10)(e), legal check Dec 17 2026. */}
+                    {tier === 'REGULATED' && feedOf(b).includes('hand') && (
+                      <p className="mt-2 text-xs leading-relaxed text-[#b42318]">
+                        A public pool or spa must have automatic chemical feeders. The bid will say the health
+                        department can close it until they are installed.
+                      </p>
+                    )}
+                    {tier === 'REGULATED' &&
+                      feedOf(b).includes('tablet') &&
+                      b.kind !== 'pool' &&
+                      (b.sanitizer ?? 'chlorine') !== 'bromine' && (
+                        <p className="mt-2 text-xs leading-relaxed text-[#b42318]">
+                          Chlorine tablets aren&apos;t allowed on a public spa, wading pool or water feature.
+                          Check the pad before this bid goes out: the bid promises to keep the tablets topped up.
+                        </p>
+                      )}
                   </fieldset>
 
                   <div className="mt-4">
@@ -905,7 +951,7 @@ export const CommercialBuilder = ({
                       </label>
                     </div>
                     <p className="mt-2 text-xs text-[#5b6676]">
-                      The 7× column is the daily-service comparison. It prints beside the audited-log
+                      The 7× column is the daily-service comparison. It prints beside the shared-log
                       option so the board can see what daily actually costs.
                     </p>
                   </div>
@@ -931,6 +977,14 @@ export const CommercialBuilder = ({
                   <Total label="5× / week" value={money(totals.fivex)} />
                   <Total label="7× / week" value={money(totals.daily)} muted />
                 </div>
+                {BID_OPTIONS.filter((o) => totals[o.total] > 0)
+                  .map((o) => notCoveredLine(data.bodies, o))
+                  .filter(Boolean)
+                  .map((line) => (
+                    <p key={line} className="mt-2 text-sm leading-relaxed text-[#8a5a00]">
+                      {line} The bid says so. Price it there if it should be covered.
+                    </p>
+                  ))}
               </div>
             )}
           </Section>
@@ -938,7 +992,7 @@ export const CommercialBuilder = ({
           {/* ---------------- Daily log model ---------------- */}
           <Section title="Who covers the days we're not there">
             <p className="-mt-2 text-sm leading-relaxed text-[#5b6676]">
-              The audited log prints when you price 2×, 3× or 5×; daily service prints only when you
+              The shared log prints when you price 2×, 3× or 5×; daily service prints only when you
               price the 7× column. When both print, pick the one you&apos;re recommending: the other
               stays visible with its price, so the choice sits with the board and is on the record.
             </p>
@@ -973,7 +1027,7 @@ export const CommercialBuilder = ({
             {anyPriced && data.bid.logModel === 'daily' && !(totals.daily > 0) && (
               <p className="text-sm leading-relaxed text-[#8a5a00]">
                 Daily service isn&apos;t priced, so the bid won&apos;t offer it. Add a 7× price above, or
-                recommend the audited log.
+                recommend the shared log.
               </p>
             )}
           </Section>

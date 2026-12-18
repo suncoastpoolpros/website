@@ -24,7 +24,7 @@ import type { ClassTier } from './commercialClassification';
 
 /** Response commitments. Kept modest and therefore keepable. */
 export const responseTermsFor = (tier: ClassTier = 'REGULATED'): string[] => [
-  'A named point of contact for the board or manager, reachable directly rather than through a call centre.',
+  'A named point of contact for the board or manager, reachable directly rather than through a call center.',
   'Same-business-day response to any message about the pool.',
   // No closure talk to a pool of 32 units or fewer: nobody posts one there.
   ...(tier === 'EXEMPT_32_OR_FEWER'
@@ -34,7 +34,7 @@ export const responseTermsFor = (tier: ClassTier = 'REGULATED'): string[] => [
       ]
     : [
         'Attendance within 24 hours for anything that has closed the pool or is about to.',
-        'Written notice to the manager the same day if we find a condition that requires closure, with what it will take to reopen.',
+        'Written notice to the manager the same day if we find a condition the health department can close the pool for, with what it will take to put right.',
       ]),
 ];
 
@@ -44,14 +44,12 @@ export const responseTermsFor = (tier: ClassTier = 'REGULATED'): string[] => [
  * board, and the job it does is done better by the scope and exclusions
  * sections. What is left is the four things a route operator cannot match.
  */
-export const differenceFor = (tier: ClassTier = 'REGULATED'): string[] => [
-  'Readings are recorded on site and trended, so the monthly log is generated from data rather than filled in from memory.',
+export const differenceFor = (_tier: ClassTier = 'REGULATED'): string[] => [
+  'Readings are recorded on site and trended, so the service record is built from data rather than filled in from memory.',
   'Every visit is time and GPS stamped, with photographs of the pad: a service record that answers "nobody came on the 14th" in one line.',
-  // The code requirement is a regulated pool's; an exempt one hears it as practice.
-  tier === 'REGULATED'
-    ? 'Our service technician certification stays posted in your equipment room or otherwise available for inspection, as the code requires of whoever services the pool.'
-    : 'Our service technician certification stays posted in your equipment room as standard practice.',
-  'A capped route, so the feeders stay fed and the filters stay open, which is where these pools actually fail.',
+  // The certification is in the safety scope and the credentials already: said
+  // once there, not a third time here (owner, Dec 17 2026: remove over keep).
+  'A capped route, so the feeders stay fed and the filters stay clean.',
 ];
 
 // ---------------------------------------------------------------------------
@@ -130,10 +128,14 @@ export const termAndNoticeTerm = (noticeDays: string, escalatorPct: string): str
   return `Month to month from the first visit, with no fixed term. Either party may end the agreement on ${n} days’ written notice, for any reason.${esc}`;
 };
 
-/** How the bid itself is bounded in time. */
-export const bidValidityTerm = (days: string): string => {
+/**
+ * How the bid itself is bounded in time. `through` ("January 16, 2027") where
+ * no date is printed above it: the sign step.
+ */
+export const bidValidityTerm = (days: string, through = ''): string => {
   const d = days.replace(/[^0-9]/g, '') || TERM_DEFAULTS.bidValidDays;
-  return `This proposal is valid for ${d} days from the date above. Pricing assumes each body of water is in clean, balanced and operational condition at the start of service; bringing a pool up to that standard is surveyed and quoted separately, always before any work begins.`;
+  const valid = through ? `This proposal is valid through ${through}.` : `This proposal is valid for ${d} days from the date above.`;
+  return `${valid} Pricing assumes each body of water is in clean, balanced and operational condition at the start of service; bringing a pool up to that standard is surveyed and quoted separately, always before any work begins.`;
 };
 
 /** Invoicing. Commercial does not pay by card on file. */

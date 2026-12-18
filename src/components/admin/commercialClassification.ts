@@ -19,6 +19,7 @@
 
 export type ClassificationKey =
   | 'condo-small'
+  | 'hoa-small'
   | 'condo-large'
   | 'public-lodging'
   | 'short-term';
@@ -55,7 +56,11 @@ export type Classification = {
 export type ClassTier = 'EXEMPT_32_OR_FEWER' | 'EXEMPT_OVER_32' | 'REGULATED';
 
 export const tierFor = (key: string): ClassTier =>
-  key === 'condo-small' ? 'EXEMPT_32_OR_FEWER' : key === 'condo-large' ? 'EXEMPT_OVER_32' : 'REGULATED';
+  key === 'condo-small' || key === 'hoa-small'
+    ? 'EXEMPT_32_OR_FEWER'
+    : key === 'condo-large'
+      ? 'EXEMPT_OVER_32'
+      : 'REGULATED';
 
 /**
  * Exemption rests on a filing (owner's review, Dec 17 2026): one form per
@@ -86,7 +91,7 @@ export const unitsProblem = (key: string, raw: string): string => {
   const n = unitCountOf(t);
   if (looksLikeZip(t)) return `Number of units is ${t}, which looks like a ZIP code. The ZIP goes in the address.`;
   if (n === null) return 'Number of units should be a whole number.';
-  if (key === 'condo-small' && n > 32) return `The classification is 32 units or fewer, but Number of units is ${n.toLocaleString('en-US')}.`;
+  if ((key === 'condo-small' || key === 'hoa-small') && n > 32) return `The classification is 32 units or fewer, but Number of units is ${n.toLocaleString('en-US')}.`;
   if (key === 'condo-large' && n <= 32) return `The classification is more than 32 units, but Number of units is ${n}.`;
   if (key === 'public-lodging' && n < 5) return `This classification is five or more living units, but Number of units is ${n}.`;
   return '';
@@ -104,6 +109,20 @@ export const CLASSIFICATIONS: Classification[] = [
       'The association still carries the duty of care to its residents, which is where a documented service record earns its keep.',
     ],
     filing: exemptionFiling('DH 4065'),
+  },
+  {
+    // 514.0115(3), since July 1 2021 (legal check, Dec 17 2026): exempt except
+    // for water quality and the anti-entrapment drain rule (514.0315). No
+    // rental-period test, only public lodging. No DOH form exists for it, so
+    // no filing line, and no routine inspection.
+    key: 'hoa-small',
+    label: 'Homeowners’ or property association, 32 units or parcels or fewer',
+    test: 'Not operated as a public lodging establishment',
+    status: 'Exempt from supervision under Ch. 514 except for water quality and drain safety.',
+    obligations: [
+      'Water quality and anti-entrapment drain covers remain regulated even though the pool is otherwise exempt.',
+      'The association still carries the duty of care to its residents, which is where a documented service record earns its keep.',
+    ],
   },
   {
     key: 'condo-large',
@@ -125,20 +144,22 @@ export const CLASSIFICATIONS: Classification[] = [
     status: 'A public pool. Fully regulated under Ch. 514 and 64E-9.',
     obligations: [
       'Routine Department of Health inspection.',
-      'pH and disinfectant tested and logged at least once every 24 hours the pool is open.',
+      'pH and disinfectant tested by hand and logged at least once every 24 hours.',
       'A monthly pool report kept at the pool and produced on request.',
-      'Proof of service technician certification posted in the equipment room of each pool serviced.',
+      'If an outside company services the pool, each technician’s certification is posted in the equipment room or otherwise available to the inspector.',
     ],
   },
   {
     key: 'short-term',
     label: 'Condominium permitting short-term rentals',
-    test: 'Units rent for periods under 60 days, whatever the unit count',
-    status:
-      'A public pool: the under-60-day carve-out does not apply.',
+    // 514.0115(2): the 60-day test is the over-32 exemption's. At 32 or fewer
+    // the question is whether the condo is operated as public lodging, which a
+    // unit licensed as a vacation rental (509.013, 509.242) makes it (DH 4065).
+    test: 'More than 32 units: the recorded documents allow rentals under 60 days. 32 units or fewer: a unit is licensed as a vacation rental',
+    status: 'A public pool: the condominium exemption does not apply.',
     obligations: [
-      'Regulated exactly as a public pool: routine inspection, daily testing and logging, posted certification.',
-      'This catches associations out. A board that has quietly begun allowing short lets has changed its own obligations, usually without being told.',
+      'Regulated exactly as a public pool: routine inspection, daily testing and logging, and certified service technicians.',
+      'Once the recorded documents allow rentals under 60 days (more than 32 units), or a unit is licensed as a vacation rental (32 units or fewer), the exemption ends and the association must tell the Department of Health.',
       'Worth confirming against the recorded documents rather than against what the board believes to be true.',
     ],
   },

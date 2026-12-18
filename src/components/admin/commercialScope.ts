@@ -82,7 +82,7 @@ export const feedSummary = (b: { feed?: unknown }): string => {
   return parts.map((p, i) => (i ? p.charAt(0).toLowerCase() + p.slice(1) : p)).join(', ');
 };
 
-type ScopeBody = { feed?: unknown; sanitizer?: unknown; indoor?: unknown; filterType?: unknown };
+type ScopeBody = { feed?: unknown; sanitizer?: unknown; indoor?: unknown; filterType?: unknown; kind?: unknown; label?: unknown };
 
 /** The bid's filter terms (builder: Contract terms). Blank uses TERM_DEFAULTS / "quoted". */
 export type FilterTerms = { deepCleansPerYear?: string; extraDeepCleanPrice?: string };
@@ -124,18 +124,48 @@ export const sanitizerOf = (b: { sanitizer?: unknown }): 'chlorine' | 'bromine' 
 export const isIndoor = (b: { indoor?: unknown }): boolean => b.indoor === true;
 
 /**
- * What an empty or stopped feeder means, by tier. Closure is stated only where
- * the Department of Health can close the pool over water quality (B and C). A
- * board of 32 units or fewer hears about its residents instead, never about
- * inspectors or closure. ("And it is the most common finding of all" was cut,
- * Dec 17 2026: an unsupported claim.)
+ * What a stopped feeder means, by tier and by what it feeds (legal check, Dec
+ * 17 2026). 64E-9.017(1) lets the department post a regulated pool closed on
+ * sight when disinfection feed equipment is missing or not working, or when
+ * pH is outside 7.2 to 7.8. An ACID feeder is not disinfection equipment: its
+ * failure matters only once pH leaves the range, so it is never "grounds for
+ * closure" itself. Closure is discretionary ("can"), never "requires". B is
+ * told about the range its exemption keeps (whether .017 reaches an exempt
+ * pool is unconfirmed). A board of 32 units or fewer hears about the water,
+ * never about inspectors or closure.
  */
-const feederRisk = (tier: ClassTier, tabletOnly = false): string => {
-  const what = tabletOnly ? 'An empty or stopped feeder' : 'An empty container or a stopped feeder';
-  return tier === 'EXEMPT_32_OR_FEWER'
-    ? `${what} leaves the water without sanitizer until someone notices.`
-    : `${what} is grounds for immediate closure.`;
+const feederRisk = (tier: ClassTier, feeds: { chlorine: boolean; acid: boolean; tabletOnly?: boolean }): string => {
+  const { chlorine, acid } = feeds;
+  if (tier === 'EXEMPT_32_OR_FEWER') {
+    const what = feeds.tabletOnly ? 'An empty or stopped feeder' : 'An empty container or a stopped feeder';
+    return chlorine
+      ? `${what} leaves the water without sanitizer until someone notices.`
+      : `${what} lets pH drift until someone notices.`;
+  }
+  if (tier === 'EXEMPT_OVER_32') {
+    return chlorine && acid
+      ? 'A stopped feeder lets chlorine or pH fall outside the range your exemption requires.'
+      : chlorine
+        ? 'A stopped chlorine feeder lets chlorine fall below the minimum your exemption requires.'
+        : 'A stopped acid feeder lets pH fall outside the range your exemption requires.';
+  }
+  return chlorine && acid
+    ? 'A stopped chlorine feeder, or pH outside 7.2 to 7.8, is grounds for the health department to close the pool on sight.'
+    : chlorine
+      ? 'A stopped chlorine feeder is grounds for the health department to close the pool on sight.'
+      : 'A stopped acid feeder lets pH drift, and pH outside 7.2 to 7.8 is grounds for the health department to close the pool on sight.';
 };
+
+/** What a salt system that stops making chlorine means, by tier (as feederRisk). */
+const saltRisk = (tier: ClassTier): string =>
+  tier === 'EXEMPT_32_OR_FEWER'
+    ? 'If it stops making chlorine, the water is left without sanitizer until someone notices.'
+    : tier === 'EXEMPT_OVER_32'
+      ? 'If it stops making chlorine, chlorine falls below the minimum your exemption requires.'
+      : 'If it stops making chlorine, the health department can close the pool on sight.';
+
+/** A body's label as printed, or a fallback. */
+const nameOf = (b: ScopeBody): string => String(b.label ?? '').trim() || 'This body of water';
 
 /**
  * The pad's chemical-feed lines for this property: only the equipment ticked
@@ -144,29 +174,43 @@ const feederRisk = (tier: ClassTier, tabletOnly = false): string => {
  */
 export const feedScopeItems = (bodies: ReadonlyArray<ScopeBody>, tier: ClassTier = 'REGULATED'): string[] => {
   const answered = bodies.map(feedOf).filter((f) => f.length > 0);
-  if (!answered.length) return [`Chemical feed equipment checked for operation and kept supplied. ${feederRisk(tier)}`];
+  if (!answered.length) {
+    return [`Chemical feed equipment checked for operation and kept supplied. ${feederRisk(tier, { chlorine: true, acid: true })}`];
+  }
   const all = new Set(answered.flat());
   const has = (k: FeedKey) => all.has(k);
   const liquid = liquidPhrase(has);
   const items: string[] = [];
+  const feeds = { chlorine: has('chlorine') || has('tablet'), acid: has('acid') };
   if (liquid && has('tablet')) {
-    items.push(`${liquid}, and the tablet feeder, checked for operation, with containers refilled and tablets topped up. ${feederRisk(tier)}`);
+    items.push(`${liquid}, and the tablet feeder, checked for operation, with containers refilled and tablets topped up. ${feederRisk(tier, feeds)}`);
   } else if (liquid) {
     const plural = has('chlorine') && has('acid');
-    items.push(`${liquid} checked for operation, and ${plural ? 'their containers' : 'its container'} refilled. ${feederRisk(tier)}`);
+    items.push(`${liquid} checked for operation, and ${plural ? 'their containers' : 'its container'} refilled. ${feederRisk(tier, feeds)}`);
   } else if (has('tablet')) {
-    items.push(`Tablet feeder checked for operation and refilled with tablets. ${feederRisk(tier, true)}`);
+    items.push(`Tablet feeder checked for operation and refilled with tablets. ${feederRisk(tier, { ...feeds, tabletOnly: true })}`);
   }
-  if (has('salt')) items.push('Salt system checked for operation, with the salt level tested and kept in range.');
+  if (has('salt')) items.push(`Salt system checked for operation, with the salt level tested and kept in range. ${saltRisk(tier)}`);
   if (has('controller')) {
     items.push('Chemical controller readings checked against our own test, so the pad doses to real numbers rather than a drifting probe.');
   }
   if (has('hand')) {
-    items.push(
-      answered.every((f) => f.includes('hand'))
-        ? 'Chlorine and pH adjusted by hand at every visit, to the readings taken on site.'
-        : 'Chlorine and pH adjusted by hand at every visit on any body of water without a feeder.',
-    );
+    if (tier === 'REGULATED') {
+      // 64E-9.008(10)(e): a public pool or spa must feed disinfectant and pH
+      // automatically, and .017(1)(d) lets the department close one without.
+      // .004(2): hand dosing means closed while dosing and an hour after.
+      const hand = bodies.filter((b) => feedOf(b).includes('hand'));
+      const one = hand.length === 1;
+      items.push(
+        `${joinAnd(hand.map(nameOf))}: Florida requires automatic chemical feeders on a public pool or spa, and ${one ? 'this one has' : 'these have'} none, so the health department can close ${one ? 'it' : 'them'} until they are installed. Until then, chemicals are added by hand at our visits, with the water closed while they are added and for at least an hour after.`,
+      );
+    } else {
+      items.push(
+        answered.every((f) => f.includes('hand'))
+          ? 'Chlorine and pH adjusted by hand at every visit, to the readings taken on site.'
+          : 'Chlorine and pH adjusted by hand at every visit on any body of water without a feeder.',
+      );
+    }
   }
   return items;
 };
@@ -179,27 +223,55 @@ const joinAnd = (xs: string[]): string =>
  * The sanitizer line (owner's spec, Dec 17 2026). pH is promised at 7.2 to
  * 7.8: the rule allows 7.0, but closure can be posted below 7.2 and the
  * exemption form commits owners to 7.2 to 7.8, so 7.2 is the safe promise.
- * Free chlorine is 1 to 10 mg/L outdoors with a 5 mg/L maximum indoors, and
- * bromine 1.5 to 6 mg/L, each only when a body of water here uses it.
+ * Ranges by type of body, 64E-9.004(1)(d) (legal check, Dec 17 2026): free
+ * chlorine 1 to 10 mg/L in a conventional pool (5 maximum indoors), 2 to 5 in
+ * a spa, 2 to 10 in a wading pool or water feature; bromine 1.5 to 6 in a
+ * conventional pool and 3 to 6 in every other type. Only the types a body of
+ * water here is, and labelled only when there is more than one.
  */
+const WHERE_ORDER = ['outdoor pools', 'indoor pools', 'pools', 'spas', 'wading pools', 'water features'];
+/** [range, where] for one body: its sanitizer's range for its type. */
+const rangeOf = (b: ScopeBody): { san: 'chlorine' | 'bromine'; range: string; where: string } => {
+  const kind = b.kind === 'spa' ? 'spas' : b.kind === 'wading' ? 'wading pools' : b.kind === 'feature' ? 'water features' : 'pool';
+  if (sanitizerOf(b) === 'bromine') {
+    return kind === 'pool' ? { san: 'bromine', range: '1.5 to 6 mg/L', where: 'pools' } : { san: 'bromine', range: '3 to 6 mg/L', where: kind };
+  }
+  if (kind === 'pool') {
+    return isIndoor(b)
+      ? { san: 'chlorine', range: '1 to 5 mg/L', where: 'indoor pools' }
+      : { san: 'chlorine', range: '1 to 10 mg/L', where: 'outdoor pools' };
+  }
+  return { san: 'chlorine', range: kind === 'spas' ? '2 to 5 mg/L' : '2 to 10 mg/L', where: kind };
+};
+
 export const chemistryLine = (bodies: ReadonlyArray<ScopeBody>): string => {
   const list: ReadonlyArray<ScopeBody> = bodies.length ? bodies : [{}];
-  const chlorine = list.filter((b) => sanitizerOf(b) === 'chlorine');
+  const chlorine = list.some((b) => sanitizerOf(b) === 'chlorine');
   const bromine = list.some((b) => sanitizerOf(b) === 'bromine');
-  const outdoor = chlorine.some((b) => !isIndoor(b));
-  const indoor = chlorine.some(isIndoor);
+  // One entry per sanitizer and range, naming every type of body it covers.
+  const groups: { san: 'chlorine' | 'bromine'; range: string; where: string[] }[] = [];
+  for (const r of list.map(rangeOf)) {
+    const g = groups.find((x) => x.san === r.san && x.range === r.range);
+    if (!g) groups.push({ san: r.san, range: r.range, where: [r.where] });
+    else if (!g.where.includes(r.where)) g.where.push(r.where);
+  }
+  const label = groups.length > 1;
+  const phrase = (san: 'chlorine' | 'bromine') =>
+    joinAnd(
+      groups
+        .filter((g) => g.san === san)
+        .map((g) =>
+          label
+            ? `${g.range} in ${joinAnd([...g.where].sort((a, b) => WHERE_ORDER.indexOf(a) - WHERE_ORDER.indexOf(b)))}`
+            : g.range,
+        ),
+    );
   const ranges = [
     'pH 7.2 to 7.8',
-    outdoor && indoor
-      ? 'free chlorine 1 to 10 mg/L outdoors and 1 to 5 mg/L indoors'
-      : indoor
-        ? 'free chlorine 1 to 5 mg/L indoors'
-        : outdoor
-          ? 'free chlorine 1 to 10 mg/L'
-          : '',
-    bromine ? 'bromine 1.5 to 6 mg/L' : '',
+    chlorine ? `free chlorine ${phrase('chlorine')}` : '',
+    bromine ? `bromine ${phrase('bromine')}` : '',
   ].filter(Boolean);
-  const subject = chlorine.length && bromine ? 'Free chlorine or bromine and pH' : bromine ? 'Bromine and pH' : 'Free chlorine and pH';
+  const subject = chlorine && bromine ? 'Free chlorine or bromine and pH' : bromine ? 'Bromine and pH' : 'Free chlorine and pH';
   return `${subject} tested and recorded, and balanced to ${joinAnd(ranges)}, within the ranges 64E-9.004 sets.`;
 };
 
@@ -225,15 +297,15 @@ export const scopeFor = (
     {
       title: 'Equipment pad, every visit',
       rationale: regulated
-        ? 'Where commercial pools actually fail their inspections, and the part a thinly-stretched route cannot keep up with.'
+        ? 'Where a pool’s water quality is won or lost, and the part a thinly stretched route cannot keep up with.'
         : small
-          ? 'Where a pool’s reliability is decided, and the part a thinly-stretched route cannot keep up with.'
-          : 'Where the water quality your annual inspection checks is won or lost, and the part a thinly-stretched route cannot keep up with.',
+          ? 'Where a pool’s reliability is decided, and the part a thinly stretched route cannot keep up with.'
+          : 'Where the water quality your annual inspection checks is won or lost, and the part a thinly stretched route cannot keep up with.',
       items: [
         ...feedScopeItems(bodies, tier),
         'Filter pressure read and recorded against the baseline for this pool, so a rising trend is caught as a trend rather than as a failure.',
         small
-          ? 'Circulation flow verified against the design flow rate for this pool, and reported when it drifts outside it.'
+          ? 'Circulation flow read from the flow meter, where one is fitted, against the design flow rate for this pool, and reported when it drifts outside it.'
           : 'Circulation flow verified against the permitted rate for this pool, and reported when it drifts outside it.',
         'Pump, motor, valves, unions and visible plumbing checked for leaks, noise and wear.',
         'Skimmer and pump baskets emptied; strainer lids and gaskets checked.',
@@ -246,7 +318,7 @@ export const scopeFor = (
       items: [
         chemistryLine(bodies),
         ...(anyChlorine
-          ? ['Cyanuric acid tested weekly wherever stabilised chlorine is in use, and managed down before it makes the chlorine reading meaningless.']
+          ? ['Cyanuric acid tested weekly wherever stabilized chlorine is in use, and managed down before it makes the chlorine reading meaningless.']
           : []),
         `${salt ? 'Total alkalinity, calcium hardness and salt' : 'Total alkalinity and calcium hardness'} tested and trended, so a developing problem shows up in the record before it shows up in the water.`,
         // Said either way (owner's review): DE powder may not read as a chemical.
@@ -261,7 +333,7 @@ export const scopeFor = (
       items: [
         'Surface skimmed, walls and steps brushed, floor vacuumed as required.',
         'Tile line cleaned at the waterline.',
-        'Water level checked and corrected against the skimmer or gutter, since a level out of range stops the surface being skimmed at all.',
+        'Water level checked and corrected against the skimmer or gutter, since a level out of range keeps the skimmers from working at all.',
         'Deck rinsed of chemical residue in the immediate pool surround; furniture moved as needed to work.',
       ],
     },
@@ -280,8 +352,8 @@ export const scopeFor = (
           : 'Rule signage and depth markings present and legible, and photographed monthly for the record.',
         'Gates, latches and self-closing hardware checked and reported.',
         regulated
-          ? 'Our service technician certification kept posted in the equipment room or otherwise available for inspection, as 64E-9.018 requires.'
-          : 'Our service technician certification kept posted in the equipment room as standard practice.',
+          ? 'Every technician who services your pool holds their own Public Pool Service Technician certification, posted in your equipment room or otherwise available for inspection, as 64E-9.018 requires.'
+          : 'Every technician who services your pool holds their own Public Pool Service Technician certification, kept posted in your equipment room as standard practice.',
       ],
     },
   ];
@@ -298,9 +370,19 @@ export const scopeFor = (
  * sentence that gets read back to you afterwards.
  *
  * BOTH ARE PRINTED, side by side and priced. Showing a board what daily service
- * actually costs is what makes the audited-log option look like the sensible
+ * actually costs is what makes the shared-log option look like the sensible
  * choice rather than a limitation — and it moves the decision to them, on the
  * record, which is the whole point.
+ *
+ * The shared log (key 'audited', kept for stored bids) makes us answerable for
+ * the days we service and nothing else (owner, Dec 17 2026). No log book, test
+ * kit, staff training or review of their entries is promised: each of those
+ * would make us answerable for a day we were not there.
+ *
+ * An exempt pool (A and B) is never handed the days between as a job: nothing
+ * requires that board to log them (owner, Dec 17 2026: "technically they
+ * don't have to"), so they are "up to you", with our recommendation. Only a
+ * regulated pool's staff are told the days between are theirs.
  */
 export type LogModel = {
   key: 'audited' | 'daily';
@@ -318,22 +400,25 @@ export type LogModel = {
 export const logModelsFor = (tier: ClassTier = 'REGULATED'): LogModel[] => [
   {
     key: 'audited',
-    title: 'Your log, set up and audited by us',
+    title: 'We log the days we service',
     summary:
-      'We test and record on every visit we make, stand up the log, and check your entries on the days between.',
+      tier === 'REGULATED'
+        ? 'We are responsible for the log on the days we service the pool. Your staff log the days between.'
+        : 'We are responsible for the log on the days we service the pool. The days between are up to you.',
     split: [
       {
-        who: 'We provide',
-        does: 'The log book set up for this pool, a test kit, and a walk-through for your on-site staff on how to test and what to write down.',
-      },
-      {
         who: 'We do',
-        does: 'Test and record on every scheduled visit, review the entries made since we were last here, and report gaps or out-of-range readings in writing.',
+        does: 'Test pH and disinfectant and record them in the log on every scheduled visit.',
       },
-      {
-        who: 'You do',
-        does: 'A pH and disinfectant test entered in the log on the days we are not scheduled, by staff already on site.',
-      },
+      tier === 'REGULATED'
+        ? {
+            who: 'You do',
+            does: 'Test pH and disinfectant and record them in the log on the days we are not scheduled.',
+          }
+        : {
+            who: 'Between visits',
+            does: 'Up to you. We recommend a pH and disinfectant reading on the days we are not scheduled.',
+          },
     ],
   },
   {
@@ -382,7 +467,7 @@ export const exclusionsFor = (stored: string[], tier: ClassTier = 'REGULATED'): 
 };
 
 export const COMMERCIAL_EXCLUSIONS: string[] = [
-  'Repairs and replacement parts above the pre-authorised threshold, which are quoted for approval before any work begins.',
+  'Repairs and replacement parts above the preauthorized threshold, which are quoted for approval before any work begins.',
   'Equipment replacement: pumps, motors, heaters, filters, controllers and salt cells.',
   'Replacement filter cartridges, DE grids and filter sand.',
   'Draining, acid washing, resurfacing, tile and coping work.',
@@ -402,12 +487,16 @@ export const COMMERCIAL_EXCLUSIONS: string[] = [
 export const reportingFor = (tier: ClassTier = 'REGULATED'): string[] => [
   'A report after every visit: date, time, GPS-verified location, the readings taken, what was done and anything found.',
   'Photographs of the equipment pad, and of signage and safety equipment monthly.',
-  'Readings trended over time rather than filed and forgotten, so stabiliser creep, calcium drift or a developing leak is flagged from the record rather than noticed late.',
-  'A written note whenever a log entry is missing or a reading falls outside range.',
+  'Readings trended over time rather than filed and forgotten, so stabilizer creep, calcium drift or a developing leak is flagged from the record rather than noticed late.',
+  'A written note whenever a reading falls outside range.',
   // Only a pool the Department of Health inspects (B and C), never A.
   ...(tier === 'EXEMPT_32_OR_FEWER'
     ? []
-    : ['A pre-inspection walk before your annual health department visit, with anything likely to be flagged listed in advance.']),
+    : [
+        tier === 'EXEMPT_OVER_32'
+          ? 'A walk-through against the health department’s inspection checklist once a year, with anything an inspector would likely flag listed for you in writing.'
+          : 'A walk-through against the health department’s inspection checklist twice a year, with anything an inspector would likely flag listed for you in writing.',
+      ]),
   'A sample report is available on request before you sign. Please ask.',
 ];
 

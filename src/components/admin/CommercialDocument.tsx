@@ -37,6 +37,7 @@ import {
   betweenVisitsBody,
   offeredLogModels,
   BODIES_INTRO,
+  BID_OPTIONS,
   CLASSIFICATION_INTRO,
   EXCLUDED_INTRO,
   SUMMARY_NOTE,
@@ -48,6 +49,7 @@ import {
   credentialLines as credentialLinesOf,
   isPriced,
   moneyOrBlank,
+  notCoveredLine,
   num,
   receiveIntro,
 } from './commercialBid';
@@ -237,6 +239,18 @@ const styles = StyleSheet.create({
 /** A price, or a dash for a frequency not offered. */
 const money = (n: number): string => moneyOrBlank(n) || '—';
 
+/**
+ * The frequency columns, as the bid page's FREQUENCIES. Only the ones this bid
+ * prices are printed (summary and table), so an unpriced frequency is never a
+ * column of dashes, and a body left blank at a priced one reads "Not offered".
+ */
+const PDF_FREQUENCIES = [
+  { field: 'price2x', total: 'twice', label: 'Twice weekly', short: '2× / week' },
+  { field: 'price3x', total: 'thrice', label: 'Three times weekly', short: '3× / week' },
+  { field: 'price5x', total: 'fivex', label: 'Five times weekly', short: '5× / week' },
+] as const;
+type PdfFrequency = (typeof PDF_FREQUENCIES)[number];
+
 /** "48,000 gal · DE · permit 12-3456" — only the parts that were filled in. */
 const bodyMetaLine = (b: WaterBody, tier: ClassTier): string => bodyMetaParts(b, tier).join('  ·  ');
 
@@ -245,21 +259,17 @@ const bodyMetaLine = (b: WaterBody, tier: ClassTier): string => bodyMetaParts(b,
  * reshapes the JSX attribute types, so `key` on a custom component is a type
  * error — setting it on the react-pdf <View> it returns is not.
  */
-const priceRow = (b: WaterBody, tier: ClassTier) => (
+const priceRow = (b: WaterBody, tier: ClassTier, freqs: readonly PdfFrequency[]) => (
   <View style={styles.tRow} wrap={false} key={b.id}>
     <View style={styles.bodyCol}>
       <Text style={styles.bodyName}>{b.label.trim() || 'Body of water'}</Text>
       {bodyMetaLine(b, tier) ? <Text style={styles.bodyMeta}>{bodyMetaLine(b, tier)}</Text> : null}
     </View>
-    <View style={styles.priceCol}>
-      <Text style={styles.priceText}>{money(num(b.price2x))}</Text>
-    </View>
-    <View style={styles.priceCol}>
-      <Text style={styles.priceText}>{money(num(b.price3x))}</Text>
-    </View>
-    <View style={styles.priceCol}>
-      <Text style={styles.priceText}>{money(num(b.price5x))}</Text>
-    </View>
+    {freqs.map((f) => (
+      <View style={styles.priceCol} key={f.field}>
+        <Text style={styles.priceText}>{moneyOrBlank(num(b[f.field])) || 'Not offered'}</Text>
+      </View>
+    ))}
   </View>
 );
 
@@ -340,6 +350,8 @@ export const CommercialDocument = ({
 
   const totals = bidTotals(bodies);
   const priced = bodies.filter(isPriced);
+  const pricedFreqs = PDF_FREQUENCIES.filter((f) => totals[f.total] > 0);
+  const tableFreqs = pricedFreqs.length ? pricedFreqs : PDF_FREQUENCIES;
 
   const recommended = bid.logModel === 'daily' ? 'daily' : 'audited';
   // Only the arrangements this bid prices (no daily card without a 7× price).
@@ -386,23 +398,15 @@ export const CommercialDocument = ({
         {/* ---------- 2. Bid summary — the page a manager puts in a board packet ---------- */}
         {priced.length > 0 ? (
           <View style={styles.summaryBox} wrap={false}>
-            <Text style={styles.summaryHead}>Monthly service — all bodies of water</Text>
+            <Text style={styles.summaryHead}>Monthly service, all bodies of water</Text>
             <View style={styles.freqRow}>
-              <View style={styles.freqCell}>
-                <Text style={styles.freqLabel}>Twice weekly</Text>
-                <Text style={styles.freqValue}>{money(totals.twice)}</Text>
-                <Text style={styles.freqPer}>per month</Text>
-              </View>
-              <View style={styles.freqCell}>
-                <Text style={styles.freqLabel}>Three times weekly</Text>
-                <Text style={styles.freqValue}>{money(totals.thrice)}</Text>
-                <Text style={styles.freqPer}>per month</Text>
-              </View>
-              <View style={styles.freqCell}>
-                <Text style={styles.freqLabel}>Five times weekly</Text>
-                <Text style={styles.freqValue}>{money(totals.fivex)}</Text>
-                <Text style={styles.freqPer}>per month</Text>
-              </View>
+              {pricedFreqs.map((f) => (
+                <View style={styles.freqCell} key={f.field}>
+                  <Text style={styles.freqLabel}>{f.label}</Text>
+                  <Text style={styles.freqValue}>{money(totals[f.total])}</Text>
+                  <Text style={styles.freqPer}>per month</Text>
+                </View>
+              ))}
             </View>
             <Text style={styles.summaryNote}>
               {SUMMARY_NOTE} The full breakdown by body of water is on the pricing page.
@@ -446,7 +450,7 @@ export const CommercialDocument = ({
             </View>
             <Text style={styles.classTest}>
               {classification.label}
-              {units ? `, ${units} units` : ''}.{' '}
+              {units ? ` (${units} units)` : ''}.{' '}
               {classification.test}.
             </Text>
             {classification.filing ? <Text style={styles.classTest}>{classification.filing}</Text> : null}
@@ -588,33 +592,33 @@ export const CommercialDocument = ({
               <View style={styles.bodyCol}>
                 <Text style={styles.tHeadCell}>Body of water</Text>
               </View>
-              <View style={styles.priceCol}>
-                <Text style={styles.tHeadCell}>2× / week</Text>
-              </View>
-              <View style={styles.priceCol}>
-                <Text style={styles.tHeadCell}>3× / week</Text>
-              </View>
-              <View style={styles.priceCol}>
-                <Text style={styles.tHeadCell}>5× / week</Text>
-              </View>
+              {tableFreqs.map((f) => (
+                <View style={styles.priceCol} key={f.field}>
+                  <Text style={styles.tHeadCell}>{f.short}</Text>
+                </View>
+              ))}
             </View>
-            {bodies.slice(0, 1).map((b) => priceRow(b, tier))}
+            {bodies.slice(0, 1).map((b) => priceRow(b, tier, tableFreqs))}
           </View>
-          {bodies.slice(1).map((b) => priceRow(b, tier))}
+          {bodies.slice(1).map((b) => priceRow(b, tier, tableFreqs))}
           <View style={styles.tTotalRow}>
             <View style={styles.bodyCol}>
               <Text style={styles.totalLabel}>Total per month</Text>
             </View>
-            <View style={styles.priceCol}>
-              <Text style={styles.totalText}>{money(totals.twice)}</Text>
-            </View>
-            <View style={styles.priceCol}>
-              <Text style={styles.totalText}>{money(totals.thrice)}</Text>
-            </View>
-            <View style={styles.priceCol}>
-              <Text style={styles.totalText}>{money(totals.fivex)}</Text>
-            </View>
+            {tableFreqs.map((f) => (
+              <View style={styles.priceCol} key={f.field}>
+                <Text style={styles.totalText}>{money(totals[f.total])}</Text>
+              </View>
+            ))}
           </View>
+          {BID_OPTIONS.filter((o) => totals[o.total] > 0)
+            .map((o) => notCoveredLine(bodies, o))
+            .filter(Boolean)
+            .map((line) => (
+              <Text key={line} style={styles.disclaimer}>
+                {line}
+              </Text>
+            ))}
           {totals.daily > 0 ? (
             <Text style={styles.disclaimer}>{dailyServiceNote(money(totals.daily))}</Text>
           ) : null}
@@ -630,7 +634,7 @@ export const CommercialDocument = ({
         {/* ---------- 13. Licensing and certification (only when filled in) ---------- */}
         {credentialLines.length ? (
           <View style={styles.section}>
-            <SectionHead label="Licensing And Certification" />
+            <SectionHead label={business.licenseNumber.trim() ? 'Licensing And Certification' : 'Certification'} />
             <Bullets items={credentialLines} />
           </View>
         ) : null}

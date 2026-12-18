@@ -64,18 +64,38 @@ export type BidOptionKey = (typeof BID_OPTIONS)[number]['key'];
  * models), as the page says it: in full where they sign, `short` under each
  * option they choose from.
  */
-export const betweenVisitsLine = (key: BidOptionKey, short = false): string =>
+export const betweenVisitsLine = (key: BidOptionKey, short = false, tier: ClassTier = 'REGULATED'): string =>
   key === 'daily'
     ? short
       ? 'We test and log every day. Nothing for your staff to log.'
       : 'We test and log every day, seven days a week. Nothing for your staff to log.'
-    : short
-      ? 'Your staff log the days between visits. We set it up and audit it.'
-      : 'Your on-site staff test and log on the days we are not scheduled. We set up the log book, walk your staff through it and audit the entries.';
+    : tier !== 'REGULATED'
+      ? // Exempt: nothing requires them to log the days between (see logModelsFor).
+        short
+        ? 'We log the days we visit. The days between are up to you.'
+        : 'We test and log on every visit. Logging the days between is up to you. We recommend it.'
+      : short
+        ? 'We log the days we visit. Your staff log the days between.'
+        : 'We test and log on every visit. Your on-site staff test and log on the days we are not scheduled.';
 
 /** Whether a body has a price at any frequency. */
 export const isPriced = (b: WaterBody): boolean =>
   num(b.price2x) + num(b.price3x) + num(b.price5x) + num(b.price7x) > 0;
+
+/**
+ * The bodies of water a frequency's price leaves out (priced at another
+ * frequency, blank at this one), as a sentence, or ''. A board choosing that
+ * frequency is told on the pricing, the sign step and the confirmation
+ * (functions/api/bid/accept.ts MIRRORS this rule): otherwise picking 5x on a
+ * bid whose spa is priced at 2x and 3x only drops the spa without a word.
+ */
+export const notCoveredLine = (bodies: WaterBody[], option: { field: BidPriceField; name: string }): string => {
+  const out = bodies.filter((b) => isPriced(b) && !(num(b[option.field]) > 0)).map((b) => b.label.trim() || 'Body of water');
+  if (!out.length) return '';
+  const names = out.length === 1 ? out[0] : `${out.slice(0, -1).join(', ')} and ${out[out.length - 1]}`;
+  return `${names} ${out.length === 1 ? 'is' : 'are'} not included in the ${option.name.toLowerCase()} price.`;
+};
+type BidPriceField = 'price2x' | 'price3x' | 'price5x' | 'price7x';
 
 /** "22000" or "22,000" → "22,000"; anything that isn't a plain number stays as typed. */
 export const gallonsLabel = (raw: string): string => {
@@ -203,13 +223,14 @@ export const contactLine = (p: CommercialProperty): string =>
  * owner took it off the bid (Dec 16 2026, "we don't need to have that in
  * here").
  */
-export const credentialLines = (business: BusinessProfile, tier: ClassTier = 'REGULATED'): string[] =>
+export const credentialLines = (business: BusinessProfile, _tier: ClassTier = 'REGULATED'): string[] =>
   [
-    business.licenseNumber.trim() ? `Florida licence ${business.licenseNumber.trim()}` : '',
+    business.licenseNumber.trim() ? `Florida license ${business.licenseNumber.trim()}` : '',
+    // Certification is an individual's (64E-9.018): each technician's is
+    // posted at the pool (the safety scope says so), so this number is not
+    // said to be posted there.
     business.certificationNumber.trim()
-      ? tier === 'REGULATED'
-        ? `Public Pool Service Technician certification ${business.certificationNumber.trim()}, posted in your equipment room or otherwise available for inspection, as 64E-9.018 requires`
-        : `Public Pool Service Technician certification ${business.certificationNumber.trim()}, kept posted in your equipment room as standard practice`
+      ? `Public Pool Service Technician certification ${business.certificationNumber.trim()}`
       : '',
   ].filter((x) => x);
 
@@ -229,10 +250,10 @@ export const BODIES_INTRO =
  */
 export const betweenVisitsHead = (tier: ClassTier = 'REGULATED'): string =>
   tier === 'REGULATED'
-    ? 'Florida requires pH and disinfectant to be tested and logged at least once every 24 hours a regulated public pool is open.'
-    : // Not "not required": nothing found imposing the daily log on an exempt
-      // pool is weaker than confirming it isn't (owner's review, Dec 17 2026).
-      'The state’s daily log rule is written for regulated public pools. We recommend it for yours anyway.';
+    ? 'Florida requires a regulated public pool’s pH and disinfectant to be tested and logged at least once every 24 hours.'
+    : // Never "not required" (owner's review): no DOH ruling says so either
+      // way. What is true for every exempt class is that water quality stays.
+      'Your exemption keeps the state’s water quality standards. We recommend a daily reading on top of them.';
 const BETWEEN_VISITS_BODY =
   'That duty rests with the owner or operator, and no schedule of two, three or five visits a week satisfies it on its own. Rather than leave that unsaid, both workable arrangements are set out below with their prices. Whichever you choose, it is written into the agreement.';
 /** Why a daily reading still matters to an exempt pool: the association's protection, not a legal duty. */

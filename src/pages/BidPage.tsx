@@ -52,6 +52,7 @@ import {
   EXCLUDED_INTRO,
   SUMMARY_NOTE,
   betweenVisitsLine,
+  notCoveredLine,
   bidTotals,
   bodyEquipmentParts,
   bodyMetaParts,
@@ -673,7 +674,7 @@ const BidBody = ({
           <p className="font-semibold">{t(classification.status)}</p>
           <p className={`mt-2 ${MUTED}`}>
             {t(classification.label)}
-            {units ? `, ${units} units` : ''}. {t(classification.test)}.
+            {units ? ` (${units} units)` : ''}. {t(classification.test)}.
           </p>
           {classification.filing && <p className="mt-2">{t(classification.filing)}</p>}
           <div className="mt-4">
@@ -834,6 +835,14 @@ const BidBody = ({
             </tfoot>
           </table>
         </div>
+        {BID_OPTIONS.filter((o) => totals[o.total] > 0)
+          .map((o) => notCoveredLine(bodies, o))
+          .filter(Boolean)
+          .map((line) => (
+            <p key={line} className="mt-3 text-quote-small font-semibold text-[#374151]">
+              {t(line)}
+            </p>
+          ))}
         {totals.daily > 0 && (
           <p className={`mt-3 text-quote-small ${MUTED}`}>{t(dailyServiceNote(moneyOrBlank(totals.daily)))}</p>
         )}
@@ -845,7 +854,10 @@ const BidBody = ({
       </Section>
 
       {credentials.length > 0 && (
-        <Section id="bid-credentials" title="Licensing and certification">
+        <Section
+          id="bid-credentials"
+          title={bid.business.licenseNumber.trim() ? 'Licensing and certification' : 'Certification'}
+        >
           <Bullets items={credentials} />
         </Section>
       )}
@@ -939,7 +951,7 @@ const BidBody = ({
                           <span className={`text-quote-small ${MUTED}`}>/month</span>
                         </span>
                       </span>
-                      <span className={`mt-0.5 block text-quote-small ${MUTED}`}>{t(betweenVisitsLine(o.key, true))}</span>
+                      <span className={`mt-0.5 block text-quote-small ${MUTED}`}>{t(betweenVisitsLine(o.key, true, tier))}</span>
                     </span>
                   </label>
                 );
@@ -1052,6 +1064,8 @@ const SignStep = ({
 }) => {
   const { property, bid: terms } = bid.data;
   const propertyName = property.name.trim() || 'the property';
+  const chosenOption = BID_OPTIONS.find((o) => o.key === optionKey);
+  const notCovered = chosenOption ? notCoveredLine(bid.data.bodies, chosenOption) : '';
   const set = <K extends keyof SignForm>(k: K, v: SignForm[K]) => setForm((f) => ({ ...f, [k]: v }));
   const [today] = useState(todayIso);
   const emailTyped = form.email.trim() !== '';
@@ -1176,14 +1190,17 @@ const SignStep = ({
         <h2 className="font-display text-base font-bold">Agreement</h2>
         <div className="mt-5 border-t border-[#eef1f5] pt-5">
           <h3 className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-[#6b7280]">Before we start</h3>
+          {notCovered && <p className="mb-2 text-sm font-semibold leading-relaxed text-[#374151]">{t(notCovered)}</p>}
           <p className="text-sm leading-relaxed text-[#374151]">
-            <span className="font-semibold">Days between visits.</span> {t(betweenVisitsLine(optionKey))}
+            <span className="font-semibold">Days between visits.</span> {t(betweenVisitsLine(optionKey, false, tierFor(property.classification)))}
           </p>
           <p className="mt-2 text-sm leading-relaxed text-[#374151]">
             {t(termAndNoticeTerm(terms.noticeDays, terms.escalatorPct))}
           </p>
           <p className="mt-2 text-sm leading-relaxed text-[#374151]">{t(paymentTerm(terms.paymentTerms))}</p>
-          <p className="mt-2 text-sm leading-relaxed text-[#374151]">{t(bidValidityTerm(terms.bidValidDays))}</p>
+          <p className="mt-2 text-sm leading-relaxed text-[#374151]">
+            {t(bidValidityTerm(terms.bidValidDays, dayLabel(bid.validThrough)))}
+          </p>
           <p className="mt-2 text-xs text-[#6b7280]">The full scope, exclusions and terms are in this proposal.</p>
         </div>
 
